@@ -37,10 +37,19 @@ matching the numerical runtime, code, models and data is the priority.
 | Model settings | Control/physics timestep 0.02/0.002 s; Euler, Newton, pyramidal cone; iterations/tolerance 100/1e-8; remaining options unchanged from the code revision |
 | Floating-point mode | Round-to-nearest; FTZ and DAZ off; no custom `GLIBC_TUNABLES` |
 
-Set the kernel and thread variables **before importing NumPy/SciPy**. DexJoCo sets
-Haswell and the NumPy SIMD exclusions when imported, but that can be too late if
-another library imports NumPy first. Check actual loaded libraries and thread
-counts, rather than relying only on environment-variable values.
+## CPU configuration
+
+For the reference Linux x86_64 setup, set these variables in the shell **before
+starting Python** if another library imports NumPy or SciPy before DexJoCo.
+
+```bash
+export OPENBLAS_CORETYPE=HASWELL
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export NPY_DISABLE_CPU_FEATURES=AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL
+```
+
+DexJoCo sets the Haswell kernel and NumPy SIMD exclusions on import. Check the
+loaded libraries and thread counts when comparing results across machines.
 
 ## Use a matching runtime without changing project code
 
@@ -50,7 +59,8 @@ replay. It requires **Linux x86_64, Bash, curl, dpkg-deb and an existing `.venv`
 All generated files stay in the ignored `.runtime/` directory; no system library,
 application source, dependency lockfile or shell profile is changed.
 
-**1. From the repository root, download, verify and extract the tested package.**
+**1. From `dexjoco1/`, download, verify and extract the tested package.**
+Run all three steps in this directory alongside `pyproject.toml` and `.venv/`.
 For offline use, place the same `.deb` at the archive path before running this block.
 
 ```bash
