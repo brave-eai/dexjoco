@@ -24,7 +24,7 @@
 
 # DexJoCo
 
-DexJoCo is a MuJoCo benchmark and toolkit for task-oriented dexterous manipulation. **DexJoCo 1 v1.1** includes 11 tasks and 2,200 human demonstrations in LeRobot format. You can replay a demonstration from its recorded initial state or evaluate a policy on the same task.
+DexJoCo is a MuJoCo benchmark and toolkit for task-oriented dexterous manipulation. We collected **1,100 human demonstrations across 11 tasks**, with 100 demonstrations per task. DexJoCo 1 v1.1 supports replay and policy evaluation with LeRobot.
 
 > [!IMPORTANT]
 > **DexJoCo 1 now lives in [`dexjoco1/`](dexjoco1/).** If you updated an existing checkout, run `cd dexjoco1` from the repository root and repeat the [installation steps](dexjoco1/README.md#installation) there. Use this directory for all examples. Python imports and CLI names are unchanged.
@@ -126,7 +126,7 @@ The command prints `Water plant simulation ready` after the first step.
 
 ## Datasets
 
-Download [DexJoCo-Datasets-v1.1](https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1) for training and replay. Each task has 100 demonstrations with randomized object placement (`rand_obj`) and 100 with additional variation in cameras, lighting and table textures (`rand_full`).
+Download [DexJoCo-Datasets-v1.1](https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1) for training and replay. The dataset provides two renderings of the same demonstrations in LeRobot format. Both preserve the recorded object placement. `rand_obj` uses fixed cameras, while `rand_full` randomizes camera poses, lighting and table textures. Each group contains 1,100 episodes, for a total of **2,200 episodes**.
 
 <a id="replay-success-rate"></a>
 
