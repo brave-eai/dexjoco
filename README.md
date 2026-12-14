@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/pics/dexjoco_logo.jpg" alt="dexjoco logo" height="110">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/pics/dexjoco_logo_dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/pics/dexjoco_logo_light.svg">
+    <img src="docs/pics/dexjoco_logo_light.svg" alt="DexJoCo" height="110">
+  </picture>
 </p>
 
 <p align="center">
@@ -15,6 +19,10 @@
 </p>
 
 # DexJoCo v1.1
+
+> [!NOTE]
+> This version integrates with LeRobot. For the original OpenPI implementation, see [DexJoCo v1.0](https://github.com/brave-eai/dexjoco/tree/dexjoco1-v1.0).
+> Visit the [main branch](https://github.com/brave-eai/dexjoco/tree/main) for project updates.
 
 **What’s new in v1.1**
 
@@ -98,10 +106,10 @@
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and **FFmpeg** using the [installation guide](docs/install_ffmpeg.md).
 
-Get the LeRobot integration branch:
+Clone DexJoCo v1.1 and install its dependencies:
 
 ```bash
-git clone --branch feat/lerobot https://github.com/brave-eai/dexjoco.git
+git clone --branch dexjoco1-v1.1 https://github.com/brave-eai/dexjoco.git
 cd dexjoco
 uv sync
 ```
