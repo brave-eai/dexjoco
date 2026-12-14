@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/pics/dexjoco_logo.jpg" alt="dexjoco logo" height="110">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/pics/dexjoco_logo_dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/pics/dexjoco_logo_light.svg">
+    <img src="docs/pics/dexjoco_logo_light.svg" alt="DexJoCo" height="110">
+  </picture>
 </p>
 
 <p align="center">
@@ -12,6 +16,12 @@
 </p>
 
 ---
+
+# DexJoCo v1.0
+
+> [!NOTE]
+> This version uses OpenPI. For LeRobot support, see [DexJoCo v1.1](https://github.com/brave-eai/dexjoco/tree/dexjoco1-v1.1).
+> Visit the [main branch](https://github.com/brave-eai/dexjoco/tree/main) for project updates.
 
 DexJoCo is a MuJoCo-based simulation benchmark and toolkit for task-oriented
 dexterous manipulation. It provides **11 functionally grounded tasks** covering
@@ -89,6 +99,13 @@ training/evaluation support.
 - [Citation](#-citation)
 
 ## 🚀 Installation
+
+Clone DexJoCo v1.0 with its submodules:
+
+```bash
+git clone --branch dexjoco1-v1.0 --recurse-submodules https://github.com/brave-eai/dexjoco.git
+cd dexjoco
+```
 
 Create and activate the DexJoCo environment:
 
