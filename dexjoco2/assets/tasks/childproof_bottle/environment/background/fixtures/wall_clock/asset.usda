@@ -1,0 +1,263 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "rear mount point at dial centre"
+        string asset_id = "wall_clock"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "steel"
+        {
+            token outputs:surface.connect = </Asset/Looks/steel/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6, 0.64, 0.65)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.95
+                float inputs:opacity = 1
+                float inputs:roughness = 0.21
+                token outputs:surface
+            }
+        }
+
+        def Material "white_metal"
+        {
+            token outputs:surface.connect = </Asset/Looks/white_metal/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.82, 0.85, 0.84)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.12
+                float inputs:opacity = 1
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+
+        def Material "black"
+        {
+            token outputs:surface.connect = </Asset/Looks/black/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.028, 0.039, 0.035)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.6
+                token outputs:surface
+            }
+        }
+
+        def Material "aluminum"
+        {
+            token outputs:surface.connect = </Asset/Looks/aluminum/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.54, 0.57, 0.59)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.85
+                float inputs:opacity = 1
+                float inputs:roughness = 0.27
+                token outputs:surface
+            }
+        }
+
+        def Material "clock_face"
+        {
+            token outputs:surface.connect = </Asset/Looks/clock_face/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/clock_face/ColorTexture.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+
+            def Shader "ColorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/wall_clock_ph_clock_dial.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/clock_face/Texcoord.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Texcoord"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "rear_case" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.028
+                string source_obj = "assets/wall_clock/meshes/rear_case.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.17, -0.028, -0.17), (0.17, 0, 0.17)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/white_metal>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bezel" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.014
+                string source_obj = "assets/wall_clock/meshes/bezel.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.17, -0.042, -0.17), (0.17, -0.028, 0.17)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/aluminum>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "dial" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.002
+                string source_obj = "assets/wall_clock/meshes/dial.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.152, -0.042, -0.152), (0.152, -0.04, 0.152)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/clock_face>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "dial_support" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.012
+                string source_obj = "assets/wall_clock/meshes/dial_support.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.145, -0.04, -0.145), (0.145, -0.028, 0.145)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/white_metal>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "hour_hand" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.008
+                string source_obj = "assets/wall_clock/meshes/hour_hand.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.002828427, -0.053, -0.002828427), (0.056828428, -0.045, 0.056828428)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "minute_hand" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.005
+                string source_obj = "assets/wall_clock/meshes/minute_hand.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08476777, -0.0615, -0.001767767), (0.001767767, -0.0565, 0.08476777)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "centre_arbor" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.016
+                string source_obj = "assets/wall_clock/meshes/centre_arbor.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.008, -0.067, -0.008), (0.008, -0.04, 0.008)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

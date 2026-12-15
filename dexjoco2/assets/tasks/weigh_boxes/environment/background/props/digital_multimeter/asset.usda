@@ -1,0 +1,604 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Bottom support center, z=0"
+        string description = "Original generic service multimeter laid face-up, recessed blank LCD, selector set OFF, three genuine jack bores, two inserted flexible silicone leads and insulated probes. No measurement/control functionality."
+        string front = "-Y"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "Charcoal"
+        {
+            token outputs:surface.connect = </Asset/Materials/Charcoal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.027, 0.035, 0.037)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/Charcoal/Diffuse.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/Charcoal/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.75
+                float inputs:roughness.connect = </Asset/Materials/Charcoal/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/fa180cfa16748cd9.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/Charcoal/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/622d2a5a8e932d45.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Charcoal/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/cc36935ae297d1ad.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Charcoal/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+
+        def Material "DarkSteel"
+        {
+            token outputs:surface.connect = </Asset/Materials/DarkSteel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.18, 0.18)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/DarkSteel/Diffuse.outputs:rgb>
+                float inputs:metallic = 0.8
+                normal3f inputs:normal.connect = </Asset/Materials/DarkSteel/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.42
+                float inputs:roughness.connect = </Asset/Materials/DarkSteel/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/0de3e224d2deb2fc.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/DarkSteel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/1b344b524266c9f2.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/DarkSteel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/b62525685ac48936.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/DarkSteel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+
+        def Material "Ivory"
+        {
+            token outputs:surface.connect = </Asset/Materials/Ivory/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.87, 0.85, 0.73)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/Ivory/Diffuse.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/Ivory/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.67
+                float inputs:roughness.connect = </Asset/Materials/Ivory/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/3623f612ac47f8cb.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/Ivory/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/622d2a5a8e932d45.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Ivory/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/cc36935ae297d1ad.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Ivory/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+
+        def Material "LCD"
+        {
+            token outputs:surface.connect = </Asset/Materials/LCD/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/LCD/Texture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.6
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/0e4699c3bc54e8bd.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/LCD/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                color3f outputs:rgb
+            }
+        }
+
+        def Material "MeterPrint"
+        {
+            token outputs:surface.connect = </Asset/Materials/MeterPrint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/MeterPrint/Texture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.6
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/98518fca8edf86b6.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/MeterPrint/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                color3f outputs:rgb
+            }
+        }
+
+        def Material "Red"
+        {
+            token outputs:surface.connect = </Asset/Materials/Red/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.58, 0.032, 0.022)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/Red/Diffuse.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/Red/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.68
+                float inputs:roughness.connect = </Asset/Materials/Red/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/93129ec3b230890b.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/Red/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/622d2a5a8e932d45.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Red/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/cc36935ae297d1ad.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Red/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+
+        def Material "Steel"
+        {
+            token outputs:surface.connect = </Asset/Materials/Steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.58, 0.6, 0.6)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/Steel/Diffuse.outputs:rgb>
+                float inputs:metallic = 0.88
+                normal3f inputs:normal.connect = </Asset/Materials/Steel/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                float inputs:roughness.connect = </Asset/Materials/Steel/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/19333c03cd8aef77.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/Steel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/1b344b524266c9f2.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Steel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/b62525685ac48936.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Steel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+
+        def Material "Yellow"
+        {
+            token outputs:surface.connect = </Asset/Materials/Yellow/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.72, 0.48, 0.025)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/Yellow/Diffuse.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/Yellow/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.63
+                float inputs:roughness.connect = </Asset/Materials/Yellow/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/8f45c844124ab32f.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/Yellow/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/622d2a5a8e932d45.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Yellow/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/cc36935ae297d1ad.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Yellow/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "ProtectiveBoot" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Yellow>
+    }
+
+    def Mesh "RecessedFrontShell" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Charcoal>
+    }
+
+    def Mesh "PrintedFrontMembrane" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/MeterPrint>
+    }
+
+    def Mesh "LCDWindow" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/LCD>
+    }
+
+    def Mesh "SelectorDisk" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Charcoal>
+    }
+
+    def Mesh "SelectorThumbGrip" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Charcoal>
+    }
+
+    def Mesh "SelectorPointer" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Ivory>
+    }
+
+    def Mesh "JackRim0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Red>
+    }
+
+    def Mesh "JackRim1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Charcoal>
+    }
+
+    def Mesh "JackRim2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Red>
+    }
+
+    def Mesh "RedBananaPlug" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Red>
+    }
+
+    def Mesh "RedFlexibleLead" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Red>
+    }
+
+    def Mesh "RedProbeGrip" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Red>
+    }
+
+    def Mesh "RedProbeTip" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Steel>
+    }
+
+    def Mesh "BlackBananaPlug" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Charcoal>
+    }
+
+    def Mesh "BlackFlexibleLead" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Charcoal>
+    }
+
+    def Mesh "BlackProbeGrip" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Charcoal>
+    }
+
+    def Mesh "BlackProbeTip" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Steel>
+    }
+
+    def Mesh "BackScrew0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/DarkSteel>
+    }
+
+    def Mesh "BackScrew1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/DarkSteel>
+    }
+
+    def Mesh "BackScrew2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/DarkSteel>
+    }
+
+    def Mesh "BackScrew3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/DarkSteel>
+    }
+}
+

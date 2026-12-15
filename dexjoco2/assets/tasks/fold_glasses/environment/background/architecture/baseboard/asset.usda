@@ -1,0 +1,53 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Wall mount plane y=0; bottom z=0; length 1m local X"
+        int constructionLayer = 1
+        string front = "-Y"
+        string sourceGenerator = "source/build_architecture.py"
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "moulded_baseboard" (
+            apiSchemas = ["MaterialBindingAPI"]
+            assetInfo = {
+                string sourceObj = "assets/baseboard/meshes/moulded_baseboard.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "One closed painted moulding, square floor seat and rolled upper chamfer"
+            rel material:binding = </Asset/Materials/white_enamel>
+            custom double minimumSectionM = 0.009
+            custom string sourceObj = "assets/baseboard/meshes/moulded_baseboard.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "white_enamel"
+        {
+            token outputs:surface.connect = </Asset/Materials/white_enamel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.94, 0.94, 0.91)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+    }
+}
+

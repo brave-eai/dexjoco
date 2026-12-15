@@ -1,0 +1,218 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "XY centre, support bottomZ0; no sceneplacement baked"
+        string front = "-Y readablecustomerfront; topprint +Z"
+    }
+)
+{
+    def Mesh "continuous_gusset_kraft_shell" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/takeaway_bag_print>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def "Materials"
+    {
+        def Material "takeaway_bag_print"
+        {
+            token outputs:surface.connect = </Asset/Materials/takeaway_bag_print/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/takeaway_bag_print/texture.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/takeaway_bag_print/normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.88
+                float inputs:roughness.connect = </Asset/Materials/takeaway_bag_print/roughness_texture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/brand_paper_atlas.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/takeaway_bag_print/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness_texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/paper_atlas_Roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/takeaway_bag_print/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float outputs:r
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/real_kraft_crease_atlas_normal.png@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/takeaway_bag_print/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "takeaway_bag_paper"
+        {
+            token outputs:surface.connect = </Asset/Materials/takeaway_bag_paper/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/takeaway_bag_paper/texture.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/takeaway_bag_paper/normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.87
+                float inputs:roughness.connect = </Asset/Materials/takeaway_bag_paper/roughness_texture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Paper006_1K-JPG_Color.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/takeaway_bag_paper/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness_texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Paper006_1K-JPG_Roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/takeaway_bag_paper/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/real_kraft_crease_normal.png@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/takeaway_bag_paper/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "folded_mouth_hem" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/takeaway_bag_paper>
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "bottom_fold_left" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/takeaway_bag_paper>
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "bottom_fold_right" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/takeaway_bag_paper>
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "rear_glued_fold_seam" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/takeaway_bag_paper>
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+}

@@ -1,0 +1,119 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "top housing face at z=0; original suspension clamp removed; diffuser flush to ceiling"
+        string front = "+Y"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "metal"
+        {
+            token outputs:surface.connect = </Asset/Looks/metal/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.36, 0.39, 0.4)
+                float inputs:metallic = 0.8
+                float inputs:opacity = 1
+                float inputs:roughness = 0.32
+                token outputs:surface
+            }
+        }
+
+        def Material "white"
+        {
+            token outputs:surface.connect = </Asset/Looks/white/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.84, 0.81)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+
+        def Material "light"
+        {
+            token outputs:surface.connect = </Asset/Looks/light/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.91, 0.93, 0.89)
+                color3f inputs:emissiveColor = (3, 3, 2.8)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "housing" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/white>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "diffuser" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/light>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def RectLight "DiffuserEmission" (
+        customData = {
+            string purpose = "downward emission from original diffuser"
+        }
+    )
+    {
+        color3f inputs:color = (1, 1, 1)
+        float inputs:colorTemperature = 4000
+        bool inputs:enableColorTemperature = 1
+        float inputs:height = 0.18
+        float inputs:intensity = 3200
+        bool inputs:normalize = 1
+        float inputs:width = 0.98
+        double3 xformOp:translate = (0, 0, -0.058)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

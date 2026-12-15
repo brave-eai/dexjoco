@@ -1,0 +1,186 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "f4667c34156da60063a53d8dcb587a06d9dd5fcff6281e2746b6e407f4cd14b5"
+        string sourceXML = "thinker_pedestal_railing.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_thinker_pedestal_marble_visual" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "thinker_pedestal_marble_visual"
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.25577804, -0.966, -1.0925001), (0.27422193, 0.966, 1.0925001)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/m_72>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (-5.2043799936285495e-8, -2.7755575615628914e-17, 0.2557780544867412)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_2_thinker_pedestal_trim_visual" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "thinker_pedestal_trim_visual"
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.035000026, -0.8165, -0.9430001), (0.035000026, 0.8165, 0.9430001)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/m_74>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (-1.2234763291374406e-7, -8.326672684688674e-17, 0.565000005877588)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_3_thinker_pedestal_support_geom" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "thinker_pedestal_support_geom"
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.39247847, -0.96599996, -1.0925), (0.85752153, 0.966, 1.0925002)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/m_75>
+            rel material:binding:physics = </Asset/PhysicsMaterials/p_88>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (-6.716548917040654e-8, 1.0131450955963572e-8, 0.3924784660339371)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_1_thinker_railing_brass_visual" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.9050001, -0.79499996, 0.58), (0.90499985, 0.795, 1.25)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/m_73>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_72"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_72/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.48, 0.5, 0.54)
+                color3f inputs:emissiveColor = (0.0576, 0.06, 0.0648)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+
+        def Material "m_73"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_73/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6912, 0.43199998, 0.1152)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.4
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.9
+                int inputs:useSpecularWorkflow = 0
+                token outputs:surface
+            }
+        }
+
+        def Material "m_74"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_74/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.08, 0.045)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+
+        def Material "m_75"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_75/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0, 0, 0)
+                float inputs:opacity = 0
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "p_88" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.7
+            float physics:restitution = 0
+            float physics:staticFriction = 0.7
+        }
+    }
+}

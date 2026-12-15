@@ -1,0 +1,115 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "wall mounting plane at lower edge centre"
+        string asset_id = "pharmacy_wall_sign"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "pharmacy_green"
+        {
+            token outputs:surface.connect = </Asset/Looks/pharmacy_green/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.055, 0.28, 0.21)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.49
+                token outputs:surface
+            }
+        }
+
+        def Material "sign_face"
+        {
+            token outputs:surface.connect = </Asset/Looks/sign_face/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/sign_face/ColorTexture.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+
+            def Shader "ColorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/pharmacy_wall_sign_ph_wall_brand.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/sign_face/Texcoord.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Texcoord"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "backing" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.022
+                string source_obj = "assets/pharmacy_wall_sign/meshes/backing.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.4, -0.022, 0), (1.4, 0, 0.55)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/pharmacy_green>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "printed_fascia" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/pharmacy_wall_sign/meshes/printed_fascia.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.385, -0.026, 0.015), (1.385, -0.022, 0.535)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/sign_face>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

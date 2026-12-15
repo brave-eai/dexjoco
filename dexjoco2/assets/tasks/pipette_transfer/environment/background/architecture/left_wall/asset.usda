@@ -1,0 +1,244 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom center at mounting plane"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "wall_paint"
+        {
+            token outputs:surface.connect = </Asset/Materials/wall_paint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.86, 0.87, 0.83)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/wall_paint/Color.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.85
+                float inputs:roughness.connect = </Asset/Materials/wall_paint/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../../../../environment/shared/textures/440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/wall_paint/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../../../../environment/shared/textures/e0564c297b22ab1cf4ef02a82157b84ce3b92eb4fd49d9c64b7256a8b300af82.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/wall_paint/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "wall_lower"
+        {
+            token outputs:surface.connect = </Asset/Materials/wall_lower/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.35, 0.49, 0.48)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/wall_lower/Color.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.67
+                float inputs:roughness.connect = </Asset/Materials/wall_lower/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../../../../environment/shared/textures/440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c.jpg@
+                float4 inputs:scale = (0.49, 0.66, 0.65, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/wall_lower/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../../../../environment/shared/textures/e0564c297b22ab1cf4ef02a82157b84ce3b92eb4fd49d9c64b7256a8b300af82.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/wall_lower/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "skirting"
+        {
+            token outputs:surface.connect = </Asset/Materials/skirting/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.17, 0.23, 0.23)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.4
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "masonry_with_true_openings" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double minimum_section_m = 0.18
+            string source_obj = "assets/left_wall/meshes/masonry_with_true_openings.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/wall_paint>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "washable_lower_finish" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double minimum_section_m = 0.008
+            string source_obj = "assets/left_wall/meshes/washable_lower_finish.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/wall_lower>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "coved_skirting_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double minimum_section_m = 0.008
+            string source_obj = "assets/left_wall/meshes/coved_skirting_0.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/skirting>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "coved_skirting_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double minimum_section_m = 0.008
+            string source_obj = "assets/left_wall/meshes/coved_skirting_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/skirting>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "coved_skirting_2" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double minimum_section_m = 0.008
+            string source_obj = "assets/left_wall/meshes/coved_skirting_2.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/skirting>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+}

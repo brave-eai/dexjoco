@@ -1,0 +1,101 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "center of ceiling underside"
+        string asset_id = "room_ceiling"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "wall_finish"
+        {
+            token outputs:surface.connect = </Asset/Materials/wall_finish/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Materials/wall_finish/Color.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/wall_finish/nor_gl.outputs:rgb>
+                float inputs:roughness = 0.86
+                float inputs:roughness.connect = </Asset/Materials/wall_finish/rough.outputs:r>
+                color3f inputs:specularColor = (0, 0, 0)
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/warm_white_paint/basecolor.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/wall_finish/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (0.65, 0.65, 0.65, 0)
+                asset inputs:file = @../../../shared/textures/warm_white_paint/roughness.jpg@
+                float4 inputs:scale = (0.2, 0.2, 0.2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/wall_finish/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-0.2, -0.2, -1, 0)
+                asset inputs:file = @../../../shared/textures/warm_white_paint/normal_gl.jpg@
+                float4 inputs:scale = (0.4, 0.4, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/wall_finish/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "CeilingShell" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string construction = "single closed rectangular solid; 8 shared corners; six quad faces; 0.12 m thickness"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.5, -0.5, -0.06), (0.5, 0.5, 0.06)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/wall_finish>
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+}

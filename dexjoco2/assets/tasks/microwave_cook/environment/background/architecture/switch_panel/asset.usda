@@ -1,0 +1,55 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "centre of rear wall mounting face"
+        string asset_id = "switch_panel"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "paint"
+        {
+            token outputs:surface.connect = </Asset/Looks/paint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.82, 0.83, 0.78)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "switch_plate" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.008
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/paint>
+    }
+
+    def Mesh "rocker" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.005
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/paint>
+    }
+}
+

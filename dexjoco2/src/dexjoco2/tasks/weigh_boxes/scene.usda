@@ -1,0 +1,1135 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Front = {
+                double3 position = (5, 0, 0)
+                double radius = 5
+            }
+            dictionary Perspective = {
+                double3 position = (0.1031324265651036, 1.6979769955659048, 4.353122359650776)
+                double3 target = (-2.7233390467721064, 1.547164823656599, 2.0003764675163067)
+            }
+            dictionary Right = {
+                double3 position = (0, -5, 0)
+                double radius = 5
+            }
+            dictionary Top = {
+                double3 position = (0, 0, 5)
+                double radius = 5
+            }
+            string boundCamera = "/World/Cameras/ego"
+        }
+        dictionary omni_layer = {
+            string authoring_layer = "./scene.usda"
+        }
+        dictionary renderSettings = {
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    custom rel tactile:meshes = [
+        </World/Environment/Workspace/repair_bench/Adjuster00>,
+        </World/Environment/Workspace/repair_bench/Adjuster01>,
+        </World/Environment/Workspace/repair_bench/Adjuster10>,
+        </World/Environment/Workspace/repair_bench/Adjuster11>,
+        </World/Environment/Workspace/repair_bench/CornerPlate00>,
+        </World/Environment/Workspace/repair_bench/CornerPlate01>,
+        </World/Environment/Workspace/repair_bench/CornerPlate10>,
+        </World/Environment/Workspace/repair_bench/CornerPlate11>,
+        </World/Environment/Workspace/repair_bench/Foot00>,
+        </World/Environment/Workspace/repair_bench/Foot01>,
+        </World/Environment/Workspace/repair_bench/Foot10>,
+        </World/Environment/Workspace/repair_bench/Foot11>,
+        </World/Environment/Workspace/repair_bench/LaminatedWorktop>,
+        </World/Environment/Workspace/repair_bench/Leg00>,
+        </World/Environment/Workspace/repair_bench/Leg01>,
+        </World/Environment/Workspace/repair_bench/Leg10>,
+        </World/Environment/Workspace/repair_bench/Leg11>,
+        </World/Environment/Workspace/repair_bench/LegBaseCap00>,
+        </World/Environment/Workspace/repair_bench/LegBaseCap01>,
+        </World/Environment/Workspace/repair_bench/LegBaseCap10>,
+        </World/Environment/Workspace/repair_bench/LegBaseCap11>,
+        </World/Environment/Workspace/repair_bench/LongRail030>,
+        </World/Environment/Workspace/repair_bench/LongRail093>,
+        </World/Environment/Workspace/repair_bench/LongRail130>,
+        </World/Environment/Workspace/repair_bench/LongRail193>,
+        </World/Environment/Workspace/repair_bench/LowerBearer0>,
+        </World/Environment/Workspace/repair_bench/LowerBearer1>,
+        </World/Environment/Workspace/repair_bench/LowerBearer2>,
+        </World/Environment/Workspace/repair_bench/LowerTray>,
+        </World/Environment/Workspace/repair_bench/SideRail030>,
+        </World/Environment/Workspace/repair_bench/SideRail093>,
+        </World/Environment/Workspace/repair_bench/SideRail130>,
+        </World/Environment/Workspace/repair_bench/SideRail193>,
+        </World/Environment/Workspace/repair_bench/TopBearer0>,
+        </World/Environment/Workspace/repair_bench/TopBearer1>,
+        </World/Environment/Workspace/repair_bench/TopBearer2>,
+        </World/Environment/Workspace/repair_bench/TopBolt00Head>,
+        </World/Environment/Workspace/repair_bench/TopBolt01Head>,
+        </World/Environment/Workspace/repair_bench/TopBolt10Head>,
+        </World/Environment/Workspace/repair_bench/TopBolt11Head>,
+        </World/Objects/BoxA/Case>,
+        </World/Objects/BoxA/Lid>,
+        </World/Objects/BoxA/SnapLatch>,
+        </World/Objects/BoxA/LidRib0>,
+        </World/Objects/BoxA/LidRib1>,
+        </World/Objects/BoxB/Case>,
+        </World/Objects/BoxB/Lid>,
+        </World/Objects/BoxB/SnapLatch>,
+        </World/Objects/BoxB/LidRib0>,
+        </World/Objects/BoxB/LidRib1>,
+        </World/Objects/Bin/Shell>,
+    ]
+
+    def PhysicsScene "PhysicsScene" (
+        apiSchemas = ["PhysxSceneAPI"]
+    )
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+        custom bool physxScene:enableCCD = 1
+        custom bool physxScene:enableEnhancedDeterminism = 1
+        bool physxScene:enableExternalForcesEveryIteration = 1
+        custom uint physxScene:timeStepsPerSecond = 120
+    }
+
+    def "Environment"
+    {
+        def Xform "Workspace"
+        {
+            def Xform "repair_bench" (
+                prepend references = @../../../../assets/tasks/weigh_boxes/environment/workspace/repair_bench/asset.usda@</Asset>
+            )
+            {
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 1.77, 0, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+        }
+
+        def Xform "Background"
+        {
+            def Xform "Architecture"
+            {
+                def Xform "fixed_glazing_180_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/fixed_glazing_180/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-1.3, -3.56, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "fixed_glazing_180_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/fixed_glazing_180/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0.5, -3.56, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "opened_wall_socket" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/opened_wall_socket/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.2756373558169991, 0.961261695938319, 0, 0), (-0.961261695938319, -0.2756373558169991, 0, 0), (0, 0, 1, 0), (-3.54, -2.08, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "fixed_glazing_180" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/fixed_glazing_180/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-3.1, -3.56, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "double_entry_door" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/double_entry_door/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (2.2, -3.56, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "fixed_glazing_100" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/fixed_glazing_100/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (3.5, -3.56, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "side_skirting_02" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/skirting/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.9925, 0, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "concrete_floor" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/concrete_floor/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "side_skirting" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/skirting/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.9925, 0, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "side_wall_02" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/wall_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (4.09, -0.09, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "wall_switch" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/wall_switch/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (4, -2.9, 1.25, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "back_wall" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/wall/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 3.59, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "side_wall" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/wall_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-4.09, -0.09, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "Ceiling" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/ceiling/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 3.4, 1) )
+                    double3 xformOp:translate = (0, 0, 3.4)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "ceiling_light_01" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/ceiling_led_batten/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-2.1, -2.4, 3.4, 1) )
+                    double3 xformOp:translate = (-2.1, -2.4, 3.4)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:colorTemperature = 6500
+                        bool inputs:enableColorTemperature = 1
+                        float inputs:intensity = 15000
+                        bool inputs:normalize = 1
+                    }
+                }
+
+                def Xform "ceiling_light_02" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/ceiling_led_batten/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-2.1, 0, 3.4, 1) )
+                    double3 xformOp:translate = (-2.1, 0, 3.4)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:colorTemperature = 6500
+                        bool inputs:enableColorTemperature = 1
+                        float inputs:intensity = 15000
+                        bool inputs:normalize = 1
+                    }
+                }
+
+                def Xform "ceiling_light_03" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/ceiling_led_batten/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-2.1, 2.4, 3.4, 1) )
+                    double3 xformOp:translate = (-2.1, 2.4, 3.4)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:colorTemperature = 6500
+                        bool inputs:enableColorTemperature = 1
+                        float inputs:intensity = 15000
+                        bool inputs:normalize = 1
+                    }
+                }
+
+                def Xform "ceiling_light_04" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/ceiling_led_batten/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (2.1, -2.4, 3.4, 1) )
+                    double3 xformOp:translate = (2.1, -2.4, 3.4)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:colorTemperature = 6500
+                        bool inputs:enableColorTemperature = 1
+                        float inputs:intensity = 15000
+                        bool inputs:normalize = 1
+                    }
+                }
+
+                def Xform "ceiling_light_05" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/ceiling_led_batten/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (2.1, 0, 3.4, 1) )
+                    double3 xformOp:translate = (2.1, 0, 3.4)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:colorTemperature = 6500
+                        bool inputs:enableColorTemperature = 1
+                        float inputs:intensity = 15000
+                        bool inputs:normalize = 1
+                    }
+                }
+
+                def Xform "ceiling_light_06" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/architecture/ceiling_led_batten/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (2.1, 2.4, 3.4, 1) )
+                    double3 xformOp:translate = (2.1, 2.4, 3.4)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:colorTemperature = 6500
+                        bool inputs:enableColorTemperature = 1
+                        float inputs:intensity = 15000
+                        bool inputs:normalize = 1
+                    }
+                }
+            }
+
+            def Xform "Furniture"
+            {
+                def Xform "rolling_tool_cabinet_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/furniture/rolling_tool_cabinet/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.96, 1.75, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "rolling_tool_cabinet" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/furniture/rolling_tool_cabinet/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-1.96, 1.75, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "glazing_stock_cradle" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/furniture/glazing_stock_cradle/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.45, 0.35, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "steel_shelving_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/furniture/steel_shelving/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.6, 0.05, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "steel_shelving_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/furniture/steel_shelving/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.6, -1.7, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "steel_shelving_04" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/furniture/steel_shelving/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-1, 1.2246467991473532e-16, 0, 0), (-1.2246467991473532e-16, -1, 0, 0), (0, 0, 1, 0), (0.2723728376543313, -3.1885868306710043, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "long_stock_rack" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/furniture/long_stock_rack/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.45, 2.45, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "steel_shelving" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/furniture/steel_shelving/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.6, 1.8, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+            }
+
+            def Xform "Props"
+            {
+                def Xform "cantilever_metal_toolbox" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/cantilever_metal_toolbox/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.984807753012208, -0.17364817766693033, 0, 0), (0.17364817766693033, 0.984807753012208, 0, 0), (0, 0, 1, 0), (-0.1227488868345589, -1.5778871257737566, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "screwdriver_phillips_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/screwdriver_phillips/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.2419218955996678, 0.9702957262759966, 0, 0), (-0.9702957262759966, -0.2419218955996678, 0, 0), (0, 0, 1, 0), (-3.5100000000000002, 1.4, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "bicycle_crank_chainring" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/assemblies/bicycle_crank_chainring/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.08715574274765836, 0.9961946980917455, 0, 0), (-0.9961946980917455, -0.08715574274765836, 0, 0), (0, 0, 1, 0), (-3.6, 1.56, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "brake_rotor_caliper_set" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/assemblies/brake_rotor_caliper_set/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.12186934340514743, 0.9925461516413221, 0, 0), (-0.9925461516413221, 0.12186934340514743, 0, 0), (0, 0, 1, 0), (-3.6, 1.48, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "removed_scooter_display" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/scooter_display/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.10452846326765342, 0.9945218953682734, 0, 0), (-0.9945218953682734, 0.10452846326765342, 0, 0), (0, 0, 1, 0), (-3.6, -0.33, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "disassembled_hub_motor" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/assemblies/disassembled_hub_motor/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9975640502598244, 0.06975647374412552, 0, 0), (-0.06975647374412552, -0.9975640502598244, 0, 0), (0, 0, 1, 0), (0.5923728376543314, -3.1885868306710043, 0.152, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "loose_bearing_gear_set" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/loose_bearing_gear_set/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.990268068741571, 0.13917310096006535, 0, 0), (-0.13917310096006535, -0.990268068741571, 0, 0), (0, 0, 1, 0), (0.6023728376543314, -3.1885868306710043, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "combination_spanner_02" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/combination_spanner/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9659258262890682, 0.258819045102521, 0, 0), (-0.258819045102521, -0.9659258262890682, 0, 0), (0, 0, 1, 0), (-0.12762716234566873, -3.0885868306710043, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "soldering_iron_station" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/assemblies/soldering_iron_station/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.15643446504023095, 0.9876883405951378, 0, 0), (-0.9876883405951378, -0.15643446504023095, 0, 0), (0, 0, 1, 0), (-3.6, 0.08, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "ebike_battery_charger" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/ebike_battery_charger/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.25881904510252074, 0.9659258262890683, 0, 0), (-0.9659258262890683, 0.25881904510252074, 0, 0), (0, 0, 1, 0), (-3.6, 0.51, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "caster_wheel_assembly" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/assemblies/caster_wheel_assembly/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.05233595624294374, 0.9986295347545739, 0, 0), (-0.9986295347545739, -0.05233595624294374, 0, 0), (0, 0, 1, 0), (-3.6, -2.03, 0.152, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "polymer_tool_case_02" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/polymer_tool_case/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9902680687415704, -0.1391731009600655, 0, 0), (0.1391731009600655, 0.9902680687415704, 0, 0), (0, 0, 1, 0), (2.65, 1, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "screwdriver_phillips" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/screwdriver_phillips_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9902680687415704, -0.1391731009600655, 0, 0), (0.1391731009600655, 0.9902680687415704, 0, 0), (0, 0, 1, 0), (0.6, 1.5, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "steel_tube_stock_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/steel_tube_stock/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.38, 2.425, 0.2925, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "steel_tube_stock_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/steel_tube_stock/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.51, 2.45, 0.2925, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "combination_spanner" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/combination_spanner/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9876883405951378, -0.15643446504023087, 0, 0), (0.15643446504023087, 0.9876883405951378, 0, 0), (0, 0, 1, 0), (-0.66, 1.5, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "screwdriver_flat_02" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/screwdriver_flat/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9986295347545738, 0.05233595624294385, 0, 0), (-0.05233595624294385, 0.9986295347545738, 0, 0), (0, 0, 1, 0), (2, 1.88, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "open_controller_box" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/assemblies/open_controller_box/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.994521895368274, -0.10452846326765353, 0, 0), (0.10452846326765353, -0.994521895368274, 0, 0), (0, 0, 1, 0), (-0.057627162345668725, -3.1885868306710043, 0.152, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "electrical_tape_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/electrical_tape/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.03489949670250114, 0.9993908270190959, 0, 0), (-0.9993908270190959, -0.03489949670250114, 0, 0), (0, 0, 1, 0), (-3.6160000000000445, 0.379665666654962, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "electrical_tape_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/electrical_tape/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.5070569648550958, 0.6245058540242976, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "electrical_tape_04" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/electrical_tape/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.06975647374412564, 0.9975640502598245, 0, 0), (-0.9975640502598245, -0.06975647374412564, 0, 0), (0, 0, 1, 0), (-3.592, 0.51, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "digital_multimeter" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/digital_multimeter/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9925461516413223, -0.12186934340514731, 0, 0), (0.12186934340514731, -0.9925461516413223, 0, 0), (0, 0, 1, 0), (-0.06762716234566873, -3.1885868306710043, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "socket_set_tray_02" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/socket_set_tray/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.994521895368274, -0.10452846326765353, 0, 0), (0.10452846326765353, -0.994521895368274, 0, 0), (0, 0, 1, 0), (0.2723728376543313, -3.1285868306710043, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "polymer_tool_case" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/polymer_tool_case/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9781476007338064, -0.20791169081775956, 0, 0), (0.20791169081775956, -0.9781476007338064, 0, 0), (0, 0, 1, 0), (-0.9360799894002492, -0.3411427320225763, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "flat_bar_stock_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/flat_bar_stock/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.38, 2.425, 1.2525, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "flat_bar_stock_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/flat_bar_stock/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.51, 2.45, 1.2525, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "cordless_drill_02" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/cordless_drill/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-2.15, 1.795, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "adjustable_wrench" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/adjustable_wrench/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9781476007338064, 0.20791169081775937, 0, 0), (-0.20791169081775937, -0.9781476007338064, 0, 0), (0, 0, 1, 0), (0.2723728376543313, -3.1085868306710043, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "cordless_drill_03" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/cordless_drill/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9563047559630355, 0.2923717047227366, 0, 0), (-0.2923717047227366, -0.9563047559630355, 0, 0), (0, 0, 1, 0), (-0.1576271623456687, -3.1885868306710043, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "padlock_with_keys" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/padlock_with_keys/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.19080899537654483, 0.981627183447664, 0, 0), (-0.981627183447664, -0.19080899537654483, 0, 0), (0, 0, 1, 0), (-3.56, 2.14, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "lubricant_can_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/lubricant_can/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.05233595624294374, 0.9986295347545739, 0, 0), (-0.9986295347545739, -0.05233595624294374, 0, 0), (0, 0, 1, 0), (-3.726492294515572, -1.5276138012479055, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "lubricant_can_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/lubricant_can/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-3.588, -1.3716062284248076, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "lubricant_can_04" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/lubricant_can/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.08715574274765836, 0.9961946980917455, 0, 0), (-0.9961946980917455, -0.08715574274765836, 0, 0), (0, 0, 1, 0), (-3.626, -1.26, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "steel_tube_stock" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/steel_tube_stock/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.25, 2.47, 0.2925, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "timber_offcut_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/timber_offcut/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.38, 2.425, 1.7225, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "timber_offcut_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/timber_offcut/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.51, 2.45, 1.7225, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "screwdriver_flat" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/screwdriver_flat/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9945218953682733, 0.10452846326765351, 0, 0), (-0.10452846326765351, 0.9945218953682733, 0, 0), (0, 0, 1, 0), (0.7925327433153455, -3.189659745124875, 1.0450629232180022, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "lubricant_can_05" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/lubricant_can_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (2.24, 1.87, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "pipe_valve_elbow" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/pipe_valve_elbow/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.08715574274765792, 0.9961946980917458, 0, 0), (-0.9961946980917458, 0.08715574274765792, 0, 0), (0, 0, 1, 0), (-3.6, -2.06, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "fastener_bin_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/fastener_bin/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.612, 1.8, 0.152, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "fastener_bin_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/fastener_bin/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.594, 2.24, 0.152, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "parts_carton_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/parts_carton/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.03489949670250114, 0.9993908270190959, 0, 0), (-0.9993908270190959, -0.03489949670250114, 0, 0), (0, 0, 1, 0), (-3.616000000000044, 0.5051680545438748, 0.15199999999999955, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "electrical_tape" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/electrical_tape/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.05233595624294374, 0.998629534754574, 0, 0), (-0.998629534754574, 0.05233595624294374, 0, 0), (0, 0, 1, 0), (-3.7577817931821595, 0.6157350356657189, 1.5019999999999865, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "parts_carton_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/parts_carton/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.03489949670250114, 0.9993908270190959, 0, 0), (-0.9993908270190959, -0.03489949670250114, 0, 0), (0, 0, 1, 0), (-3.616000000000044, 0.021616595087239676, 0.152, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "sanding_pack_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/sanding_pack/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.05233595624294374, 0.9986295347545739, 0, 0), (-0.9986295347545739, -0.05233595624294374, 0, 0), (0, 0, 1, 0), (-3.70378188629199, -1.56259146106474, 1.5019999999999865, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "sanding_pack_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/sanding_pack/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.03489949670250103, 0.9993908270190958, 0, 0), (-0.9993908270190958, 0.03489949670250103, 0, 0), (0, 0, 1, 0), (-3.588, -1.27, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "socket_set_tray" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/socket_set_tray/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9902680687415704, -0.1391731009600655, 0, 0), (0.1391731009600655, 0.9902680687415704, 0, 0), (0, 0, 1, 0), (0.79, 1.785, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "sanding_pack_04" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/sanding_pack_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0.84, 2.07, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "vernier_caliper" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/vernier_caliper/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.2079116908177595, 0.9781476007338056, 0, 0), (-0.9781476007338056, 0.2079116908177595, 0, 0), (0, 0, 1, 0), (-3.5500000000000003, 1.8, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "compact_hacksaw" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/compact_hacksaw/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.1391731009600654, 0.9902680687415704, 0, 0), (-0.9902680687415704, -0.1391731009600654, 0, 0), (0, 0, 1, 0), (-3.5700000000000003, 2.2, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "angle_stock_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/angle_stock/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.38, 2.425, 0.7725, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "angle_stock_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/angle_stock/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.51, 2.45, 0.7725, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "flat_bar_stock" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/flat_bar_stock/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.25, 2.47, 1.2525, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "socket_ratchet" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/socket_ratchet/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9743700647852352, 0.224951054343865, 0, 0), (-0.224951054343865, 0.9743700647852352, 0, 0), (0, 0, 1, 0), (-0.29, -0.4673420417115622, 0.0007720612869643517, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "cordless_drill" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/cordless_drill/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (1.14, 1.95, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "claw_hammer_02" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/claw_hammer/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9876883405951378, 0.15643446504023098, 0, 0), (-0.15643446504023098, -0.9876883405951378, 0, 0), (0, 0, 1, 0), (0.6523728376543313, -3.1285868306710043, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "cable_reel_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/cable_reel/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.03489949670250114, 0.9993908270190959, 0, 0), (-0.9993908270190959, -0.03489949670250114, 0, 0), (0, 0, 1, 0), (-3.616, 0.05, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "cable_reel_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/cable_reel/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.6, 0.48, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "oil_bottle_02" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/oil_bottle/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.05233595624294374, 0.9986295347545739, 0, 0), (-0.9986295347545739, -0.05233595624294374, 0, 0), (0, 0, 1, 0), (-3.618, -1.4949604847494529, 0.6019999999999832, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "oil_bottle_03" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/oil_bottle/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.03489949670250103, 0.9993908270190958, 0, 0), (-0.9993908270190958, 0.03489949670250103, 0, 0), (0, 0, 1, 0), (-3.588, -1.3671966449453408, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "oil_bottle_04" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/oil_bottle/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.08715574274765836, 0.9961946980917455, 0, 0), (-0.9961946980917455, -0.08715574274765836, 0, 0), (0, 0, 1, 0), (-3.626, -1.25, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "lubricant_can" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/lubricant_can/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9925461516413223, -0.12186934340514731, 0, 0), (0.12186934340514731, -0.9925461516413223, 0, 0), (0, 0, 1, 0), (-3.5699999999999683, -1.4972790365403472, 1.051999999999977, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "timber_offcut" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/timber_offcut/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.25, 2.47, 1.7225, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "utility_knife" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/utility_knife/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9781476007338056, -0.2079116908177594, 0, 0), (0.2079116908177594, 0.9781476007338056, 0, 0), (0, 0, 1, 0), (2.15, 1.645, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "oil_bottle_05" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/oil_bottle_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.984807753012208, 0.17364817766693033, 0, 0), (-0.17364817766693033, 0.984807753012208, 0, 0), (0, 0, 1, 0), (-1.19, 2.06, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "repair_ebike" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/assemblies/repair_ebike/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 0.9902680687415704, -0.1391731009600655, 0), (0, 0.1391731009600655, 0.9902680687415704, 0), (-1.55, -1.1, 0.0021724406505759155, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "fastener_bin" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/fastener_bin/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.59, 1.36, 0.152, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "parts_carton" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/parts_carton/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.05233595624294374, 0.998629534754574, 0, 0), (-0.998629534754574, 0.05233595624294374, 0, 0), (0, 0, 1, 0), (-3.588, -0.4327676071271338, 0.15199999999999633, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "sanding_pack" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/sanding_pack/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.06975647374412508, 0.9975640502598245, 0, 0), (-0.9975640502598245, 0.06975647374412508, 0, 0), (0, 0, 1, 0), (-3.5699999999999577, -1.539294101985803, 1.502, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "tape_measure" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/tape_measure/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9743700647852351, -0.22495105434386498, 0, 0), (0.22495105434386498, -0.9743700647852351, 0, 0), (0, 0, 1, 0), (0.7023728376543312, -3.1085868306710043, 1.052, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "angle_stock" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/angle_stock/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.25, 2.47, 0.7725, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "claw_hammer" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/claw_hammer/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9781476007338056, 0.2079116908177594, 0, 0), (-0.2079116908177594, 0.9781476007338056, 0, 0), (0, 0, 1, 0), (-1.04, 1.51, 0.9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "hex_key_set" (
+                    references = @../../../../assets/tasks/weigh_boxes/environment/background/props/hex_key_set/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9961946980917455, -0.08715574274765818, 0, 0), (0.08715574274765818, 0.9961946980917455, 0, 0), (0, 0, 1, 0), (0.23, -3.309582419132626, 1.0527786011466647, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "cable_reel" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/cable_reel/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.05233595624294374, 0.998629534754574, 0, 0), (-0.998629534754574, 0.05233595624294374, 0, 0), (0, 0, 1, 0), (-3.588, -0.38, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "oil_bottle" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/oil_bottle/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.06975647374412508, 0.9975640502598245, 0, 0), (-0.9975640502598245, 0.06975647374412508, 0, 0), (0, 0, 1, 0), (-3.5086703524647334, -1.2459204694688906, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "wire_brush" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/props/wire_brush/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.1736481776669303, 0.9848077530122082, 0, 0), (-0.9848077530122082, 0.1736481776669303, 0, 0), (0, 0, 1, 0), (-3.54, -2.05, 0.602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "bicycle" (
+                    prepend references = @../../../../assets/tasks/weigh_boxes/environment/background/assemblies/bicycle/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 0.9902680687415704, -0.1391731009600655, 0), (0, 0.1391731009600655, 0.9902680687415704, 0), (-1.65, -2.45, 0.00050236343905513, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+            }
+        }
+    }
+
+    def Xform "Objects"
+    {
+        def Xform "BoxA" (
+            prepend references = @../../../../assets/tasks/weigh_boxes/core/screw_box/asset.usda@
+            variants = {
+                string contents = "empty"
+            }
+        )
+        {
+            double3 xformOp:translate = (-0.335, 2.132, 0.9002)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Xform "BoxB" (
+            prepend references = @../../../../assets/tasks/weigh_boxes/core/screw_box/asset.usda@
+            variants = {
+                string contents = "screws"
+            }
+        )
+        {
+            double3 xformOp:translate = (-0.145, 2.132, 0.9002)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Xform "Bin" (
+            prepend references = @../../../../assets/tasks/weigh_boxes/core/desktop_bin/asset.usda@
+        )
+        {
+            double3 xformOp:translate = (-0.24, 1.922, 0.9)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "Cameras"
+    {
+        def Camera "ego"
+        {
+            float2 clippingRange = (0.01, 100)
+            float focalLength = 23.48546
+            float focusDistance = 0
+            float fStop = 0
+            float horizontalAperture = 20.955
+            float horizontalApertureOffset = 0
+            token projection = "perspective"
+            float verticalAperture = 15.71625
+            float verticalApertureOffset = 0
+            matrix4d xformOp:transform = ( (-0.9396926207859084, 0.3420201433256685, 0, 0), (-0.0885213269013768, -0.24321034680169396, 0.9659258262890683, 0), (0.3303660895493519, 0.9076733711903688, 0.25881904510252074, 0), (0.08487210280968087, 3.08318418605768, 1.3, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+
+    def Scope "Materials"
+    {
+        def Material "HandGrip" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.8
+            float physics:restitution = 0
+            float physics:staticFriction = 1
+        }
+    }
+
+    def Xform "Robot" (
+        prepend references = @../../../../assets/robots/configurations/dual_vention_585/robot.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (0.08487210280968095, 2.83318418605768, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Scope "Lighting"
+    {
+        def RectLight "Main"
+        {
+            color3f inputs:color = (1, 0.96, 0.89)
+            float inputs:height = 6
+            float inputs:intensity = 2200
+            float inputs:width = 7
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 5, 1) )
+            double3 xformOp:translate = (0, 0, 5)
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def RectLight "FrontFill"
+        {
+            color3f inputs:color = (1, 0.96, 0.89)
+            float inputs:height = 3
+            float inputs:intensity = 1000
+            float inputs:width = 6
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, -4.6, 4.5, 1) )
+            double3 xformOp:translate = (0, -4.6, 4.5)
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def DomeLight "Ambient"
+        {
+            color3f inputs:color = (1, 1, 1)
+            float inputs:intensity = 100
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def DistantLight "Downward"
+        {
+            float inputs:angle = 4
+            color3f inputs:color = (1, 1, 1)
+            float inputs:intensity = 650
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+}

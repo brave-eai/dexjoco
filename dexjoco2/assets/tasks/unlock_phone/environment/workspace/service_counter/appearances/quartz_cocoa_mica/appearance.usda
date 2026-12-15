@@ -1,0 +1,86 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend references = [
+        @../surfaces.usda@,
+        @../../asset.usda@
+    ]
+)
+{
+    over "Looks"
+    {
+        def Material "EnvironmentAppearance"
+        {
+            token outputs:surface.connect = </Asset/Looks/EnvironmentAppearance/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/EnvironmentAppearance/base_color.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/EnvironmentAppearance/normal_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness.connect = </Asset/Looks/EnvironmentAppearance/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "environmentUV"
+                float2 outputs:result
+            }
+
+            def Shader "Scale"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/EnvironmentAppearance/UV.outputs:result>
+                float2 inputs:scale = (1.5625, 1.5625)
+                float2 outputs:result
+            }
+
+            def Shader "base_color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../../../../../environment/shared/textures/be74c209a768855fef9d22f89158babdd19c43f8dc1f18726d1bc4c3a44fe2cb.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/EnvironmentAppearance/Scale.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../../../../../environment/shared/textures/50828352f15ff3fb7be4e4d2624e556d1110da7ba751104a69dea097dc2d8e36.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/EnvironmentAppearance/Scale.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "normal_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../../../../../environment/shared/textures/5d4c1b4d88f5cee894b79862ffe67c05956a4742ecb4c4069c692d78a170ab50.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/EnvironmentAppearance/Scale.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+}

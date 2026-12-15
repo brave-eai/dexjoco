@@ -1,0 +1,102 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "center of ceiling underside"
+        string asset_id = "room_ceiling"
+    }
+)
+{
+    def Mesh "CeilingShell" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.5, -0.5, -0.06), (0.5, 0.5, 0.06)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/white_plaster_02>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Scope "Looks"
+    {
+        def Material "white_plaster_02"
+        {
+            token outputs:surface.connect = </Asset/Looks/white_plaster_02/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.85, 0.78)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/white_plaster_02/Texture_diffuseColor.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/white_plaster_02/NormalTexture.outputs:rgb>
+                float inputs:roughness = 0.85
+                float inputs:roughness.connect = </Asset/Looks/white_plaster_02/Texture_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "Primvar"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture_diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (0.65, 0.67, 0.68, 0)
+                asset inputs:file = @../../../shared/textures/east_wall_plastered_wall_04_diff_2k.jpg@
+                float4 inputs:scale = (0.2, 0.2, 0.2, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/white_plaster_02/Primvar.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Texture_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/east_wall_plastered_wall_04_rough_2k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/white_plaster_02/Primvar.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "NormalTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-0.15, -0.15, -1, 0)
+                asset inputs:file = @../../../shared/textures/east_wall_plastered_wall_04_nor_gl_2k.jpg@
+                float4 inputs:scale = (0.3, 0.3, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/white_plaster_02/Primvar.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+}

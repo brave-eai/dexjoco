@@ -1,0 +1,91 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "196a6a85a71db61de33ed755a76eabf99123d7d80070ce104637ebc482585e2e"
+        string sourceXML = "sconce_left_2.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_sconce_left_2_mount" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "sconce_left_2_mount"
+            rel material:binding = </Asset/Looks/m_19>
+            quatd xformOp:orient:conversion = (1, 0, 0, 0)
+            double3 xformOp:translate:conversion = (-0.031500000288709806, 0, 0.36000001430511475)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_1_sconce_left_2_housing" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "sconce_left_2_housing"
+            rel material:binding = </Asset/Looks/m_19>
+            quatd xformOp:orient:conversion = (1, 0, 0, 0)
+            double3 xformOp:translate:conversion = (0.004999999711290393, 0, 0.36000001430511475)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_2_sconce_left_2_diffuser" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "sconce_left_2_diffuser"
+            rel material:binding = </Asset/Looks/m_20>
+            quatd xformOp:orient:conversion = (1, 0, 0, 0)
+            double3 xformOp:translate:conversion = (0.03649999971128981, 0, 0.36000001430511475)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_19"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_19/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.19, 0.22, 0.22)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.82
+                token outputs:surface
+            }
+        }
+
+        def Material "m_20"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_20/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 0.96, 0.86)
+                color3f inputs:emissiveColor = (0.55, 0.528, 0.47300002)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.82
+                token outputs:surface
+            }
+        }
+    }
+}
+

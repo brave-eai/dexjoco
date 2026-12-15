@@ -1,0 +1,179 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "43e11f94ecf1fabed5fc1f90418492138fc5b0140f1654d7e199baf5681da6ea"
+        string sourceXML = "bench_1.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_bench_1__seat" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "bench_1__seat"
+            rel material:binding = </Asset/Looks/m_81>
+            quatd xformOp:orient:conversion = (-2.9633597573157763e-31, 0.7071067811865483, 2.9633597573157763e-31, 0.7071067811865469)
+            double3 xformOp:translate:conversion = (8.711809051931141e-12, 1.9344101991183617e-27, 0.3349999988081842)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_1_bench_1__end_leg__0_3996" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "bench_1__end_leg_-0.3996"
+            rel material:binding = </Asset/Looks/m_82>
+            quatd xformOp:orient:conversion = (1, 0, 0, 0)
+            double3 xformOp:translate:conversion = (-0.39960000001322016, 6.785150308274976e-12, 0.1574999988079071)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_2_bench_1__end_leg_0_3996" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "bench_1__end_leg_0.3996"
+            rel material:binding = </Asset/Looks/m_82>
+            quatd xformOp:orient:conversion = (1, 0, 0, 0)
+            double3 xformOp:translate:conversion = (0.3995999999867799, 6.785327766323232e-12, 0.1574999988079071)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_3_bench_1__brace" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "bench_1__brace"
+            rel material:binding = </Asset/Looks/m_82>
+            quatd xformOp:orient:conversion = (0.5000000000000003, 0.5000000000000003, 0.5000000000000003, 0.4999999999999991)
+            double3 xformOp:translate:conversion = (-1.4923728919313817e-11, 6.897593607391169e-12, 0.1199999988078291)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_4_bench_1__back_upright__0_3996" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "bench_1__back_upright_-0.3996"
+            rel material:binding = </Asset/Looks/m_82>
+            quatd xformOp:orient:conversion = (1, 0, 0, 0)
+            double3 xformOp:translate:conversion = (-0.399600000013345, 0.14300000000701055, 0.42524999880757175)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_5_bench_1__back_upright_0_3996" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "bench_1__back_upright_0.3996"
+            rel material:binding = </Asset/Looks/m_82>
+            quatd xformOp:orient:conversion = (1, 0, 0, 0)
+            double3 xformOp:translate:conversion = (0.399599999986655, 0.1430000000070107, 0.42524999880757175)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_6_bench_1__back_panel" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "bench_1__back_panel"
+            rel material:binding = </Asset/Looks/m_82>
+            quatd xformOp:orient:conversion = (0.5000000000000003, 0.5000000000000003, 0.5000000000000003, 0.4999999999999991)
+            double3 xformOp:translate:conversion = (-8.71251093492731e-12, 0.16100000000729597, 0.5579999988071238)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_81"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_81/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.86, 0.86, 0.86)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_81/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.4
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.94
+                int inputs:useSpecularWorkflow = 0
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/8ef28da4125a103f.png@
+                float4 inputs:scale = (0.86, 0.86, 0.86, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_81/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_82"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_82/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.86, 0.86, 0.86)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_82/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.4
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.94
+                int inputs:useSpecularWorkflow = 0
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/d8f10b9a8837d5b0.png@
+                float4 inputs:scale = (0.86, 0.86, 0.86, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_82/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+}
+

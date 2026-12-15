@@ -1,0 +1,25 @@
+syntax = "proto3";
+package dexjoco2.teleop;
+
+// Wire-compatible extension of SDK HandAction (which owns fields 1..3).
+// Concatenate serialized SDK HandAction + ActionSourceFields into ONE ZMQ frame.
+message ActionSourceFields {
+  ActionSource provenance = 100;
+}
+message ActionSource {
+  uint32 version = 1;
+  bytes session_id = 2;
+  bytes clock_id = 3;
+  int64 published_ns = 4;
+  double filter_alpha = 5;
+  HandSource right = 6;
+  HandSource left = 7;
+}
+message HandSource {
+  int64 source_seq = 1;
+  int64 result_seq = 2;
+  int64 ingress_ns = 3;
+  int64 completed_ns = 4;
+  // Exact original SDK envelope, including timestamps, frame_id and both hands.
+  bytes raw_mocap = 5;
+}

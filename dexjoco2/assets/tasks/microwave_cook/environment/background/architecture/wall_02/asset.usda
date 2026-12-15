@@ -1,0 +1,99 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "interior mount plane y=0, wall extends outward -Y"
+        string asset_id = "wall_02"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "plaster"
+        {
+            token outputs:surface.connect = </Asset/Looks/plaster/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.81, 0.76)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/plaster/diff.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/plaster/nor_gl.outputs:rgb>
+                float inputs:roughness = 0.72
+                float inputs:roughness.connect = </Asset/Looks/plaster/rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/plaster/UV.outputs:result>
+                float2 inputs:scale = (0.5, 0.5)
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/aaf0e693291d.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/plaster/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/37302048eb2e.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/plaster/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/904f6ca0b569.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/plaster/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "wide_window_pier_and_lintel" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.18
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/plaster>
+        uniform token physics:approximation = "none"
+    }
+}
+

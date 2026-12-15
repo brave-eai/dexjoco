@@ -1,0 +1,2149 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @appearance_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend references = @../../asset.usda@
+)
+{
+    over "Source"
+    {
+        over "ScreenDisplay"
+        {
+            over "idleMaterial"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/ScreenDisplay/idleMaterial/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/ScreenDisplay/idleMaterial/Randomized_basecolor.outputs:rgb>
+                    color3f inputs:emissiveColor.connect = </Asset/Source/ScreenDisplay/idleMaterial/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/ScreenDisplay/idleMaterial/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/ScreenDisplay/idleMaterial/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/idleMaterial_print.png@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/ScreenDisplay/idleMaterial/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/idleMaterial_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/ScreenDisplay/idleMaterial/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/idleMaterial_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/ScreenDisplay/idleMaterial/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "connectedMaterial"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/ScreenDisplay/connectedMaterial/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/ScreenDisplay/connectedMaterial/Randomized_basecolor.outputs:rgb>
+                    color3f inputs:emissiveColor.connect = </Asset/Source/ScreenDisplay/connectedMaterial/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/ScreenDisplay/connectedMaterial/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/ScreenDisplay/connectedMaterial/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/connectedMaterial_print.png@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/ScreenDisplay/connectedMaterial/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/idleMaterial_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/ScreenDisplay/connectedMaterial/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/idleMaterial_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/ScreenDisplay/connectedMaterial/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+        }
+
+        over "_materials"
+        {
+            over "_5___Soft_black_perimeter_seals"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_5___Soft_black_perimeter_seals/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_5___Soft_black_perimeter_seals/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_5___Soft_black_perimeter_seals/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_5___Soft_black_perimeter_seals/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_5___Soft_black_perimeter_seals/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_5___Soft_black_perimeter_seals/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_5___Soft_black_perimeter_seals/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_3___Bottom_pad_rubber"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_3___Bottom_pad_rubber/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_3___Bottom_pad_rubber/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_3___Bottom_pad_rubber/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_3___Bottom_pad_rubber/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_3___Bottom_pad_rubber/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_3___Bottom_pad_rubber/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_3___Bottom_pad_rubber/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_4___Dark_laser_engraving"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_4___Dark_laser_engraving/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_4___Dark_laser_engraving/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_4___Dark_laser_engraving/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_4___Dark_laser_engraving/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_4___Dark_laser_engraving/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_4___Dark_laser_engraving/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_4___Dark_laser_engraving/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_2___Diamond_cut_aluminum_edge"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_2___Diamond_cut_aluminum_edge/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_2___Diamond_cut_aluminum_edge/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_2___Diamond_cut_aluminum_edge/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_2___Diamond_cut_aluminum_edge/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_2___Diamond_cut_aluminum_edge_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_2___Diamond_cut_aluminum_edge/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_2___Diamond_cut_aluminum_edge_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_2___Diamond_cut_aluminum_edge/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_2___Diamond_cut_aluminum_edge_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_2___Diamond_cut_aluminum_edge/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_1___Bead_blasted_gray_anodized_aluminum"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_1___Bead_blasted_gray_anodized_aluminum/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_1___Bead_blasted_gray_anodized_aluminum/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_1___Bead_blasted_gray_anodized_aluminum/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_1___Bead_blasted_gray_anodized_aluminum/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_2___Diamond_cut_aluminum_edge_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_1___Bead_blasted_gray_anodized_aluminum/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_2___Diamond_cut_aluminum_edge_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_1___Bead_blasted_gray_anodized_aluminum/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_2___Diamond_cut_aluminum_edge_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_1___Bead_blasted_gray_anodized_aluminum/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_4___Black_polymer_recess"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_4___Black_polymer_recess/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_4___Black_polymer_recess/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_4___Black_polymer_recess/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_4___Black_polymer_recess/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_4___Black_polymer_recess/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_4___Black_polymer_recess/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_5___Soft_black_perimeter_seals_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_4___Black_polymer_recess/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_6___Powered_off_black_display"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_6___Powered_off_black_display/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_6___Powered_off_black_display/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_6___Powered_off_black_display/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_6___Powered_off_black_display/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_6___Powered_off_black_display_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_6___Powered_off_black_display/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_6___Powered_off_black_display_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_6___Powered_off_black_display/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_6___Powered_off_black_display_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_6___Powered_off_black_display/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_3___Matte_charcoal_keycaps"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_3___Matte_charcoal_keycaps/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_3___Matte_charcoal_keycaps/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_3___Matte_charcoal_keycaps/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_3___Matte_charcoal_keycaps/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_3___Matte_charcoal_keycaps_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_3___Matte_charcoal_keycaps/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_3___Matte_charcoal_keycaps_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_3___Matte_charcoal_keycaps/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_3___Matte_charcoal_keycaps_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_3___Matte_charcoal_keycaps/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_8___Matte_glass_touchpad"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_8___Matte_glass_touchpad/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_8___Matte_glass_touchpad/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_8___Matte_glass_touchpad/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_8___Matte_glass_touchpad/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_8___Matte_glass_touchpad_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_8___Matte_glass_touchpad/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_8___Matte_glass_touchpad_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_8___Matte_glass_touchpad/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_8___Matte_glass_touchpad_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_8___Matte_glass_touchpad/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_9___Laser_etched_pale_legends"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_9___Laser_etched_pale_legends/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_9___Laser_etched_pale_legends/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_9___Laser_etched_pale_legends/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_9___Laser_etched_pale_legends/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_9___Laser_etched_pale_legends_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_9___Laser_etched_pale_legends/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_9___Laser_etched_pale_legends_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_9___Laser_etched_pale_legends/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_9___Laser_etched_pale_legends_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_9___Laser_etched_pale_legends/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_0___USB_nickel_plated_shell"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_0___USB_nickel_plated_shell/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_0___USB_nickel_plated_shell/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0.92
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_0___USB_nickel_plated_shell/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_0___USB_nickel_plated_shell/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_0___USB_nickel_plated_shell_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_0___USB_nickel_plated_shell/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_0___USB_nickel_plated_shell_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_0___USB_nickel_plated_shell/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_0___USB_nickel_plated_shell_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_0___USB_nickel_plated_shell/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_7___Black_screen_bezel"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_7___Black_screen_bezel/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_7___Black_screen_bezel/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_7___Black_screen_bezel/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_7___Black_screen_bezel/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_6___Powered_off_black_display_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_7___Black_screen_bezel/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_6___Powered_off_black_display_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_7___Black_screen_bezel/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_6___Powered_off_black_display_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_7___Black_screen_bezel/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_2___Webcam_optical_coating"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_2___Webcam_optical_coating/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_2___Webcam_optical_coating/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0.86
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_2___Webcam_optical_coating/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_2___Webcam_optical_coating/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_2___Webcam_optical_coating_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_2___Webcam_optical_coating/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_2___Webcam_optical_coating_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_2___Webcam_optical_coating/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_2___Webcam_optical_coating_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_2___Webcam_optical_coating/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "_1___USB_dark_inner_wall"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Source/_materials/_1___USB_dark_inner_wall/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Source/_materials/_1___USB_dark_inner_wall/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Source/_materials/_1___USB_dark_inner_wall/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Source/_materials/_1___USB_dark_inner_wall/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_6___Powered_off_black_display_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_1___USB_dark_inner_wall/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_6___Powered_off_black_display_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_1___USB_dark_inner_wall/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_6___Powered_off_black_display_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Source/_materials/_1___USB_dark_inner_wall/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+        }
+    }
+
+    over "PortVisual"
+    {
+        over "BevelAluminum"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Asset/PortVisual/BevelAluminum/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/PortVisual/BevelAluminum/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/PortVisual/BevelAluminum/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/PortVisual/BevelAluminum/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_2___Diamond_cut_aluminum_edge_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/PortVisual/BevelAluminum/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_2___Diamond_cut_aluminum_edge_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/PortVisual/BevelAluminum/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_2___Diamond_cut_aluminum_edge_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/PortVisual/BevelAluminum/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "OpeningChamfer"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+    }
+
+    over "Socket"
+    {
+        over "Materials"
+        {
+            over "Nickel"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Socket/Materials/Nickel/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Socket/Materials/Nickel/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0.92
+                    normal3f inputs:normal.connect = </Asset/Socket/Materials/Nickel/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Socket/Materials/Nickel/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_0___USB_nickel_plated_shell_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Socket/Materials/Nickel/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_0___USB_nickel_plated_shell_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Socket/Materials/Nickel/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_0___USB_nickel_plated_shell_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Socket/Materials/Nickel/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "Insulator"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Socket/Materials/Insulator/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Socket/Materials/Insulator/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Socket/Materials/Insulator/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Socket/Materials/Insulator/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_6___Powered_off_black_display_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Socket/Materials/Insulator/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/_6___Powered_off_black_display_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Socket/Materials/Insulator/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/_6___Powered_off_black_display_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Socket/Materials/Insulator/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+
+            over "Gold"
+            {
+                custom token outputs:mdl:displacement
+                token outputs:mdl:displacement.connect = None
+                custom token outputs:mdl:surface
+                token outputs:mdl:surface.connect = None
+                custom token outputs:mdl:volume
+                token outputs:mdl:volume.connect = None
+                token outputs:surface.connect = </Asset/Socket/Materials/Gold/RandomizedSurface.outputs:surface>
+
+                def Shader "RandomizedSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </Asset/Socket/Materials/Gold/Randomized_basecolor.outputs:rgb>
+                    float inputs:ior = 1.48
+                    float inputs:metallic = 0.92
+                    normal3f inputs:normal.connect = </Asset/Socket/Materials/Gold/Randomized_normal.outputs:rgb>
+                    float inputs:opacity = 1
+                    float inputs:roughness = 0.4
+                    float inputs:roughness.connect = </Asset/Socket/Materials/Gold/Randomized_roughness.outputs:r>
+                    token outputs:surface
+                }
+
+                def Shader "RandomizedUV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "Randomized_basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/Gold_basecolor.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Socket/Materials/Gold/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/Gold_roughness.jpg@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Socket/Materials/Gold/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+
+                def Shader "Randomized_normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    asset inputs:file = @textures/Gold_normal.jpg@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Socket/Materials/Gold/RandomizedUV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:a
+                    float outputs:b
+                    float outputs:g
+                    float outputs:r
+                    float3 outputs:rgb
+                }
+            }
+        }
+
+        over "Shield"
+        {
+            over "shell_side_m1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_m1_rear_plate"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_m1_front_plate"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_m1_window_web_0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_m1_window_web_1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_m1_window_web_2"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_side_1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_1_rear_plate"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_1_front_plate"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_1_window_web_0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_1_window_web_1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_1_window_web_2"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_m1_0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_m1_1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_m1_2"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_m1_3"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_m1_4"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_m1_5"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_m1_6"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_m1_7"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_1_0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_1_1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_1_2"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_1_3"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_1_4"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_1_5"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_1_6"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_m1_1_7"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_m1_0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_m1_1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_m1_2"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_m1_3"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_m1_4"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_m1_5"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_m1_6"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_m1_7"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_1_0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_1_1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_1_2"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_1_3"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_1_4"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_1_5"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_1_6"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "shell_corner_1_1_7"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+
+        over "Tongue"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "TongueNose"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "TongueWeb_0"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "TongueWeb_1"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "TongueWeb_2"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "TongueWeb_3"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "TongueWeb_4"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RearInsulator"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Contact_1"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ContactChannel_1_L"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ContactChannel_1_R"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Contact_2"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ContactChannel_2_L"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ContactChannel_2_R"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Contact_3"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ContactChannel_3_L"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ContactChannel_3_R"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Contact_4"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ContactChannel_4_L"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ContactChannel_4_R"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "BottomShieldFinger_0"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "BottomShieldFinger_1"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "TopShieldFinger_0"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "TopShieldFinger_1"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+    }
+}

@@ -1,0 +1,860 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@,
+        @meshes/contact_refinement.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+)
+{
+    point3f physics:centerOfMass = (3.189025e-17, 2.3917688e-17, 0.058824193)
+    float3 physics:diagonalInertia = (0.0104267765, 0.016226795, 0.020494193)
+    float physics:mass = 0.72
+    quatf physics:principalAxes = (1, 0, 0, 0)
+    bool physics:rigidBodyEnabled = 1
+    int physxRigidBody:solverPositionIterationCount = 16
+    int physxRigidBody:solverVelocityIterationCount = 4
+
+    def Scope "Looks"
+    {
+        def Material "blue_plastic"
+        {
+            token outputs:surface.connect = </Asset/Looks/blue_plastic/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.07, 0.3, 0.62)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/blue_plastic/Color.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.58
+                float inputs:roughness.connect = </Asset/Looks/blue_plastic/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/blue_plastic_color.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/blue_plastic/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/blue_plastic_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/blue_plastic/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Xform "Geometry"
+    {
+        def Mesh "molded_bin_shell" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/blue_plastic>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "Collisions"
+    {
+        def Mesh "hull_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_3" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_4" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_5" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_6" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_7" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_8" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_9" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_10" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_11" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_12" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_13" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_14" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_15" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_16" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_17" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_18" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_19" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_20" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_21" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_22" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_23" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_24" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_25" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_26" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_27" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_28" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_29" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_30" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_31" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_32" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_33" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_34" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_35" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_36" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_37" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_38" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_39" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_40" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_41" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_42" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_43" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_44" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_45" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_46" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_47" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_48" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_49" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "hull_50" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+    }
+}

@@ -1,0 +1,3255 @@
+#usda 1.0
+(
+    defaultPrim = "BoardScrewAssembly"
+    doc = "Fixed board and mechanism-controlled kinematic screw. External forces cannot translate or rotate the screw."
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "BoardScrewAssembly" (
+    apiSchemas = None
+)
+{
+    custom double board_length_m = 0.24
+    custom double board_thickness_m = 0.035
+    custom double board_width_m = 0.46
+    custom double hole_bottom_height_m = 0.0050000000000000044
+    custom double hole_diameter_m = 0.008
+    custom double initial_insertion_m = 0.019
+    custom double initial_tip_height_m = 0.016000000000000004
+    custom double max_additional_insertion_m = 0.011
+    custom double screw_length_m = 0.03
+    custom double socket_geometry:head_across_flats = 0.014
+    custom double socket_geometry:head_bevel = 0.0005
+    custom double socket_geometry:head_bottom = 0.031
+    custom double socket_geometry:head_top = 0.038
+    custom double thread_pitch_m_per_rev = 0.0025
+
+    def "Looks"
+    {
+        def Material "Recess"
+        {
+            token outputs:surface.connect = </BoardScrewAssembly/Looks/Recess/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.008540382, 0.010022826, 0.011645431)
+                float inputs:metallic = 0.7
+                float inputs:roughness = 0.4
+                token outputs:surface
+            }
+        }
+
+        def Material "WoodFriction" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.4
+            float physics:restitution = 0
+            float physics:staticFriction = 0.5
+        }
+
+        def Material "DriverFriction" (
+            apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.25
+            float physics:restitution = 0
+            float physics:staticFriction = 0.35
+            uniform token physxMaterial:frictionCombineMode = "average"
+        }
+
+        def Material "ZincSteel"
+        {
+            token outputs:surface.connect = </BoardScrewAssembly/Looks/ZincSteel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.55, 0.59, 0.63)
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.85
+                normal3f inputs:normal.connect = </BoardScrewAssembly/Looks/ZincSteel/normal.outputs:rgb>
+                float inputs:roughness = 0.45
+                float inputs:roughness.connect = </BoardScrewAssembly/Looks/ZincSteel/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-0.35, -0.35, -1, 0)
+                asset inputs:file = @textures/satin_metal_normal.png@
+                float4 inputs:scale = (0.7, 0.7, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </BoardScrewAssembly/Looks/ZincSteel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/satin_metal_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </BoardScrewAssembly/Looks/ZincSteel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "Oak"
+        {
+            token outputs:surface.connect = </BoardScrewAssembly/Looks/Oak/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6, 0.43, 0.27)
+                color3f inputs:diffuseColor.connect = </BoardScrewAssembly/Looks/Oak/diffuseColor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </BoardScrewAssembly/Looks/Oak/normal.outputs:rgb>
+                float inputs:roughness = 0.45
+                float inputs:roughness.connect = </BoardScrewAssembly/Looks/Oak/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/plywood_diff_1k.jpg@
+                float4 inputs:scale = (1.85, 1.85, 1.85, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </BoardScrewAssembly/Looks/Oak/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/plywood_rough_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </BoardScrewAssembly/Looks/Oak/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-0.05, -0.05, -1, 0)
+                asset inputs:file = @textures/plywood_nor_gl_1k.jpg@
+                float4 inputs:scale = (0.1, 0.1, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </BoardScrewAssembly/Looks/Oak/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "PlywoodEdge"
+        {
+            token outputs:surface.connect = </BoardScrewAssembly/Looks/PlywoodEdge/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6, 0.43, 0.27)
+                color3f inputs:diffuseColor.connect = </BoardScrewAssembly/Looks/PlywoodEdge/diffuseColor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </BoardScrewAssembly/Looks/PlywoodEdge/normal.outputs:rgb>
+                float inputs:roughness = 0.64
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/plywood_edge_color.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </BoardScrewAssembly/Looks/PlywoodEdge/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/plywood_edge_normal.png@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </BoardScrewAssembly/Looks/PlywoodEdge/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Xform "Board" (
+        apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI", "PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsFilteredPairsAPI"]
+    )
+    {
+        prepend rel physics:filteredPairs = </BoardScrewAssembly/Screw>
+        bool physics:kinematicEnabled = 1
+        float physics:mass = 2.5116
+        float physxContactReport:threshold = 0
+        bool physxRigidBody:enableCCD = 0
+        bool physxRigidBody:enableSpeculativeCCD = 0
+        float physxRigidBody:sleepThreshold = 0
+        int physxRigidBody:solverPositionIterationCount = 32
+        int physxRigidBody:solverVelocityIterationCount = 8
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Mesh "Wood" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, -0.13, 0), (0.120000005, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BoardScrewAssembly/Looks/Oak>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+
+            def GeomSubset "FinishEdge" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token elementType = "face"
+                uniform token familyName = "materialBind"
+                int[] indices
+                rel material:binding = </BoardScrewAssembly/Looks/PlywoodEdge>
+            }
+        }
+
+        def Mesh "Collision_00" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0039807395, 0, 0), (0.120000005, 0.022023182, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_01" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0039231414, 0.0003920686, 0), (0.120000005, 0.07645591, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_02" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0038277616, 0.0007803614, 0), (0.120000005, 0.13306406, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_03" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0036955185, 0.0011611388, 0), (0.120000005, 0.19315894, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_04" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0035276855, 0.0015307339, 0), (0.120000005, 0.25836572, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_05" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0033282014, 0.0018855871, 0), (0.120000005, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_06" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0033258786, 0.002218801, 0), (0.120000005, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_07" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0030920422, 0.0022222812, 0), (0.11973436, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_08" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0028284271, 0.0025375732, 0), (0.09796984, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_09" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0025375732, 0.0028284271, 0), (0.08086956, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_10" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0022222812, 0.0030920422, 0), (0.06683573, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_11" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0018855871, 0.0033258786, 0), (0.054900937, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_12" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0015307339, 0.0035276855, 0), (0.04444, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_13" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0011611388, 0.0036955185, 0), (0.03502541, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_14" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0007803614, 0.0038277616, 0), (0.02634887, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_15" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0003920686, 0.0039231414, 0), (0.01817575, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_16" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(2.4492937e-19, 0.0039807395, 0), (0.00984914, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_17" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.00984914, 0.0039807395, 0), (6.123234e-18, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_18" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.01817575, 0.0039231414, 0), (-0.0003920686, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_19" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.02634887, 0.0038277616, 0), (-0.0007803614, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_20" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03502541, 0.0036955185, 0), (-0.0011611388, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_21" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.04444, 0.0035276855, 0), (-0.0015307339, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_22" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.054900937, 0.0033258786, 0), (-0.0018855871, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_23" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.06683573, 0.0030920422, 0), (-0.0022222812, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_24" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.08086956, 0.0028284271, 0), (-0.0025375732, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_25" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.09796984, 0.0025375732, 0), (-0.0028284271, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_26" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.11973436, 0.0022222812, 0), (-0.0030920422, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_27" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, 0.002218801, 0), (-0.0033258786, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_28" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, 0.0018855871, 0), (-0.0033282014, 0.33, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_29" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, 0.0015307339, 0), (-0.0035276855, 0.25836572, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_30" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, 0.0011611388, 0), (-0.0036955185, 0.19315894, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_31" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, 0.0007803614, 0), (-0.0038277616, 0.13306406, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_32" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, 0.0003920686, 0), (-0.0039231414, 0.07645591, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_33" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, 4.8985874e-19, 0), (-0.0039807395, 0.022023182, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_34" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, -0.015719295, 0), (-0.0039807395, 1.8369703e-17, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_35" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, -0.035917602, 0), (-0.0039231414, -0.0003920686, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_36" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, -0.05692314, 0), (-0.0038277616, -0.0007803614, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_37" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, -0.0792225, 0), (-0.0036955185, -0.0011611388, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_38" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, -0.10341872, 0), (-0.0035276855, -0.0015307339, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_39" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, -0.13, 0), (-0.0033282014, -0.0018855871, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_40" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.120000005, -0.13, 0), (-0.0033258786, -0.002218801, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_41" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.11973436, -0.13, 0), (-0.0030920422, -0.0022222812, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_42" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.09796984, -0.13, 0), (-0.0028284271, -0.0025375732, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_43" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.08086956, -0.13, 0), (-0.0025375732, -0.0028284271, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_44" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.06683573, -0.13, 0), (-0.0022222812, -0.0030920422, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_45" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.054900937, -0.13, 0), (-0.0018855871, -0.0033258786, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_46" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.04444, -0.13, 0), (-0.0015307339, -0.0035276855, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_47" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03502541, -0.13, 0), (-0.0011611388, -0.0036955185, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_48" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.02634887, -0.13, 0), (-0.0007803614, -0.0038277616, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_49" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.01817575, -0.13, 0), (-0.0003920686, -0.0039231414, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_50" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.00984914, -0.13, 0), (-7.3478816e-19, -0.0039807395, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_51" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-1.8369703e-17, -0.13, 0), (0.00984914, -0.0039807395, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_52" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0003920686, -0.13, 0), (0.01817575, -0.0039231414, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_53" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0007803614, -0.13, 0), (0.02634887, -0.0038277616, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_54" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0011611388, -0.13, 0), (0.03502541, -0.0036955185, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_55" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0015307339, -0.13, 0), (0.04444, -0.0035276855, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_56" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0018855871, -0.13, 0), (0.054900937, -0.0033258786, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_57" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0022222812, -0.13, 0), (0.06683573, -0.0030920422, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_58" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0025375732, -0.13, 0), (0.08086956, -0.0028284271, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_59" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0028284271, -0.13, 0), (0.09796984, -0.0025375732, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_60" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0030920422, -0.13, 0), (0.11973436, -0.0022222812, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_61" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0033258786, -0.13, 0), (0.120000005, -0.002218801, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_62" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0033282014, -0.13, 0), (0.120000005, -0.0018855871, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_63" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0035276855, -0.10341872, 0), (0.120000005, -0.0015307339, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_64" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0036955185, -0.0792225, 0), (0.120000005, -0.0011611388, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_65" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0038277616, -0.05692314, 0), (0.120000005, -0.0007803614, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_66" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0039231414, -0.035917602, 0), (0.120000005, -0.0003920686, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Collision_67" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0039807395, -0.015719295, 0), (0.120000005, -9.797175e-19, 0.035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BoardScrewAssembly/Looks/WoodFriction> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Cylinder "BottomDetector" (
+            apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            double height = 0.001
+            float physxCollision:contactOffset = 0.00005
+            float physxCollision:restOffset = 0
+            double radius = 0.004
+            token visibility = "invisible"
+            double3 xformOp:translate = (0, 0, 0.004650000000000005)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Mesh "HoleFloor" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0040000007, -0.0040000007, 0), (0.0040000007, 0.0040000007, 0.00515)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BoardScrewAssembly/Looks/Recess>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "Screw" (
+        apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI", "PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        bool physics:kinematicEnabled = 1
+        float physics:mass = 0.019081747
+        float physxContactReport:threshold = 0
+        bool physxRigidBody:enableCCD = 0
+        bool physxRigidBody:enableSpeculativeCCD = 0
+        float physxRigidBody:sleepThreshold = 0
+        int physxRigidBody:solverPositionIterationCount = 32
+        int physxRigidBody:solverVelocityIterationCount = 8
+        double3 xformOp:translate = (0, 0, 0.016000000000000004)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Mesh "Thread" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005, -0.005, 0.0042), (0.005, 0.005, 0.0258)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BoardScrewAssembly/Looks/ZincSteel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+
+            def Scope "ContactGeometry"
+            {
+                def Mesh "Part_0000" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, 0, 4.2), (5, 3.535534, 6.1125)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0001" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.326829e-16, 2.6870058, 4.5125), (3.535534, 5, 6.4249997)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0002" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, 2.6870058, 4.8250003), (3.061617e-16, 5, 6.7375)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0003" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, 4.653658e-16, 5.1375), (-2.6870058, 3.535534, 7.05)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0004" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, -3.535534, 5.4500003), (-2.6870058, 6.123234e-16, 7.3624997)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0005" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, -5, 5.7625003), (-6.980487e-16, -2.6870058, 7.675)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0006" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-9.184852e-16, -5, 6.075), (3.535534, -2.6870058, 7.9875)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0007" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -3.535534, 6.3875003), (5, -9.307316e-16, 8.3)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0008" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -1.2246468e-15, 6.7), (5, 3.535534, 8.612499)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0009" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(1.1634145e-15, 2.6870058, 7.0125), (3.535534, 5, 8.925)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0010" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, 2.6870058, 7.3250003), (1.5308084e-15, 5, 9.2375)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0011" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, 1.3960974e-15, 7.6375), (-2.6870058, 3.535534, 9.549999)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0012" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, -3.535534, 7.9500003), (-2.6870058, 1.8369703e-15, 9.8625)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0013" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, -5, 8.2625), (-1.6287803e-15, -2.6870058, 10.175)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0014" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-2.1431318e-15, -5, 8.575), (3.535534, -2.6870058, 10.487499)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0015" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -3.535534, 8.8875), (5, -1.8614631e-15, 10.8)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0016" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -2.4492936e-15, 9.2), (5, 3.535534, 11.1125)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0017" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.094146e-15, 2.6870058, 9.5125), (3.535534, 5, 11.424999)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0018" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, 2.6870058, 9.825), (2.7554554e-15, 5, 11.7375)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0019" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, 2.326829e-15, 10.1375), (-2.6870058, 3.535534, 12.05)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0020" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, -3.535534, 10.45), (-2.6870058, 3.0616169e-15, 12.3625)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0021" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, -5, 10.7625), (-9.309668e-15, -2.6870058, 12.675)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0022" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-1.2249563e-14, -5, 11.075), (3.535534, -2.6870058, 12.9875)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0023" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -3.535534, 11.3875), (5, -2.7921948e-15, 13.3)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0024" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -3.6739406e-15, 11.7), (5, 3.535534, 13.6125)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0025" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-4.9016823e-15, 2.6870058, 12.012501), (3.535534, 5, 13.925)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0026" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, 2.6870058, 12.325), (-3.725278e-15, 5, 14.2375)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0027" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, 3.2575606e-15, 12.6375), (-2.6870058, 3.535534, 14.55)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0028" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, -3.535534, 12.950001), (-2.6870058, 4.2862637e-15, 14.8625)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0029" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, -5, 13.2625), (-1.0240399e-14, -2.6870058, 15.175)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0030" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-1.347421e-14, -5, 13.575), (3.535534, -2.6870058, 15.487499)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0031" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -3.535534, 13.887501), (5, -3.7229262e-15, 15.799999)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0032" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -4.898587e-15, 14.2), (5, 3.535534, 16.112501)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0033" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.6770352e-15, 2.6870058, 14.5125), (3.535534, 5, 16.425001)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0034" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, 2.6870058, 14.825001), (-2.7945468e-15, 5, 16.737501)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0035" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, 4.188292e-15, 15.1375), (-2.6870058, 3.535534, 17.05)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0036" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, -3.535534, 15.45), (-2.6870058, 5.5109107e-15, 17.3625)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0037" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, -5, 15.762501), (-1.1171131e-14, -2.6870058, 17.675)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0038" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-1.4698858e-14, -5, 16.075), (3.535534, -2.6870058, 17.987501)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0039" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -3.535534, 16.3875), (5, -4.653658e-15, 18.300001)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0040" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -6.1232338e-15, 16.699999), (5, 3.535534, 18.612501)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0041" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-2.4523884e-15, 2.6870058, 17.012499), (3.535534, 5, 18.925)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0042" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, 2.6870058, 17.325), (-1.8638153e-15, 5, 19.2375)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0043" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, 1.8619336e-14, 17.6375), (-2.6870058, 3.535534, 19.55)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0044" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, -3.535534, 17.95), (-2.6870058, 2.4499125e-14, 19.8625)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0045" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, -5, 18.2625), (-1.2101862e-14, -2.6870058, 20.175001)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0046" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-1.5923503e-14, -5, 18.574999), (3.535534, -2.6870058, 20.487501)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0047" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -3.535534, 18.887499), (5, -5.5843895e-15, 20.8)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0048" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -7.347881e-15, 19.2), (5, 3.535534, 21.1125)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0049" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-1.2277416e-15, 2.6870058, 19.5125), (3.535534, 5, 21.425)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0050" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, 2.6870058, 19.825), (-9.330838e-16, 5, 21.7375)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0051" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, -9.8033645e-15, 20.1375), (-2.6870058, 3.535534, 22.050001)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0052" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, -3.535534, 20.449999), (-2.6870058, -7.450556e-15, 22.362501)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0053" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, -5, 20.762499), (-1.3032594e-14, -2.6870058, 22.675)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0054" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-1.714815e-14, -5, 21.074999), (3.535534, -2.6870058, 22.9875)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0055" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -3.535534, 21.3875), (5, -6.515121e-15, 23.3)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0056" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -8.572527e-15, 21.7), (5, 3.535534, 23.6125)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0057" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.094903e-18, 2.6870058, 22.0125), (3.535534, 5, 23.925001)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0058" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, 2.6870058, 22.324999), (-2.3521265e-18, 5, 24.237501)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0059" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, 2.0480798e-14, 22.637499), (-2.6870058, 3.535534, 24.550001)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0060" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-5, -3.535534, 22.949999), (-2.6870058, 2.694842e-14, 24.8625)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0061" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-3.535534, -5, 23.2625), (-1.3963325e-14, -2.6870058, 25.175)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0062" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-1.8372797e-14, -5, 23.575), (3.535534, -2.6870058, 25.4875)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0063" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(2.6870058, -3.535534, 23.8875), (5, -7.4458524e-15, 25.800001)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </BoardScrewAssembly/Screw/Thread>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+            }
+        }
+
+        def Mesh "ShaftCollision" (
+            apiSchemas = ["PhysxCollisionAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0038, -0.0038, 0), (0.0038, 0.0038, 0.030000001)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "HeadCollision" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.008082904, -0.007, 0.031000003), (0.008082904, 0.007, 0.038000003)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BoardScrewAssembly/Looks/ZincSteel>
+            rel material:binding:physics = </BoardScrewAssembly/Looks/DriverFriction>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+            token visibility = "inherited"
+        }
+
+        def Mesh "ShaftVisual" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0038, -0.0038, 0), (0.0038, 0.0038, 0.030000001)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BoardScrewAssembly/Looks/ZincSteel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+            token visibility = "inherited"
+        }
+
+        def Mesh "Flange" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.01, -0.01, 0.030000001), (0.01, 0.01, 0.031000003)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BoardScrewAssembly/Looks/ZincSteel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            float physxCollision:contactOffset = 0.00005
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+            token visibility = "inherited"
+        }
+    }
+}

@@ -1,0 +1,151 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    def Mesh "South" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-3.82, -3.12, 0.072), (3.82, -2.8, 3.13)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/OwnedMaterials/LoessClay>
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "North" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-3.82, 2.8, 0.072), (3.82, 3.12, 3.13)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/OwnedMaterials/LoessClay>
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "West" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-3.82, -3.22, 0.072), (-3.5, 3.22, 4.55)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/OwnedMaterials/LoessClay>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "East" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(3.5, -3.22, 0.072), (3.82, 3.22, 4.55)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/OwnedMaterials/LoessClay>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Scope "OwnedMaterials"
+    {
+        def Material "LoessClay"
+        {
+            token outputs:surface.connect = </Asset/OwnedMaterials/LoessClay/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/OwnedMaterials/LoessClay/Albedo.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/OwnedMaterials/LoessClay/Normal.outputs:rgb>
+                float inputs:roughness.connect = </Asset/OwnedMaterials/LoessClay/Roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Albedo"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (0, 0, 0, 0)
+                asset inputs:file = @textures/color.png@
+                float4 inputs:scale = (1.55, 1.35, 0.95, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/OwnedMaterials/LoessClay/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-0.35, -0.35, -1, 0)
+                asset inputs:file = @textures/normal.png@
+                float4 inputs:scale = (0.7, 0.7, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/OwnedMaterials/LoessClay/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (0.8, 0.8, 0.8, 0)
+                asset inputs:file = @textures/roughness.png@
+                float4 inputs:scale = (0.2, 0.2, 0.2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/OwnedMaterials/LoessClay/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+}

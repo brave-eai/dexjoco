@@ -1,0 +1,238 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "four rubber floor pads, hardwood tapered legs, continuous seat frame and bentwood back"
+        string asset_id = "chair_02"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "dining_light_wood"
+        {
+            token outputs:surface.connect = </Asset/Looks/dining_light_wood/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.7, 0.7, 0.7)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/dining_light_wood/diff.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/dining_light_wood/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.45
+                float inputs:roughness.connect = </Asset/Looks/dining_light_wood/rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/dining_light_wood/UV.outputs:result>
+                float2 inputs:scale = (1, 1)
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/050a15a79641.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/dining_light_wood/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/bfd6947bca45.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/dining_light_wood/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/2391dbe49aae.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/dining_light_wood/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "dining_upholstery"
+        {
+            token outputs:surface.connect = </Asset/Looks/dining_upholstery/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.72, 0.7, 0.65)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/dining_upholstery/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.85
+                float inputs:roughness.connect = </Asset/Looks/dining_upholstery/rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/dining_upholstery/UV.outputs:result>
+                float2 inputs:scale = (2, 2)
+                float2 outputs:result
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/3b2838c46227.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/dining_upholstery/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/3be0b0060001.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/dining_upholstery/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.028, 0.025)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "joined_light_timber_frame" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/dining_light_wood>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "woven_seat_cushion" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.047
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/dining_upholstery>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "curved_woven_back_pad" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.033
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/dining_upholstery>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "rubber_foot_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "rubber_foot_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "rubber_foot_2" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "rubber_foot_3" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+}
+

@@ -1,0 +1,2437 @@
+#usda 1.0
+(
+    defaultPrim = "MagneticStirrer"
+    metersPerUnit = 1
+    subLayers = [
+        @appearance_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "MagneticStirrer" (
+    prepend references = @../../asset.usda@
+)
+{
+    over "Materials"
+    {
+        over "enamel_housing"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/Materials/enamel_housing/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/Materials/enamel_housing/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.05
+                normal3f inputs:normal.connect = </MagneticStirrer/Materials/enamel_housing/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/Materials/enamel_housing/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/enamel_housing/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/enamel_housing/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/enamel_housing_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/enamel_housing/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "ceramic"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/Materials/ceramic/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/Materials/ceramic/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.94
+                normal3f inputs:normal.connect = </MagneticStirrer/Materials/ceramic/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/Materials/ceramic/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ceramic_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/ceramic/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ceramic_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/ceramic/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/ceramic_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/ceramic/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "controls"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/Materials/controls/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/Materials/controls/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.86
+                normal3f inputs:normal.connect = </MagneticStirrer/Materials/controls/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/Materials/controls/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/controls_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/controls/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/controls_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/controls/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/controls_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/controls/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "enamel_housing_print"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/Materials/enamel_housing_print/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/Materials/enamel_housing_print/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </MagneticStirrer/Materials/enamel_housing_print/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/Materials/enamel_housing_print/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_print_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/enamel_housing_print/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_print_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/enamel_housing_print/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/enamel_housing_print_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/enamel_housing_print/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "knob_pointer_print"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/Materials/knob_pointer_print/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/Materials/knob_pointer_print/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </MagneticStirrer/Materials/knob_pointer_print/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/Materials/knob_pointer_print/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/knob_pointer_print_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/knob_pointer_print/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_print_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/knob_pointer_print/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/enamel_housing_print_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/Materials/knob_pointer_print/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    over "TaskMaterials"
+    {
+        over "Housing"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Housing/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/Housing/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.05
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/Housing/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/Housing/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Housing/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Housing/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/enamel_housing_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Housing/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "LowerShell"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/LowerShell/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/LowerShell/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/LowerShell/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/LowerShell/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/LowerShell_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/LowerShell/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/LowerShell_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/LowerShell/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/LowerShell_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/LowerShell/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Rubber"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Rubber/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/Rubber/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/Rubber/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/Rubber/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Rubber_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Rubber/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Rubber_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Rubber/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Rubber_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Rubber/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Knob"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Knob/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/Knob/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.86
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/Knob/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/Knob/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/controls_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Knob/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/controls_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Knob/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/controls_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Knob/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Metal"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Metal/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/Metal/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.92
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/Metal/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/Metal/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Metal_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Metal/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Metal_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Metal/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Metal_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Metal/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Ceramic"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Ceramic/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/Ceramic/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.94
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/Ceramic/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/Ceramic/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ceramic_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Ceramic/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ceramic_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Ceramic/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/ceramic_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Ceramic/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Ink"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Ink/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/Ink/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/Ink/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/Ink/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_print_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Ink/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_print_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Ink/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/enamel_housing_print_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/Ink/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "GlassEdge"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/GlassEdge/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/GlassEdge/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/GlassEdge/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/GlassEdge/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/GlassEdge_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/GlassEdge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/GlassEdge_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/GlassEdge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/GlassEdge_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/GlassEdge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "FasciaPrint"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/FasciaPrint/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/FasciaPrint/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/FasciaPrint/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/FasciaPrint/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/FasciaPrint_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/FasciaPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_print_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/FasciaPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/enamel_housing_print_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/FasciaPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "DisplayPrint"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/DisplayPrint_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_print_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/enamel_housing_print_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "RearPrint"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/RearPrint/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/RearPrint/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/RearPrint/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/RearPrint/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/RearPrint_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/RearPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/enamel_housing_print_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/RearPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/enamel_housing_print_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/RearPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "RevisionKnob0"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/RevisionKnob0/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/RevisionKnob0/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.8
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/RevisionKnob0/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/RevisionKnob0/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/knob_0_v2_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/RevisionKnob0/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/knob_0_v2_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/RevisionKnob0/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/knob_0_v2_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/RevisionKnob0/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "RevisionKnob1"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/RevisionKnob1/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/RevisionKnob1/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.8
+                normal3f inputs:normal.connect = </MagneticStirrer/TaskMaterials/RevisionKnob1/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </MagneticStirrer/TaskMaterials/RevisionKnob1/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/knob_1_v2_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/RevisionKnob1/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/knob_1_v2_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/RevisionKnob1/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/knob_1_v2_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/RevisionKnob1/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    over "plate_thermal_spacer"
+    {
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+    }
+
+    over "ceramic_plate"
+    {
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+    }
+
+    over "knob_0"
+    {
+        rel material:binding = </MagneticStirrer/TaskMaterials/RevisionKnob0>
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+    }
+
+    over "knob_1"
+    {
+        rel material:binding = </MagneticStirrer/TaskMaterials/RevisionKnob1>
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+    }
+
+    over "Details"
+    {
+        over "LowerShell"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "MouldedHousing"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "PlateRim"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "FasciaFrame"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "DisplayBezel"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "KnobBezel0"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute00"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute01"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute02"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute03"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute04"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute05"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute06"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute07"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute08"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute09"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute10"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute11"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute12"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute13"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute14"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute15"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute16"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute17"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute18"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute19"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute20"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute21"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute22"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute23"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute24"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute25"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute26"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute27"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute28"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute29"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute30"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute31"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute32"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute33"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute34"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute35"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute36"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute37"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute38"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob0Flute39"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "KnobPointer0"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "KnobBezel1"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute00"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute01"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute02"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute03"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute04"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute05"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute06"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute07"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute08"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute09"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute10"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute11"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute12"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute13"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute14"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute15"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute16"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute17"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute18"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute19"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute20"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute21"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute22"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute23"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute24"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute25"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute26"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute27"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute28"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute29"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute30"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute31"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute32"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute33"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute34"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute35"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute36"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute37"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute38"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Knob1Flute39"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "KnobPointer1"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentRecess"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentLouvre0"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentLouvre1"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentLouvre2"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentLouvre3"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentLouvre4"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentLouvre5"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentLouvre6"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentLouvre7"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentLouvre8"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftVentLouvre9"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftFrontScrew"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftRearScrew"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentRecess"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentLouvre0"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentLouvre1"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentLouvre2"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentLouvre3"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentLouvre4"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentLouvre5"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentLouvre6"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentLouvre7"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentLouvre8"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightVentLouvre9"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightFrontScrew"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightRearScrew"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftProbeSocket"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "LeftSocketBore"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightProbeSocket"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "RightSocketBore"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "PowerRecess"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "PowerPin48"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "PowerPin60"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+    }
+}

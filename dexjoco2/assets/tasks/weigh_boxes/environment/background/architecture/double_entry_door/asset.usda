@@ -1,0 +1,404 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom center, facade midplane"
+        string front = "local -Y"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "PaintedSteel"
+        {
+            token outputs:surface.connect = </Asset/Materials/PaintedSteel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6, 0.6, 0.6)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/PaintedSteel/diff.outputs:rgb>
+                float inputs:metallic = 0.55
+                normal3f inputs:normal.connect = </Asset/Materials/PaintedSteel/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.7
+                float inputs:roughness.connect = </Asset/Materials/PaintedSteel/rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/6b06c671f589e290.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/PaintedSteel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/17e6a4cab6d42576.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/PaintedSteel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/2289c10422d5082a.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/PaintedSteel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+
+        def Material "EPDM"
+        {
+            token outputs:surface.connect = </Asset/Materials/EPDM/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.03, 0.035, 0.03)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+
+        def Material "ClearGlass"
+        {
+            token outputs:mdl:surface.connect = </Asset/Materials/ClearGlass/Shader.outputs:out>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "shop_clear_glass"
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @materials/shop_clear_glass.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "shop_clear_glass"
+                color3f inputs:glass_color = (0.91, 0.98, 0.965)
+                float inputs:glass_ior = 1.52
+                token outputs:out
+            }
+        }
+
+        def Material "BrushedHandle"
+        {
+            token outputs:surface.connect = </Asset/Materials/BrushedHandle/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.45, 0.48, 0.48)
+                float inputs:metallic = 0.85
+                float inputs:opacity = 1
+                float inputs:roughness = 0.26
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "OuterJambHeader" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/PaintedSteel>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Transom" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/PaintedSteel>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TransomGasket" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/EPDM>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TransomGlass" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/ClearGlass>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LeftLeafFrame" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/PaintedSteel>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LeftSeal" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/EPDM>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LeftGlass" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/ClearGlass>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LeftFrontMount95" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "LeftFrontMount130" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "LeftFrontPull" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "LeftRearMount95" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "LeftRearMount130" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "LeftRearPull" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "LeftHinge30" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "LeftHinge130" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "LeftHinge235" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RightLeafFrame" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/PaintedSteel>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "RightSeal" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/EPDM>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "RightGlass" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/ClearGlass>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "RightFrontMount95" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RightFrontMount130" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RightFrontPull" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RightRearMount95" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RightRearMount130" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RightRearPull" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RightHinge30" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RightHinge130" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RightHinge235" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrushedHandle>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+}

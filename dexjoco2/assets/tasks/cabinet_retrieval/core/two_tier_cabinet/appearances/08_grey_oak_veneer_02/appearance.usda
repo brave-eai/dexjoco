@@ -1,0 +1,772 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @appearance_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend references = @../../asset.usda@
+)
+{
+    over "Looks"
+    {
+        over "Oak"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Asset/Looks/Oak/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Oak/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/Oak/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/Looks/Oak/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Oak_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/Oak/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Oak_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Oak/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Oak_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Oak/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "SatinSteel"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Asset/Looks/SatinSteel/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/SatinSteel/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.92
+                normal3f inputs:normal.connect = </Asset/Looks/SatinSteel/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/Looks/SatinSteel/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/SatinSteel_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/SatinSteel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/SatinSteel_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/SatinSteel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/SatinSteel_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/SatinSteel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Rubber"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Asset/Looks/Rubber/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Rubber/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/Rubber/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/Looks/Rubber/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Rubber_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/Rubber/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Rubber_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Rubber/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Rubber_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Rubber/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    over "Cabinet_40x60x50cm"
+    {
+        over "Door_hinge_pivot___animate_Y"
+        {
+            over "Single_door"
+            {
+                over "Handle_LowerPost"
+                {
+                    over "Visual"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+
+                over "Handle_UpperPost"
+                {
+                    over "Visual"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+
+                over "Handle_Grip"
+                {
+                    over "Visual"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+            }
+
+            over "Hinge0_MovingLeaf"
+            {
+                over "Leaf"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "Screw0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ScrewShank0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "Screw1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ScrewShank1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+            }
+
+            over "Hinge1_MovingLeaf"
+            {
+                over "Leaf"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "Screw0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ScrewShank0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "Screw1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ScrewShank1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+            }
+        }
+
+        over "Hinge0_FixedLeaf"
+        {
+            over "Leaf"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Pin"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "PinHead0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "PinHead1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Screw0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "ScrewShank0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Screw1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "ScrewShank1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+
+        over "Hinge1_FixedLeaf"
+        {
+            over "Leaf"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Pin"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "PinHead0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "PinHead1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Screw0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "ScrewShank0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Screw1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "ScrewShank1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+
+        over "LowerDoor"
+        {
+            over "Single_door"
+            {
+                over "Handle_LowerPost"
+                {
+                    over "Visual"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+
+                over "Handle_UpperPost"
+                {
+                    over "Visual"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+
+                over "Handle_Grip"
+                {
+                    over "Visual"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+            }
+
+            over "Hinge0_MovingLeaf"
+            {
+                over "Leaf"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "Screw0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ScrewShank0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "Screw1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ScrewShank1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+            }
+
+            over "Hinge1_MovingLeaf"
+            {
+                over "Leaf"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "Screw0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ScrewShank0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "Screw1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ScrewShank1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+            }
+        }
+
+        over "LowerHinge0_FixedLeaf"
+        {
+            over "Leaf"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Pin"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "PinHead0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "PinHead1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Screw0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "ScrewShank0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Screw1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "ScrewShank1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+
+        over "LowerHinge1_FixedLeaf"
+        {
+            over "Leaf"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Pin"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "PinHead0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "PinHead1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Screw0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "ScrewShank0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Screw1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "ScrewShank1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+}

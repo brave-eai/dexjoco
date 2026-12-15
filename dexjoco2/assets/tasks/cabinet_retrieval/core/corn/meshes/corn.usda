@@ -1,0 +1,26 @@
+#usda 1.0
+(
+    defaultPrim = "Corn"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Corn" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+    customData = {
+        string description = "15 cm husk-free sweetcorn; 512 individually modeled kernels; no leaves; meters"
+        int kernelCount = 512
+        double lengthMeters = 0.15
+    }
+    prepend references = @corn_geometry.usdc@
+)
+{
+    point3f physics:centerOfMass = (0, 0, -0.007)
+    float3 physics:diagonalInertia = (0.0003375, 0.0003375, 0.0000325)
+    float physics:mass = 0.18
+    bool physics:rigidBodyEnabled = 1
+    bool physxRigidBody:enableCCD = 1
+    int physxRigidBody:solverPositionIterationCount = 12
+    int physxRigidBody:solverVelocityIterationCount = 4
+}
+

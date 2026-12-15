@@ -1,0 +1,126 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "49c3a78d87dfbb82b2c0e7c540d67619af0939b1d3b2a2a5d50a713402f7d713"
+        string sourceXML = "block_00.xml"
+    }
+)
+{
+    def "Bodies"
+    {
+        def Xform "block_00" (
+            apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            point3f physics:centerOfMass = (-4.1455221e-19, 1.3888929e-18, 0.031)
+            float3 physics:diagonalInertia = (0.0003368939, 0.0002997557, 0.0002997557)
+            float physics:mass = 0.46292335
+            quatf physics:principalAxes = (0.5, 0.5, -0.5, 0.5)
+            quatd xformOp:orient:conversion = (1, 0, 0, 0)
+            double3 xformOp:translate:conversion = (0, 0, -5.066393971020489e-10)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+
+            def Mesh "g_0_block_00__rounded_cube" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom string conversion:sourceGeom = "block_00__rounded_cube"
+                rel material:binding = </Asset/Looks/m_215>
+                quatd xformOp:orient:conversion = (0.5000000000000003, 0.499999999999999, -0.5000000000000003, 0.5000000000000004)
+                double3 xformOp:translate:conversion = (0, 0, 0.031000000000000028)
+                uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+            }
+
+            def Mesh "g_1_block_00__rounded_cube__collision_00" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string conversion:sourceGeom = "block_00__rounded_cube__collision_00"
+                rel material:binding = </Asset/Looks/m_216>
+                rel material:binding:physics = </Asset/PhysicsMaterials/p_1822>
+                uniform token physics:approximation = "convexHull"
+                token visibility = "invisible"
+                quatd xformOp:orient:conversion = (0.5000000000000003, 0.499999999999999, -0.5000000000000003, 0.5000000000000004)
+                double3 xformOp:translate:conversion = (0, 0, 0.031000000000000028)
+                uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+            }
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_215"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_215/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_215/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.88
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/3c3d5b2459bb2ce2.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_215/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_216"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_216/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.5, 0.5, 0.5)
+                float inputs:opacity = 1
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "p_1822" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.9
+            float physics:restitution = 0
+            float physics:staticFriction = 0.9
+        }
+    }
+}
+

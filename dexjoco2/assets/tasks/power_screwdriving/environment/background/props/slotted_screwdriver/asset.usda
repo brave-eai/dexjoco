@@ -1,0 +1,175 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom-center; long axis +X; proportions preserved"
+        string license = "CC0-1.0"
+        string source = "https://polyhaven.com/a/screwdrivers_02"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "Tool"
+        {
+            token outputs:surface.connect = </Asset/Looks/Tool/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Tool/diffuseColor.outputs:rgb>
+                float inputs:metallic.connect = </Asset/Looks/Tool/metallic.outputs:b>
+                normal3f inputs:normal.connect = </Asset/Looks/Tool/normal.outputs:rgb>
+                float inputs:occlusion.connect = </Asset/Looks/Tool/occlusion.outputs:r>
+                float inputs:roughness.connect = </Asset/Looks/Tool/roughness.outputs:g>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/screwdrivers_02_diff_1k.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/Tool/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/screwdrivers_02_nor_gl_1k.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Tool/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/screwdrivers_02_arm_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Tool/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:g
+            }
+
+            def Shader "metallic"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/screwdrivers_02_arm_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Tool/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:b
+            }
+
+            def Shader "occlusion"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/screwdrivers_02_arm_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Tool/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+    }
+
+    def Xform "Body" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        bool physics:kinematicEnabled = 0
+        float physics:mass = 0.12
+
+        def Mesh "Tool" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.116, -0.011635974, 0), (0.116, 0.011635974, 0.02327201)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Tool>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def "Collisions"
+        {
+            def Mesh "Grip" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.116, -0.011635974, 0), (-0.055, 0.011635974, 0.02327201)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.001
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Collar" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.055, -0.0087794, 0.0028566027), (-0.0043, 0.0087794, 0.020415409)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.001
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Shaft" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.0043, -0.0030151554, 0.0076970384), (0.116, 0.0030151554, 0.015574972)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.001
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+        }
+    }
+}

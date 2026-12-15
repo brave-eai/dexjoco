@@ -1,0 +1,173 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom support at Z=0; fitted scan and convex hull; original rigid-body parameters retained"
+        string front = "-Y"
+    }
+)
+{
+    def Xform "Body" (
+        apiSchemas = ["PhysicsMassAPI"]
+        customData = {
+            string description = "CC0 ambientCG 3DApple002 photogrammetry; fitted to the cabinet apple envelope; 180 g."
+        }
+    )
+    {
+        point3f physics:centerOfMass = (1.020461e-12, -9.235969e-14, 0.0008959056)
+        float3 physics:diagonalInertia = (0.00009617785, 0.00009617785, 0.00010824498)
+        bool physics:kinematicEnabled = 0
+        float physics:mass = 0.18
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        bool physics:rigidBodyEnabled = 0
+        float physxRigidBody:angularDamping = 0.08
+        bool physxRigidBody:enableCCD = 1
+        float physxRigidBody:linearDamping = 0.04
+        int physxRigidBody:solverPositionIterationCount = 16
+        int physxRigidBody:solverVelocityIterationCount = 4
+        double3 xformOp:translate:support = (0, 0, 0.03205201402306557)
+        uniform token[] xformOpOrder = ["xformOp:translate:support"]
+
+        def Material "PhysicsMaterial" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.34
+            float physics:restitution = 0.08
+            float physics:staticFriction = 0.48
+        }
+
+        def "Collisions"
+        {
+            def Mesh "Fruit" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.03795369, -0.03890699, -0.032052014), (0.03925723, 0.038538795, 0.031702373)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Asset/Body/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 0
+                float physxCollision:contactOffset = 0.001
+                float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+        }
+
+        def Scope "Visual"
+        {
+            def Mesh "Skin" (
+                active = true
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.03795369, -0.03890699, -0.032052014), (0.03925723, 0.038538795, 0.031702373)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Body/Looks/Skin>
+                normal3f[] normals (
+                    interpolation = "faceVarying"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Scope "Looks"
+        {
+            def Material "Skin"
+            {
+                token outputs:surface.connect = </Asset/Body/Looks/Skin/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    float inputs:clearcoat = 0
+                    color3f inputs:diffuseColor.connect = </Asset/Body/Looks/Skin/basecolor.outputs:rgb>
+                    float inputs:ior = 1.38
+                    float inputs:metallic = 0
+                    normal3f inputs:normal.connect = </Asset/Body/Looks/Skin/normal.outputs:rgb>
+                    float inputs:occlusion.connect = </Asset/Body/Looks/Skin/occlusion.outputs:r>
+                    float inputs:roughness = 0.56
+                    float inputs:roughness.connect = </Asset/Body/Looks/Skin/roughness.outputs:r>
+                    int inputs:useSpecularWorkflow = 0
+                    token outputs:surface
+                }
+
+                def Shader "UV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    string inputs:varname = "st"
+                    float2 outputs:result
+                }
+
+                def Shader "basecolor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:fallback = (0.5, 0.12, 0.035, 1)
+                    asset inputs:file = @textures/apple_basecolor.png@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Body/Looks/Skin/UV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float3 outputs:rgb
+                }
+
+                def Shader "roughness"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (0.3, 0.3, 0.3, 0)
+                    float4 inputs:fallback = (0.325, 0.325, 0.325, 1)
+                    asset inputs:file = @textures/apple_roughness.png@
+                    float4 inputs:scale = (0.8, 0.8, 0.8, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Body/Looks/Skin/UV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:r
+                }
+
+                def Shader "normal"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:bias = (-1, -1, -1, 0)
+                    float4 inputs:fallback = (0.5, 0.5, 1, 1)
+                    asset inputs:file = @textures/apple_normal.png@
+                    float4 inputs:scale = (2, 2, 2, 1)
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Body/Looks/Skin/UV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float3 outputs:rgb
+                }
+
+                def Shader "occlusion"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    float4 inputs:fallback = (1, 1, 1, 1)
+                    asset inputs:file = @textures/apple_occlusion.png@
+                    token inputs:sourceColorSpace = "raw"
+                    float2 inputs:st.connect = </Asset/Body/Looks/Skin/UV.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float outputs:r
+                }
+            }
+        }
+    }
+}

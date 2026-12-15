@@ -1,0 +1,209 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@,
+        @meshes/tactile_exterior.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "27ce895fe3dccece19bc4e77681d1f68edc4315e231f8d64e870733a7e3ce4cd"
+        string sourceXML = "herb_seed_envelope.xml"
+    }
+)
+{
+    def "Bodies"
+    {
+        def Xform "task_herb_seed_envelope" (
+            apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+        )
+        {
+            point3f physics:centerOfMass = (-8.72848e-21, -0.00091124995, 0.0036708594)
+            float3 physics:diagonalInertia = (0.000011455568, 0.000007871391, 0.0000036914178)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.011846
+            quatf physics:principalAxes = (0.0040776725, 0.707095, 0.0040776725, 0.707095)
+            bool physics:rigidBodyEnabled = 1
+            bool physxRigidBody:disableGravity = 0
+            bool physxRigidBody:enableCCD = 1
+            int physxRigidBody:solverPositionIterationCount = 16
+            int physxRigidBody:solverVelocityIterationCount = 4
+            quatd xformOp:orient:conversion = (1.0000000000000002, 0, 0, 0)
+            double3 xformOp:translate:conversion = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+
+            def Mesh "g_0_herb_seed_envelope_seed_packet_visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom string conversion:sourceGeom = "herb_seed_envelope_seed_packet_visual"
+                rel material:binding = </Asset/Looks/m_189>
+                quatd xformOp:orient:conversion = (-6.686273932572934e-18, 0.7071067811865482, 9.813077866773562e-18, 0.7071067811865469)
+                double3 xformOp:translate:conversion = (0, 0, 0.0035000001080334195)
+                uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+            }
+
+            def Mesh "g_1_herb_seed_envelope_seed_packet_collision" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                custom string conversion:sourceGeom = "herb_seed_envelope_seed_packet_collision"
+                rel material:binding = </Asset/Looks/m_190>
+                rel material:binding:physics = </Asset/PhysicsMaterials/p_1296>
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.001
+                float physxCollision:restOffset = 0
+                token visibility = "invisible"
+                quatd xformOp:orient:conversion = (-6.686273932572934e-18, 0.7071067811865482, 9.813077866773562e-18, 0.7071067811865469)
+                double3 xformOp:translate:conversion = (0, 0, 0.0035000001080334195)
+                uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+            }
+
+            def Mesh "g_2_herb_seed_envelope_folded_seal_visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom string conversion:sourceGeom = "herb_seed_envelope_folded_seal_visual"
+                rel material:binding = </Asset/Looks/m_191>
+                quatd xformOp:orient:conversion = (-6.686273932572934e-18, 0.7071067811865482, 9.813077866773562e-18, 0.7071067811865469)
+                double3 xformOp:translate:conversion = (2.0816681711721685e-17, -0.02133333279440801, 0.007500000298023226)
+                uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+            }
+
+            def Mesh "g_3_herb_seed_envelope_folded_seal_collision" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                custom string conversion:sourceGeom = "herb_seed_envelope_folded_seal_collision"
+                rel material:binding = </Asset/Looks/m_190>
+                rel material:binding:physics = </Asset/PhysicsMaterials/p_1298>
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.001
+                float physxCollision:restOffset = 0
+                token visibility = "invisible"
+                quatd xformOp:orient:conversion = (-6.686273932572934e-18, 0.7071067811865482, 9.813077866773562e-18, 0.7071067811865469)
+                double3 xformOp:translate:conversion = (2.0816681711721685e-17, -0.02133333279440801, 0.007500000298023226)
+                uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+            }
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_189"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_189/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_189/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.7
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/63bfa22c0033e295.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_189/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_190"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_190/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0, 0, 0)
+                float inputs:opacity = 0
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+
+        def Material "m_191"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_191/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_191/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.7
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/a80614af4f5cc61b.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_191/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "p_1296" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.8
+            float physics:restitution = 0
+            float physics:staticFriction = 0.8
+        }
+
+        def Material "p_1298" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.8
+            float physics:restitution = 0
+            float physics:staticFriction = 0.8
+        }
+    }
+}
+

@@ -1,0 +1,228 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@,
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "df49a72485fc436a56050926b7639e0d8f12e447712f5f83c5306ad960b8b9bc"
+        string sourceXML = "console_candle_tray.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_console_candle_tray_brass" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "console_candle_tray_brass"
+            rel material:binding = </Asset/Looks/m_40>
+            quatd xformOp:orient:conversion = (0.5000000000000003, 0.5000000000000003, -0.5000000000000003, 0.499999999999999)
+            double3 xformOp:translate:conversion = (0, 0, 0.00834168866276741)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        over "g_1_console_candle_tray_cream" (
+            active = false
+        )
+        {
+        }
+
+        def Mesh "wax_pillar_sculpted" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.038045358, -0.038221575, 0.0040000007), (0.03810599, 0.037926715, 0.11197962)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PillarWax>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            color3f[] primvars:displayColor (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+
+            def GeomSubset "CooledPool" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token elementType = "face"
+                uniform token familyName = "materialBind"
+                int[] indices
+                rel material:binding = </Asset/Looks/CooledWaxPool>
+            }
+        }
+
+        def Mesh "curved_cotton_wick" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.00069653656, -0.0006999896, 0.09793045), (0.00139922, 0.0022831995, 0.11215244)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/CottonWick>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "braided_wick_fibers" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0007617133, -0.0008053846, 0.09791724), (0.0015203318, 0.0023399245, 0.11208434)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/CottonWick>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "wick_char_tip" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0001634918, 0.0008, 0.110700004), (0.0014365081, 0.0024, 0.1133)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/CharredWick>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_40"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_40/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.52, 0.37, 0.16)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.72
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                token outputs:surface
+            }
+        }
+
+        def Material "m_41"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_41/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.89, 0.86, 0.78)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.78
+                token outputs:surface
+            }
+        }
+
+        def Material "PillarWax"
+        {
+            token outputs:surface.connect = </Asset/Looks/PillarWax/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.81, 0.65)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/PillarWax/Color.outputs:result>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.48
+                token outputs:surface
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdPrimvarReader_float3"
+                token inputs:varname = "displayColor"
+                float3 outputs:result
+            }
+        }
+
+        def Material "CooledWaxPool"
+        {
+            token outputs:surface.connect = </Asset/Looks/CooledWaxPool/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.73, 0.61, 0.39)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.27
+                token outputs:surface
+            }
+        }
+
+        def Material "CottonWick"
+        {
+            token outputs:surface.connect = </Asset/Looks/CottonWick/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.07, 0.035)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.95
+                token outputs:surface
+            }
+        }
+
+        def Material "CharredWick"
+        {
+            token outputs:surface.connect = </Asset/Looks/CharredWick/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.022, 0.017, 0.012)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.98
+                token outputs:surface
+            }
+        }
+    }
+}

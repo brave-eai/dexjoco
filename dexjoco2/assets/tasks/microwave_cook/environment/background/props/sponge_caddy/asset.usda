@@ -1,0 +1,179 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "lowest supporting surface z=0"
+        string asset_id = "sponge_caddy"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "kp_ivory"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_ivory/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.84, 0.83, 0.77)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.21
+                token outputs:surface
+            }
+        }
+
+        def Material "kp_rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.035, 0.038, 0.037)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.75
+                token outputs:surface
+            }
+        }
+
+        def Material "kp_sponge"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_sponge/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/kp_sponge/diff.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.94
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/kp_sponge/UV.outputs:result>
+                float2 inputs:scale = (10, 10)
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/sponge_diff.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/kp_sponge/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "kp_scour"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_scour/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/kp_scour/diff.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.98
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/kp_scour/UV.outputs:result>
+                float2 inputs:scale = (12.5, 12.5)
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/scour_diff.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/kp_scour/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "perforated_caddy" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.005
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_ivory>
+    }
+
+    def Mesh "support_feet" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_rubber>
+    }
+
+    def Mesh "cellulose_sponge" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.025
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_sponge>
+    }
+
+    def Mesh "scouring_layer" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_scour>
+    }
+}
+

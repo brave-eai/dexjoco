@@ -1,0 +1,16 @@
+mdl 1.7;
+import ::df::*;
+export material ClearGlass(
+    color transmission_tint = color(0.998, 0.999, 1.0),
+    float glass_ior = 1.52
+) = material(
+    thin_walled: false,
+    surface: material_surface(
+        scattering: df::specular_bsdf(
+            tint: transmission_tint,
+            mode: df::scatter_reflect_transmit
+        )
+    ),
+    ior: color(glass_ior),
+    volume: material_volume(absorption_coefficient: color(0.006, 0.004, 0.002))
+);

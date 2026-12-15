@@ -1,0 +1,11 @@
+mdl 1.7;
+import ::df::*;
+export material ClearGlass(uniform color tint=color(0.995), uniform float refractive_index=1.5)
+=material(
+    thin_walled:false,
+    surface:material_surface(scattering:df::fresnel_layer(
+        ior:refractive_index,
+        weight:1.0,
+        layer:df::microfacet_ggx_smith_bsdf(roughness_u:0.0004,roughness_v:0.0004,tint:color(1.0),mode:df::scatter_reflect),
+        base:df::microfacet_ggx_smith_bsdf(roughness_u:0.0004,roughness_v:0.0004,tint:tint,mode:df::scatter_transmit))),
+    ior:color(refractive_index));

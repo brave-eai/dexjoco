@@ -1,0 +1,55 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "7eaa2112c342d6657ced58c5e98d9ea3fa7ef0e173346cb1bf3c9049412a285f"
+        string sourceXML = "skirting_boards.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_skirting_boards_cream" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "skirting_boards_cream"
+            rel material:binding = </Asset/Looks/m_105>
+            quatd xformOp:orient:conversion = (0.05594576356476617, 0.7048901130950529, -0.05594576356476617, 0.7048901130950513)
+            double3 xformOp:translate:conversion = (0.10094935496109203, 0.05408850488190093, 0.06499999761581449)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_105"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_105/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.7654, 0.7396, 0.6708)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.4
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.94
+                int inputs:useSpecularWorkflow = 0
+                token outputs:surface
+            }
+        }
+    }
+}
+

@@ -1,0 +1,97 @@
+"""Exercise selective downloads and tactile assembly with tiny offline recordings."""
+import io
+import json
+import tarfile
+from uuid import uuid4
+
+import numpy as np
+import pytest
+import zarr
+
+from tools.data.public_dataset.archives import FILES, INDEX, MANIFEST, PACKAGES, archive, digest, extract
+from tools.data.public_dataset.assemble_tactile import assemble
+from tools.data.public_dataset.download import download
+
+
+def write_tar(path, member):
+    with tarfile.open(path, 'w') as tar:
+        info = tarfile.TarInfo(member)
+        info.size = 2
+        tar.addfile(info, io.BytesIO(b'{}'))
+
+
+@pytest.fixture
+def release(tmp_path):
+    root = tmp_path / 'release'
+    names = FILES | {archive(p, 'insert_usb') for p in PACKAGES}
+    for name in names:
+        path = root / name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_text('unused')
+    for package in ('rgb_standard', 'rgb_randomized'):
+        write_tar(root / archive(package, 'insert_usb'), f'{package}/insert_usb/{uuid4()}/capture.json')
+    (root / MANIFEST).write_text(''.join(f'{digest(root / name)}  {name}\n' for name in sorted(names)))
+    return root
+
+
+def test_selective_download_and_no_overwrite(release, tmp_path):
+    requested = []
+
+    def get(name):
+        requested.append(name)
+        return release / name
+
+    dest = tmp_path / 'data'
+    download(get, dest, ['insert_usb'], ['rgb_standard'])
+    assert set(requested) == INDEX | {MANIFEST, 'rgb_standard/insert_usb.tar'}
+    assert len(list(dest.glob('rgb_standard/insert_usb/*/capture.json'))) == 1
+    with pytest.raises(FileExistsError):
+        download(get, dest, None, ['rgb_standard'])
+
+
+def test_bad_checksum_leaves_no_task(release, tmp_path):
+    (release / 'rgb_standard/insert_usb.tar').write_bytes(b'truncated')
+    dest = tmp_path / 'data'
+    with pytest.raises(ValueError, match='SHA-256'):
+        download(release.joinpath, dest, None, ['rgb_standard'])
+    assert not (dest / 'rgb_standard').exists()
+
+
+def test_mismatched_packages_are_not_installed(release, tmp_path):
+    dest = tmp_path / 'data'
+    with pytest.raises(ValueError, match='UUID'):
+        download(release.joinpath, dest, None, ['rgb_standard', 'rgb_randomized'])
+    assert not (dest / 'rgb_standard').exists() and not (dest / 'rgb_randomized').exists()
+
+
+def test_reject_unsafe_member(tmp_path):
+    path = tmp_path / 'task.tar'
+    write_tar(path, f'rgb_standard/insert_usb/{uuid4()}/../other')
+    with pytest.raises(ValueError, match='Unsafe'):
+        extract(path, tmp_path / 'stage', 'rgb_standard', 'insert_usb')
+
+
+def test_assemble_preserves_recorded_arrays_and_rejects_missing_chunks(tmp_path):
+    uid = str(uuid4())
+    core, tactile, target = [tmp_path / p / uid for p in ('core', 'tactile', 'assembled')]
+    common = dict(task_name='insert_usb', episode_id=uid, frames=1, data_fps=30)
+    zarr.open_group(str(core / 'episode.zarr'), mode='w-').create_group('data/observation')
+    (core / 'metadata.json').write_text(json.dumps(dict(common, tactile=None, features={}, quality={})))
+    (core / 'contacts.json').write_text(json.dumps(common))
+    arrays = dict(tactile=np.ones((1, 2, 5, 4, 4), np.float32), finger_wrench=np.zeros((1, 2, 5, 6), np.float32),
+                  contact_report_fresh=np.ones((1, 2, 5), bool), contact_sim_time=np.zeros(1), tactile_sim_time=np.zeros(1))
+    features = {}
+    for name, values in arrays.items():
+        path = tactile / 'maps.zarr' if name == 'tactile' else core / 'contacts.zarr' / name
+        zarr.save_array(str(path), values)
+        features[name] = dict(shape=values.shape[1:], dtype=values.dtype.name, path=f'data/observation/{name}')
+    (tactile / 'maps.json').write_text(json.dumps(dict(common, features=features, quality={}, tactile={})))
+    assemble(core, tactile, target)
+    combined = zarr.open_group(str(target / 'episode.zarr'), mode='r')
+    for name, values in arrays.items():
+        np.testing.assert_array_equal(combined['data/observation/' + name][:], values)
+    assert json.loads((core / 'metadata.json').read_text())['tactile'] is None
+    (tactile / 'maps.zarr/0.0.0.0.0').unlink()
+    with pytest.raises(ValueError, match='Missing'):
+        assemble(core, tactile, tmp_path / 'incomplete')
+    assert not (tmp_path / 'incomplete').exists()

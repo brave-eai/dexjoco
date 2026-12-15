@@ -1,0 +1,322 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom centre at z=0"
+        int construction_layer = 3
+        string front = "-Y"
+        string purpose = "non-task educational display; not protected L4 source"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "blue"
+        {
+            token outputs:surface.connect = </Asset/Materials/blue/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.075, 0.24, 0.35)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.31
+                token outputs:surface
+            }
+        }
+
+        def Material "white"
+        {
+            token outputs:surface.connect = </Asset/Materials/white/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.8, 0.83, 0.8)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+
+        def Material "glass"
+        {
+            token outputs:mdl:displacement.connect = </Asset/Materials/glass/PhysicalGlass.outputs:out>
+            token outputs:mdl:surface.connect = </Asset/Materials/glass/PhysicalGlass.outputs:out>
+            token outputs:mdl:volume.connect = </Asset/Materials/glass/PhysicalGlass.outputs:out>
+            token outputs:surface.connect = </Asset/Materials/glass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0, 0, 0)
+                color3f inputs:diffuseColor.connect = None
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:opacity = 0.08
+                float inputs:opacity.connect = None
+                float inputs:roughness = 0.035
+                color3f inputs:specularColor = (0.0362, 0.0362, 0.0362)
+                int inputs:useSpecularWorkflow = 1
+                token outputs:surface
+            }
+
+            def Shader "PhysicalGlass"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @OmniGlass.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniGlass"
+                float inputs:depth = 0.001
+                bool inputs:enable_opacity = 0
+                float inputs:frosting_roughness = 0.035
+                color3f inputs:glass_color = (1, 1, 1)
+                float inputs:glass_ior = 1.47
+                color3f inputs:reflection_color = (1, 1, 1)
+                bool inputs:thin_walled = 0
+                token outputs:out
+            }
+        }
+    }
+
+    def Mesh "moulded_base_tray" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/moulded_base_tray.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/blue>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "side_support_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/side_support_0.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/white>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "side_support_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/side_support_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/white>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "perforated_upper_deck" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/perforated_upper_deck.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/white>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "perforated_lower_deck" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/perforated_lower_deck.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/blue>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "open_round_bottom_tube_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/open_round_bottom_tube_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "open_round_bottom_tube_2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/open_round_bottom_tube_2.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "open_round_bottom_tube_3" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/open_round_bottom_tube_3.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "open_round_bottom_tube_4" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/open_round_bottom_tube_4.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "open_round_bottom_tube_5" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/open_round_bottom_tube_5.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "open_round_bottom_tube_6" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_test_tube_rack/meshes/open_round_bottom_tube_6.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+}

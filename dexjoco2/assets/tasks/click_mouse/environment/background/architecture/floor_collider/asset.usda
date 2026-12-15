@@ -1,0 +1,66 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "93a7a60985b28516db00f4ad82c4a757afe7c1113f3dc1fdf0ddbefaa2382400"
+        string sourceXML = "floor_collision.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_floor_support_collision" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "floor_support_collision"
+            rel material:binding = </Asset/Looks/m_0>
+            rel material:binding:physics = </Asset/PhysicsMaterials/p_0>
+            uniform token physics:approximation = "convexHull"
+            token visibility = "invisible"
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (0, 0, 0.01799999922513969)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_0"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_0/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0, 0, 0)
+                float inputs:opacity = 0
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "p_0" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.8
+            float physics:restitution = 0
+            float physics:staticFriction = 0.8
+        }
+    }
+}
+

@@ -1,0 +1,499 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Bottom support center, z=0"
+        string description = "Heavy repair bench; 40 mm birch-plywood deck, 60 mm square steel leg frame, lower folded tool tray, four adjustable pads."
+        string front = "-Y"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "Paint"
+        {
+            token outputs:surface.connect = </Asset/Materials/Paint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.21, 0.22)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/Paint/Diffuse.outputs:rgb>
+                float inputs:metallic = 0.35
+                normal3f inputs:normal.connect = </Asset/Materials/Paint/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.59
+                float inputs:roughness.connect = </Asset/Materials/Paint/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/888c3acc11d5aa7b.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/Paint/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../shared/textures/f1a1aab2b2c5dfc7.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Paint/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../shared/textures/f780ff7728020be4.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Paint/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+
+        def Material "Zinc"
+        {
+            token outputs:surface.connect = </Asset/Materials/Zinc/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.55, 0.58, 0.57)
+                float inputs:metallic = 0.85
+                float inputs:opacity = 1
+                float inputs:roughness = 0.32
+                token outputs:surface
+            }
+        }
+
+        def Material "Rubber"
+        {
+            token outputs:surface.connect = </Asset/Materials/Rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.029, 0.028)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.82
+                token outputs:surface
+            }
+        }
+
+        def Material "DarkSteel"
+        {
+            token outputs:surface.connect = </Asset/Materials/DarkSteel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.1, 0.12, 0.125)
+                float inputs:metallic = 0.65
+                float inputs:opacity = 1
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+        }
+
+        def Material "Plywood"
+        {
+            token outputs:surface.connect = </Asset/Materials/Plywood/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.5, 0.5, 0.5)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/Plywood/Diffuse.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/Plywood/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.65
+                float inputs:roughness.connect = </Asset/Materials/Plywood/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../shared/textures/08aedade1b90a4ef.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/Plywood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../shared/textures/16ca8e39364eaf74.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Plywood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/cee79226765c40a5.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Plywood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "LaminatedWorktop" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Plywood>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Foot00" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Adjuster00" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LegBaseCap00" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Leg00" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TopBolt00Head" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+    }
+
+    def Mesh "Foot01" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Adjuster01" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LegBaseCap01" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Leg01" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TopBolt01Head" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+    }
+
+    def Mesh "SideRail093" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "SideRail030" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Foot10" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Adjuster10" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LegBaseCap10" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Leg10" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TopBolt10Head" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+    }
+
+    def Mesh "Foot11" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Adjuster11" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LegBaseCap11" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Leg11" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TopBolt11Head" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+    }
+
+    def Mesh "SideRail193" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "SideRail130" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LongRail093" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LongRail030" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LongRail193" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LongRail130" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TopBearer0" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TopBearer1" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TopBearer2" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LowerBearer0" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LowerBearer1" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LowerBearer2" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LowerTray" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/DarkSteel>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "CornerPlate00" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+    }
+
+    def Mesh "CornerPlate01" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+    }
+
+    def Mesh "CornerPlate10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+    }
+
+    def Mesh "CornerPlate11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+    }
+}
+

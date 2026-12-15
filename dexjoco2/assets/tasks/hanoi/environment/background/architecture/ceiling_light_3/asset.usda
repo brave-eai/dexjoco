@@ -1,0 +1,117 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "90016f0db7fca1cbb192d35afebf82aca806dd4f3873b770c5a8e6c8e80859ee"
+        string sourceXML = "ceiling_light_3.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_ceiling_light_3__housing" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "ceiling_light_3__housing"
+            rel material:binding = </Asset/Looks/m_59>
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (0, 0, 0.038000000026077174)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_1_ceiling_light_3__diffuser" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "ceiling_light_3__diffuser"
+            rel material:binding = </Asset/Looks/m_60>
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (0, 0, 0.003000000026077032)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_59"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_59/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_59/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.88
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/57bd5e5c375360ee.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_59/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_60"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_60/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.94, 0.83)
+                color3f inputs:emissiveColor = (0.42749998, 0.42299998, 0.3735)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.88
+                token outputs:surface
+            }
+        }
+    }
+
+    def RectLight "DiffuserEmission" (
+        customData = {
+            string purpose = "Physical diffuser emission; USD light forward -Z"
+        }
+    )
+    {
+        color3f inputs:color = (1, 1, 1)
+        float inputs:colorTemperature = 6500
+        bool inputs:enableColorTemperature = 1
+        float inputs:height = 0.36
+        float inputs:intensity = 15000
+        bool inputs:normalize = 1
+        float inputs:width = 0.54
+        double3 xformOp:translate = (0, 0, -0.0010000000000005525)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
+

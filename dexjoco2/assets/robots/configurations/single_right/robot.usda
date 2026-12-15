@@ -1,0 +1,22 @@
+#usda 1.0
+(
+    defaultPrim = "Robot"
+    doc = "Reusable right Franka-Sharpa on the legacy Rethink pedestal; ready state is shared with Vention."
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Robot" (
+    prepend references = @../../assemblies/franka_sharpa_right_with_mount/robot.usda@
+)
+{
+    quatd xformOp:orient:placement = (1, 0, 0, 0)
+    double3 xformOp:translate:placement = (0, 0, 0)
+    uniform token[] xformOpOrder = ["xformOp:translate:placement"]
+
+    over "FrankaSharpaRight" (
+        prepend references = @../../states/franka_sharpa_ready/right.usda@
+    )
+    {
+    }
+}

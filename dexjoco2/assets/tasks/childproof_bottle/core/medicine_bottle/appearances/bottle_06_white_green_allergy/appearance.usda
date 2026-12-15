@@ -1,0 +1,27 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+def Xform "Asset" (prepend references = @../../asset.usda@) {
+    over "_materials" {
+        over "Amber_Glass" {
+            over "Principled_BSDF" {
+                color3f inputs:diffuseColor = (0.887923118, 0.871367119, 0.783537792)
+                color3f inputs:diffuseColor.connect = None
+            }
+        }
+        over "Ivory_PP_Cap" {
+            over "Principled_BSDF" {
+                color3f inputs:diffuseColor = (0.017641954, 0.194617830, 0.043735029)
+                color3f inputs:diffuseColor.connect = None
+            }
+        }
+        over "Printed_Paper_Label" {
+            over "Image_Texture" {
+                asset inputs:file = @textures/label_basecolor.png@
+            }
+        }
+    }
+}

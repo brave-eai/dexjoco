@@ -1,0 +1,103 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @bed_sheet_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string construction = "Original sewn linen soft goods, normal-offset cloth volume, photographic CC0 weave, no scene placement change"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "cloth"
+        {
+            token outputs:surface.connect = </Asset/Looks/cloth/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/cloth/diffuse.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/cloth/normal.outputs:rgb>
+                float inputs:roughness = 0.96
+                float inputs:roughness.connect = </Asset/Looks/cloth/roughness.outputs:r>
+                color3f inputs:specularColor = (0.035, 0.035, 0.035)
+                int inputs:useSpecularWorkflow = 1
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../../shared/textures/bed_sheet_diffuse.jpg@
+                float4 inputs:scale = (0.91, 0.89, 0.84, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/cloth/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (0.94, 0.94, 0.94, 0)
+                asset inputs:file = @../../../../shared/textures/bed_sheet_roughness.jpg@
+                float4 inputs:scale = (0.06, 0.06, 0.06, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/cloth/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-0.28, -0.28, -1, 0)
+                asset inputs:file = @../../../../shared/textures/bed_sheet_normal.jpg@
+                float4 inputs:scale = (0.56, 0.56, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/cloth/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "fitted_linen_top_and_skirt" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/cloth>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

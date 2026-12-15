@@ -1,0 +1,102 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "mount plane center bottom"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "white_plastic"
+        {
+            token outputs:surface.connect = </Asset/Materials/white_plastic/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.8, 0.82, 0.8)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "molded_faceplate" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.012
+            string source_obj = "assets/wall_switch/meshes/molded_faceplate.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/white_plastic>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "rocker_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.008
+            string source_obj = "assets/wall_switch/meshes/rocker_0.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/white_plastic>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "rocker_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.008
+            string source_obj = "assets/wall_switch/meshes/rocker_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/white_plastic>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+}

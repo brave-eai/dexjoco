@@ -1,0 +1,2942 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Bottom support center, z=0"
+        string description = "Original hardwood-handled brass wire cleaning brush stored bristles-up, shaped handle with hanging hole,21actual blind anchor sockets and399individually curved0.3mm brass bristles in dense19wire tufts with rounded tips. Static cleaning tool."
+        string front = "-Y"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "BrassWire"
+        {
+            token outputs:surface.connect = </Asset/Materials/BrassWire/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.62, 0.41, 0.13)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/BrassWire/Diffuse.outputs:rgb>
+                float inputs:metallic = 0.85
+                normal3f inputs:normal.connect = </Asset/Materials/BrassWire/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.43
+                float inputs:roughness.connect = </Asset/Materials/BrassWire/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/b7c75515c8df5b25.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/BrassWire/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/46688aa5c30692d3.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/BrassWire/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/dd3bcb65483e19ec.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/BrassWire/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+
+        def Material "Wood"
+        {
+            token outputs:surface.connect = </Asset/Materials/Wood/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.48, 0.29, 0.13)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/Wood/Diffuse.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/Wood/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.64
+                float inputs:roughness.connect = </Asset/Materials/Wood/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ff9b4da0b25ac6a6.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/Wood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/b05ee4991a03238f.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Wood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/b2af85553c846d5d.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Wood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "CarvedWoodHandle" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Wood>
+    }
+
+    def Mesh "Tuft00Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft00Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft01Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft02Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft10Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft11Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft12Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft20Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft21Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft22Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft30Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft31Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft32Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft40Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft41Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft42Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft50Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft51Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft52Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft60Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft61Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire0" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire1" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire2" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire3" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire4" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire5" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire6" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire7" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire8" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire9" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire10" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire11" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire12" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire13" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire14" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire15" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire16" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire17" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+
+    def Mesh "Tuft62Wire18" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BrassWire>
+    }
+}
+

@@ -1,0 +1,100 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Interior wall face at bottom centre; exterior +Y"
+        int constructionLayer = 1
+        string front = "-Y"
+        string sourceGenerator = "source/build_architecture.py"
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "wall_with_window_opening" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            assetInfo = {
+                string sourceObj = "assets/wall_north/meshes/wall_with_window_opening.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "Welded closed wall around 1.70x1.35 window opening"
+            rel material:binding = </Asset/Materials/wall_plaster>
+            custom double minimumSectionM = 0.14
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wall_north/meshes/wall_with_window_opening.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "wall_plaster"
+        {
+            token outputs:surface.connect = </Asset/Materials/wall_plaster/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.96, 0.945, 0.91)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/wall_plaster/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.84
+                float inputs:roughness.connect = </Asset/Materials/wall_plaster/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/f8a597e85a9631bd.png@
+                float4 inputs:scale = (0.96, 0.945, 0.91, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/wall_plaster/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/fc8328f47f4d2d82.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/wall_plaster/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "NormalTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/cec747be50f91da0.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/wall_plaster/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+}
+

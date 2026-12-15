@@ -1,0 +1,600 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @appearance_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend references = @../../asset.usda@
+)
+{
+    over "Materials"
+    {
+        over "PowderBlueLeather"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Asset/Materials/PowderBlueLeather/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Materials/PowderBlueLeather/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/PowderBlueLeather/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/Materials/PowderBlueLeather/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/PowderBlueLeather_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/PowderBlueLeather/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/PowderBlueLeather_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/PowderBlueLeather/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/PowderBlueLeather_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/PowderBlueLeather/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "CognacSuede"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Asset/Materials/CognacSuede/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Materials/CognacSuede/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/CognacSuede/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/Materials/CognacSuede/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/r5_CognacSuede_basecolor_sha_57ba848f116c.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/CognacSuede/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/r5_CognacSuede_roughness_sha_cb81b3a70a15.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/CognacSuede/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/r5_CognacSuede_normal_sha_1249c3a0a39b.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/CognacSuede/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "BlueRolledEdge"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Asset/Materials/BlueRolledEdge/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Materials/BlueRolledEdge/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Materials/BlueRolledEdge/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/Materials/BlueRolledEdge/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/BlueRolledEdge_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/BlueRolledEdge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/BlueRolledEdge_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/BlueRolledEdge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/BlueRolledEdge_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/BlueRolledEdge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "RoseGoldHinge"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Asset/Materials/RoseGoldHinge/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Materials/RoseGoldHinge/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.94
+                normal3f inputs:normal.connect = </Asset/Materials/RoseGoldHinge/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/Materials/RoseGoldHinge/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/RoseGoldHinge_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/RoseGoldHinge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/RoseGoldHinge_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/RoseGoldHinge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/RoseGoldHinge_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/RoseGoldHinge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    over "Body"
+    {
+        over "Geometry"
+        {
+            over "Visuals"
+            {
+                over "SoftBlueShell"
+                {
+                    texCoord2f[] primvars:st
+                }
+
+                over "SuedeBasin"
+                {
+                    texCoord2f[] primvars:st
+                }
+
+                over "SuedeFloor"
+                {
+                    texCoord2f[] primvars:st
+                }
+
+                over "BlueBase"
+                {
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "Hinges"
+            {
+                over "Left"
+                {
+                    over "RivetLeft"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "RivetRight"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Knuckle0"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Knuckle2"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Knuckle4"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Pin"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "PinHeadLeft"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "PinHeadRight"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+
+                over "Right"
+                {
+                    over "RivetLeft"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "RivetRight"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Knuckle0"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Knuckle2"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Knuckle4"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Pin"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "PinHeadLeft"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "PinHeadRight"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+            }
+        }
+    }
+
+    over "Lid"
+    {
+        over "Geometry"
+        {
+            over "Tray"
+            {
+                over "Visuals"
+                {
+                    over "SoftBlueShell"
+                    {
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "SuedeBasin"
+                    {
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "SuedeFloor"
+                    {
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "BlueBase"
+                    {
+                        texCoord2f[] primvars:st
+                    }
+                }
+            }
+
+            over "Hinges"
+            {
+                over "Left"
+                {
+                    over "RivetLeft"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "RivetRight"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Knuckle1"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Knuckle3"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+
+                over "Right"
+                {
+                    over "RivetLeft"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "RivetRight"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Knuckle1"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Knuckle3"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+            }
+        }
+    }
+}

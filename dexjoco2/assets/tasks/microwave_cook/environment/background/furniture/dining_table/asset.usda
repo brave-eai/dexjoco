@@ -1,0 +1,219 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "rubber pad soles floor z=0; steel plate/column/tray/gasket support stone slab"
+        string asset_id = "dining_table"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.028, 0.025)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+
+        def Material "dining_pedestal_metal"
+        {
+            token outputs:surface.connect = </Asset/Looks/dining_pedestal_metal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.03, 0.033)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.85
+                float inputs:opacity = 1
+                float inputs:roughness = 0.27
+                token outputs:surface
+            }
+        }
+
+        def Material "dining_stone"
+        {
+            token outputs:surface.connect = </Asset/Looks/dining_stone/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/dining_stone/diff.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/dining_stone/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.25
+                float inputs:roughness.connect = </Asset/Looks/dining_stone/rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/dining_stone/UV.outputs:result>
+                float2 inputs:scale = (0.625, 0.625)
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Marble021_2K-JPG_Color.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/dining_stone/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Marble021_2K-JPG_Roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/dining_stone/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Marble021_2K-JPG_NormalGL.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/dining_stone/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "rubber_floor_pad_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "rubber_floor_pad_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "rubber_floor_pad_2" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "rubber_floor_pad_3" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "beveled_steel_footplate" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.02
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/dining_pedestal_metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "tapered_hollow_column" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.0049
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/dining_pedestal_metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "under_slab_steel_tray" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/dining_pedestal_metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "stone_isolation_gasket" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.008
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "single_beveled_stone_slab" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.03
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/dining_stone>
+        uniform token physics:approximation = "none"
+    }
+}
+

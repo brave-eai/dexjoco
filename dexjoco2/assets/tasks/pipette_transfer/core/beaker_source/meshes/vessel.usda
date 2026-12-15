@@ -1,0 +1,3611 @@
+#usda 1.0
+(
+    defaultPrim = "BeakerBlueLiquid"
+    doc = "Open 100 mm beaker, 80 mm nominal diameter, rounded rim and 12 mm outward / 4 mm lowered pouring spout at +X. Liquid has no independent mass or collision; water weight is included in beaker mass."
+    metersPerUnit = 1
+    subLayers = [
+        @vessel_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "BeakerBlueLiquid" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
+)
+{
+    custom float contained_water_mass_kg = 0.26154938
+    custom float diameter_m = 0.08
+    custom float height_m = 0.1
+    custom float liquid_depth_m = 0.06
+    point3f physics:centerOfMass = (0, 0, 0.037482034)
+    float3 physics:diagonalInertia = (0.00042588945, 0.00042588945, 0.00042145804)
+    float physics:mass = 0.45154938
+    custom bool physxRigidBody:enableCCD = 1
+    custom int physxRigidBody:solverPositionIterationCount = 16
+    custom int physxRigidBody:solverVelocityIterationCount = 4
+    custom float rim_rounding_radius_m = 0.0015
+    custom float spout_drop_m = 0.004
+    custom float spout_extension_m = 0.012
+    custom string task:free_joint_implementation = "unconstrained articulation root; six degree of freedom rigid-body motion"
+    custom bool task:freejoint = 1
+    custom float wall_thickness_m = 0.002
+
+    def "Looks"
+    {
+        def Material "Glass"
+        {
+            token outputs:mdl:displacement.connect = </BeakerBlueLiquid/Looks/Glass/PhysicalGlass.outputs:out>
+            token outputs:mdl:surface.connect = </BeakerBlueLiquid/Looks/Glass/PhysicalGlass.outputs:out>
+            token outputs:mdl:volume.connect = </BeakerBlueLiquid/Looks/Glass/PhysicalGlass.outputs:out>
+            token outputs:surface.connect = </BeakerBlueLiquid/Looks/Glass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.85, 0.93, 0.96)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1
+                float inputs:opacity = 0.12
+                float inputs:roughness = 0.12
+                token outputs:surface
+            }
+
+            def Shader "PhysicalGlass"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @OmniGlass.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniGlass"
+                float inputs:depth = 0
+                float inputs:frosting_roughness = 0.025
+                color3f inputs:glass_color = (1, 1, 1)
+                float inputs:glass_ior = 1.47
+                color3f inputs:reflection_color = (1, 1, 1)
+                bool inputs:thin_walled = 1
+                token outputs:out
+            }
+        }
+
+        def Material "PrintedInk"
+        {
+            token outputs:surface.connect = </BeakerBlueLiquid/Looks/PrintedInk/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.07, 0.085, 0.095)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.6
+                token outputs:surface
+            }
+        }
+
+        def Material "ContactMaterial" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.45
+            float physics:restitution = 0.02
+            float physics:staticFriction = 0.6
+        }
+
+        def Material "BlueLiquid"
+        {
+            token outputs:mdl:displacement.connect = </BeakerBlueLiquid/Looks/BlueLiquid/PhysicalLiquid.outputs:out>
+            token outputs:mdl:surface.connect = </BeakerBlueLiquid/Looks/BlueLiquid/PhysicalLiquid.outputs:out>
+            token outputs:mdl:volume.connect = </BeakerBlueLiquid/Looks/BlueLiquid/PhysicalLiquid.outputs:out>
+            token outputs:surface.connect = </BeakerBlueLiquid/Looks/BlueLiquid/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.95, 0.95)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.333
+                float inputs:opacity = 0.1
+                float inputs:roughness = 0.055
+                token outputs:surface
+            }
+
+            def Shader "PhysicalLiquid"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @OmniSurface.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniSurface"
+                color3f inputs:diffuse_reflection_color = (0.95, 0.95, 0.95)
+                float inputs:diffuse_reflection_weight = 0.08
+                color3f inputs:emission_color = (1, 1, 1)
+                float inputs:emission_intensity = 120
+                float inputs:emission_weight = 1
+                bool inputs:enable_specular_transmission = 1
+                color3f inputs:specular_reflection_color = (1, 1, 1)
+                float inputs:specular_reflection_ior = 1.333
+                float inputs:specular_reflection_roughness = 0.055
+                float inputs:specular_reflection_weight = 1
+                color3f inputs:specular_transmission_color = (0.995, 0.998, 1)
+                float inputs:specular_transmission_scatter_anisotropy = 0.15
+                color3f inputs:specular_transmission_scattering_color = (0, 0, 0)
+                float inputs:specular_transmission_scattering_depth = 0
+                float inputs:specular_transmission_weight = 1
+                bool inputs:thin_walled = 1
+                token outputs:out
+            }
+        }
+    }
+
+    def "Visuals"
+    {
+        def Mesh "GlassShell" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.04, -0.04, 0), (0.052, 0.04, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/Glass>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            bool primvars:doNotCastShadows = 1
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_50" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005, -0.039597392, 0.015067684), (0.005, -0.039283074, 0.015567685)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_75" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0027, -0.03959924, 0.020726528), (0.0027, -0.039507847, 0.021226527)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_100" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005, -0.039597392, 0.026385369), (0.005, -0.039283074, 0.02688537)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_125" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0027, -0.03959924, 0.032044213), (0.0027, -0.039507847, 0.03254421)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_150" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005, -0.039597392, 0.037703056), (0.005, -0.039283074, 0.038203053)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_175" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0027, -0.03959924, 0.0433619), (0.0027, -0.039507847, 0.043861896)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_200" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005, -0.039597392, 0.04902074), (0.005, -0.039283074, 0.04952074)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_225" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0027, -0.03959924, 0.05467958), (0.0027, -0.039507847, 0.05517958)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_250" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005, -0.039597392, 0.060338423), (0.005, -0.039283074, 0.060838424)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_275" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0027, -0.03959924, 0.065997265), (0.0027, -0.039507847, 0.06649727)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_300" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005, -0.039597392, 0.07165611), (0.005, -0.039283074, 0.07215611)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_325" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0027, -0.03959924, 0.07731495), (0.0027, -0.039507847, 0.07781495)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Mark_350" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005, -0.039597392, 0.08297379), (0.005, -0.039283074, 0.083473794)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def "Capacity"
+        {
+            def Cube "D0_f" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (-0.005088, -0.03965, 0.092925)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D0_g" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.001776, 0.00012, 0.0002775)
+                double3 xformOp:translate = (-0.0042, -0.03965, 0.092)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D0_b" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (-0.003312, -0.03965, 0.092925)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D0_c" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (-0.003312, -0.03965, 0.091075)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D1_a" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.001776, 0.00012, 0.0002775)
+                double3 xformOp:translate = (-0.0015359999999999996, -0.03965, 0.09385)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D1_b" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (-0.0006479999999999996, -0.03965, 0.092925)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D1_c" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (-0.0006479999999999996, -0.03965, 0.091075)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D1_e" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (-0.0024239999999999995, -0.03965, 0.091075)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D1_d" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.001776, 0.00012, 0.0002775)
+                double3 xformOp:translate = (-0.0015359999999999996, -0.03965, 0.09015)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D1_f" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (-0.0024239999999999995, -0.03965, 0.092925)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D2_a" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.001776, 0.00012, 0.0002775)
+                double3 xformOp:translate = (0.0011280000000000005, -0.03965, 0.09385)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D2_b" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (0.0020160000000000004, -0.03965, 0.092925)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D2_c" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (0.0020160000000000004, -0.03965, 0.091075)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D2_e" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (0.00024000000000000052, -0.03965, 0.091075)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D2_d" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.001776, 0.00012, 0.0002775)
+                double3 xformOp:translate = (0.0011280000000000005, -0.03965, 0.09015)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "D2_f" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </BeakerBlueLiquid/Looks/PrintedInk>
+                double size = 1
+                float3 xformOp:scale = (0.0002775, 0.00012, 0.00185)
+                double3 xformOp:translate = (0.00024000000000000052, -0.03965, 0.092925)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    def "Collisions"
+    {
+        def Cylinder "Bottom" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.039, -0.039, -0.002), (0.039, 0.039, 0.002)]
+            double height = 0.004
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            uniform token purpose = "guide"
+            double radius = 0.039
+            token visibility = "invisible"
+            double3 xformOp:translate = (0, 0, 0.002)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Mesh "Wall_0_00" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.037179183, 0, 0.004), (0.0395, 0.0051557845, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_01" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.03622222, 0.004894732, 0.004), (0.039162073, 0.010223352, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_02" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.034645483, 0.009705714, 0.004), (0.03815407, 0.015115996, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_03" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.032475952, 0.0143506285, 0.004), (0.03649324, 0.01975, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_04" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.02975075, 0.01875, 0.004), (0.034208003, 0.024046076, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_05" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.026516505, 0.022828553, 0.004), (0.03133746, 0.027930718, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_06" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.022828553, 0.026516505, 0.004), (0.027930718, 0.03133746, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_07" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.01875, 0.02975075, 0.004), (0.024046076, 0.034208003, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_08" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0143506285, 0.032475952, 0.004), (0.01975, 0.03649324, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_09" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.009705714, 0.034645483, 0.004), (0.015115996, 0.03815407, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_10" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.004894732, 0.03622222, 0.004), (0.010223352, 0.039162073, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_11" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(2.2962128e-18, 0.037179183, 0.004), (0.0051557845, 0.0395, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_12" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0051557845, 0.037179183, 0.004), (2.4186774e-18, 0.0395, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_13" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.010223352, 0.03622222, 0.004), (-0.004894732, 0.039162073, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_14" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.015115996, 0.034645483, 0.004), (-0.009705714, 0.03815407, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_15" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.01975, 0.032475952, 0.004), (-0.0143506285, 0.03649324, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_16" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.024046076, 0.02975075, 0.004), (-0.01875, 0.034208003, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_17" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.027930718, 0.026516505, 0.004), (-0.022828553, 0.03133746, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_18" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03133746, 0.022828553, 0.004), (-0.026516505, 0.027930718, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_19" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.034208003, 0.01875, 0.004), (-0.02975075, 0.024046076, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_20" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03649324, 0.0143506285, 0.004), (-0.032475952, 0.01975, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_21" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03815407, 0.009705714, 0.004), (-0.034645483, 0.015115996, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_22" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.039162073, 0.004894732, 0.004), (-0.03622222, 0.010223352, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_23" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0395, 4.5924257e-18, 0.004), (-0.037179183, 0.0051557845, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_24" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0395, -0.0051557845, 0.004), (-0.037179183, 4.8373547e-18, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_25" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.039162073, -0.010223352, 0.004), (-0.03622222, -0.004894732, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_26" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03815407, -0.015115996, 0.004), (-0.034645483, -0.009705714, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_27" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03649324, -0.01975, 0.004), (-0.032475952, -0.0143506285, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_28" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.034208003, -0.024046076, 0.004), (-0.02975075, -0.01875, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_29" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03133746, -0.027930718, 0.004), (-0.026516505, -0.022828553, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_30" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.027930718, -0.03133746, 0.004), (-0.022828553, -0.026516505, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_31" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.024046076, -0.034208003, 0.004), (-0.01875, -0.02975075, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_32" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.01975, -0.03649324, 0.004), (-0.0143506285, -0.032475952, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_33" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.015115996, -0.03815407, 0.004), (-0.009705714, -0.034645483, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_34" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.010223352, -0.039162073, 0.004), (-0.004894732, -0.03622222, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_35" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0051557845, -0.0395, 0.004), (-6.888638e-18, -0.037179183, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_36" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-7.2560325e-18, -0.0395, 0.004), (0.0051557845, -0.037179183, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_37" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.004894732, -0.039162073, 0.004), (0.010223352, -0.03622222, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_38" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.009705714, -0.03815407, 0.004), (0.015115996, -0.034645483, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_39" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0143506285, -0.03649324, 0.004), (0.01975, -0.032475952, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_40" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.01875, -0.034208003, 0.004), (0.024046076, -0.02975075, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_41" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.022828553, -0.03133746, 0.004), (0.027930718, -0.026516505, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_42" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.026516505, -0.027930718, 0.004), (0.03133746, -0.022828553, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_43" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.02975075, -0.024046076, 0.004), (0.034208003, -0.01875, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_44" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.032475952, -0.01975, 0.004), (0.03649324, -0.0143506285, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_45" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.034645483, -0.015115996, 0.004), (0.03815407, -0.009705714, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_46" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.03622222, -0.010223352, 0.004), (0.039162073, -0.004894732, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_0_47" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.037179183, -0.0051557845, 0.004), (0.0395, -9.184851e-18, 0.08)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_00" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.037179183, 0, 0.08), (0.04971539, 0.006293892, 0.09109354)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_01" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.03622222, 0.004894732, 0.08), (0.047806855, 0.011545321, 0.092297435)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_02" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.034645483, 0.009705714, 0.08), (0.043087725, 0.015688494, 0.09350133)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_03" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.032475952, 0.0143506285, 0.08), (0.037875373, 0.01975, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_04" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.02975075, 0.01875, 0.08), (0.034208003, 0.024046076, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_05" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.026516505, 0.022828553, 0.08), (0.03133746, 0.027930718, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_06" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.022828553, 0.026516505, 0.08), (0.027930718, 0.03133746, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_07" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.01875, 0.02975075, 0.08), (0.024046076, 0.034208003, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_08" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0143506285, 0.032475952, 0.08), (0.01975, 0.03649324, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_09" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.009705714, 0.034645483, 0.08), (0.015115996, 0.03815407, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_10" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.004894732, 0.03622222, 0.08), (0.010223352, 0.039162073, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_11" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(2.2962128e-18, 0.037179183, 0.08), (0.0051557845, 0.0395, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_12" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0051557845, 0.037179183, 0.08), (2.4186774e-18, 0.0395, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_13" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.010223352, 0.03622222, 0.08), (-0.004894732, 0.039162073, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_14" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.015115996, 0.034645483, 0.08), (-0.009705714, 0.03815407, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_15" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.01975, 0.032475952, 0.08), (-0.0143506285, 0.03649324, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_16" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.024046076, 0.02975075, 0.08), (-0.01875, 0.034208003, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_17" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.027930718, 0.026516505, 0.08), (-0.022828553, 0.03133746, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_18" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03133746, 0.022828553, 0.08), (-0.026516505, 0.027930718, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_19" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.034208003, 0.01875, 0.08), (-0.02975075, 0.024046076, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_20" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03649324, 0.0143506285, 0.08), (-0.032475952, 0.01975, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_21" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03815407, 0.009705714, 0.08), (-0.034645483, 0.015115996, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_22" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.039162073, 0.004894732, 0.08), (-0.03622222, 0.010223352, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_23" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0395, 4.5924257e-18, 0.08), (-0.037179183, 0.0051557845, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_24" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0395, -0.0051557845, 0.08), (-0.037179183, 4.8373547e-18, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_25" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.039162073, -0.010223352, 0.08), (-0.03622222, -0.004894732, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_26" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03815407, -0.015115996, 0.08), (-0.034645483, -0.009705714, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_27" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03649324, -0.01975, 0.08), (-0.032475952, -0.0143506285, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_28" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.034208003, -0.024046076, 0.08), (-0.02975075, -0.01875, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_29" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03133746, -0.027930718, 0.08), (-0.026516505, -0.022828553, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_30" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.027930718, -0.03133746, 0.08), (-0.022828553, -0.026516505, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_31" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.024046076, -0.034208003, 0.08), (-0.01875, -0.02975075, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_32" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.01975, -0.03649324, 0.08), (-0.0143506285, -0.032475952, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_33" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.015115996, -0.03815407, 0.08), (-0.009705714, -0.034645483, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_34" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.010223352, -0.039162073, 0.08), (-0.004894732, -0.03622222, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_35" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0051557845, -0.0395, 0.08), (-6.888638e-18, -0.037179183, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_36" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-7.2560325e-18, -0.0395, 0.08), (0.0051557845, -0.037179183, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_37" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.004894732, -0.039162073, 0.08), (0.010223352, -0.03622222, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_38" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.009705714, -0.03815407, 0.08), (0.015115996, -0.034645483, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_39" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0143506285, -0.03649324, 0.08), (0.01975, -0.032475952, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_40" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.01875, -0.034208003, 0.08), (0.024046076, -0.02975075, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_41" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.022828553, -0.03133746, 0.08), (0.027930718, -0.026516505, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_42" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.026516505, -0.027930718, 0.08), (0.03133746, -0.022828553, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_43" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.02975075, -0.024046076, 0.08), (0.034208003, -0.01875, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_44" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.032475952, -0.01975, 0.08), (0.037875373, -0.0143506285, 0.094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_45" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.034645483, -0.015688494, 0.08), (0.043087725, -0.009705714, 0.09350133)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_46" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.03622222, -0.011545321, 0.08), (0.047806855, -0.004894732, 0.092297435)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_1_47" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.037179183, -0.006293892, 0.08), (0.04971539, -9.184851e-18, 0.09109354)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_00" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.045823965, 0, 0.09059487), (0.052, 0.0065579806, 0.09658579)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_01" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.04115587, 0.0060328394, 0.09109354), (0.04981281, 0.011905676, 0.098)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_02" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.035807133, 0.011027683, 0.092297435), (0.044432588, 0.015979849, 0.099414214)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_03" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.03204294, 0.014831799, 0.09350133), (0.03857877, 0.02, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_04" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.029354073, 0.0185, 0.094), (0.034641016, 0.024350457, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_05" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.02616295, 0.022524172, 0.094), (0.031734135, 0.02828427, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_06" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.022524172, 0.02616295, 0.094), (0.02828427, 0.031734135, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_07" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0185, 0.029354073, 0.094), (0.024350457, 0.034641016, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_08" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.014159287, 0.03204294, 0.094), (0.02, 0.03695518, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_09" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.009576305, 0.034183543, 0.094), (0.015307337, 0.038637035, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_10" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.004829469, 0.035739254, 0.094), (0.0103527615, 0.039657794, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_11" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(2.2655966e-18, 0.03668346, 0.094), (0.005221048, 0.04, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_12" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005221048, 0.03668346, 0.094), (2.4492936e-18, 0.04, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_13" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0103527615, 0.035739254, 0.094), (-0.004829469, 0.039657794, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_14" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.015307337, 0.034183543, 0.094), (-0.009576305, 0.038637035, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_15" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.02, 0.03204294, 0.094), (-0.014159287, 0.03695518, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_16" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.024350457, 0.029354073, 0.094), (-0.0185, 0.034641016, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_17" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.02828427, 0.02616295, 0.094), (-0.022524172, 0.031734135, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_18" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.031734135, 0.022524172, 0.094), (-0.02616295, 0.02828427, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_19" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.034641016, 0.0185, 0.094), (-0.029354073, 0.024350457, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_20" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03695518, 0.014159287, 0.094), (-0.03204294, 0.02, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_21" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.038637035, 0.009576305, 0.094), (-0.034183543, 0.015307337, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_22" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.039657794, 0.004829469, 0.094), (-0.035739254, 0.0103527615, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_23" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.04, 4.5311932e-18, 0.094), (-0.03668346, 0.005221048, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_24" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.04, -0.005221048, 0.094), (-0.03668346, 4.898587e-18, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_25" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.039657794, -0.0103527615, 0.094), (-0.035739254, -0.004829469, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_26" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.038637035, -0.015307337, 0.094), (-0.034183543, -0.009576305, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_27" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03695518, -0.02, 0.094), (-0.03204294, -0.014159287, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_28" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.034641016, -0.024350457, 0.094), (-0.029354073, -0.0185, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_29" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.031734135, -0.02828427, 0.094), (-0.02616295, -0.022524172, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_30" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.02828427, -0.031734135, 0.094), (-0.022524172, -0.02616295, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_31" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.024350457, -0.034641016, 0.094), (-0.0185, -0.029354073, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_32" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.02, -0.03695518, 0.094), (-0.014159287, -0.03204294, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_33" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.015307337, -0.038637035, 0.094), (-0.009576305, -0.034183543, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_34" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0103527615, -0.039657794, 0.094), (-0.004829469, -0.035739254, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_35" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005221048, -0.04, 0.094), (-6.7967897e-18, -0.03668346, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_36" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-7.347881e-18, -0.04, 0.094), (0.005221048, -0.03668346, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_37" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.004829469, -0.039657794, 0.094), (0.0103527615, -0.035739254, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_38" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.009576305, -0.038637035, 0.094), (0.015307337, -0.034183543, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_39" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.014159287, -0.03695518, 0.094), (0.02, -0.03204294, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_40" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0185, -0.034641016, 0.094), (0.024350457, -0.029354073, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_41" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.022524172, -0.031734135, 0.094), (0.02828427, -0.02616295, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_42" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.02616295, -0.02828427, 0.094), (0.031734135, -0.022524172, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_43" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.029354073, -0.024350457, 0.094), (0.034641016, -0.0185, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_44" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.03204294, -0.02, 0.09350133), (0.03857877, -0.014831799, 0.1)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_45" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.035807133, -0.015979849, 0.092297435), (0.044432588, -0.011027683, 0.099414214)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_46" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.04115587, -0.011905676, 0.09109354), (0.04981281, -0.0060328394, 0.098)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "Wall_2_47" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.045823965, -0.0065579806, 0.09059487), (0.052, -1.1686899e-17, 0.09658579)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </BeakerBlueLiquid/Looks/ContactMaterial>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+    }
+
+    def "Liquid"
+    {
+        custom bool collision_enabled = 0
+
+        def Mesh "Volume" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03725, -0.03725, 0.0042), (0.03725, 0.03725, 0.0647)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerBlueLiquid/Looks/BlueLiquid>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            bool primvars:doNotCastShadows = 1
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

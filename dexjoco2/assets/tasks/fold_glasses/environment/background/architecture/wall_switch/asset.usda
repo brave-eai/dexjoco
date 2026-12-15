@@ -1,0 +1,120 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Wall mount plate centre; y=0; front -Y"
+        int constructionLayer = 1
+        string front = "-Y"
+        string sourceGenerator = "source/build_architecture.py"
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "mounting_plate" (
+            apiSchemas = ["MaterialBindingAPI"]
+            assetInfo = {
+                string sourceObj = "assets/wall_switch/meshes/mounting_plate.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "86mm rounded face plate flat mounted against wall"
+            rel material:binding = </Asset/Materials/switch_resin>
+            custom double minimumSectionM = 0.007
+            custom string sourceObj = "assets/wall_switch/meshes/mounting_plate.obj"
+        }
+
+        def Mesh "rocker_border" (
+            apiSchemas = ["MaterialBindingAPI"]
+            assetInfo = {
+                string sourceObj = "assets/wall_switch/meshes/rocker_border.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "Fitted switch bezel"
+            rel material:binding = </Asset/Materials/white_enamel>
+            custom double minimumSectionM = 0.002
+            custom string sourceObj = "assets/wall_switch/meshes/rocker_border.obj"
+        }
+
+        def Mesh "rocker" (
+            apiSchemas = ["MaterialBindingAPI"]
+            assetInfo = {
+                string sourceObj = "assets/wall_switch/meshes/rocker.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "Finite thickness rocker paddle"
+            rel material:binding = </Asset/Materials/switch_resin>
+            custom double minimumSectionM = 0.007
+            custom string sourceObj = "assets/wall_switch/meshes/rocker.obj"
+        }
+
+        def Mesh "indicator" (
+            apiSchemas = ["MaterialBindingAPI"]
+            assetInfo = {
+                string sourceObj = "assets/wall_switch/meshes/indicator.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "Small resin status window embedded on rocker face"
+            rel material:binding = </Asset/Materials/indicator>
+            custom double minimumSectionM = 0.0005
+            custom string sourceObj = "assets/wall_switch/meshes/indicator.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "indicator"
+        {
+            token outputs:surface.connect = </Asset/Materials/indicator/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.32, 0.43, 0.36)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+
+        def Material "switch_resin"
+        {
+            token outputs:surface.connect = </Asset/Materials/switch_resin/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.975, 0.96, 0.925)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+
+        def Material "white_enamel"
+        {
+            token outputs:surface.connect = </Asset/Materials/white_enamel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.94, 0.94, 0.91)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+    }
+}
+

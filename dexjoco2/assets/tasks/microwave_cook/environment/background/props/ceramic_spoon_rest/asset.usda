@@ -1,0 +1,65 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+    customData = {
+        string anchor = "local lowest material at z=0"
+        string asset_id = "ceramic_spoon_rest"
+    }
+)
+{
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 0.2
+    bool physics:rigidBodyEnabled = 1
+    bool physxRigidBody:enableCCD = 1
+    float physxRigidBody:maxDepenetrationVelocity = 0.3
+    int physxRigidBody:solverPositionIterationCount = 16
+    int physxRigidBody:solverVelocityIterationCount = 4
+
+    def "Looks"
+    {
+        def Material "revision_sage_glaze"
+        {
+            token outputs:surface.connect = </Asset/Looks/revision_sage_glaze/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.26, 0.37, 0.3)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.21
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "continuous_hollow_ceramic_spoon_rest" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "PhysxConvexDecompositionCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.003
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/revision_sage_glaze>
+        uniform token physics:approximation = "convexDecomposition"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+        float physxConvexDecompositionCollision:errorPercentage = 0.2
+        int physxConvexDecompositionCollision:hullVertexLimit = 64
+        int physxConvexDecompositionCollision:maxConvexHulls = 64
+        float physxConvexDecompositionCollision:minThickness = 0.001
+        int physxConvexDecompositionCollision:voxelResolution = 500000
+    }
+}
+

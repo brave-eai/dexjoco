@@ -1,0 +1,19 @@
+mdl 1.7;
+import ::anno::*;
+import ::OmniPBR::OmniPBR;
+export material WhiteStucco(
+    color diffuseColor = color(1.0) [[anno::display_name("diffuseColor"), anno::in_group("Surface"), anno::description("Editable wall/ceiling color multiplier. White preserves the White Stucco texture.")]],
+    uniform texture_2d diffuseTexture = texture_2d() [[anno::display_name("White Stucco Color Map")]],
+    uniform texture_2d normalTexture = texture_2d() [[anno::display_name("White Stucco Normal Map")]],
+    uniform texture_2d roughnessTexture = texture_2d() [[anno::display_name("White Stucco Roughness Map")]]
+) = OmniPBR::OmniPBR(
+    diffuse_color_constant: color(1.0),
+    diffuse_tint: diffuseColor,
+    diffuse_texture: diffuseTexture,
+    reflection_roughness_constant: 0.94,
+    reflection_roughness_texture_influence: 1.0,
+    reflectionroughness_texture: roughnessTexture,
+    metallic_constant: 0.0,
+    bump_factor: 1.0,
+    normalmap_texture: normalTexture
+);

@@ -1,0 +1,1100 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@,
+        @collisions.usda@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend references = @meshes/pos.usda@
+)
+{
+    bool physxRigidBody:enableCCD = 0
+
+    over "Visuals"
+    {
+        over "SwipeReader"
+        {
+            over "EntryGuardFlare"
+            {
+                float3[] extent = [(0.0469, 0.046, 0.0178), (0.0521, 0.055, 0.0348)]
+                normal3f[] normals
+                point3f[] points
+            }
+
+            over "ExitGuardFlare"
+            {
+                float3[] extent = [(0.0469, -0.055, 0.0178), (0.0521, -0.046, 0.0348)]
+                normal3f[] normals
+                point3f[] points
+            }
+
+            over "GuardOuterSpine"
+            {
+                def Scope "ContactGeometry"
+                {
+                    def Mesh "Part_0000" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(49.649998, -42, 18.9), (50.65, -21, 31.9)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding:physics = </Asset/Looks/BodyFriction>
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0002
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Visuals/SwipeReader/GuardOuterSpine>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0001" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(49.649998, -21, 18.9), (50.65, 0, 31.9)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding:physics = </Asset/Looks/BodyFriction>
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0002
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Visuals/SwipeReader/GuardOuterSpine>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0002" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(49.649998, 0, 18.9), (50.65, 21, 31.9)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding:physics = </Asset/Looks/BodyFriction>
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0002
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Visuals/SwipeReader/GuardOuterSpine>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0003" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(49.649998, 21, 18.9), (50.65, 42, 31.9)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding:physics = </Asset/Looks/BodyFriction>
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0002
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Visuals/SwipeReader/GuardOuterSpine>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+                }
+            }
+        }
+
+        over "FrontShell"
+        {
+            def Scope "ContactGeometry"
+            {
+                def Mesh "Part_0000" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-45, -110, 16.140001), (0, -55, 29.525002)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/FrontShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0001" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-45, -55, 18.525), (0, 0, 32)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/FrontShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0002" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-45, 0, 21), (0, 55, 34.475002)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/FrontShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0003" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-45, 55, 23.474998), (0, 110, 36.86)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/FrontShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0004" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(0, -110, 16.140001), (45, -55, 29.525002)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/FrontShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0005" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(0, -55, 18.525), (45, 0, 32)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/FrontShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0006" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(0, 0, 21), (45, 55, 34.475002)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/FrontShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0007" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(0, 55, 23.474998), (45, 110, 36.86)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/FrontShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+            }
+        }
+
+        over "RearShell"
+        {
+            def Scope "ContactGeometry"
+            {
+                def Mesh "Part_0000" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-44, -109, 2.5), (0, -54.5, 22.0475)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/RearShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0001" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-44, -54.5, 2.5), (0, 0, 24.5)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/RearShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0002" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-44, 0, 2.5), (0, 54.5, 26.9525)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/RearShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0003" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-44, 54.5, 2.5), (0, 109, 29.27)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/RearShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0004" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(0, -109, 2.5), (44, -54.5, 22.0475)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/RearShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0005" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(0, -54.5, 2.5), (44, 0, 24.5)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/RearShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0006" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(0, 0, 2.5), (44, 54.5, 26.9525)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/RearShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+
+                def Mesh "Part_0007" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(0, 54.5, 2.5), (44, 109, 29.27)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </Asset/Looks/BodyFriction>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </Asset/Visuals/RearShell>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+            }
+        }
+    }
+
+    over "Collisions"
+    {
+        over "SwipeReader"
+        {
+            over "EntryGuardFlare"
+            {
+                float3[] extent = [(46.9, 46, 17.8), (52.1, 55, 34.8)]
+                normal3f[] normals
+                point3f[] points
+            }
+
+            over "ExitGuardFlare"
+            {
+                float3[] extent = [(46.9, -55, 17.8), (52.1, -46, 34.8)]
+                normal3f[] normals
+                point3f[] points
+            }
+
+            over "GuardOuterSpine"
+            {
+                bool physics:collisionEnabled = 0
+            }
+        }
+
+        over "Body"
+        {
+            over "FrontShell"
+            {
+                bool physics:collisionEnabled = 0
+            }
+
+            over "RearShell"
+            {
+                bool physics:collisionEnabled = 0
+            }
+        }
+    }
+
+    over "SwipeDetectors"
+    {
+        over "A"
+        {
+            float3 xformOp:scale = (0.0036, 0.004, 0.005)
+        }
+
+        over "B"
+        {
+            float3 xformOp:scale = (0.0036, 0.004, 0.005)
+        }
+    }
+
+    def "Tactile"
+    {
+        def "BatteryPanel"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/BatteryPanel>
+                custom double tactile:surfaceError = 0.00009668975245349401
+                token visibility = "invisible"
+            }
+        }
+
+        def "CameraLens"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/CameraLens>
+                custom double tactile:surfaceError = 0.00002817370246753499
+                token visibility = "invisible"
+            }
+        }
+
+        def "CameraRing"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/CameraRing>
+                custom double tactile:surfaceError = 0.00006757847679639583
+                token visibility = "invisible"
+            }
+        }
+
+        def "LCD"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/LCD>
+                custom double tactile:surfaceError = 0.000025
+                token visibility = "invisible"
+            }
+        }
+
+        def "LeftButton0"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/LeftButton0>
+                custom double tactile:surfaceError = 0.00009850990940614762
+                token visibility = "invisible"
+            }
+        }
+
+        def "LeftButton1"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/LeftButton1>
+                custom double tactile:surfaceError = 0.00009902120878657627
+                token visibility = "invisible"
+            }
+        }
+
+        def "Navigation"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/Navigation>
+                custom double tactile:surfaceError = 0.000025
+                token visibility = "invisible"
+            }
+        }
+
+        def "PrinterTopEdge"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/PrinterTopEdge>
+                custom double tactile:surfaceError = 0.00002495374178529123
+                token visibility = "invisible"
+            }
+        }
+
+        def "RearScrew0"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/RearScrew0>
+                custom double tactile:surfaceError = 0.00007985065660873737
+                token visibility = "invisible"
+            }
+        }
+
+        def "RearScrew1"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/RearScrew1>
+                custom double tactile:surfaceError = 0.00007984904212040927
+                token visibility = "invisible"
+            }
+        }
+
+        def "RearScrew2"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/RearScrew2>
+                custom double tactile:surfaceError = 0.00007984400525280546
+                token visibility = "invisible"
+            }
+        }
+
+        def "RearScrew3"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/RearScrew3>
+                custom double tactile:surfaceError = 0.00007984456855508187
+                token visibility = "invisible"
+            }
+        }
+
+        def "RubberFoot0"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/RubberFoot0>
+                custom double tactile:surfaceError = 0.00008798407633091799
+                token visibility = "invisible"
+            }
+        }
+
+        def "RubberFoot2"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/RubberFoot2>
+                custom double tactile:surfaceError = 0.00009925878934788085
+                token visibility = "invisible"
+            }
+        }
+
+        def "Sensor0"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/Sensor0>
+                custom double tactile:surfaceError = 0.000025
+                token visibility = "invisible"
+            }
+
+            def Mesh "Surface_001"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/Sensor0>
+                custom double tactile:surfaceError = 0.000025
+                token visibility = "invisible"
+            }
+        }
+
+        def "Sensor1"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/Sensor1>
+                custom double tactile:surfaceError = 0.000025
+                token visibility = "invisible"
+            }
+
+            def Mesh "Surface_001"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/Sensor1>
+                custom double tactile:surfaceError = 0.000025
+                token visibility = "invisible"
+            }
+        }
+
+        def "Sensor2"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/Sensor2>
+                custom double tactile:surfaceError = 0.000025
+                token visibility = "invisible"
+            }
+
+            def Mesh "Surface_001"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/Sensor2>
+                custom double tactile:surfaceError = 0.000025
+                token visibility = "invisible"
+            }
+        }
+
+        def "Sensor3"
+        {
+            def Mesh "Surface_000"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/Sensor3>
+                custom double tactile:surfaceError = 0.000025
+                token visibility = "invisible"
+            }
+
+            def Mesh "Surface_001"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Asset/Visuals/Sensor3>
+                custom double tactile:surfaceError = 0.000025
+                token visibility = "invisible"
+            }
+        }
+
+        def "SwipeReader"
+        {
+            def "Arrow0_029"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/Arrow0_029>
+                    custom double tactile:surfaceError = 0.000025
+                    token visibility = "invisible"
+                }
+            }
+
+            def "Arrown0_028"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/Arrown0_028>
+                    custom double tactile:surfaceError = 0.000025
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib0"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib0>
+                    custom double tactile:surfaceError = 0.000009882925650041239
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib1"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib1>
+                    custom double tactile:surfaceError = 0.000009882756525213556
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib10"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib10>
+                    custom double tactile:surfaceError = 0.00000988250702219837
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib11"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib11>
+                    custom double tactile:surfaceError = 0.000009882925650041239
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib2"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib2>
+                    custom double tactile:surfaceError = 0.000009833647688074577
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib3"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib3>
+                    custom double tactile:surfaceError = 0.000009833781100751708
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib4"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib4>
+                    custom double tactile:surfaceError = 0.000009833781100751708
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib5"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib5>
+                    custom double tactile:surfaceError = 0.000009833804372506012
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib6"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib6>
+                    custom double tactile:surfaceError = 0.000009833804372506012
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib7"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib7>
+                    custom double tactile:surfaceError = 0.000009833781100751708
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib8"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib8>
+                    custom double tactile:surfaceError = 0.000009833781100751708
+                    token visibility = "invisible"
+                }
+            }
+
+            def "OuterGripRib9"
+            {
+                def Mesh "Surface_000"
+                {
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    uniform token subdivisionScheme = "none"
+                    custom rel tactile:source = </Asset/Visuals/SwipeReader/OuterGripRib9>
+                    custom double tactile:surfaceError = 0.000009833914513428837
+                    token visibility = "invisible"
+                }
+            }
+        }
+    }
+}

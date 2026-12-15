@@ -1,0 +1,143 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsMassAPI"]
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "cf4a215560d7bc07668bf74010b23ed0e78a5bb39ed7edbcecf2c25dc8df4c0a"
+        string sourceXML = "desk_pen.xml"
+    }
+)
+{
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 0.012
+    bool physics:rigidBodyEnabled = 1
+    bool physxRigidBody:disableGravity = 0
+    bool physxRigidBody:enableCCD = 1
+    int physxRigidBody:solverPositionIterationCount = 16
+    int physxRigidBody:solverVelocityIterationCount = 4
+
+    def "Geometry"
+    {
+        def Mesh "g_0_desk_pen_navy" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexDecompositionCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "desk_pen_navy"
+            rel material:binding = </Asset/Looks/m_476>
+            uniform token physics:approximation = "convexDecomposition"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            int physxConvexDecompositionCollision:hullVertexLimit = 64
+            int physxConvexDecompositionCollision:maxConvexHulls = 32
+            float physxConvexDecompositionCollision:minThickness = 0.0005
+            quatd xformOp:orient:conversion = (0.49119765745086325, 0.49119765745086325, 0.5086500381547071, 0.5086500381547058)
+            double3 xformOp:translate:conversion = (-0.010488359223653654, -0.00021653854295988761, 0.0040000081062316895)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_1_desk_pen_steel" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexDecompositionCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "desk_pen_steel"
+            rel material:binding = </Asset/Looks/m_477>
+            uniform token physics:approximation = "convexDecomposition"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            int physxConvexDecompositionCollision:hullVertexLimit = 64
+            int physxConvexDecompositionCollision:maxConvexHulls = 32
+            float physxConvexDecompositionCollision:minThickness = 0.0005
+            quatd xformOp:orient:conversion = (0.4821576803597807, 0.5000958789324254, 0.5172271950217573, 0.4999041026785095)
+            double3 xformOp:translate:conversion = (0.02365814890937934, 0.0009758834719950649, 0.005067806840322375)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_476"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_476/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_476/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.85
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/099427bceb324d6c.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_476/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_477"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_477/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_477/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.85
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/18cc1e372291e3a6.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_477/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+}
+

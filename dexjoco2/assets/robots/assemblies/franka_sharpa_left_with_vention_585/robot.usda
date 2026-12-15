@@ -1,0 +1,32 @@
+#usda 1.0
+(
+    defaultPrim = "Assembly"
+    doc = "Left Franka-Sharpa on Vention 585 mm; composes the independent shared ready state and base arm-hand assembly."
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Assembly"
+{
+    def Xform "Mount" (
+        prepend references = @../../bases/vention_pedestal_585/franka_mount.usda@
+    )
+    {
+    }
+
+    def Xform "FrankaSharpaLeft" (
+        prepend references = [
+            @../../states/franka_sharpa_ready/left.usda@,
+            @../franka_sharpa_left/robot.usda@
+        ]
+    )
+    {
+        double3 xformOp:translate:mount = (0.05, 0, 0.59625)
+        uniform token[] xformOpOrder = ["xformOp:translate:mount"]
+
+        over "rootJoint"
+        {
+            point3f physics:localPos0 = (0.05, 0, 0.59625)
+        }
+    }
+}

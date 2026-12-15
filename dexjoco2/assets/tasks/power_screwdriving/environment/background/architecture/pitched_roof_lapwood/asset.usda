@@ -1,0 +1,544 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    def Scope "Looks"
+    {
+        def Material "PineSheathing"
+        {
+            token outputs:surface.connect = </Asset/Looks/PineSheathing/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/PineSheathing/BaseColor.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.82
+                token outputs:surface
+            }
+
+            def Shader "BaseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/walls_wallwood_tex.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/PineSheathing/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    def Scope "Geometry"
+    {
+        def Cube "RidgeCap"
+        {
+            rel material:binding = </Asset/Looks/PineSheathing>
+            double size = 1
+            float3 xformOp:scale = (3.75, 0.16, 0.1)
+            double3 xformOp:translate = (0, 0, 1.4200000000000002)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Mesh "GableEnd_East"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            double3 xformOp:translate = (3.63, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Mesh "GableEnd_West"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            double3 xformOp:translate = (-3.63, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Mesh "Sheathing_South_00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-3.602, -3.1605659, 0.06610612), (-2.998, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-3.002, -3.1605659, 0.06610612), (-2.398, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-2.402, -3.1605659, 0.06610612), (-1.798, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.802, -3.1605659, 0.06610612), (-1.198, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.202, -3.1605659, 0.06610612), (-0.598, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.602, -3.1605659, 0.06610612), (0.002, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.002, -3.1605659, 0.06610612), (0.602, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.598, -3.1605659, 0.06610612), (1.202, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.198, -3.1605659, 0.06610612), (1.802, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.798, -3.1605659, 0.06610612), (2.402, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(2.398, -3.1605659, 0.06610612), (3.002, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_South_11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(2.998, -3.1605659, 0.06610612), (3.602, -0.02976964, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-3.602, 0.02976964, 0.06610612), (-2.998, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-3.002, 0.02976964, 0.06610612), (-2.398, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-2.402, 0.02976964, 0.06610612), (-1.798, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.802, 0.02976964, 0.06610612), (-1.198, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.202, 0.02976964, 0.06610612), (-0.598, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.602, 0.02976964, 0.06610612), (0.002, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.002, 0.02976964, 0.06610612), (0.602, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.598, 0.02976964, 0.06610612), (1.202, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.198, 0.02976964, 0.06610612), (1.802, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.798, 0.02976964, 0.06610612), (2.402, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(2.398, 0.02976964, 0.06610612), (3.002, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sheathing_North_11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string construction = "closed fitted board; long axis follows original principal rafters"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(2.998, 0.02976964, 0.06610612), (3.602, 3.1605659, 1.5305182)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/PineSheathing>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

@@ -1,0 +1,2112 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/lens_shading.usdc@,
+        @meshes/asset_geometry.usdc@,
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
+    customData = {
+        string dimensions_mm = "49-20-140"
+        string model = "champagne_gold_wire"
+    }
+)
+{
+    custom bool dexjoco2:objectArticulation = 1
+    bool physxArticulation:enabledSelfCollisions = 1
+    float physxArticulation:sleepThreshold = 0
+    int physxArticulation:solverPositionIterationCount = 64
+    int physxArticulation:solverVelocityIterationCount = 8
+
+    def "Materials"
+    {
+        def Material "ChampagneGold"
+        {
+            token outputs:surface.connect = </Asset/Materials/ChampagneGold/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.64, 0.3)
+                float inputs:ior = 1.5
+                float inputs:metallic = 1
+                float inputs:roughness = 0.185
+                float inputs:roughness.connect = </Asset/Materials/ChampagneGold/rough_texture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "rough_texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/surface_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/ChampagneGold/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "HingeMetal"
+        {
+            token outputs:surface.connect = </Asset/Materials/HingeMetal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.7, 0.54, 0.25)
+                float inputs:ior = 1.5
+                float inputs:metallic = 1
+                float inputs:roughness = 0.19
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "ScrewSlot"
+        {
+            token outputs:surface.connect = </Asset/Materials/ScrewSlot/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.028, 0.03, 0.031)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.75
+                float inputs:roughness = 0.36
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "TempleTip"
+        {
+            token outputs:surface.connect = </Asset/Materials/TempleTip/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.032, 0.019, 0.009)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:roughness = 0.32
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "Silicone"
+        {
+            token outputs:mdl:surface.connect = </Asset/Materials/Silicone/Dielectric.outputs:out>
+            token outputs:surface.connect = </Asset/Materials/Silicone/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.92, 0.89, 0.82)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 0.08
+                float inputs:roughness = 0.17
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Dielectric"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @materials/Silicone.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "Silicone"
+                token outputs:out
+            }
+        }
+
+        def Material "ClearLens"
+        {
+            token outputs:mdl:surface.connect = </Asset/Materials/ClearLens/Dielectric.outputs:out>
+            token outputs:surface.connect = </Asset/Materials/ClearLens/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.98, 0.99, 1)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 0.08
+                float inputs:roughness = 0.018
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Dielectric"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @materials/ClearLens.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "ClearLens"
+                token outputs:out
+            }
+        }
+
+        def Material "TempleMarking"
+        {
+            token outputs:surface.connect = </Asset/Materials/TempleMarking/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.23, 0.22, 0.19)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    def Xform "Frame" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI", "MaterialBindingAPI"]
+    )
+    {
+        rel material:binding:physics = </Asset/PhysicsMaterials/Contact> (
+            bindMaterialAs = "strongerThanDescendants"
+        )
+        point3f physics:centerOfMass = (0.00025522173, 0.002409665, 0.026591156)
+        float3 physics:diagonalInertia = (0.0000013911163, 0.000015359277, 0.00001671085)
+        float physics:mass = 0.0114
+        quatf physics:principalAxes = (0.70956725, 0.7046364, -0.00087867834, 0.0010377016)
+        custom float physxContactReport:threshold = 0
+        custom bool physxRigidBody:enableCCD = 1
+        bool physxRigidBody:enableSpeculativeCCD = 1
+        custom float physxRigidBody:maxDepenetrationVelocity = 0.5
+        custom int physxRigidBody:solverPositionIterationCount = 128
+        custom int physxRigidBody:solverVelocityIterationCount = 16
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        over "Visuals"
+        {
+            over "LeftRim" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ChampagneGold>
+            }
+
+            over "LeftLens" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ClearLens>
+                custom bool primvars:doNotCastShadows = 1
+
+                def Scope "ContactGeometry"
+                {
+                    def Mesh "Part_0000" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-58.79622, 0.464254, 4.0343394), (-34.63066, 5.0679913, 25.780365)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/LeftLens>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0001" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-58.962444, 0.4626179, 25.780365), (-34.63066, 5.1413827, 47.526875)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/LeftLens>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0002" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-34.63066, 0.28597513, 4.0338554), (-10.30556, 3.0437782, 25.780365)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/LeftLens>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0003" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-34.63066, 0.28564173, 25.780365), (-10.298877, 2.9034486, 47.502796)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/LeftLens>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+                }
+            }
+
+            over "LeftEyewireLip" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ChampagneGold>
+            }
+
+            over "RightRim" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ChampagneGold>
+            }
+
+            over "RightLens" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ClearLens>
+                custom bool primvars:doNotCastShadows = 1
+
+                def Scope "ContactGeometry"
+                {
+                    def Mesh "Part_0000" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(10.30556, 0.28597513, 4.0338554), (34.63066, 3.0437782, 25.780365)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/RightLens>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0001" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(10.298877, 0.28564173, 25.780365), (34.63066, 2.9034486, 47.502796)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/RightLens>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0002" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(34.63066, 0.464254, 4.0343394), (58.79622, 5.0679913, 25.780365)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/RightLens>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0003" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(34.63066, 0.4626179, 25.780365), (58.962444, 5.1413827, 47.526875)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/RightLens>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+                }
+            }
+
+            over "RightEyewireLip" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ChampagneGold>
+            }
+
+            over "SaddleBridge" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ChampagneGold>
+            }
+
+            over "LeftPadArm" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+
+                def Scope "ContactGeometry"
+                {
+                    def Mesh "Part_0000" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-11.392022, 3.71896, 29.590034), (-7.888416, 8.072739, 32.654667)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/LeftPadArm>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0001" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-9.4455385, 10.30151, 23.84458), (-7.837703, 12.426517, 28.25159)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/LeftPadArm>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0002" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-8.885503, 8.072739, 28.25159), (-7.4904294, 11.243851, 32.658604)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/LeftPadArm>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+                }
+            }
+
+            over "LeftNosePad" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/Silicone>
+            }
+
+            over "LeftPadInsert" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "RightPadArm" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+
+                def Scope "ContactGeometry"
+                {
+                    def Mesh "Part_0000" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(7.885923, 3.71896, 29.590034), (11.392022, 8.072739, 32.654667)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/RightPadArm>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0001" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(7.837703, 10.30151, 23.84458), (9.4455385, 12.426517, 28.25159)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/RightPadArm>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+
+                    def Mesh "Part_0002" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(7.4904294, 8.072739, 28.25159), (8.88789, 11.243851, 32.658604)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.00015
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Frame/Visuals/RightPadArm>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+                }
+            }
+
+            over "RightNosePad" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/Silicone>
+            }
+
+            over "RightPadInsert" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "LeftEndpiece" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ChampagneGold>
+            }
+
+            over "LeftKnuckle0" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "LeftKnuckle2" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "RightEndpiece" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ChampagneGold>
+            }
+
+            over "RightKnuckle0" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "RightKnuckle2" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+        }
+
+        def Xform "Collisions"
+        {
+            token visibility = "invisible"
+
+            over "LeftRim_00" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_01" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_02" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_03" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_04" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_05" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_06" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_07" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_08" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_09" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_10" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_11" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_12" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_13" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_14" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_15" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_16" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_17" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_18" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_19" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_20" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_21" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_22" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_23" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_24" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_25" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRim_26" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftLens" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 0
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_00" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_01" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_02" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_03" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_04" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_05" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_06" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_07" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_08" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_09" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_10" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_11" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_12" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_13" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_14" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_15" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_16" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_17" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_18" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_19" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_20" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_21" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_22" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_23" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_24" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_25" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRim_26" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightLens" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 0
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "SaddleBridge_00" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "SaddleBridge_01" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "SaddleBridge_02" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "SaddleBridge_03" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "SaddleBridge_04" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "SaddleBridge_05" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "SaddleBridge_06" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "SaddleBridge_07" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "SaddleBridge_08" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftNosePad" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftPadInsert" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightNosePad" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightPadInsert" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftEndpiece_00" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftEndpiece_01" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftEndpiece_02" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftEndpiece_03" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftKnuckle0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftKnuckle2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightEndpiece_00" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightEndpiece_01" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightEndpiece_02" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightEndpiece_03" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightKnuckle0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightKnuckle2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+        }
+    }
+
+    def Xform "LeftTemple" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI", "MaterialBindingAPI"]
+    )
+    {
+        rel material:binding:physics = </Asset/PhysicsMaterials/Contact> (
+            bindMaterialAs = "strongerThanDescendants"
+        )
+        point3f physics:centerOfMass = (0.000690376, 0.09092708, -0.006633104)
+        float3 physics:diagonalInertia = (4.787228e-8, 0.000006162184, 0.000006204671)
+        float physics:mass = 0.0038
+        quatf physics:principalAxes = (-0.45941332, -0.51646197, 0.5955616, 0.40928322)
+        custom float physxContactReport:threshold = 0
+        custom bool physxRigidBody:enableCCD = 1
+        bool physxRigidBody:enableSpeculativeCCD = 1
+        custom float physxRigidBody:maxDepenetrationVelocity = 0.5
+        custom int physxRigidBody:solverPositionIterationCount = 128
+        custom int physxRigidBody:solverVelocityIterationCount = 16
+        float xformOp:rotateZ = -15
+        double3 xformOp:translate = (-0.068, 0.015, 0.036739999999999995)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+
+        over "Visuals"
+        {
+            over "LeftKnuckle1" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "LeftPin" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "LeftScrewHead" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "LeftSlotFloor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ScrewSlot>
+            }
+
+            over "LeftTempleBlade" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ChampagneGold>
+            }
+
+            over "LeftEarSleeve" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/TempleTip>
+            }
+
+            over "LeftRoundedSleeveEnd" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/TempleTip>
+            }
+
+            over "LeftSizeMark" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/TempleMarking>
+            }
+        }
+
+        def Xform "Collisions"
+        {
+            token visibility = "invisible"
+
+            over "LeftKnuckle1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_00" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_01" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_02" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_03" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_04" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_05" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_06" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_07" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_08" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_09" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_10" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_11" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_12" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftTempleBlade_13" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftEarSleeve_00" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftEarSleeve_01" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftEarSleeve_02" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftEarSleeve_03" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftEarSleeve_04" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftEarSleeve_05" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "LeftRoundedSleeveEnd" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+        }
+    }
+
+    def Xform "RightTemple" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI", "MaterialBindingAPI"]
+    )
+    {
+        rel material:binding:physics = </Asset/PhysicsMaterials/Contact> (
+            bindMaterialAs = "strongerThanDescendants"
+        )
+        point3f physics:centerOfMass = (-0.00071350706, 0.09141739, -0.0066853054)
+        float3 physics:diagonalInertia = (4.8815018e-8, 0.00000608096, 0.0000061245)
+        float physics:mass = 0.0038
+        quatf physics:principalAxes = (0.45903012, 0.5165409, 0.5964525, 0.40831518)
+        custom float physxContactReport:threshold = 0
+        custom bool physxRigidBody:enableCCD = 1
+        bool physxRigidBody:enableSpeculativeCCD = 1
+        custom float physxRigidBody:maxDepenetrationVelocity = 0.5
+        custom int physxRigidBody:solverPositionIterationCount = 128
+        custom int physxRigidBody:solverVelocityIterationCount = 16
+        float xformOp:rotateZ = 15
+        double3 xformOp:translate = (0.068, 0.015, 0.03934)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+
+        over "Visuals"
+        {
+            over "RightKnuckle1" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "RightPin" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "RightScrewHead" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/HingeMetal>
+            }
+
+            over "RightSlotFloor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ScrewSlot>
+            }
+
+            over "RightTempleBlade" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/ChampagneGold>
+            }
+
+            over "RightEarSleeve" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/TempleTip>
+            }
+
+            over "RightRoundedSleeveEnd" (
+                delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/TempleTip>
+            }
+
+            over "RightSizeMark" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Asset/Materials/TempleMarking>
+            }
+        }
+
+        def Xform "Collisions"
+        {
+            token visibility = "invisible"
+
+            over "RightKnuckle1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_00" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_01" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_02" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_03" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_04" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_05" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_06" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_07" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_08" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_09" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_10" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_11" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_12" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightTempleBlade_13" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightEarSleeve_00" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightEarSleeve_01" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightEarSleeve_02" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightEarSleeve_03" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightEarSleeve_04" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightEarSleeve_05" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+
+            over "RightRoundedSleeveEnd" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.00015
+                custom float physxCollision:restOffset = 0
+            }
+        }
+    }
+
+    def "Joints"
+    {
+        def PhysicsRevoluteJoint "LeftTemple" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+            custom double dexjoco2:initialPosition = -0.2617993877991494
+            float drive:angular:physics:damping = 0.001
+            float drive:angular:physics:stiffness = 0
+            uniform token drive:angular:physics:type = "force"
+            custom float foldGlasses:foldedAngle = -91
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </Asset/Frame>
+            rel physics:body1 = </Asset/LeftTemple>
+            bool physics:collisionEnabled = 0
+            point3f physics:localPos0 = (-0.068, 0.015, 0.03674)
+            point3f physics:localPos1 = (0, 0, 0)
+            float physics:lowerLimit = -96
+            float physics:upperLimit = 0
+            float state:angular:physics:position = -15
+            float state:angular:physics:velocity = 0
+        }
+
+        def PhysicsRevoluteJoint "RightTemple" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+            custom double dexjoco2:initialPosition = 0.2617993877991494
+            float drive:angular:physics:damping = 0.001
+            float drive:angular:physics:stiffness = 0
+            uniform token drive:angular:physics:type = "force"
+            custom float foldGlasses:foldedAngle = 91
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </Asset/Frame>
+            rel physics:body1 = </Asset/RightTemple>
+            bool physics:collisionEnabled = 0
+            point3f physics:localPos0 = (0.068, 0.015, 0.03934)
+            point3f physics:localPos1 = (0, 0, 0)
+            float physics:lowerLimit = 0
+            float physics:upperLimit = 96
+            float state:angular:physics:position = 15
+            float state:angular:physics:velocity = 0
+        }
+    }
+
+    def PhysicsDistanceJoint "LeftFoldDetent" (
+        prepend apiSchemas = ["PhysxPhysicsDistanceJointAPI"]
+    )
+    {
+        rel physics:body0 = </Asset/Frame>
+        rel physics:body1 = </Asset/LeftTemple>
+        bool physics:collisionEnabled = 0
+        uniform bool physics:excludeFromArticulation = 1
+        point3f physics:localPos0 = (-0.011618443, 0.03552121, 0.03674)
+        point3f physics:localPos1 = (0, 0.02, 0)
+        float physics:maxDistance = -1
+        float physics:minDistance = 0.071
+        float physxPhysicsDistanceJoint:springDamping = 0.1
+        bool physxPhysicsDistanceJoint:springEnabled = 1
+        float physxPhysicsDistanceJoint:springStiffness = 150
+    }
+
+    def PhysicsDistanceJoint "RightFoldDetent" (
+        prepend apiSchemas = ["PhysxPhysicsDistanceJointAPI"]
+    )
+    {
+        rel physics:body0 = </Asset/Frame>
+        rel physics:body1 = </Asset/RightTemple>
+        bool physics:collisionEnabled = 0
+        uniform bool physics:excludeFromArticulation = 1
+        point3f physics:localPos0 = (0.011618443, 0.03552121, 0.03934)
+        point3f physics:localPos1 = (0, 0.02, 0)
+        float physics:maxDistance = -1
+        float physics:minDistance = 0.071
+        float physxPhysicsDistanceJoint:springDamping = 0.1
+        bool physxPhysicsDistanceJoint:springEnabled = 1
+        float physxPhysicsDistanceJoint:springStiffness = 150
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0
+            float physics:staticFriction = 0.5
+        }
+    }
+}

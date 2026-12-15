@@ -1,0 +1,38 @@
+#usda 1.0
+(
+    defaultPrim = "BeakerB"
+    metersPerUnit = 1
+    subLayers = [
+        @print_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "BeakerB"
+{
+    def "Visuals"
+    {
+        def Mesh "IdentificationBand" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.03964967, -0.03829896, 0.069), (0.03964967, 0.03965, 0.0765)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </BeakerB/Looks/PrintedInk>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "PrintedInk"
+        {
+        }
+    }
+}

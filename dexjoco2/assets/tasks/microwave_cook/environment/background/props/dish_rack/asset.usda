@@ -1,0 +1,119 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "lowest supporting surface z=0"
+        string asset_id = "dish_rack"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "kp_ivory"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_ivory/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.84, 0.83, 0.77)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.21
+                token outputs:surface
+            }
+        }
+
+        def Material "kp_rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.035, 0.038, 0.037)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.75
+                token outputs:surface
+            }
+        }
+
+        def Material "kp_steel"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.62, 0.66, 0.69)
+                float inputs:ior = 1.5
+                float inputs:metallic = 1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.23
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "draining_tray" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.005
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_ivory>
+    }
+
+    def Mesh "rubber_feet" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_rubber>
+    }
+
+    def Mesh "joined_steel_slots" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.0056
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_steel>
+    }
+
+    def Mesh "salad_plate_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.004
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_ivory>
+    }
+
+    def Mesh "salad_plate_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.004
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_ivory>
+    }
+}
+

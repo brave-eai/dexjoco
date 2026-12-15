@@ -1,0 +1,893 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/contact_refinement.usdc@,
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Four foot undersides at z=0; top centre XY; front -X"
+        int constructionLayer = 2
+        string drawer_axis_local = "-X"
+        string drawer_inner_bounds = "[[-0.246, -0.58, 0.634], [0.224, 0.58, 0.734]]"
+        double drawer_receiving_surface_z_m = 0.634
+        string drawer_slide_mechanism = '{"type": "two formed-steel C channels with lubricated captive steel tongues", "fixed_span_x_m": [-0.2, 0.2], "moving_span_closed_x_m": [-0.238, 0.229], "fixed_web_and_lip_thickness_m": 0.004, "bearing_z_m": [0.656, 0.68], "bearing_width_per_side_m": 0.018, "nominal_geometric_bearing_gap_m": 0.0, "minimum_engaged_length_m": 0.209, "full_stroke_m": 0.22, "load_path": "drawer sides -> captive tongues -> lower/upper C lips -> channel webs -> carcass sides -> legs -> floor", "limitation": "Ideal nominal sliding fit; friction, tolerances and drawer actuation require separate control/behavior work."}'
+        double drawer_stroke_m = 0.22
+        string front = "-X"
+        string height_revision = "800 mm work surface; straight legs resized, upper frame and drawer moved together; feet at z=0"
+        string joint_path = "DrawerSlideJoint"
+        string leg_clearance_bounds = "[[-0.245, -0.584, 0.0], [0.2, 0.584, 0.555]]"
+        string rear_axis = "+X"
+        double reset_drawer_extension_m = 0
+        string[] rigid_body_paths = ["Frame", "Drawer"]
+        string sourceGenerator = "source/build_l2_assets.py"
+        double table_depth_x_m = 0.55
+        double table_width_y_m = 1.3
+        double tabletop_z_m = 0.8
+    }
+)
+{
+    def Xform "Drawer" (
+        apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+    )
+    {
+        rel material:binding:physics = </Asset/PhysicsMaterials/Contact> (
+            bindMaterialAs = "strongerThanDescendants"
+        )
+        float physics:mass = 3
+        bool physics:rigidBodyEnabled = 1
+
+        def Xform "Geometry"
+        {
+            def Mesh "drawer_bottom" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "12mm bottom; upper z=.614 is visible receiving support surface"
+                rel material:binding = </Asset/Materials/oak_top>
+                custom double minimumSectionM = 0.012
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/drawer_bottom.obj"
+            }
+
+            def Mesh "drawer_side_left" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "18mm drawer side at -Y, hollow interior remains unobstructed"
+                rel material:binding = </Asset/Materials/oak_veneer>
+                custom double minimumSectionM = 0.018
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/drawer_side_left.obj"
+            }
+
+            def Mesh "drawer_side_right" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "18mm drawer side at +Y, hollow interior remains unobstructed"
+                rel material:binding = </Asset/Materials/oak_veneer>
+                custom double minimumSectionM = 0.018
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/drawer_side_right.obj"
+            }
+
+            def Mesh "drawer_back" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "18mm rear drawer wall, rear edge remains in carcass at full extension"
+                rel material:binding = </Asset/Materials/oak_horizontal>
+                custom double minimumSectionM = 0.018
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/drawer_back.obj"
+            }
+
+            def Mesh "drawer_inner_front" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Internal front wall with legal butt joints to sides and bottom"
+                rel material:binding = </Asset/Materials/oak_horizontal>
+                custom double minimumSectionM = 0.018
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/drawer_inner_front.obj"
+            }
+
+            def Mesh "drawer_front" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Applied 28mm oak front conceals slide bay while retaining 9mm top gap"
+                rel material:binding = </Asset/Materials/oak_horizontal>
+                custom double minimumSectionM = 0.028
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/drawer_front.obj"
+            }
+
+            def Mesh "slide_runner_left" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Lubricated solid steel slide tongue: lower/upper faces contact C-channel lips and inner Y face seats on drawer side"
+                rel material:binding = </Asset/Materials/steel>
+                custom double minimumSectionM = 0.02
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/slide_runner_left.obj"
+            }
+
+            def Mesh "slide_runner_right" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Lubricated solid steel slide tongue: lower/upper faces contact C-channel lips and inner Y face seats on drawer side"
+                rel material:binding = </Asset/Materials/steel>
+                custom double minimumSectionM = 0.02
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/slide_runner_right.obj"
+            }
+
+            def Mesh "drawer_handle_bar" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "260mm brass pull along Y, accessible from front -X"
+                rel material:binding = </Asset/Materials/brass>
+                custom double minimumSectionM = 0.018
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/drawer_handle_bar.obj"
+            }
+
+            def Mesh "handle_standoff_left" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Standoff rear face contacts applied drawer front at X=-.292"
+                rel material:binding = </Asset/Materials/brass>
+                custom double minimumSectionM = 0.016
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/handle_standoff_left.obj"
+            }
+
+            def Mesh "handle_standoff_right" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Standoff rear face contacts applied drawer front at X=-.292"
+                rel material:binding = </Asset/Materials/brass>
+                custom double minimumSectionM = 0.016
+                uniform token physics:approximation = "convexHull"
+                custom string sourceObj = "assets/vanity_dresser/meshes/handle_standoff_right.obj"
+            }
+        }
+    }
+
+    def Xform "Frame" (
+        apiSchemas = ["PhysicsRigidBodyAPI", "MaterialBindingAPI"]
+    )
+    {
+        rel material:binding:physics = </Asset/PhysicsMaterials/Contact> (
+            bindMaterialAs = "strongerThanDescendants"
+        )
+        bool physics:kinematicEnabled = 1
+
+        def Xform "Geometry"
+        {
+            def Mesh "top_slab" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Eased 35mm oak-veneered desk top; no cavity-blocking solid cabinet"
+                rel material:binding = </Asset/Materials/oak_top>
+                custom double minimumSectionM = 0.035
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/top_slab.obj"
+            }
+
+            def Mesh "side_apron_left" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Upper carcass side at Y boundary; leaves lower leg space open"
+                rel material:binding = </Asset/Materials/oak_veneer>
+                custom double minimumSectionM = 0.028
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/side_apron_left.obj"
+            }
+
+            def Mesh "leg_left_front" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "42mm square leg ends at drawer apron underside; bottom contacts floor"
+                rel material:binding = </Asset/Materials/oak_veneer>
+                custom double minimumSectionM = 0.042
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/leg_left_front.obj"
+            }
+
+            def Mesh "leg_left_rear" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "42mm square leg ends at drawer apron underside; bottom contacts floor"
+                rel material:binding = </Asset/Materials/oak_veneer>
+                custom double minimumSectionM = 0.042
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/leg_left_rear.obj"
+            }
+
+            def Mesh "side_apron_right" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Upper carcass side at Y boundary; leaves lower leg space open"
+                rel material:binding = </Asset/Materials/oak_veneer>
+                custom double minimumSectionM = 0.028
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/side_apron_right.obj"
+            }
+
+            def Mesh "leg_right_front" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "42mm square leg ends at drawer apron underside; bottom contacts floor"
+                rel material:binding = </Asset/Materials/oak_veneer>
+                custom double minimumSectionM = 0.042
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/leg_right_front.obj"
+            }
+
+            def Mesh "leg_right_rear" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "42mm square leg ends at drawer apron underside; bottom contacts floor"
+                rel material:binding = </Asset/Materials/oak_veneer>
+                custom double minimumSectionM = 0.042
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/leg_right_rear.obj"
+            }
+
+            def Mesh "rear_apron" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "20mm rear panel at +X; does not enter drawer or lower leg space"
+                rel material:binding = </Asset/Materials/oak_horizontal>
+                custom double minimumSectionM = 0.02
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/rear_apron.obj"
+            }
+
+            def Mesh "rear_stretcher" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Low rear stretcher joins back legs; front knee volume remains open"
+                rel material:binding = </Asset/Materials/oak_horizontal>
+                custom double minimumSectionM = 0.021
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/rear_stretcher.obj"
+            }
+
+            def Mesh "slide_fixed_left" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Closed formed-steel C channel; 4mm web and lips, continuous underside bearing and upper anti-lift retention"
+                rel material:binding = </Asset/Materials/steel>
+                custom double minimumSectionM = 0.004
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/slide_fixed_left.obj"
+            }
+
+            def Mesh "slide_fixed_right" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                custom string assemblyRole = "Closed formed-steel C channel; 4mm web and lips, continuous underside bearing and upper anti-lift retention"
+                rel material:binding = </Asset/Materials/steel>
+                custom double minimumSectionM = 0.004
+                uniform token physics:approximation = "none"
+                custom string sourceObj = "assets/vanity_dresser/meshes/slide_fixed_right.obj"
+            }
+        }
+    }
+
+    def PhysicsPrismaticJoint "DrawerSlideJoint" (
+        customData = {
+            string pullAxisAsset = "-X"
+            string purpose = "Physical drawer slide; geometric existence only, control/task success not tested"
+            double resetExtensionM = 0
+            double strokeM = 0.22
+        }
+    )
+    {
+        uniform token physics:axis = "X"
+        rel physics:body0 = </Asset/Frame>
+        rel physics:body1 = </Asset/Drawer>
+        bool physics:collisionEnabled = 0
+        point3f physics:localPos0 = (0, 0, 0.668)
+        point3f physics:localPos1 = (0, 0, 0.668)
+        quatf physics:localRot0 = (0, 0, 1, 0)
+        quatf physics:localRot1 = (0, 0, 1, 0)
+        float physics:lowerLimit = 0
+        float physics:upperLimit = 0.22
+    }
+
+    def "Materials"
+    {
+        def Material "brass"
+        {
+            token outputs:surface.connect = </Asset/Materials/brass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.58, 0.44, 0.21)
+                float inputs:metallic = 1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.29
+                token outputs:surface
+            }
+        }
+
+        def Material "oak_horizontal"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_horizontal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_horizontal/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_horizontal/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/c56ed85b190cdeb6.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_horizontal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../../../environment/shared/textures/e9d438b6d00db37cbf4745cc7ff3b59ee29fd7cc75ce6396356dd004a84d2e43.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_horizontal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_top"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_top/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_top/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_top/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/c56ed85b190cdeb6.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_top/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../../../environment/shared/textures/e9d438b6d00db37cbf4745cc7ff3b59ee29fd7cc75ce6396356dd004a84d2e43.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_top/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_veneer"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_veneer/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_veneer/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_veneer/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/c56ed85b190cdeb6.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../../../environment/shared/textures/e9d438b6d00db37cbf4745cc7ff3b59ee29fd7cc75ce6396356dd004a84d2e43.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "steel"
+        {
+            token outputs:surface.connect = </Asset/Materials/steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.46, 0.48, 0.49)
+                float inputs:metallic = 1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+    }
+
+    def Xform "LooseProps"
+    {
+        def Xform "comb_drawer" (
+            apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+            customData = {
+                int constructionLayer = 3
+                string front = "-X"
+                string sourceGenerator = "source/build_vanity_props.py"
+                string supportAnchor = "local Z=0 on flat support surface"
+            }
+        )
+        {
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.025
+            bool physics:rigidBodyEnabled = 1
+            float physxRigidBody:angularDamping = 0.05
+            bool physxRigidBody:disableGravity = 0
+            bool physxRigidBody:enableCCD = 1
+            float physxRigidBody:linearDamping = 0.05
+            matrix4d xformOp:transform:placement = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-0.14, -0.38, 0.664, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform:placement"]
+
+            def "Materials"
+            {
+                def Material "walnut"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/comb_drawer/Materials/walnut/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.35, 0.2, 0.12)
+                        float inputs:metallic = 0
+                        float inputs:roughness = 0.55
+                        token outputs:surface
+                    }
+                }
+            }
+
+            def "Geometry"
+            {
+                def Mesh "comb" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/comb_drawer/Materials/walnut>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 0
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+
+        def Xform "cream_drawer" (
+            apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+            customData = {
+                int constructionLayer = 3
+                string front = "-X"
+                string sourceGenerator = "source/build_vanity_props.py"
+                string supportAnchor = "local Z=0 on flat support surface"
+            }
+        )
+        {
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.075
+            bool physics:rigidBodyEnabled = 1
+            float physxRigidBody:angularDamping = 0.05
+            bool physxRigidBody:disableGravity = 0
+            bool physxRigidBody:enableCCD = 1
+            float physxRigidBody:linearDamping = 0.05
+            matrix4d xformOp:transform:placement = ( (2.220446049250313e-16, 0, -1, 0), (0, 1, 0, 0), (1, 0, 2.220446049250313e-16, 0), (-0.205, 0.39, 0.689, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform:placement"]
+
+            def "Materials"
+            {
+                def Material "blue_polymer"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/cream_drawer/Materials/blue_polymer/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.31, 0.47, 0.49)
+                        float inputs:metallic = 0
+                        float inputs:roughness = 0.46
+                        token outputs:surface
+                    }
+                }
+
+                def Material "brass"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/cream_drawer/Materials/brass/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.68, 0.51, 0.26)
+                        float inputs:metallic = 0.9
+                        float inputs:roughness = 0.34
+                        token outputs:surface
+                    }
+                }
+
+                def Material "ivory"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/cream_drawer/Materials/ivory/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.87, 0.84, 0.76)
+                        float inputs:metallic = 0
+                        float inputs:roughness = 0.36
+                        token outputs:surface
+                    }
+                }
+
+                def Material "pearl"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/cream_drawer/Materials/pearl/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.85, 0.84, 0.78)
+                        float inputs:metallic = 0
+                        float inputs:roughness = 0.45
+                        token outputs:surface
+                    }
+                }
+            }
+
+            def "Geometry"
+            {
+                def Mesh "tube" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/cream_drawer/Materials/blue_polymer>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+
+                def Mesh "shoulder" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/cream_drawer/Materials/pearl>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+
+                def Mesh "cap" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/cream_drawer/Materials/ivory>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+
+                def Mesh "cap_ring" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/cream_drawer/Materials/brass>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+
+        def Xform "lipstick_drawer" (
+            apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+            customData = {
+                int constructionLayer = 3
+                string front = "-X"
+                string sourceGenerator = "source/build_vanity_props.py"
+                string supportAnchor = "local Z=0 on flat support surface"
+            }
+        )
+        {
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.025
+            bool physics:rigidBodyEnabled = 1
+            float physxRigidBody:angularDamping = 0.05
+            bool physxRigidBody:disableGravity = 0
+            bool physxRigidBody:enableCCD = 1
+            float physxRigidBody:linearDamping = 0.05
+            matrix4d xformOp:transform:placement = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-0.095, 0.28, 0.664, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform:placement"]
+
+            def "Materials"
+            {
+                def Material "black_steel"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/lipstick_drawer/Materials/black_steel/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.075, 0.085, 0.09)
+                        float inputs:metallic = 0.8
+                        float inputs:roughness = 0.34
+                        token outputs:surface
+                    }
+                }
+
+                def Material "brass"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/lipstick_drawer/Materials/brass/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.68, 0.51, 0.26)
+                        float inputs:metallic = 0.9
+                        float inputs:roughness = 0.34
+                        token outputs:surface
+                    }
+                }
+
+                def Material "rose"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/lipstick_drawer/Materials/rose/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.64, 0.27, 0.34)
+                        float inputs:metallic = 0
+                        float inputs:roughness = 0.35
+                        token outputs:surface
+                    }
+                }
+            }
+
+            def "Geometry"
+            {
+                def Mesh "weighted_base" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/lipstick_drawer/Materials/brass>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+
+                def Mesh "sleeve" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/lipstick_drawer/Materials/black_steel>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+
+                def Mesh "pigment" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/lipstick_drawer/Materials/rose>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+
+        def Xform "powder_drawer" (
+            apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+            customData = {
+                int constructionLayer = 3
+                string front = "-X"
+                string sourceGenerator = "source/build_vanity_props.py"
+                string supportAnchor = "local Z=0 on flat support surface"
+            }
+        )
+        {
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.08
+            bool physics:rigidBodyEnabled = 1
+            float physxRigidBody:angularDamping = 0.05
+            bool physxRigidBody:disableGravity = 0
+            bool physxRigidBody:enableCCD = 1
+            float physxRigidBody:linearDamping = 0.05
+            matrix4d xformOp:transform:placement = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-0.11, -0.1, 0.664, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform:placement"]
+
+            def "Materials"
+            {
+                def Material "brass"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/powder_drawer/Materials/brass/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.68, 0.51, 0.26)
+                        float inputs:metallic = 0.9
+                        float inputs:roughness = 0.34
+                        token outputs:surface
+                    }
+                }
+
+                def Material "powder"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/powder_drawer/Materials/powder/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.73, 0.55, 0.43)
+                        float inputs:metallic = 0
+                        float inputs:roughness = 0.85
+                        token outputs:surface
+                    }
+                }
+
+                def Material "rose"
+                {
+                    token outputs:surface.connect = </Asset/LooseProps/powder_drawer/Materials/rose/Surface.outputs:surface>
+
+                    def Shader "Surface"
+                    {
+                        uniform token info:id = "UsdPreviewSurface"
+                        color3f inputs:diffuseColor = (0.64, 0.27, 0.34)
+                        float inputs:metallic = 0
+                        float inputs:roughness = 0.35
+                        token outputs:surface
+                    }
+                }
+            }
+
+            def "Geometry"
+            {
+                def Mesh "case" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/powder_drawer/Materials/rose>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+
+                def Mesh "rim" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/powder_drawer/Materials/brass>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 0
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+
+                def Mesh "powder_pan" (
+                    apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </Asset/LooseProps/powder_drawer/Materials/powder>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.001
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0
+            float physics:staticFriction = 0.5
+        }
+    }
+}

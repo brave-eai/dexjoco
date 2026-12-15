@@ -1,0 +1,213 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+)
+{
+    point3f physics:centerOfMass = (0, 0, -9.833422e-21)
+    float3 physics:diagonalInertia = (0.0000012100292, 0.0000030421302, 0.000004251678)
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 0.005
+    quatf physics:principalAxes = (1, 0, 0, 0)
+    bool physics:rigidBodyEnabled = 1
+    rel physics:simulationOwner = None
+    float physxContactReport:threshold = 0
+    bool physxRigidBody:enableCCD = 1
+    bool physxRigidBody:enableSpeculativeCCD = 1
+    int physxRigidBody:solverPositionIterationCount = 32
+    int physxRigidBody:solverVelocityIterationCount = 8
+    rel proxyPrim = None
+
+    def "Looks"
+    {
+        def Material "Front"
+        {
+            token outputs:surface.connect = </Asset/Looks/Front/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Front/BaseColor.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.34
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BaseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/front_basecolor.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/Front/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "Back"
+        {
+            token outputs:surface.connect = </Asset/Looks/Back/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Back/BaseColor.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.46
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BaseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/back_basecolor.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/Back/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "Edge"
+        {
+            token outputs:surface.connect = </Asset/Looks/Edge/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.78, 0.77, 0.71)
+                float inputs:roughness = 0.42
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "CardBody"
+    {
+        float3[] extent = [(-0.0428, -0.02699, -0.00038), (0.0428, 0.02699, 0.00038)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        rel proxyPrim = None
+        uniform token subdivisionScheme = "none"
+        uniform token subsetFamily:materialBind:familyType = "partition"
+
+        def GeomSubset "Front" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform token elementType = "face"
+            uniform token familyName = "materialBind"
+            int[] indices
+            rel material:binding = </Asset/Looks/Front>
+        }
+
+        def GeomSubset "Back" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform token elementType = "face"
+            uniform token familyName = "materialBind"
+            int[] indices
+            rel material:binding = </Asset/Looks/Back>
+        }
+
+        def GeomSubset "Edges" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform token elementType = "face"
+            uniform token familyName = "materialBind"
+            int[] indices
+            rel material:binding = </Asset/Looks/Edge>
+        }
+    }
+
+    def Mesh "Collision" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "PhysxConvexHullCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-42.800003, -26.99, -0.38), (42.800003, 26.99, 0.38)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        uniform token physics:approximation = "convexHull"
+        rel physics:simulationOwner = None
+        float physxCollision:contactOffset = 0.0001
+        float physxCollision:restOffset = 0
+        int physxConvexHullCollision:hullVertexLimit = 128
+        float physxConvexHullCollision:minThickness = 0.01
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        rel proxyPrim = None
+        uniform token purpose = "guide"
+        uniform token subdivisionScheme = "none"
+        token visibility = "invisible"
+        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+    }
+
+    def Xform "SwipeDetectors"
+    {
+        def Cube "C"
+        {
+            color3f[] primvars:displayColor
+            uniform token purpose = "guide"
+            double size = 1
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.001, 0.0005, 0.00076)
+            double3 xformOp:translate = (-0.03962, 0.02699, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "D"
+        {
+            color3f[] primvars:displayColor
+            uniform token purpose = "guide"
+            double size = 1
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.001, 0.0005, 0.00076)
+            double3 xformOp:translate = (0, 0.02699, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "E"
+        {
+            color3f[] primvars:displayColor
+            uniform token purpose = "guide"
+            double size = 1
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.001, 0.0005, 0.00076)
+            double3 xformOp:translate = (0.03962, 0.02699, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+}

@@ -1,0 +1,595 @@
+#usda 1.0
+(
+    defaultPrim = "PipettorStand"
+    doc = "Open single-position stand for ergonomic P200; round bearing bar, open front guide; static bench fixture."
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "PipettorStand"
+{
+    custom string rack:design = "manufactured_open_v2"
+    custom int rack:positions = 1
+    custom double rack:recommendedLift = 0.025
+    custom double rack:supportHeight = 0.2995
+
+    def "Materials"
+    {
+        def Material "CoatedMetal"
+        {
+            token outputs:surface.connect = </PipettorStand/Materials/CoatedMetal/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.73, 0.76, 0.75)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.29
+                token outputs:surface
+            }
+        }
+
+        def Material "ContactPolymer"
+        {
+            token outputs:surface.connect = </PipettorStand/Materials/ContactPolymer/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.2, 0.23, 0.24)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.43
+                token outputs:surface
+            }
+        }
+
+        def Material "Rubber"
+        {
+            token outputs:surface.connect = </PipettorStand/Materials/Rubber/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.03, 0.032)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.7
+                token outputs:surface
+            }
+        }
+
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.45
+            float physics:restitution = 0
+            float physics:staticFriction = 0.6
+        }
+
+        def Material "Fastener"
+        {
+            token outputs:surface.connect = </PipettorStand/Materials/Fastener/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.45, 0.49, 0.51)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0.85
+                float inputs:roughness = 0.26
+                token outputs:surface
+            }
+        }
+
+        def Material "AssemblyTrim"
+        {
+            token outputs:surface.connect = </PipettorStand/Materials/AssemblyTrim/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.45, 0.5, 0.5)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.43
+                token outputs:surface
+            }
+        }
+
+        def Material "Identity"
+        {
+            token outputs:surface.connect = </PipettorStand/Materials/Identity/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </PipettorStand/Materials/Identity/Texture.outputs:rgb>
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/stand_identity.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </PipettorStand/Materials/Identity/UV.outputs:result>
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "NonSlipFoot" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.055, -0.075, 0), (0.055, 0.065, 0.003)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/Rubber>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "convexHull"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "WeightedBase" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.053, -0.073, 0.002), (0.053, 0.063, 0.018)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/CoatedMetal>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "convexHull"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RearColumn" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0085, 0.0295, 0.014), (0.0085, 0.0505, 0.296)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/CoatedMetal>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "convexHull"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ColumnSocket" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.014, 0.024, 0.012), (0.014, 0.056, 0.045)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/CoatedMetal>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "convexHull"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RearCrossBeam" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0275, 0.027, 0.287), (0.0275, 0.049, 0.301)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/CoatedMetal>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftArm" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0275, -0.0445, 0.287), (-0.0165, 0.0425, 0.301)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/CoatedMetal>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftGuideMount" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0225, -0.052, 0.279), (-0.0145, -0.042, 0.299)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/CoatedMetal>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftGuidePad" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0185, -0.077, 0.275), (-0.0145, -0.047, 0.287)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/ContactPolymer>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightArm" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0165, -0.0445, 0.287), (0.0275, 0.0425, 0.301)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/CoatedMetal>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightGuideMount" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0145, -0.052, 0.279), (0.0225, -0.042, 0.299)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/CoatedMetal>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightGuidePad" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0145, -0.077, 0.275), (0.0185, -0.047, 0.287)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/ContactPolymer>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RearGuideStem" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.006, -0.0425, 0.269), (0.006, -0.0325, 0.296)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/CoatedMetal>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RearGuidePad" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.006, -0.0523, 0.255), (0.006, -0.0423, 0.275)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/ContactPolymer>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RoundedBearingBar" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.027, -0.04348083, 0.29251918), (0.027, -0.036519174, 0.29948083)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/ContactPolymer>
+            rel material:binding:physics = </PipettorStand/Materials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def "Details"
+    {
+        def Mesh "LeftBaseScrew" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0274, 0.0316, 0.0163), (-0.0226, 0.0364, 0.0169)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/Fastener>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftBaseScrewSlot" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.02668, 0.03381, 0.01687), (-0.02332, 0.03419, 0.01695)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/ContactPolymer>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftHeadScrew" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.02365, 0.03835, 0.3003), (-0.02035, 0.04165, 0.3009)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/Fastener>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftHeadScrewSlot" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.023155, 0.03981, 0.30087), (-0.020845, 0.04019, 0.30095)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/ContactPolymer>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightBaseScrew" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0226, 0.0316, 0.0163), (0.0274, 0.0364, 0.0169)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/Fastener>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightBaseScrewSlot" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.02332, 0.03381, 0.01687), (0.02668, 0.03419, 0.01695)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/ContactPolymer>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightHeadScrew" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.02035, 0.03835, 0.3003), (0.02365, 0.04165, 0.3009)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/Fastener>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightHeadScrewSlot" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.020845, 0.03981, 0.30087), (0.023155, 0.04019, 0.30095)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/ContactPolymer>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "HeadJoint" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0081, 0.0299, 0.28775), (0.0081, 0.0501, 0.28825)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/AssemblyTrim>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+
+            def Scope "ContactGeometry"
+            {
+                def Mesh "Part_0000" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                )
+                {
+                    float3[] extent = [(-8.1, 29.9, 287.75), (8.1, 50.1, 288.25)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </PipettorStand/Materials/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0001
+                    float physxCollision:restOffset = 0
+                    int physxConvexHullCollision:hullVertexLimit = 256
+                    float physxConvexHullCollision:minThickness = 0.01
+                    point3f[] points
+                    uniform token purpose = "guide"
+                    custom rel refinement:source = </PipettorStand/Details/HeadJoint>
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                    float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                }
+            }
+        }
+
+        def Mesh "Identity" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.023, -0.03765, 0.01804), (0.023, -0.02235, 0.01804)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </PipettorStand/Materials/Identity>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

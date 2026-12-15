@@ -1,0 +1,106 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Ceiling mount top centre z=0; body extends downward; front -Z"
+        int constructionLayer = 1
+        string front = "-Z"
+        string sourceGenerator = "source/build_architecture.py"
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "ceiling_mount_plate" (
+            apiSchemas = ["MaterialBindingAPI"]
+            assetInfo = {
+                string sourceObj = "assets/ceiling_light/meshes/ceiling_mount_plate.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "Closed circular mounting plate, top z=0 against ceiling"
+            rel material:binding = </Asset/Materials/white_enamel>
+            custom double minimumSectionM = 0.01
+            custom string sourceObj = "assets/ceiling_light/meshes/ceiling_mount_plate.obj"
+        }
+
+        def Mesh "housing_and_retaining_trim" (
+            apiSchemas = ["MaterialBindingAPI"]
+            assetInfo = {
+                string sourceObj = "assets/ceiling_light/meshes/housing_and_retaining_trim.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "One welded closed spun housing with bevel and 5mm diffuser-retaining lip"
+            rel material:binding = </Asset/Materials/white_enamel>
+            custom double minimumSectionM = 0.005
+            custom string sourceObj = "assets/ceiling_light/meshes/housing_and_retaining_trim.obj"
+        }
+
+        def Mesh "opal_diffuser" (
+            apiSchemas = ["MaterialBindingAPI"]
+            assetInfo = {
+                string sourceObj = "assets/ceiling_light/meshes/opal_diffuser.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "Finite 4mm frosted acrylic diffuser, bottom z=-.041 seats on retaining lip, 0.1mm radial fit clearance; newly designed thickness, not manufacturer measurement"
+            rel material:binding = </Asset/Materials/opal_diffuser>
+            custom double minimumSectionM = 0.004
+            custom string sourceObj = "assets/ceiling_light/meshes/opal_diffuser.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "opal_diffuser"
+        {
+            token outputs:surface.connect = </Asset/Materials/opal_diffuser/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.865, 0.82)
+                color3f inputs:emissiveColor = (0.16, 0.145, 0.12)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.4
+                token outputs:surface
+            }
+        }
+
+        def Material "white_enamel"
+        {
+            token outputs:surface.connect = </Asset/Materials/white_enamel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.94, 0.94, 0.91)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+    }
+
+    def DiskLight "DiffuserEmission"
+    {
+        color3f inputs:color = (1, 1, 1)
+        float inputs:colorTemperature = 6500
+        bool inputs:enableColorTemperature = 1
+        float inputs:intensity = 15000
+        float inputs:normalize = 1
+        float inputs:radius = 0.155
+        double3 xformOp:translate = (0, 0, -0.047)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
+

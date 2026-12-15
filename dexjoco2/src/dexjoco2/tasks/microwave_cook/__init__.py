@@ -1,0 +1,1 @@
+"""microwave_cook task."""

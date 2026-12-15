@@ -1,0 +1,2432 @@
+#usda 1.0
+(
+    defaultPrim = "MagneticStirrer"
+    doc = "Manufactured MS300 stirrer; 84 mm circular support; 300 RPM automatic stirring, heater disabled."
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "MagneticStirrer" (
+    customData = {
+        string physics_policy = "Static task fixture; mixing and stir bar are display-only"
+    }
+    prepend references = @base/asset.usda@
+)
+{
+    custom string stirrer:design = "manufactured_stirrer_v2"
+    custom bool stirrer:heaterEnabled = 0
+    custom double stirrer:rpm = 300
+    custom double stirrer:supportHeight = 0.084
+
+    def "TaskMaterials"
+    {
+        def Material "Housing"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Housing/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.035, 0.115, 0.23)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.32
+                token outputs:surface
+            }
+        }
+
+        def Material "LowerShell"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/LowerShell/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.035, 0.044, 0.05)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.44
+                token outputs:surface
+            }
+        }
+
+        def Material "Rubber"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.017, 0.022, 0.025)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+
+        def Material "Knob"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Knob/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.21, 0.25, 0.27)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.34
+                token outputs:surface
+            }
+        }
+
+        def Material "Metal"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Metal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.5, 0.55, 0.59)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0.82
+                float inputs:roughness = 0.24
+                token outputs:surface
+            }
+        }
+
+        def Material "Ceramic"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Ceramic/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.79, 0.81, 0.79)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.22
+                token outputs:surface
+            }
+        }
+
+        def Material "Ink"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/Ink/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.77, 0.83, 0.85)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+        }
+
+        def Material "GlassEdge"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/GlassEdge/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.075, 0.11, 0.13)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0.15
+                float inputs:roughness = 0.16
+                token outputs:surface
+            }
+        }
+
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.45
+            float physics:restitution = 0
+            float physics:staticFriction = 0.6
+        }
+
+        def Material "FasciaPrint"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/FasciaPrint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/FasciaPrint/Texture.outputs:rgb>
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.32
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/control_panel.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/FasciaPrint/UV.outputs:result>
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "DisplayPrint"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/Texture.outputs:rgb>
+                color3f inputs:emissiveColor.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/Glow.outputs:rgb>
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.17
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/speed_display.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/UV.outputs:result>
+                float3 outputs:rgb
+            }
+
+            def Shader "Glow"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/speed_display.png@
+                float4 inputs:scale = (0.3, 0.3, 0.3, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/DisplayPrint/UV.outputs:result>
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "RearPrint"
+        {
+            token outputs:surface.connect = </MagneticStirrer/TaskMaterials/RearPrint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </MagneticStirrer/TaskMaterials/RearPrint/Texture.outputs:rgb>
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/rear_identity.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </MagneticStirrer/TaskMaterials/RearPrint/UV.outputs:result>
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    over "foot_n0p071_n0p071" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </MagneticStirrer/TaskMaterials/Rubber>
+        rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0001
+        float physxCollision:restOffset = 0
+    }
+
+    over "foot_n0p071_0p071" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </MagneticStirrer/TaskMaterials/Rubber>
+        rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0001
+        float physxCollision:restOffset = 0
+    }
+
+    over "foot_0p071_n0p071" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </MagneticStirrer/TaskMaterials/Rubber>
+        rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0001
+        float physxCollision:restOffset = 0
+    }
+
+    over "foot_0p071_0p071" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </MagneticStirrer/TaskMaterials/Rubber>
+        rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0001
+        float physxCollision:restOffset = 0
+    }
+
+    over "housing"
+    {
+        token visibility = "invisible"
+    }
+
+    def "Details"
+    {
+        def Mesh "LowerShell" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.09, -0.105, 0.008), (0.09, 0.105, 0.019)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/LowerShell>
+            rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "MouldedHousing" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.09, -0.1024, 0.0185), (0.09, 0.105, 0.07)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "PlateRim" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08, -0.066, 0.0755), (0.08, 0.094, 0.0825)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Metal>
+            rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "FasciaFrame" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0785, -0.10522609, 0.017910663), (0.0785, -0.07877391, 0.06508934)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/LowerShell>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "FasciaPrint" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.075, -0.10502651, 0.020112798), (0.075, -0.08153343, 0.0642498)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/FasciaPrint>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "DisplayBezel" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.042, -0.09728914, 0.03672781), (0.042, -0.08535526, 0.057332136)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/GlassEdge>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "SpeedDisplay" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.04, -0.09694769, 0.038695924), (0.04, -0.08755046, 0.056350727)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/DisplayPrint>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "KnobBezel0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.068, -0.10542655, 0.023019442), (-0.04, -0.090533435, 0.048440956)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Metal>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.04192, -0.10517802, 0.035800118), (-0.04128, -0.098698124, 0.039654102)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.042072665, -0.10426659, 0.037512448), (-0.041432664, -0.097786695, 0.04136643)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0425269, -0.103377596, 0.03918261), (-0.0418869, -0.09689771, 0.043036595)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.04327152, -0.102532946, 0.040769488), (-0.042631518, -0.09605305, 0.04462347)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.04428819, -0.10175341, 0.042234004), (-0.04364819, -0.095273525, 0.046087988)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.045551877, -0.101058215, 0.043540094), (-0.044911876, -0.094578326, 0.04739408)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.047031462, -0.100464456, 0.0446556), (-0.04639146, -0.09398457, 0.048509587)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.048690517, -0.09998676, 0.045553055), (-0.04805052, -0.09350687, 0.04940704)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05048819, -0.0996369, 0.04621036), (-0.049848188, -0.093157, 0.050064348)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05238021, -0.09942347, 0.04661133), (-0.051740214, -0.09294357, 0.050465316)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05432, -0.099351734, 0.046746094), (-0.05368, -0.092871845, 0.05060008)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05625979, -0.09942347, 0.04661133), (-0.055619787, -0.09294357, 0.050465316)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute12" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05815181, -0.0996369, 0.04621036), (-0.05751181, -0.093157, 0.050064348)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute13" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.059949484, -0.09998676, 0.045553055), (-0.059309483, -0.09350687, 0.04940704)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute14" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.061608538, -0.100464456, 0.0446556), (-0.060968537, -0.09398457, 0.048509587)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute15" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.06308813, -0.101058215, 0.043540094), (-0.062448125, -0.094578326, 0.04739408)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute16" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.06435181, -0.10175341, 0.042234004), (-0.06371181, -0.095273525, 0.046087988)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute17" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.06536848, -0.102532946, 0.040769488), (-0.06472848, -0.09605305, 0.04462347)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute18" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0661131, -0.103377596, 0.03918261), (-0.0654731, -0.09689771, 0.043036595)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute19" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.06656734, -0.10426659, 0.037512448), (-0.065927334, -0.097786695, 0.04136643)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute20" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.06672, -0.10517802, 0.035800118), (-0.06608, -0.098698124, 0.039654102)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute21" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.06656734, -0.10608945, 0.034087792), (-0.065927334, -0.09960956, 0.037941776)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute22" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0661131, -0.10697844, 0.032417625), (-0.0654731, -0.10049855, 0.03627161)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute23" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.06536848, -0.107823096, 0.030830748), (-0.06472848, -0.10134321, 0.034684733)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute24" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.06435181, -0.10860262, 0.029366234), (-0.06371181, -0.10212273, 0.03322022)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute25" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.06308813, -0.10929783, 0.028060144), (-0.062448125, -0.10281793, 0.03191413)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute26" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.061608538, -0.109891586, 0.026944637), (-0.060968537, -0.10341169, 0.030798621)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute27" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.059949484, -0.11036928, 0.026047181), (-0.059309483, -0.10388938, 0.029901167)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute28" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05815181, -0.110719144, 0.025389876), (-0.05751181, -0.104239255, 0.02924386)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute29" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05625979, -0.11093257, 0.024988905), (-0.055619787, -0.104452685, 0.02884289)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute30" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05432, -0.1110043, 0.024854142), (-0.05368, -0.10452441, 0.028708126)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute31" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05238021, -0.11093257, 0.024988905), (-0.051740214, -0.104452685, 0.02884289)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute32" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05048819, -0.110719144, 0.025389876), (-0.049848188, -0.104239255, 0.02924386)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute33" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.048690517, -0.11036928, 0.026047181), (-0.04805052, -0.10388938, 0.029901167)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute34" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.047031462, -0.109891586, 0.026944637), (-0.04639146, -0.10341169, 0.030798621)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute35" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.045551877, -0.10929783, 0.028060144), (-0.044911876, -0.10281793, 0.03191413)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute36" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.04428819, -0.10860262, 0.029366234), (-0.04364819, -0.10212273, 0.03322022)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute37" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.04327152, -0.107823096, 0.030830748), (-0.042631518, -0.10134321, 0.034684733)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute38" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0425269, -0.10697844, 0.032417625), (-0.0418869, -0.10049855, 0.03627161)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob0Flute39" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.042072665, -0.10608945, 0.034087792), (-0.041432664, -0.09960956, 0.037941776)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "KnobPointer0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.05435, -0.10501399, 0.044995356), (-0.05365, -0.103053525, 0.048549537)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Ink>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "KnobBezel1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.04, -0.10542655, 0.023019442), (0.068, -0.090533435, 0.048440956)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Metal>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.06608, -0.10517802, 0.035800118), (0.06672, -0.098698124, 0.039654102)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.065927334, -0.10426659, 0.037512448), (0.06656734, -0.097786695, 0.04136643)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0654731, -0.103377596, 0.03918261), (0.0661131, -0.09689771, 0.043036595)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.06472848, -0.102532946, 0.040769488), (0.06536848, -0.09605305, 0.04462347)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.06371181, -0.10175341, 0.042234004), (0.06435181, -0.095273525, 0.046087988)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.062448125, -0.101058215, 0.043540094), (0.06308813, -0.094578326, 0.04739408)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.060968537, -0.100464456, 0.0446556), (0.061608538, -0.09398457, 0.048509587)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.059309483, -0.09998676, 0.045553055), (0.059949484, -0.09350687, 0.04940704)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.05751181, -0.0996369, 0.04621036), (0.05815181, -0.093157, 0.050064348)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.055619787, -0.09942347, 0.04661133), (0.05625979, -0.09294357, 0.050465316)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.05368, -0.099351734, 0.046746094), (0.05432, -0.092871845, 0.05060008)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.051740214, -0.09942347, 0.04661133), (0.05238021, -0.09294357, 0.050465316)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute12" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.049848188, -0.0996369, 0.04621036), (0.05048819, -0.093157, 0.050064348)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute13" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.04805052, -0.09998676, 0.045553055), (0.048690517, -0.09350687, 0.04940704)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute14" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.04639146, -0.100464456, 0.0446556), (0.047031462, -0.09398457, 0.048509587)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute15" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.044911876, -0.101058215, 0.043540094), (0.045551877, -0.094578326, 0.04739408)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute16" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.04364819, -0.10175341, 0.042234004), (0.04428819, -0.095273525, 0.046087988)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute17" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.042631518, -0.102532946, 0.040769488), (0.04327152, -0.09605305, 0.04462347)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute18" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0418869, -0.103377596, 0.03918261), (0.0425269, -0.09689771, 0.043036595)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute19" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.041432664, -0.10426659, 0.037512448), (0.042072665, -0.097786695, 0.04136643)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute20" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.04128, -0.10517802, 0.035800118), (0.04192, -0.098698124, 0.039654102)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute21" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.041432664, -0.10608945, 0.034087792), (0.042072665, -0.09960956, 0.037941776)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute22" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0418869, -0.10697844, 0.032417625), (0.0425269, -0.10049855, 0.03627161)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute23" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.042631518, -0.107823096, 0.030830748), (0.04327152, -0.10134321, 0.034684733)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute24" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.04364819, -0.10860262, 0.029366234), (0.04428819, -0.10212273, 0.03322022)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute25" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.044911876, -0.10929783, 0.028060144), (0.045551877, -0.10281793, 0.03191413)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute26" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.04639146, -0.109891586, 0.026944637), (0.047031462, -0.10341169, 0.030798621)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute27" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.04805052, -0.11036928, 0.026047181), (0.048690517, -0.10388938, 0.029901167)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute28" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.049848188, -0.110719144, 0.025389876), (0.05048819, -0.104239255, 0.02924386)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute29" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.051740214, -0.11093257, 0.024988905), (0.05238021, -0.104452685, 0.02884289)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute30" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.05368, -0.1110043, 0.024854142), (0.05432, -0.10452441, 0.028708126)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute31" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.055619787, -0.11093257, 0.024988905), (0.05625979, -0.104452685, 0.02884289)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute32" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.05751181, -0.110719144, 0.025389876), (0.05815181, -0.104239255, 0.02924386)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute33" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.059309483, -0.11036928, 0.026047181), (0.059949484, -0.10388938, 0.029901167)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute34" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.060968537, -0.109891586, 0.026944637), (0.061608538, -0.10341169, 0.030798621)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute35" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.062448125, -0.10929783, 0.028060144), (0.06308813, -0.10281793, 0.03191413)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute36" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.06371181, -0.10860262, 0.029366234), (0.06435181, -0.10212273, 0.03322022)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute37" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.06472848, -0.107823096, 0.030830748), (0.06536848, -0.10134321, 0.034684733)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute38" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0654731, -0.10697844, 0.032417625), (0.0661131, -0.10049855, 0.03627161)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Knob1Flute39" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.065927334, -0.10608945, 0.034087792), (0.06656734, -0.09960956, 0.037941776)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "KnobPointer1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.05365, -0.10501399, 0.044995356), (0.05435, -0.103053525, 0.048549537)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Ink>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentRecess" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0893, -0.007, 0.025), (-0.0883, 0.083, 0.047)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/LowerShell>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentLouvre0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08995, -0.0029, 0.0265), (-0.08885, 0.0009, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentLouvre1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08995, 0.0056, 0.0265), (-0.08885, 0.0094, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentLouvre2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08995, 0.0141, 0.0265), (-0.08885, 0.0179, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentLouvre3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08995, 0.0226, 0.0265), (-0.08885, 0.0264, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentLouvre4" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08995, 0.0311, 0.0265), (-0.08885, 0.0349, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentLouvre5" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08995, 0.0396, 0.0265), (-0.08885, 0.0434, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentLouvre6" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08995, 0.0481, 0.0265), (-0.08885, 0.0519, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentLouvre7" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08995, 0.0566, 0.0265), (-0.08885, 0.0604, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentLouvre8" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08995, 0.0651, 0.0265), (-0.08885, 0.0689, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftVentLouvre9" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.08995, 0.0736, 0.0265), (-0.08885, 0.0774, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftFrontScrew" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0894, -0.0573, 0.0237), (-0.0885, -0.0527, 0.0283)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Metal>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftRearScrew" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0894, 0.0767, 0.0237), (-0.0885, 0.0813, 0.0283)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Metal>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentRecess" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0883, -0.007, 0.025), (0.0893, 0.083, 0.047)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/LowerShell>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentLouvre0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.08885, -0.0029, 0.0265), (0.08995, 0.0009, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentLouvre1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.08885, 0.0056, 0.0265), (0.08995, 0.0094, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentLouvre2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.08885, 0.0141, 0.0265), (0.08995, 0.0179, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentLouvre3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.08885, 0.0226, 0.0265), (0.08995, 0.0264, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentLouvre4" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.08885, 0.0311, 0.0265), (0.08995, 0.0349, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentLouvre5" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.08885, 0.0396, 0.0265), (0.08995, 0.0434, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentLouvre6" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.08885, 0.0481, 0.0265), (0.08995, 0.0519, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentLouvre7" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.08885, 0.0566, 0.0265), (0.08995, 0.0604, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentLouvre8" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.08885, 0.0651, 0.0265), (0.08995, 0.0689, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightVentLouvre9" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.08885, 0.0736, 0.0265), (0.08995, 0.0774, 0.0455)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Housing>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightFrontScrew" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0885, -0.0573, 0.0237), (0.0894, -0.0527, 0.0283)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Metal>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightRearScrew" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0885, 0.0767, 0.0237), (0.0894, 0.0813, 0.0283)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Metal>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftProbeSocket" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.077, 0.08, 0.067), (-0.065, 0.092, 0.071)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/LowerShell>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftSocketBore" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0735, 0.0835, 0.071), (-0.0685, 0.0885, 0.0711)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Rubber>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightProbeSocket" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.065, 0.08, 0.067), (0.077, 0.092, 0.071)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/LowerShell>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RightSocketBore" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0685, 0.0835, 0.071), (0.0735, 0.0885, 0.0711)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Rubber>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "PowerRecess" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0375, 0.1023, 0.025), (0.0705, 0.1053, 0.045)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Rubber>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "PowerPin48" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0473, 0.105, 0.0335), (0.0487, 0.106, 0.0385)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Metal>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "PowerPin60" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.0593, 0.105, 0.0335), (0.0607, 0.106, 0.0385)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/Metal>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RearIdentity" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.063, 0.1051, 0.0222), (0.019, 0.1051, 0.0478)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </MagneticStirrer/TaskMaterials/RearPrint>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    over "plate_thermal_spacer" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.074, -0.06, 0.0695), (0.074, 0.088, 0.0765)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </MagneticStirrer/TaskMaterials/Rubber>
+        rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0001
+        float physxCollision:restOffset = 0
+        point3f[] points
+        texCoord2f[] primvars:st
+        uniform token subdivisionScheme = "none"
+    }
+
+    over "ceramic_plate" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.0793, -0.0653, 0.0818), (0.0793, 0.0933, 0.084)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </MagneticStirrer/TaskMaterials/Ceramic>
+        rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0001
+        float physxCollision:restOffset = 0
+        point3f[] points
+        texCoord2f[] primvars:st
+        uniform token subdivisionScheme = "none"
+    }
+
+    over "knob_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.0665, -0.11230902, 0.024813414), (-0.0415, -0.09207398, 0.05064081)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+        rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0001
+        float physxCollision:restOffset = 0
+        point3f[] points
+        texCoord2f[] primvars:st
+        uniform token subdivisionScheme = "none"
+        token visibility = "inherited"
+    }
+
+    over "knob_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(0.0415, -0.11230902, 0.024813414), (0.0665, -0.09207398, 0.05064081)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </MagneticStirrer/TaskMaterials/Knob>
+        rel material:binding:physics = </MagneticStirrer/TaskMaterials/Contact>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0001
+        float physxCollision:restOffset = 0
+        point3f[] points
+        texCoord2f[] primvars:st
+        uniform token subdivisionScheme = "none"
+        token visibility = "inherited"
+    }
+}

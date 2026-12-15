@@ -1,0 +1,1080 @@
+#usda 1.0
+(
+    defaultPrim = "AssemblyFixture"
+    doc = "Static shelf, assembly bracket and bolted bench supports for horizontal screwdriving. All meshes are fixed colliders."
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "AssemblyFixture"
+{
+    def "Looks"
+    {
+        def Material "Steel"
+        {
+            token outputs:surface.connect = </AssemblyFixture/Looks/Steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.55, 0.59, 0.63)
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.65
+                normal3f inputs:normal.connect = </AssemblyFixture/Looks/Steel/normal.outputs:rgb>
+                float inputs:roughness = 0.45
+                float inputs:roughness.connect = </AssemblyFixture/Looks/Steel/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-0.35, -0.35, -1, 0)
+                asset inputs:file = @textures/satin_metal_normal.png@
+                float4 inputs:scale = (0.7, 0.7, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </AssemblyFixture/Looks/Steel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/satin_metal_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </AssemblyFixture/Looks/Steel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "Wood"
+        {
+            token outputs:surface.connect = </AssemblyFixture/Looks/Wood/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6, 0.43, 0.27)
+                color3f inputs:diffuseColor.connect = </AssemblyFixture/Looks/Wood/diffuseColor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </AssemblyFixture/Looks/Wood/normal.outputs:rgb>
+                float inputs:roughness = 0.45
+                float inputs:roughness.connect = </AssemblyFixture/Looks/Wood/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/plywood_diff_1k.jpg@
+                float4 inputs:scale = (1.85, 1.85, 1.85, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </AssemblyFixture/Looks/Wood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/plywood_rough_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </AssemblyFixture/Looks/Wood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-0.05, -0.05, -1, 0)
+                asset inputs:file = @textures/plywood_nor_gl_1k.jpg@
+                float4 inputs:scale = (0.1, 0.1, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </AssemblyFixture/Looks/Wood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "PlywoodEdge"
+        {
+            token outputs:surface.connect = </AssemblyFixture/Looks/PlywoodEdge/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6, 0.43, 0.27)
+                color3f inputs:diffuseColor.connect = </AssemblyFixture/Looks/PlywoodEdge/diffuseColor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </AssemblyFixture/Looks/PlywoodEdge/normal.outputs:rgb>
+                float inputs:roughness = 0.64
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/plywood_edge_color.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </AssemblyFixture/Looks/PlywoodEdge/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/plywood_edge_normal.png@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </AssemblyFixture/Looks/PlywoodEdge/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "Shelf" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-0.12, 0.035, 0.251), (0.12, 0.095, 0.269)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </AssemblyFixture/Looks/Wood>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        custom float physxCollision:contactOffset = 0.00005
+        custom float physxCollision:restOffset = 0
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+
+        def GeomSubset "FinishEdge" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform token elementType = "face"
+            uniform token familyName = "materialBind"
+            int[] indices
+            rel material:binding = </AssemblyFixture/Looks/PlywoodEdge>
+        }
+    }
+
+    def "Bracket"
+    {
+        def Mesh "Upright_00" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.0058847116, 0.035, 0.33), (0.025, 0.0355, 0.3349728)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_01" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.005543277, 0.035, 0.33117053), (0.025, 0.0355, 0.34035534)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_02" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.0049888175, 0.035, 0.3322961), (0.025, 0.0355, 0.34670445)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_03" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.0042426405, 0.035, 0.33333343), (0.025, 0.0355, 0.355)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_04" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.0033334214, 0.035, 0.33424264), (0.025, 0.0355, 0.36)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_05" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.0022961006, 0.035, 0.33498883), (0.020045359, 0.0355, 0.36)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_06" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.001170542, 0.035, 0.33554327), (0.012426407, 0.0355, 0.36)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_07" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(3.6739403e-19, 0.035, 0.33588472), (0.005967371, 0.0355, 0.36)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_08" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.005967371, 0.035, 0.33588472), (1.8369702e-18, 0.0355, 0.36)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_09" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.012426407, 0.035, 0.33554327), (-0.001170542, 0.0355, 0.36)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_10" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.020045359, 0.035, 0.33498883), (-0.0022961006, 0.0355, 0.36)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_11" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.33424264), (-0.0033334214, 0.0355, 0.36)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_12" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.33333343), (-0.0042426405, 0.0355, 0.355)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_13" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.3322961), (-0.0049888175, 0.0355, 0.34670445)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_14" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.33117053), (-0.005543277, 0.0355, 0.34035534)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_15" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.33), (-0.0058847116, 0.0355, 0.3349728)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_16" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.3250272), (-0.0058847116, 0.0355, 0.33)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_17" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.31964466), (-0.005543277, 0.0355, 0.32882947)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_18" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.31329554), (-0.0049888175, 0.0355, 0.3277039)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_19" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.305), (-0.0042426405, 0.0355, 0.32666656)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_20" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.29258487), (-0.0033334214, 0.0355, 0.32575735)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_21" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.26964465), (-0.0022961006, 0.0355, 0.3250112)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_22" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.2695), (-0.001170542, 0.0355, 0.32445672)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_23" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.012034198, 0.035, 0.2695), (-1.1021821e-18, 0.0355, 0.32411528)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_24" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-1.11136695e-17, 0.035, 0.2695), (0.012034198, 0.0355, 0.32411528)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_25" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.001170542, 0.035, 0.2695), (0.025, 0.0355, 0.32445672)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_26" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.0022961006, 0.035, 0.26964465), (0.025, 0.0355, 0.3250112)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_27" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.0033334214, 0.035, 0.29258487), (0.025, 0.0355, 0.32575735)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_28" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.0042426405, 0.035, 0.305), (0.025, 0.0355, 0.32666656)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_29" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.0049888175, 0.035, 0.31329554), (0.025, 0.0355, 0.3277039)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_30" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.005543277, 0.035, 0.31964466), (0.025, 0.0355, 0.32882947)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Upright_31" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(0.0058847116, 0.035, 0.3250272), (0.025, 0.0355, 0.33)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Foot" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.025, 0.035, 0.269), (0.025, 0.08, 0.2695)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "FixedShelfFastener" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.004, 0.06025, 0.2695), (0.004, 0.06825, 0.2715)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </AssemblyFixture/Looks/Steel>
+            uniform token physics:approximation = "none"
+            custom float physxCollision:contactOffset = 0.00005
+            custom float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def "BenchMount"
+    {
+        def "Support_0"
+        {
+            def Mesh "Upright" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.1075, 0.035, 0), (-0.0625, 0.038, 0.1)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Foot" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.1075, 0.035, 0), (-0.0625, 0.135, 0.003)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Gusset" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.0865, 0.038, 0.003), (-0.0835, 0.11, 0.075)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "TableBolt_0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.103, 0.114, 0.003), (-0.091, 0.126, 0.007)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "PanelScrew_0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.103, 0.038, 0.069), (-0.091, 0.042, 0.081)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "TableBolt_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.079, 0.114, 0.003), (-0.067, 0.126, 0.007)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "PanelScrew_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.079, 0.038, 0.069), (-0.067, 0.042, 0.081)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def "Support_1"
+        {
+            def Mesh "Upright" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(0.0625, 0.035, 0), (0.1075, 0.038, 0.1)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Foot" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(0.0625, 0.035, 0), (0.1075, 0.135, 0.003)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Gusset" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(0.0835, 0.038, 0.003), (0.0865, 0.11, 0.075)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "TableBolt_0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(0.067, 0.114, 0.003), (0.079, 0.126, 0.007)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "PanelScrew_0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(0.067, 0.038, 0.069), (0.079, 0.042, 0.081)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "TableBolt_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(0.091, 0.114, 0.003), (0.103, 0.126, 0.007)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "PanelScrew_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(0.091, 0.038, 0.069), (0.103, 0.042, 0.081)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </AssemblyFixture/Looks/Steel>
+                uniform token physics:approximation = "none"
+                custom float physxCollision:contactOffset = 0.00005
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+    }
+}

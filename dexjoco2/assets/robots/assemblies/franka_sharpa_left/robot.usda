@@ -1,0 +1,92 @@
+#usda 1.0
+(
+    defaultPrim = "FrankaSharpaLeft"
+    doc = "Wave1.3 hand with official B mounting geometry; fixed bracket/flange compound mass and coarse contacts."
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "FrankaSharpaLeft" (
+    prepend references = @../../arms/franka_panda/panda_instanceable.usd@
+)
+{
+    custom int physxArticulation:solverPositionIterationCount = 32
+    custom int physxArticulation:solverVelocityIterationCount = 4
+
+    over "panda_hand" (
+        active = false
+    )
+    {
+    }
+
+    over "panda_leftfinger" (
+        active = false
+    )
+    {
+    }
+
+    over "panda_rightfinger" (
+        active = false
+    )
+    {
+    }
+
+    over "panda_link7"
+    {
+        over "panda_hand_joint" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "adapter"
+        {
+            quatd xformOp:orient = (0.9238795325112867, -0, -0, -0.3826834323650898)
+            double3 xformOp:translate = (0, 0, 0.107)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+            def Xform "visual" (
+                prepend references = @../../adapters/adapter_l.usda@
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "hand" (
+        prepend references = @../../hands/sharpa_wave_left_with_flange/hand.usda@
+    )
+    {
+        quatd xformOp:orient = (0.6532813644761092, -0.27059807679633874, 0.6532814179225863, 0.2705979477651282)
+        double3 xformOp:translate = (0.12335531623074843, 0.03535525235139587, 0.8760000672340349)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        over "root_joint" (
+            active = false
+        )
+        {
+        }
+
+        over "left_hand_flange" (
+            prepend references = @../../adapters/hand_mount_dynamics.usda@
+        )
+        {
+            over "mount_collisions" (
+                prepend references = @../../adapters/hand_mount_collisions.usda@
+            )
+            {
+            }
+        }
+    }
+
+    def PhysicsFixedJoint "sharpa_mount_joint"
+    {
+        rel physics:body0 = </FrankaSharpaLeft/panda_link7>
+        rel physics:body1 = </FrankaSharpaLeft/hand/left_hand_flange>
+        point3f physics:localPos0 = (0.03535534, -0.03535534, 0.157)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot0 = (0.27059805, 0.6532815, -0.27059805, 0.6532815)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+    }
+}
+

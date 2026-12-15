@@ -1,0 +1,1538 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+)
+{
+    custom string frontDirection = "-Y"
+    point3f physics:centerOfMass = (0, 0, 0.12)
+    float3 physics:diagonalInertia = (0.03936, 0.03936, 0.048)
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 3.2
+    quatf physics:principalAxes = (1, 0, 0, 0)
+    bool physics:rigidBodyEnabled = 1
+    custom string supportAnchor = "bottom center; identity root"
+
+    def Scope "Looks"
+    {
+        def Material "plywood"
+        {
+            token outputs:surface.connect = </Asset/Looks/plywood/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.72, 0.52, 0.31)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/plywood/Color.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.72
+                float inputs:roughness.connect = </Asset/Looks/plywood/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/plywood_color.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/plywood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/plywood_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/plywood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "cable"
+        {
+            token outputs:surface.connect = </Asset/Looks/cable/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.035, 0.042, 0.05)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.56
+                token outputs:surface
+            }
+        }
+
+        def Material "hardware"
+        {
+            token outputs:surface.connect = </Asset/Looks/hardware/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.44, 0.46, 0.48)
+                float inputs:metallic = 0.8
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+    }
+
+    def Xform "Geometry"
+    {
+        def Mesh "lower_plywood_flange" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/plywood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "upper_plywood_flange" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/plywood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "wooden_barrel" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/plywood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "continuous_cable_winding_layer_0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/cable>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "continuous_cable_winding_layer_1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/cable>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "continuous_cable_winding_layer_2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/cable>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "continuous_cable_winding_layer_3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/cable>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "continuous_cable_winding_layer_4" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/cable>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "tie_bolt_top_0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "tie_bolt_top_1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "tie_bolt_top_2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "tie_bolt_top_3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "Collisions"
+    {
+        def Mesh "lower_plywood_flange_sector_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_3" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_4" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_5" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_6" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_7" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_8" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_9" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_10" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_11" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_12" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_13" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_14" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_15" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_16" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_17" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_18" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_19" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_20" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_21" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_22" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "lower_plywood_flange_sector_23" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_3" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_4" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_5" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_6" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_7" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_8" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_9" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_10" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_11" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_12" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_13" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_14" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_15" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_16" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_17" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_18" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_19" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_20" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_21" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_22" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "upper_plywood_flange_sector_23" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_3" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_4" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_5" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_6" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_7" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_8" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_9" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_10" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_11" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_12" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_13" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_14" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_15" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_16" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_17" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_18" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_19" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_20" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_21" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_22" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wooden_barrel_sector_23" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_3" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_4" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_5" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_6" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_7" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_8" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_9" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_10" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_11" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_12" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_13" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_14" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_15" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_16" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_17" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_18" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_19" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_20" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_21" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_22" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+
+        def Mesh "wound_cable_sector_23" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token visibility = "invisible"
+        }
+    }
+}

@@ -1,0 +1,2716 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@,
+        @meshes/collisions.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+)
+{
+    float physics:mass = 0.28
+    bool physxRigidBody:enableCCD = 1
+    int physxRigidBody:solverPositionIterationCount = 16
+    int physxRigidBody:solverVelocityIterationCount = 4
+    double3 xformOp:translate = (0, 0, 0)
+    uniform token[] xformOpOrder = ["xformOp:translate"]
+
+    def "Looks"
+    {
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0
+            float physics:staticFriction = 0.65
+        }
+
+        def Material "porcelain"
+        {
+            token outputs:surface.connect = </Asset/Looks/porcelain/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.5, 0.5, 0.5)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/porcelain/diffuseColor.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/porcelain/normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/Looks/porcelain/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/porcelain_basecolor.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/porcelain/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/porcelain_normal.png@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/porcelain/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/porcelain_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/porcelain/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+    }
+
+    def "Visuals"
+    {
+        def Mesh "Porcelain" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Asset/Looks/porcelain>
+        }
+
+        def Mesh "Foot" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Asset/Looks/porcelain>
+        }
+    }
+
+    def "Collisions"
+    {
+        def Mesh "Well" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_12" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_13" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_14" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_15" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_16" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_17" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_18" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_19" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_20" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_21" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_22" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_23" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_24" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_25" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_26" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_27" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_28" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_29" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_30" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_31" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_32" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_33" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_34" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_35" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_36" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_37" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_38" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_39" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_40" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_41" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_42" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_43" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_44" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_45" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_46" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_00_47" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_12" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_13" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_14" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_15" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_16" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_17" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_18" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_19" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_20" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_21" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_22" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_23" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_24" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_25" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_26" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_27" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_28" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_29" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_30" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_31" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_32" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_33" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_34" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_35" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_36" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_37" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_38" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_39" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_40" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_41" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_42" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_43" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_44" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_45" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_46" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_01_47" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_12" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_13" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_14" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_15" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_16" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_17" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_18" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_19" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_20" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_21" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_22" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_23" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_24" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_25" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_26" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_27" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_28" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_29" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_30" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_31" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_32" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_33" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_34" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_35" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_36" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_37" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_38" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_39" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_40" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_41" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_42" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_43" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_44" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_45" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_46" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_02_47" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_12" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_13" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_14" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_15" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_16" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_17" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_18" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_19" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_20" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_21" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_22" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_23" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_24" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_25" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_26" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_27" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_28" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_29" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_30" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_31" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_32" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_33" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_34" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_35" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_36" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_37" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_38" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_39" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_40" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_41" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_42" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_43" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_44" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_45" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_46" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_03_47" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_12" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_13" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_14" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_15" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_16" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_17" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_18" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_19" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_20" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_21" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_22" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_23" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_24" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_25" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_26" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_27" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_28" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_29" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_30" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_31" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_32" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_33" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_34" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_35" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_36" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_37" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_38" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_39" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_40" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_41" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_42" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_43" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_44" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_45" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_46" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Rim_04_47" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_12" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_13" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_14" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_15" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_16" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_17" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_18" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_19" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_20" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_21" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_22" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_23" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_24" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_25" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_26" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_27" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_28" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_29" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_30" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_31" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_32" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_33" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_34" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_35" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_36" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_37" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_38" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_39" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_40" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_41" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_42" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_43" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_44" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_45" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_46" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+
+        def Mesh "Foot_47" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+        }
+    }
+}
+

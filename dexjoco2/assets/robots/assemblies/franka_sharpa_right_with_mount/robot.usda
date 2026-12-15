@@ -1,0 +1,31 @@
+#usda 1.0
+(
+    defaultPrim = "Assembly"
+    doc = "Rethink pedestal and referenced arm-hand assembly with a single mounting transform."
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Assembly"
+{
+    def Xform "rethink_mount" (
+        prepend references = @../../bases/rethink_mount/mount.usdc@
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0.924)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Xform "FrankaSharpaRight" (
+        prepend references = @../franka_sharpa_right/robot.usda@
+    )
+    {
+        double3 xformOp:translate:mount = (0.05, 0, 0.924)
+        uniform token[] xformOpOrder = ["xformOp:translate:mount"]
+
+        over "rootJoint"
+        {
+            point3f physics:localPos0 = (0.05, 0, 0.924)
+        }
+    }
+}

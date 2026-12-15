@@ -1,0 +1,75 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "3529fc3b6748a848ef7a3ee7b07dcb6fe923a71ce3477f2b98cec24f8797f5d5"
+        string sourceXML = "skirting.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_skirting_left" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "skirting_left"
+            rel material:binding = </Asset/Looks/m_5>
+            quatd xformOp:orient:conversion = (0.7071067811865478, 0.7071067811865482, 0, 0)
+            double3 xformOp:translate:conversion = (-4.1925, -1.0722615034070429e-16, 0.05000000074505819)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_1_skirting_right" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "skirting_right"
+            rel material:binding = </Asset/Looks/m_5>
+            quatd xformOp:orient:conversion = (0.7071067811865478, 0.7071067811865482, 0, 0)
+            double3 xformOp:translate:conversion = (4.1925, -1.0722615034070429e-16, 0.05000000074505819)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_2_skirting_back" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "skirting_back"
+            rel material:binding = </Asset/Looks/m_5>
+            quatd xformOp:orient:conversion = (0.5000000000000003, 0.5000000000000003, 0.5000000000000003, 0.499999999999999)
+            double3 xformOp:translate:conversion = (-3.4589221282678406e-17, 5.3925, 0.05000000074505819)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_5"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_5/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.48, 0.5, 0.5)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.82
+                token outputs:surface
+            }
+        }
+    }
+}
+

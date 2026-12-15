@@ -1,0 +1,1275 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/tactile.usdc@,
+        @meshes/asset_geometry.usdc@,
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    displayName = "Phone"
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI", "MaterialBindingAPI"]
+)
+{
+    rel material:binding:physics = </Asset/Materials/Grip>
+    point3f physics:centerOfMass = (0, 0, 0)
+    float3 physics:diagonalInertia = (0.00010959671, 0.000472131, 0.00057922077)
+    float physics:mass = 0.221
+    custom float physxContactReport:threshold = 0
+    custom bool physxRigidBody:enableCCD = 1
+    custom int physxRigidBody:solverPositionIterationCount = 32
+    custom int physxRigidBody:solverVelocityIterationCount = 8
+    custom float3 task:dimensions = (0.1599, 0.0767, 0.00825)
+    custom vector3f task:screenUp = (1, 0, 0)
+
+    def "Materials"
+    {
+        def Material "AnodizedAluminium"
+        {
+            token outputs:surface.connect = </Asset/Materials/AnodizedAluminium/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.52, 0.55, 0.59)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0.9
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+
+        def Material "PolishedChamfer"
+        {
+            token outputs:surface.connect = </Asset/Materials/PolishedChamfer/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.68, 0.71, 0.75)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0.95
+                float inputs:roughness = 0.16
+                token outputs:surface
+            }
+        }
+
+        def Material "WhiteGlass"
+        {
+            token outputs:surface.connect = </Asset/Materials/WhiteGlass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.011, 0.013, 0.017)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0
+                float inputs:roughness = 0.12
+                token outputs:surface
+            }
+        }
+
+        def Material "AntennaAndSeals"
+        {
+            token outputs:surface.connect = </Asset/Materials/AntennaAndSeals/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.028, 0.033)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0
+                float inputs:roughness = 0.62
+                token outputs:surface
+            }
+        }
+
+        def Material "Lens"
+        {
+            token outputs:surface.connect = </Asset/Materials/Lens/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.008, 0.025, 0.043)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0.4
+                float inputs:roughness = 0.08
+                token outputs:surface
+            }
+        }
+
+        def Material "Screen"
+        {
+            token outputs:surface.connect = </Asset/Materials/Screen/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.002, 0.003, 0.004)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0
+                float inputs:roughness = 0.26
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/passcode_0.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/Screen/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "KeyHighlight"
+        {
+            token outputs:surface.connect = </Asset/Materials/KeyHighlight/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.7, 0.85, 1)
+                color3f inputs:emissiveColor = (1.5, 2, 3)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+
+        def Material "Grip" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.6
+            float physics:restitution = 0
+            float physics:staticFriction = 0.75
+        }
+    }
+
+    def Mesh "BackShell" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-0.079950005, -0.03835, -0.004125), (0.079950005, 0.03835, 0.003245)]
+        rel material:binding = </Asset/Materials/AnodizedAluminium>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 0
+        custom float physxCollision:contactOffset = 0.0002
+        custom float physxCollision:restOffset = 0
+        point3f[] points
+
+        def Scope "ContactGeometry"
+        {
+            def Mesh "Part_0000" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-79.950005, -38.350002, -4.125), (79.950005, 38.350002, 3.2450001)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/BackShell>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+        }
+    }
+
+    def Mesh "Chamfer" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.07979048, -0.038239863, 0.0029149998), (0.07979048, 0.038239863, 0.003795)]
+        rel material:binding = </Asset/Materials/PolishedChamfer>
+        point3f[] points
+
+        def Scope "ContactGeometry"
+        {
+            def Mesh "Part_0000" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-79.79048, -38.239864, 2.915), (79.79048, 38.239864, 3.795)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/Chamfer>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+        }
+    }
+
+    def Mesh "FrontGlass" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.07950335, -0.038041614, 0.00352), (0.07950335, 0.038041614, 0.004125)]
+        rel material:binding = </Asset/Materials/WhiteGlass>
+        point3f[] points
+
+        def "ContactGeometry"
+        {
+            def Mesh "Part_0000" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-79.50335, -38.041615, 3.52), (-41, 38.041615, 4.125)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+
+            def Mesh "Part_0001" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-41, -38.041615, 3.52), (79.50335, -22, 4.125)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+
+            def Cube "Part_0002" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.017, 0.017, 0.00060499995)
+                double3 xformOp:translate = (-0.032499999888241295, -0.013499999888241293, 0.0038225000025704503)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Mesh "Part_0003" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-41, 5, 3.52), (79.50335, 12, 4.125)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+
+            def Mesh "Part_0004" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-41, 12, 3.52), (-24, 38.041615, 4.125)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+
+            def Cube "Part_0005" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.007, 0.01, 0.00060499995)
+                double3 xformOp:translate = (-0.027500000000000004, 0, 0.0038225000025704503)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Mesh "Part_0006" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-24, -12, 3.52), (79.50335, -5, 4.125)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+
+            def Mesh "Part_0007" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-24, 22, 3.52), (79.50335, 38.041615, 4.125)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+
+            def Cube "Part_0008" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.007, 0.01, 0.00060499995)
+                double3 xformOp:translate = (-0.010500000000000002, -0.017, 0.0038225000025704503)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Part_0009" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.007, 0.01, 0.00060499995)
+                double3 xformOp:translate = (-0.010500000000000002, 0, 0.0038225000025704503)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Part_0010" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.007, 0.01, 0.00060499995)
+                double3 xformOp:translate = (-0.010500000000000002, 0.017, 0.0038225000025704503)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Part_0011" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.007, 0.01, 0.00060499995)
+                double3 xformOp:translate = (0.006499999999999999, -0.017, 0.0038225000025704503)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Part_0012" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.007, 0.01, 0.00060499995)
+                double3 xformOp:translate = (0.006499999999999992, 0, 0.0038225000025704503)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Part_0013" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.007, 0.01, 0.00060499995)
+                double3 xformOp:translate = (0.006499999999999999, 0.017, 0.0038225000025704503)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Mesh "Part_0014" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(20, -22, 3.52), (79.50335, -12, 4.125)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+
+            def Mesh "Part_0015" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(20, -5, 3.52), (79.50335, 5, 4.125)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+
+            def Mesh "Part_0016" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                float3[] extent = [(20, 12, 3.52), (79.50335, 22, 4.125)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 256
+                float physxConvexHullCollision:minThickness = 0.01
+                point3f[] points
+                uniform token purpose = "guide"
+                custom rel refinement:source = </Asset/FrontGlass>
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+            }
+        }
+    }
+
+    def Cylinder "HomeRing" (
+        active = false
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.00018
+        rel material:binding = </Asset/Materials/PolishedChamfer>
+        double radius = 0.0056
+        double3 xformOp:translate = (-0.1144, 0, 0.0038)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "HomeButton" (
+        active = false
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.00019
+        rel material:binding = </Asset/Materials/WhiteGlass>
+        double radius = 0.0049
+        double3 xformOp:translate = (-0.1144, 0, 0.00384)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "FrontCameraRing" (
+        active = false
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.00012
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.0018
+        double3 xformOp:translate = (0.1144, 0, 0.0038)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "FrontCameraLens" (
+        active = false
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.00014
+        rel material:binding = </Asset/Materials/Lens>
+        double radius = 0.0011
+        double3 xformOp:translate = (0.1144, 0, 0.00385)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "RearCameraRing" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float physxCollision:contactOffset = 0.0002
+        float physxCollision:restOffset = 0
+        uniform token axis = "Z"
+        double height = 0.0018
+        rel material:binding = </Asset/Materials/PolishedChamfer>
+        double radius = 0.0067
+        double3 xformOp:translate = (0.067, -0.027, -0.005)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "RearCameraLens" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float physxCollision:contactOffset = 0.0002
+        float physxCollision:restOffset = 0
+        uniform token axis = "Z"
+        double height = 0.0005
+        rel material:binding = </Asset/Materials/Lens>
+        double radius = 0.0056
+        double3 xformOp:translate = (0.067, -0.027, -0.006)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_0_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, -0.014582251579551985, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_0_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, -0.013789259046524987, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_0_2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, -0.012996266513497992, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_0_3" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, -0.012203273980470997, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_0_4" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, -0.011410281447444, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_0_5" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, -0.010617288914417003, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_0_6" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, -0.009824296381390006, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_0_7" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, -0.009031303848363011, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_0_8" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, -0.008238311315336016, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_0_9" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, -0.007445318782309019, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_1_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, 0.007445318782309019, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_1_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, 0.008238311315336016, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_1_2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, 0.009031303848363011, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_1_3" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, 0.009824296381390006, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_1_4" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, 0.010617288914417003, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_1_5" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, 0.011410281447444, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_1_6" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, 0.012203273980470997, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_1_7" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, 0.012996266513497992, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_1_8" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, 0.013789259046524987, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "Speaker_1_9" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        double height = 0.0002
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double radius = 0.00055
+        double3 xformOp:translate = (-0.07991809656823623, 0.014582251579551985, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cube "ChargingPort" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/AntennaAndSeals>
+        double size = 1
+        float3 xformOp:scale = (0.0002, 0.008, 0.0025)
+        double3 xformOp:translate = (-0.0799627613727055, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "PowerButton" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float physxCollision:contactOffset = 0.0002
+        float physxCollision:restOffset = 0
+        rel material:binding = </Asset/Materials/PolishedChamfer>
+        double size = 1
+        float3 xformOp:scale = (0.01, 0.0009, 0.0025)
+        double3 xformOp:translate = (0.027, -0.0383, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Volume_81" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float physxCollision:contactOffset = 0.0002
+        float physxCollision:restOffset = 0
+        rel material:binding = </Asset/Materials/PolishedChamfer>
+        double size = 1
+        float3 xformOp:scale = (0.01, 0.0009, 0.0025)
+        double3 xformOp:translate = (0.024, 0.0383, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Volume_97" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float physxCollision:contactOffset = 0.0002
+        float physxCollision:restOffset = 0
+        rel material:binding = </Asset/Materials/PolishedChamfer>
+        double size = 1
+        float3 xformOp:scale = (0.01, 0.0009, 0.0025)
+        double3 xformOp:translate = (0.038, 0.0383, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Xform "KeyContacts"
+    {
+        def Cube "Key_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            custom int task:digit = 1
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.01, 0.01, 0.0006)
+            double3 xformOp:translate = (0.015, 0.017, 0.003824999963399023)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Key_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            custom int task:digit = 2
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.01, 0.01, 0.0006)
+            double3 xformOp:translate = (0.015, 0, 0.003824999963399023)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Key_3" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            custom int task:digit = 3
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.01, 0.01, 0.0006)
+            double3 xformOp:translate = (0.015, -0.017, 0.003824999963399023)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Key_4" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            custom int task:digit = 4
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.01, 0.01, 0.0006)
+            double3 xformOp:translate = (-0.0020000000000000018, 0.017, 0.003824999963399023)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Key_5" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            custom int task:digit = 5
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.01, 0.01, 0.0006)
+            double3 xformOp:translate = (-0.0020000000000000018, 0, 0.003824999963399023)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Key_6" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            custom int task:digit = 6
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.01, 0.01, 0.0006)
+            double3 xformOp:translate = (-0.0020000000000000018, -0.017, 0.003824999963399023)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Key_7" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            custom int task:digit = 7
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.01, 0.01, 0.0006)
+            double3 xformOp:translate = (-0.019000000000000003, 0.017, 0.003824999963399023)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Key_8" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            custom int task:digit = 8
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.01, 0.01, 0.0006)
+            double3 xformOp:translate = (-0.019000000000000003, 0, 0.003824999963399023)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Key_9" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            custom int task:digit = 9
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.01, 0.01, 0.0006)
+            double3 xformOp:translate = (-0.019000000000000003, -0.017, 0.003824999963399023)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Key_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            custom int task:digit = 0
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.01, 0.01, 0.0006)
+            double3 xformOp:translate = (-0.036000000000000004, 0, 0.003824999963399023)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def Mesh "Display" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.0772, -0.0356, 0.00416), (0.0772, 0.0356, 0.00416)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/Screen>
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "vertex"
+        )
+    }
+
+    def Xform "KeyHighlights"
+    {
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:scale"]
+
+        def Mesh "Key_1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(0.0084999995, 0.0105, 0.00421), (0.021499999, 0.0235, 0.00421)]
+            rel material:binding = </Asset/Materials/KeyHighlight>
+            point3f[] points
+            token visibility = "invisible"
+        }
+
+        def Mesh "Key_2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(0.0084999995, -0.0065, 0.00421), (0.021499999, 0.0065, 0.00421)]
+            rel material:binding = </Asset/Materials/KeyHighlight>
+            point3f[] points
+            token visibility = "invisible"
+        }
+
+        def Mesh "Key_3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(0.0084999995, -0.0235, 0.00421), (0.021499999, -0.0105, 0.00421)]
+            rel material:binding = </Asset/Materials/KeyHighlight>
+            point3f[] points
+            token visibility = "invisible"
+        }
+
+        def Mesh "Key_4" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.0084999995, 0.0105, 0.00421), (0.0045, 0.0235, 0.00421)]
+            rel material:binding = </Asset/Materials/KeyHighlight>
+            point3f[] points
+            token visibility = "invisible"
+        }
+
+        def Mesh "Key_5" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.0084999995, -0.0065, 0.00421), (0.0045, 0.0065, 0.00421)]
+            rel material:binding = </Asset/Materials/KeyHighlight>
+            point3f[] points
+            token visibility = "invisible"
+        }
+
+        def Mesh "Key_6" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.0084999995, -0.0235, 0.00421), (0.0045, -0.0105, 0.00421)]
+            rel material:binding = </Asset/Materials/KeyHighlight>
+            point3f[] points
+            token visibility = "invisible"
+        }
+
+        def Mesh "Key_7" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.0255, 0.0105, 0.00421), (-0.0125, 0.0235, 0.00421)]
+            rel material:binding = </Asset/Materials/KeyHighlight>
+            point3f[] points
+            token visibility = "invisible"
+        }
+
+        def Mesh "Key_8" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.0255, -0.0065, 0.00421), (-0.0125, 0.0065, 0.00421)]
+            rel material:binding = </Asset/Materials/KeyHighlight>
+            point3f[] points
+            token visibility = "invisible"
+        }
+
+        def Mesh "Key_9" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.0255, -0.0235, 0.00421), (-0.0125, -0.0105, 0.00421)]
+            rel material:binding = </Asset/Materials/KeyHighlight>
+            point3f[] points
+            token visibility = "invisible"
+        }
+
+        def Mesh "Key_0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.042499997, -0.0065, 0.00421), (-0.029499998, 0.0065, 0.00421)]
+            rel material:binding = </Asset/Materials/KeyHighlight>
+            point3f[] points
+            token visibility = "invisible"
+        }
+    }
+
+    def Cylinder "RearCameraRing1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float physxCollision:contactOffset = 0.0002
+        float physxCollision:restOffset = 0
+        uniform token axis = "Z"
+        double height = 0.0018
+        rel material:binding = </Asset/Materials/PolishedChamfer>
+        double radius = 0.0067
+        double3 xformOp:translate = (0.051, -0.027, -0.005)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "RearCameraRing2" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float physxCollision:contactOffset = 0.0002
+        float physxCollision:restOffset = 0
+        uniform token axis = "Z"
+        double height = 0.0018
+        rel material:binding = </Asset/Materials/PolishedChamfer>
+        double radius = 0.0067
+        double3 xformOp:translate = (0.059, -0.013, -0.005)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "RearCameraLens1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float physxCollision:contactOffset = 0.0002
+        float physxCollision:restOffset = 0
+        uniform token axis = "Z"
+        double height = 0.0005
+        rel material:binding = </Asset/Materials/Lens>
+        double radius = 0.0056
+        double3 xformOp:translate = (0.051, -0.027, -0.006)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "RearCameraLens2" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        float physxCollision:contactOffset = 0.0002
+        float physxCollision:restOffset = 0
+        uniform token axis = "Z"
+        double height = 0.0005
+        rel material:binding = </Asset/Materials/Lens>
+        double radius = 0.0056
+        double3 xformOp:translate = (0.059, -0.013, -0.006)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

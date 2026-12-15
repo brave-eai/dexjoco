@@ -1,0 +1,131 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "center bottom on wall plane"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "steel"
+        {
+            token outputs:surface.connect = </Asset/Materials/steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.55, 0.6, 0.64)
+                float inputs:metallic = 0.9
+                float inputs:roughness = 0.22
+                token outputs:surface
+            }
+        }
+
+        def Material "aluminum"
+        {
+            token outputs:surface.connect = </Asset/Materials/aluminum/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.5, 0.56, 0.58)
+                float inputs:metallic = 0.85
+                float inputs:roughness = 0.29
+                token outputs:surface
+            }
+        }
+
+        def Material "light_diffuser"
+        {
+            token outputs:surface.connect = </Asset/Materials/light_diffuser/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.96, 0.92)
+                color3f inputs:emissiveColor = (1.5, 1.5, 1.4)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "mounting_backplate" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.018
+            string source_obj = "assets/wall_luminaire/meshes/mounting_backplate.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "extruded_aluminum_housing" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.05
+            string source_obj = "assets/wall_luminaire/meshes/extruded_aluminum_housing.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/aluminum>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "opal_diffuser" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.012
+            string source_obj = "assets/wall_luminaire/meshes/opal_diffuser.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/light_diffuser>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+}

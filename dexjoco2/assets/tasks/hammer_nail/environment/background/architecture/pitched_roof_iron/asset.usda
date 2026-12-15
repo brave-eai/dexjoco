@@ -1,0 +1,1888 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    def Scope "Looks"
+    {
+        def Material "WeatheredWood"
+        {
+            token outputs:surface.connect = </Asset/Looks/WeatheredWood/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/WeatheredWood/BaseColor.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.88
+                token outputs:surface
+            }
+
+            def Shader "BaseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/raw_plank_wall_diff_2k.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/WeatheredWood/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "GalvanizedIron"
+        {
+            token outputs:surface.connect = </Asset/Looks/GalvanizedIron/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.3, 0.34, 0.36)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.62
+                token outputs:surface
+            }
+        }
+
+        def Material "EarthenGable"
+        {
+            token outputs:surface.connect = </Asset/Looks/EarthenGable/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Looks/EarthenGable/BaseColor.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.95
+                token outputs:surface
+            }
+
+            def Shader "BaseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../walls/textures/color.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/EarthenGable/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    def Scope "Geometry"
+    {
+        def Mesh "Sheathing_South_0_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.586666666666667, -0.13416666666666668, 1.4058333333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_0_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, -0.13416666666666668, 1.4058333333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_0_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (2.5866666666666664, -0.13416666666666668, 1.4058333333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_1_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-3.2333333333333334, -0.4025000000000001, 1.2874999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_1_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-1.2933333333333337, -0.4025000000000001, 1.2874999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_1_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (1.2933333333333328, -0.4025000000000001, 1.2874999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_1_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (3.233333333333333, -0.4025000000000001, 1.2874999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_2_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.586666666666667, -0.6708333333333334, 1.1691666666666665)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_2_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, -0.6708333333333334, 1.1691666666666665)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_2_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (2.5866666666666664, -0.6708333333333334, 1.1691666666666665)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_3_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-3.2333333333333334, -0.9391666666666668, 1.050833333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_3_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-1.2933333333333337, -0.9391666666666668, 1.050833333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_3_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (1.2933333333333328, -0.9391666666666668, 1.050833333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_3_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (3.233333333333333, -0.9391666666666668, 1.050833333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_4_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.586666666666667, -1.2075000000000002, 0.9325)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_4_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, -1.2075000000000002, 0.9325)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_4_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (2.5866666666666664, -1.2075000000000002, 0.9325)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_5_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-3.2333333333333334, -1.4758333333333336, 0.8141666666666666)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_5_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-1.2933333333333337, -1.4758333333333336, 0.8141666666666666)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_5_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (1.2933333333333328, -1.4758333333333336, 0.8141666666666666)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_5_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (3.233333333333333, -1.4758333333333336, 0.8141666666666666)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_6_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.586666666666667, -1.7441666666666669, 0.6958333333333332)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_6_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, -1.7441666666666669, 0.6958333333333332)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_6_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (2.5866666666666664, -1.7441666666666669, 0.6958333333333332)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_7_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-3.2333333333333334, -2.0125, 0.5775)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_7_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-1.2933333333333337, -2.0125, 0.5775)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_7_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (1.2933333333333328, -2.0125, 0.5775)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_7_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (3.233333333333333, -2.0125, 0.5775)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_8_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.586666666666667, -2.2808333333333337, 0.45916666666666656)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_8_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, -2.2808333333333337, 0.45916666666666656)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_8_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (2.5866666666666664, -2.2808333333333337, 0.45916666666666656)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_9_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-3.2333333333333334, -2.549166666666667, 0.3408333333333334)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_9_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-1.2933333333333337, -2.549166666666667, 0.3408333333333334)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_9_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (1.2933333333333328, -2.549166666666667, 0.3408333333333334)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_9_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (3.233333333333333, -2.549166666666667, 0.3408333333333334)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_10_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.586666666666667, -2.8175000000000003, 0.22249999999999998)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_10_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, -2.8175000000000003, 0.22249999999999998)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_10_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (2.5866666666666664, -2.8175000000000003, 0.22249999999999998)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_11_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-3.2333333333333334, -3.085833333333334, 0.10416666666666645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_11_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (-1.2933333333333337, -3.085833333333334, 0.10416666666666645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_11_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (1.2933333333333328, -3.085833333333334, 0.10416666666666645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_South_11_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = 23.797182
+            double3 xformOp:translate = (3.233333333333333, -3.085833333333334, 0.10416666666666645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Cube "IronSheet_South_0"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (1.9788, 3.6599727, 0.03)
+            double3 xformOp:translate = (-2.91, -1.61, 0.7999999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "IronSheet_South_1"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (1.9788, 3.6599727, 0.03)
+            double3 xformOp:translate = (-0.9699999999999998, -1.61, 0.7999999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "IronSheet_South_2"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (1.9788, 3.6599727, 0.03)
+            double3 xformOp:translate = (0.9699999999999998, -1.61, 0.7999999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "IronSheet_South_3"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (1.9788, 3.6599727, 0.03)
+            double3 xformOp:translate = (2.91, -1.61, 0.7999999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_0"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-3.7036363636363636, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_1"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-3.3509090909090906, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_2"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-2.998181818181818, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_3"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-2.6454545454545455, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_4"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-2.2927272727272725, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_5"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-1.94, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_6"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-1.5872727272727274, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_7"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-1.2345454545454548, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_8"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-0.8818181818181818, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_9"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-0.5290909090909088, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_10"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-0.17636363636363628, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_11"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (0.17636363636363583, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_12"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (0.5290909090909093, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_13"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (0.8818181818181818, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_14"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (1.2345454545454544, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_15"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (1.5872727272727278, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_16"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (1.9399999999999995, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_17"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (2.292727272727272, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_18"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (2.6454545454545455, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_19"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (2.998181818181818, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_20"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (3.3509090909090906, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_South_21"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = 23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (3.703636363636364, -1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Mesh "Sheathing_North_0_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.586666666666667, 0.13416666666666668, 1.4058333333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_0_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, 0.13416666666666668, 1.4058333333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_0_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (2.5866666666666664, 0.13416666666666668, 1.4058333333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_1_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-3.2333333333333334, 0.4025000000000001, 1.2874999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_1_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-1.2933333333333337, 0.4025000000000001, 1.2874999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_1_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (1.2933333333333328, 0.4025000000000001, 1.2874999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_1_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (3.233333333333333, 0.4025000000000001, 1.2874999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_2_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.586666666666667, 0.6708333333333334, 1.1691666666666665)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_2_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, 0.6708333333333334, 1.1691666666666665)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_2_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (2.5866666666666664, 0.6708333333333334, 1.1691666666666665)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_3_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-3.2333333333333334, 0.9391666666666668, 1.050833333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_3_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-1.2933333333333337, 0.9391666666666668, 1.050833333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_3_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (1.2933333333333328, 0.9391666666666668, 1.050833333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_3_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (3.233333333333333, 0.9391666666666668, 1.050833333333333)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_4_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.586666666666667, 1.2075000000000002, 0.9325)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_4_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, 1.2075000000000002, 0.9325)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_4_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (2.5866666666666664, 1.2075000000000002, 0.9325)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_5_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-3.2333333333333334, 1.4758333333333336, 0.8141666666666666)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_5_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-1.2933333333333337, 1.4758333333333336, 0.8141666666666666)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_5_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (1.2933333333333328, 1.4758333333333336, 0.8141666666666666)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_5_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (3.233333333333333, 1.4758333333333336, 0.8141666666666666)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_6_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.586666666666667, 1.7441666666666669, 0.6958333333333332)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_6_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, 1.7441666666666669, 0.6958333333333332)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_6_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (2.5866666666666664, 1.7441666666666669, 0.6958333333333332)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_7_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-3.2333333333333334, 2.0125, 0.5775)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_7_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-1.2933333333333337, 2.0125, 0.5775)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_7_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (1.2933333333333328, 2.0125, 0.5775)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_7_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (3.233333333333333, 2.0125, 0.5775)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_8_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.586666666666667, 2.2808333333333337, 0.45916666666666656)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_8_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, 2.2808333333333337, 0.45916666666666656)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_8_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (2.5866666666666664, 2.2808333333333337, 0.45916666666666656)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_9_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-3.2333333333333334, 2.549166666666667, 0.3408333333333334)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_9_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-1.2933333333333337, 2.549166666666667, 0.3408333333333334)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_9_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (1.2933333333333328, 2.549166666666667, 0.3408333333333334)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_9_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (3.233333333333333, 2.549166666666667, 0.3408333333333334)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_10_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.586666666666667, 2.8175000000000003, 0.22249999999999998)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_10_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-2.220446049250313e-16, 2.8175000000000003, 0.22249999999999998)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_10_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (2.5866666666666664, 2.8175000000000003, 0.22249999999999998)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_11_2"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-3.2333333333333334, 3.085833333333334, 0.10416666666666645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_11_3"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (-1.2933333333333337, 3.085833333333334, 0.10416666666666645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_11_4"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (1.2933333333333328, 3.085833333333334, 0.10416666666666645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Mesh "Sheathing_North_11_5"
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WeatheredWood>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            float xformOp:rotateX = -23.797182
+            double3 xformOp:translate = (3.233333333333333, 3.085833333333334, 0.10416666666666645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+        }
+
+        def Cube "IronSheet_North_0"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (1.9788, 3.6599727, 0.03)
+            double3 xformOp:translate = (-2.91, 1.61, 0.7999999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "IronSheet_North_1"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (1.9788, 3.6599727, 0.03)
+            double3 xformOp:translate = (-0.9699999999999998, 1.61, 0.7999999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "IronSheet_North_2"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (1.9788, 3.6599727, 0.03)
+            double3 xformOp:translate = (0.9699999999999998, 1.61, 0.7999999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "IronSheet_North_3"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (1.9788, 3.6599727, 0.03)
+            double3 xformOp:translate = (2.91, 1.61, 0.7999999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_0"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-3.7036363636363636, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_1"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-3.3509090909090906, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_2"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-2.998181818181818, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_3"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-2.6454545454545455, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_4"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-2.2927272727272725, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_5"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-1.94, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_6"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-1.5872727272727274, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_7"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-1.2345454545454548, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_8"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-0.8818181818181818, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_9"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-0.5290909090909088, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_10"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (-0.17636363636363628, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_11"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (0.17636363636363583, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_12"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (0.5290909090909093, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_13"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (0.8818181818181818, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_14"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (1.2345454545454544, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_15"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (1.5872727272727278, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_16"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (1.9399999999999995, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_17"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (2.292727272727272, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_18"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (2.6454545454545455, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_19"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (2.998181818181818, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_20"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (3.3509090909090906, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "StandingRib_North_21"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float xformOp:rotateX = -23.797182
+            float3 xformOp:scale = (0.022, 3.5895886, 0.032)
+            double3 xformOp:translate = (3.703636363636364, 1.61, 0.825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX", "xformOp:scale"]
+        }
+
+        def Cube "RidgeCap"
+        {
+            rel material:binding = </Asset/Looks/GalvanizedIron>
+            double size = 1
+            float3 xformOp:scale = (3.88, 0.16, 0.1)
+            double3 xformOp:translate = (0, 0, 1.48)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+}

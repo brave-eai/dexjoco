@@ -1,0 +1,493 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Four square feet at z=0; mattress long direction Y; head +Y"
+        int constructionLayer = 2
+        double frame_length_y_m = 2.05
+        double frame_width_x_m = 1.5
+        string front = "-Y"
+        string head_axis = "+Y"
+        double[] mattress_dimensions_m = [1.4, 1.92, 0.23]
+        double sleep_surface_z_m = 0.62
+        string soft_goods_policy = "textured closed visual meshes; no cloth solver"
+        string sourceGenerator = "source/build_l2_assets.py"
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "headboard" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "65mm rear headboard, bed long axis Y"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.065
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/headboard.obj"
+        }
+
+        def Mesh "side_rail_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "42mm longitudinal structural side rail"
+            rel material:binding = </Asset/Materials/oak_top>
+            custom double minimumSectionM = 0.042
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/side_rail_left.obj"
+        }
+
+        def Mesh "side_rail_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "42mm longitudinal structural side rail"
+            rel material:binding = </Asset/Materials/oak_top>
+            custom double minimumSectionM = 0.042
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/side_rail_right.obj"
+        }
+
+        def Mesh "foot_rail" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "50mm front structural rail"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.05
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/foot_rail.obj"
+        }
+
+        def Mesh "foot_0_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "72mm bed leg with flat lower support surface"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.072
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/foot_0_0.obj"
+        }
+
+        def Mesh "foot_0_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "72mm bed leg with flat lower support surface"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.072
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/foot_0_1.obj"
+        }
+
+        def Mesh "foot_1_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "72mm bed leg with flat lower support surface"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.072
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/foot_1_0.obj"
+        }
+
+        def Mesh "foot_1_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "72mm bed leg with flat lower support surface"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.072
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/foot_1_1.obj"
+        }
+
+        def Mesh "centre_beam" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Central longitudinal beam supports spring slats"
+            rel material:binding = </Asset/Materials/oak_top>
+            custom double minimumSectionM = 0.05
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/centre_beam.obj"
+        }
+
+        def Mesh "slat_cleat_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "22mm load-bearing inner rail cleat; upper face z=.357 supports every slat end"
+            rel material:binding = </Asset/Materials/oak_top>
+            custom double minimumSectionM = 0.022
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/slat_cleat_left.obj"
+        }
+
+        def Mesh "slat_cleat_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "22mm load-bearing inner rail cleat; upper face z=.357 supports every slat end"
+            rel material:binding = </Asset/Materials/oak_top>
+            custom double minimumSectionM = 0.022
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/slat_cleat_right.obj"
+        }
+
+        def Mesh "centre_foot_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Centre beam load path to floor"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.06
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/centre_foot_0.obj"
+        }
+
+        def Mesh "centre_foot_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Centre beam load path to floor"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.06
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/centre_foot_1.obj"
+        }
+
+        def Mesh "centre_foot_2" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Centre beam load path to floor"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.06
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/centre_foot_2.obj"
+        }
+
+        def Mesh "slats" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Fifteen individual 33mm timber slats; real gaps remain"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.033
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/slats.obj"
+        }
+
+        def Mesh "mattress" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "23cm mattress with softly eased finite sides and bottom"
+            rel material:binding = </Asset/Materials/linen_cream>
+            custom double minimumSectionM = 0.23
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bed_frame/meshes/mattress.obj"
+        }
+
+        def Mesh "mattress_welt" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "4mm sewn mattress edge cord follows true rounded perimeter"
+            rel material:binding = </Asset/Materials/linen_cream>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bed_frame/meshes/mattress_welt.obj"
+        }
+
+        def Mesh "duvet" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Puffy blue linen duvet, stitched low relief and loose transverse fold; underside supported at .620"
+            rel material:binding = </Asset/Materials/linen_blue>
+            custom double minimumSectionM = 0.018
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bed_frame/meshes/duvet.obj"
+        }
+
+        def Mesh "pillow_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Linen pillow with broad compressed underside seated on mattress"
+            rel material:binding = </Asset/Materials/linen_cream>
+            custom double minimumSectionM = 0.185
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bed_frame/meshes/pillow_left.obj"
+        }
+
+        def Mesh "pillow_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Linen pillow with broad compressed underside seated on mattress"
+            rel material:binding = </Asset/Materials/linen_cream>
+            custom double minimumSectionM = 0.185
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bed_frame/meshes/pillow_right.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "linen_blue"
+        {
+            token outputs:surface.connect = </Asset/Materials/linen_blue/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.25, 0.34, 0.39)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/linen_blue/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.92
+                float inputs:roughness.connect = </Asset/Materials/linen_blue/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/e71016e08dfebea1.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/linen_blue/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/734ad6718841a6e2.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/linen_blue/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "linen_cream"
+        {
+            token outputs:surface.connect = </Asset/Materials/linen_cream/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.7, 0.64, 0.55)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/linen_cream/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.92
+                float inputs:roughness.connect = </Asset/Materials/linen_cream/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/b759080c1e88a489.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/linen_cream/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/734ad6718841a6e2.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/linen_cream/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_horizontal"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_horizontal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_horizontal/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_horizontal/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/00e09e2f901fb76c.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_horizontal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/a8670e80f203bd03.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_horizontal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_top"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_top/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_top/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_top/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/00e09e2f901fb76c.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_top/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/a8670e80f203bd03.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_top/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_veneer"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_veneer/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_veneer/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_veneer/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/00e09e2f901fb76c.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/a8670e80f203bd03.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+    }
+}

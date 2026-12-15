@@ -1,0 +1,406 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Four feet undersides z=0; front -Y"
+        string cabinet_type = "hollow open lower cubby and closed top drawer"
+        int constructionLayer = 2
+        string drawer_support = '{"type": "two closed steel L runners; drawer static in this L2 asset", "bearing_plane_z_m": 0.365, "bearing_width_per_side_m": 0.015, "bearing_length_m": 0.348, "minimum_section_m": 0.004}'
+        string front = "-Y"
+        string sourceGenerator = "source/build_l2_assets.py"
+        double support_surface_z_m = 0.55
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "top" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "38mm eased bedside top"
+            rel material:binding = </Asset/Materials/oak_top>
+            custom double minimumSectionM = 0.038
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/top.obj"
+        }
+
+        def Mesh "side_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "18mm cabinet side"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.018
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/side_left.obj"
+        }
+
+        def Mesh "side_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "18mm cabinet side"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.018
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/side_right.obj"
+        }
+
+        def Mesh "back" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "18mm real cabinet rear board"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.018
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/back.obj"
+        }
+
+        def Mesh "bottom" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Open cubby bottom deck"
+            rel material:binding = </Asset/Materials/oak_top>
+            custom double minimumSectionM = 0.018
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/bottom.obj"
+        }
+
+        def Mesh "drawer_bottom" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "12mm upper drawer bottom touches drawer front; lower cubby remains hollow"
+            rel material:binding = </Asset/Materials/oak_top>
+            custom double minimumSectionM = 0.012
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/drawer_bottom.obj"
+        }
+
+        def Mesh "drawer_front" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "21mm fitted drawer front"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.021
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/drawer_front.obj"
+        }
+
+        def Mesh "drawer_side_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Drawer side panel"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.015
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/drawer_side_left.obj"
+        }
+
+        def Mesh "drawer_side_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Drawer side panel"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.015
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/drawer_side_right.obj"
+        }
+
+        def Mesh "drawer_back" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Drawer back; upper cabinet remains hollow"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.016
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/drawer_back.obj"
+        }
+
+        def Mesh "drawer_support_slide_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "One closed 4mm L-section cabinet runner: 15mm-wide horizontal flange bears drawer underside z=.365, vertical web guides the side"
+            rel material:binding = </Asset/Materials/steel>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/drawer_support_slide_left.obj"
+        }
+
+        def Mesh "drawer_support_slide_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "One closed 4mm L-section cabinet runner: 15mm-wide horizontal flange bears drawer underside z=.365, vertical web guides the side"
+            rel material:binding = </Asset/Materials/steel>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/drawer_support_slide_right.obj"
+        }
+
+        def Mesh "drawer_handle" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "125mm horizontal brass drawer pull"
+            rel material:binding = </Asset/Materials/brass>
+            custom double minimumSectionM = 0.014
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/drawer_handle.obj"
+        }
+
+        def Mesh "handle_post_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Handle post seated against front; hidden same-brass brazed grip stub"
+            rel material:binding = </Asset/Materials/brass>
+            custom double minimumSectionM = 0.01
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/handle_post_0.obj"
+        }
+
+        def Mesh "handle_post_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Handle post seated against front; hidden same-brass brazed grip stub"
+            rel material:binding = </Asset/Materials/brass>
+            custom double minimumSectionM = 0.01
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/handle_post_1.obj"
+        }
+
+        def Mesh "foot_0_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Flat-bottom short oak leg"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.052
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/foot_0_0.obj"
+        }
+
+        def Mesh "foot_0_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Flat-bottom short oak leg"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.052
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/foot_0_1.obj"
+        }
+
+        def Mesh "foot_1_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Flat-bottom short oak leg"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.052
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/foot_1_0.obj"
+        }
+
+        def Mesh "foot_1_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Flat-bottom short oak leg"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.052
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_table/meshes/foot_1_1.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "brass"
+        {
+            token outputs:surface.connect = </Asset/Materials/brass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.58, 0.44, 0.21)
+                float inputs:metallic = 1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.29
+                token outputs:surface
+            }
+        }
+
+        def Material "oak_horizontal"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_horizontal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_horizontal/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_horizontal/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/51c76d73ceec37d8.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_horizontal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/a681ab188a906652.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_horizontal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_top"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_top/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_top/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_top/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/51c76d73ceec37d8.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_top/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/a681ab188a906652.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_top/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_veneer"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_veneer/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_veneer/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_veneer/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/51c76d73ceec37d8.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/a681ab188a906652.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "steel"
+        {
+            token outputs:surface.connect = </Asset/Materials/steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.46, 0.48, 0.49)
+                float inputs:metallic = 1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+    }
+}
+

@@ -1,0 +1,205 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@,
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    custom string collisionPolicy = "fixed wall decoration; visual-only, no task contact"
+    custom string mountAnchor = "origin on rear mounting plane y=0; front=-Y; Z up"
+
+    def Scope "Materials"
+    {
+        def Material "art"
+        {
+            token outputs:surface.connect = </Asset/Materials/art/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Materials/art/Texture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.78
+                token outputs:surface
+            }
+
+            def Shader "ST"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/f4c240e12312f2ac.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/art/ST.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "frame"
+        {
+            token outputs:surface.connect = </Asset/Materials/frame/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Materials/frame/Texture.outputs:rgb>
+                float inputs:metallic = 0.15
+                float inputs:roughness = 0.52
+                token outputs:surface
+            }
+
+            def Shader "ST"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ba4330302d4e5a31.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/frame/ST.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "back"
+        {
+            token outputs:surface.connect = </Asset/Materials/back/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Materials/back/Texture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.85
+                token outputs:surface
+            }
+
+            def Shader "ST"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/601f50253b741367.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/back/ST.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "mount"
+        {
+            token outputs:surface.connect = </Asset/Materials/mount/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Asset/Materials/mount/Texture.outputs:rgb>
+                float inputs:metallic = 0.65
+                float inputs:roughness = 0.6
+                token outputs:surface
+            }
+
+            def Shader "ST"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/8dbce1c9735bace5.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/mount/ST.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Xform "Geometry"
+    {
+        def Mesh "welded_frame" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/frame>
+            custom double minimumSectionM = 0.002
+            custom string sourceObj = "assets/bedside_wall_painting/meshes/welded_frame.obj"
+        }
+
+        def Mesh "canvas_panel" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/back>
+            custom double minimumSectionM = 0.02
+            custom string sourceObj = "assets/bedside_wall_painting/meshes/canvas_panel.obj"
+
+            def GeomSubset "artwork_front" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token elementType = "face"
+                uniform token familyName = "materialBind"
+                int[] indices
+                rel material:binding = </Asset/Materials/art>
+            }
+        }
+
+        def Mesh "backboard" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/back>
+            custom double minimumSectionM = 0.006
+            custom string sourceObj = "assets/bedside_wall_painting/meshes/backboard.obj"
+        }
+
+        def Mesh "wall_mount_left" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/mount>
+            custom double minimumSectionM = 0.004
+            custom string sourceObj = "assets/bedside_wall_painting/meshes/wall_mount_left.obj"
+        }
+
+        def Mesh "wall_mount_right" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/mount>
+            custom double minimumSectionM = 0.004
+            custom string sourceObj = "assets/bedside_wall_painting/meshes/wall_mount_right.obj"
+        }
+    }
+}

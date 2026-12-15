@@ -1,0 +1,1322 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    doc = "Recovered industrial workbench, adapted to a 2.4 x 1.05 m working surface and 0.85 m height. Self-contained static asset."
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    double xformOp:rotateZ = -90
+    double3 xformOp:scale = (1.2804878048780488, 1.4457831325301205, 0.9429347826086957)
+    uniform token[] xformOpOrder = ["xformOp:rotateZ", "xformOp:scale"]
+
+    def "Looks"
+    {
+        def Material "Frame"
+        {
+            token outputs:surface.connect = </Asset/Looks/Frame/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.021980947, 0.033104766, 0.043233637)
+                float inputs:metallic = 0.65
+                float inputs:roughness = 0.36
+                token outputs:surface
+            }
+        }
+
+        def Material "Top"
+        {
+            token outputs:surface.connect = </Asset/Looks/Top/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.147319, 0.18731667, 0.20490177)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Top/diffuseColor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/Top/normal.outputs:rgb>
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Looks/Top/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (0.1031233, 0.13112167, 0.14343125, 0)
+                asset inputs:file = @textures/industrial_color.jpg@
+                float4 inputs:scale = (0.23339112, 0.29675758, 0.32469293, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/Top/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (0.35, 0.35, 0.35, 0)
+                asset inputs:file = @textures/industrial_roughness.jpg@
+                float4 inputs:scale = (0.35, 0.35, 0.35, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Top/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-0.15, -0.15, -1, 0)
+                asset inputs:file = @textures/industrial_normal_gl.jpg@
+                float4 inputs:scale = (0.3, 0.3, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Top/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "Aluminum"
+        {
+            token outputs:surface.connect = </Asset/Looks/Aluminum/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.44798842, 0.5070785, 0.55422175)
+                float inputs:metallic = 0.85
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+
+        def Material "Orange"
+        {
+            token outputs:surface.connect = </Asset/Looks/Orange/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.9114075, 0.10653923, 0.0065714037)
+                float inputs:metallic = 0.1
+                float inputs:roughness = 0.36
+                token outputs:surface
+            }
+        }
+
+        def Material "Rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/Rubber/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0054228688, 0.00621331, 0.0065714037)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+
+        def Material "Dark"
+        {
+            token outputs:surface.connect = </Asset/Looks/Dark/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.008540382, 0.010816383, 0.012510409)
+                float inputs:metallic = 0.3
+                float inputs:roughness = 0.4
+                token outputs:surface
+            }
+        }
+    }
+
+    def "Visuals"
+    {
+        def Mesh "LaminateTop" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.41, -0.83, -0.04105908), (0.41, 0.83, 0.003940923)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Top>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0, 0, 0.8975)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "EdgeXn0_407" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.004, -0.82, -0.032059077), (0.004, 0.82, -0.0050590774)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.407, 0, 0.888)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "EdgeX0_407" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.004, -0.82, -0.032059077), (0.004, 0.82, -0.0050590774)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.407, 0, 0.888)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "EdgeY0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.405, -0.003, -0.032059077), (0.405, 0.003, -0.0050590774)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0, -0.827, 0.888)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "EdgeY1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.405, -0.003, -0.032059077), (0.405, 0.003, -0.0050590774)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0, 0.827, 0.888)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "FrontAccent" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.002, -0.78, -0.024059078), (0.002, 0.78, -0.013059078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Orange>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.412, 0, 0.891)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Leg0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0325, -0.0325, -0.37), (0.0325, 0.0325, 0.35144094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.33, -0.72, 0.475)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "LegTrim0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.002, -0.013, -0.33), (0.002, 0.013, 0.31144094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.29600000000000004, -0.72, 0.48)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Foot0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.049, -0.049, -0.011), (0.049, 0.049, 0.011)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Rubber>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.33, -0.72, 0.011)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Thread0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.009, -0.009, -0.0415), (0.009, 0.009, 0.0415)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.33, -0.72, 0.0615)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "FootNut0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.014, -0.012124356, -0.005), (0.014, 0.012124356, 0.005)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.33, -0.72, 0.085)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Gusset0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.003, -0.0475, -0.073559076), (0.003, 0.0475, 0.03644092)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.29400000000000004, -0.72, 0.8)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Bolt_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0025, -0.0051961523, -0.024559079), (0.0025, 0.0051961523, -0.012559078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.28900000000000003, -0.72, 0.77)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Bolt_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0025, -0.0051961523, -0.024559079), (0.0025, 0.0051961523, -0.012559078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.28900000000000003, -0.72, 0.83)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Leg1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0325, -0.0325, -0.37), (0.0325, 0.0325, 0.35144094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.33, 0.72, 0.475)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "LegTrim1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.002, -0.013, -0.33), (0.002, 0.013, 0.31144094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.29600000000000004, 0.72, 0.48)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Foot1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.049, -0.049, -0.011), (0.049, 0.049, 0.011)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Rubber>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.33, 0.72, 0.011)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Thread1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.009, -0.009, -0.0415), (0.009, 0.009, 0.0415)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.33, 0.72, 0.0615)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "FootNut1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.014, -0.012124356, -0.005), (0.014, 0.012124356, 0.005)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.33, 0.72, 0.085)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Gusset1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.003, -0.0475, -0.073559076), (0.003, 0.0475, 0.03644092)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.29400000000000004, 0.72, 0.8)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Bolt_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0025, -0.0051961523, -0.024559079), (0.0025, 0.0051961523, -0.012559078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.28900000000000003, 0.72, 0.77)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Bolt_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0025, -0.0051961523, -0.024559079), (0.0025, 0.0051961523, -0.012559078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.28900000000000003, 0.72, 0.83)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Leg2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0325, -0.0325, -0.37), (0.0325, 0.0325, 0.35144094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.33, -0.72, 0.475)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "LegTrim2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.002, -0.013, -0.33), (0.002, 0.013, 0.31144094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.364, -0.72, 0.48)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Foot2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.049, -0.049, -0.011), (0.049, 0.049, 0.011)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Rubber>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.33, -0.72, 0.011)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Thread2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.009, -0.009, -0.0415), (0.009, 0.009, 0.0415)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.33, -0.72, 0.0615)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "FootNut2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.014, -0.012124356, -0.005), (0.014, 0.012124356, 0.005)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.33, -0.72, 0.085)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Gusset2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.003, -0.0475, -0.073559076), (0.003, 0.0475, 0.03644092)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.366, -0.72, 0.8)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Bolt_2_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0025, -0.0051961523, -0.024559079), (0.0025, 0.0051961523, -0.012559078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.371, -0.72, 0.77)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Bolt_2_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0025, -0.0051961523, -0.024559079), (0.0025, 0.0051961523, -0.012559078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.371, -0.72, 0.83)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Leg3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0325, -0.0325, -0.37), (0.0325, 0.0325, 0.35144094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.33, 0.72, 0.475)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "LegTrim3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.002, -0.013, -0.33), (0.002, 0.013, 0.31144094)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.364, 0.72, 0.48)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Foot3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.049, -0.049, -0.011), (0.049, 0.049, 0.011)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Rubber>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.33, 0.72, 0.011)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Thread3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.009, -0.009, -0.0415), (0.009, 0.009, 0.0415)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.33, 0.72, 0.0615)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "FootNut3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.014, -0.012124356, -0.005), (0.014, 0.012124356, 0.005)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.33, 0.72, 0.085)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Gusset3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.003, -0.0475, -0.073559076), (0.003, 0.0475, 0.03644092)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.366, 0.72, 0.8)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Bolt_3_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0025, -0.0051961523, -0.024559079), (0.0025, 0.0051961523, -0.012559078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.371, 0.72, 0.77)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Bolt_3_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0025, -0.0051961523, -0.024559079), (0.0025, 0.0051961523, -0.012559078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.371, 0.72, 0.83)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "RailY_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0275, -0.72, -0.048559077), (0.0275, 0.72, 0.011440922)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.33, 0, 0.845)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "RailY_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0275, -0.72, -0.03), (0.0275, 0.72, 0.03)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (-0.33, 0, 0.27)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "RailY_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0275, -0.72, -0.048559077), (0.0275, 0.72, 0.011440922)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.33, 0, 0.845)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "RailY_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0275, -0.72, -0.03), (0.0275, 0.72, 0.03)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.33, 0, 0.27)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "RailX_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.33, -0.0275, -0.048559077), (0.33, 0.0275, 0.011440922)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0, -0.72, 0.845)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "RailX_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.33, -0.0275, -0.03), (0.33, 0.0275, 0.03)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0, -0.72, 0.27)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "RailX_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.33, -0.0275, -0.048559077), (0.33, 0.0275, 0.011440922)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0, 0.72, 0.845)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "RailX_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.33, -0.0275, -0.03), (0.33, 0.0275, 0.03)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0, 0.72, 0.27)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "Shelf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.31, -0.685, -0.009), (0.31, 0.685, 0.009)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0, 0, 0.31)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "DrawerCase" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.125, -0.31, -0.073559076), (0.125, 0.31, 0.03644092)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Dark>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.18, 0, 0.79)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "DrawerFace" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.007, -0.31, -0.07105908), (0.007, 0.31, 0.03394092)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Frame>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.311, 0, 0.79)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "DrawerHandle" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0125, -0.13, -0.027559077), (0.0125, 0.13, -0.009559078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Aluminum>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.335, 0, 0.808)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "EdgeGroove0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0005, -0.74, -0.018859077), (0.0005, 0.74, -0.018259078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Dark>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.4115, 0, 0.881)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Mesh "EdgeGroove1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.0005, -0.74, -0.018859077), (0.0005, 0.74, -0.018259078)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Dark>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            double3 xformOp:translate:placement = (0.4115, 0, 0.886)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+    }
+
+    def "Collisions"
+    {
+        def Cube "Top" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            double size = 1
+            token visibility = "invisible"
+            quatd xformOp:orient:placement = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.82, 1.66, 0.045)
+            double3 xformOp:translate:placement = (0, -2.7755575615628914e-17, 0.8789409221902016)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+        }
+    }
+}

@@ -1,0 +1,393 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Four feet contact floor z=0; upholstered top z=.500"
+        int constructionLayer = 2
+        string front = "-X"
+        double leg_splay_m = 0.031
+        string materials = "solid oak frame, linen upholstered pad"
+        double seat_height_z_m = 0.5
+        string sourceGenerator = "source/build_l2_assets.py"
+        string stretcher_joinery = '{"construction": "eight concealed 20mm round tenons in matching oak leg mortises", "measured_axial_insertion_range_m": [0.01986, 0.02519], "measured_tip_surface_enclosure_min_m": 0.01072, "measured_remaining_far_side_wall_min_m": 0.01755, "source": "Tip containment measured on the source mesh. Verify again after export."}'
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "seat_frame" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "33mm eased square seat frame"
+            rel material:binding = </Asset/Materials/oak_top>
+            custom double minimumSectionM = 0.033
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/seat_frame.obj"
+        }
+
+        def Mesh "seat_pad" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "53mm inflated upholstery pad supported by wooden seat"
+            rel material:binding = </Asset/Materials/linen_cream>
+            custom double minimumSectionM = 0.053
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/seat_pad.obj"
+        }
+
+        def Mesh "seat_piping" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string assemblyRole = "3mm sewn upholstery welt"
+            rel material:binding = </Asset/Materials/linen_cream>
+            custom double minimumSectionM = 0.003
+            custom string sourceObj = "assets/vanity_stool/meshes/seat_piping.obj"
+        }
+
+        def Mesh "leg_0_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Tapered oak leg with 31mm outward splay; lower end sawn flat at z=.002 for full rubber-pad bearing; fitted upper round tenon into seat"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.04
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/leg_0_0.obj"
+        }
+
+        def Mesh "foot_pad_00" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Thin flat rubber foot pad seated at floor z=0"
+            rel material:binding = </Asset/Materials/rubber>
+            custom double minimumSectionM = 0.002
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/foot_pad_00.obj"
+        }
+
+        def Mesh "leg_0_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Tapered oak leg with 31mm outward splay; lower end sawn flat at z=.002 for full rubber-pad bearing; fitted upper round tenon into seat"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.04
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/leg_0_1.obj"
+        }
+
+        def Mesh "foot_pad_01" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Thin flat rubber foot pad seated at floor z=0"
+            rel material:binding = </Asset/Materials/rubber>
+            custom double minimumSectionM = 0.002
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/foot_pad_01.obj"
+        }
+
+        def Mesh "leg_1_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Tapered oak leg with 31mm outward splay; lower end sawn flat at z=.002 for full rubber-pad bearing; fitted upper round tenon into seat"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.04
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/leg_1_0.obj"
+        }
+
+        def Mesh "foot_pad_10" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Thin flat rubber foot pad seated at floor z=0"
+            rel material:binding = </Asset/Materials/rubber>
+            custom double minimumSectionM = 0.002
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/foot_pad_10.obj"
+        }
+
+        def Mesh "leg_1_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Tapered oak leg with 31mm outward splay; lower end sawn flat at z=.002 for full rubber-pad bearing; fitted upper round tenon into seat"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.04
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/leg_1_1.obj"
+        }
+
+        def Mesh "foot_pad_11" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Thin flat rubber foot pad seated at floor z=0"
+            rel material:binding = </Asset/Materials/rubber>
+            custom double minimumSectionM = 0.002
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/foot_pad_11.obj"
+        }
+
+        def Mesh "stretcher_front" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "20mm oak stretcher mortised into splayed legs"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.02
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/stretcher_front.obj"
+        }
+
+        def Mesh "stretcher_rear" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "20mm oak stretcher mortised into splayed legs"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.02
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/stretcher_rear.obj"
+        }
+
+        def Mesh "stretcher_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "20mm oak stretcher mortised into splayed legs"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.02
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/stretcher_left.obj"
+        }
+
+        def Mesh "stretcher_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "20mm oak stretcher mortised into splayed legs"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.02
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_stool/meshes/stretcher_right.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "linen_cream"
+        {
+            token outputs:surface.connect = </Asset/Materials/linen_cream/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.7, 0.64, 0.55)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/linen_cream/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.92
+                float inputs:roughness.connect = </Asset/Materials/linen_cream/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/b759080c1e88a489.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/linen_cream/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/734ad6718841a6e2.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/linen_cream/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_horizontal"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_horizontal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_horizontal/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_horizontal/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/59e4402d8722bb0e.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_horizontal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/3c6a602d4c3cf678.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_horizontal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_top"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_top/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_top/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_top/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/59e4402d8722bb0e.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_top/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/3c6a602d4c3cf678.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_top/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_veneer"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_veneer/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_veneer/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_veneer/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/59e4402d8722bb0e.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/3c6a602d4c3cf678.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "rubber"
+        {
+            token outputs:surface.connect = </Asset/Materials/rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.055, 0.06, 0.065)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.82
+                token outputs:surface
+            }
+        }
+    }
+}
+
