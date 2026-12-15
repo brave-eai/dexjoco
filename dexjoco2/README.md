@@ -1,19 +1,30 @@
 # DexJoCo2
 
-DexJoCo2 is a simulation environment for dexterous manipulation with Franka Panda arms
-and Sharpa Wave hands. It includes 18 tasks, Vive and Manus teleoperation, demonstration
-recording, physics replay and rendering from recorded states.
+DexJoCo2 is a benchmark and toolkit for visuotactile dexterous manipulation in
+Isaac Sim and Isaac Lab. Its 18 tasks use Franka Panda arms and Sharpa Wave hands.
+You can record demonstrations with Vive trackers and Manus gloves, replay actions
+in physics, or render new camera views from recorded states.
+
+[Website](https://dexjoco.github.io/) · [Dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2) · [Project overview](../README.md)
 
 [Installation](docs/installation.md) · [Task guide](src/dexjoco2/tasks/README.md) · [Commands](docs/README.md#command-reference) · [Asset credits](ASSET_CREDITS.md) · [All guides](docs/README.md)
 
 ## Quick start
+
+From the repository root, run `cd dexjoco2` once before following this guide.
+
+**Read data on CPU.** Follow the [dataset guide](tools/data/public_dataset/README.md#start-with-one-task)
+to download one task and read the first action, wrist poses and fingertip forces.
+This works without Isaac Sim or simulation assets.
+
+### Run the simulator
 
 Watch a recorded USB insertion and send your own actions to a simulated robot.
 Both examples run without trackers, gloves, the vendor SDK or a dataset download.
 Without an RTX GPU, you can [inspect the bundled recording offline](examples/README.md#inspect-an-episode).
 
 On [Linux x86-64 with a compatible RTX GPU](docs/installation.md#simulation-environment),
-install Conda and Git LFS. Run these commands from the directory containing `environment.yml`.
+install Conda and Git LFS.
 
 ```bash
 conda env create -f environment.yml
