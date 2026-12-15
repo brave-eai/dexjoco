@@ -53,7 +53,8 @@ in `tasks/water_plant/` includes:
 Keep compiler settings in the scene entry XML. Included robot and object XMLs
 are fragments of that scene, not independently configured models.
 
-Keep the DexJoCo license only in the repository root `LICENSE`; the wheel includes
-that file once. Preserve independent upstream licenses alongside third-party
+Keep [the package license](../../../LICENSE) in sync with the repository's
+MIT license. The wheel includes the package license once.
+Preserve independent upstream licenses alongside third-party
 assets, such as the Franka and Allegro models. When moving or renaming resources,
 update their XML references.

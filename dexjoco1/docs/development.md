@@ -1,9 +1,10 @@
 # Development guide
 
-Use Python 3.12 or newer. Install uv and FFmpeg as described in the [installation instructions](../README.md#installation), then run `uv sync` from the repository root. Run the development commands below from the same directory.
+Use Python 3.12 or newer. Install uv and FFmpeg as described in the [installation instructions](../README.md#installation). From the repository root, enter the DexJoCo 1 directory and install the locked dependencies. Run all subsequent commands from `dexjoco1/`.
 
 ```bash
-uv sync
+cd dexjoco1
+uv sync --locked
 ```
 
 ## Where to make changes
@@ -48,7 +49,7 @@ Rendering tests use EGL by default when `MUJOCO_GL` is unset. See [Reproducibili
 
 ## Test EnvHub locally
 
-Run this from the repository root to exercise the EnvHub loader before publishing. `DexJoCoEnvConfig` supplies the task options for both direct creation and EnvHub.
+Run this from `dexjoco1/` so EnvHub loads [env.py](../env.py). `DexJoCoEnvConfig` supplies the task options for both direct creation and EnvHub.
 
 ```python
 from dexjoco.configs import DexJoCoEnvConfig
