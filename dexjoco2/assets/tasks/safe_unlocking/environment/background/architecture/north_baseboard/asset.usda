@@ -1,0 +1,57 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "back mount y=0, bottom z=0"
+        string asset_id = "north_baseboard"
+        string front = "-Y"
+    }
+)
+{
+    def Scope "Geometry"
+    {
+        def Mesh "profiled_painted_moulding" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/trim>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Scope "Looks"
+    {
+        def Material "trim"
+        {
+            token outputs:surface.connect = </Asset/Looks/trim/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.87, 0.84, 0.76)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.43
+                token outputs:surface
+            }
+        }
+    }
+}

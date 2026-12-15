@@ -1,0 +1,100 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "5754a9a010f517d15938ddbc0fee8702d1b8b04b47fa74e1d62e2b28442955c7"
+        string sourceXML = "arch_floor.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_arch_floor_slab" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "arch_floor_slab"
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.08, -3.18, -3.68), (0.08, 3.18, 3.68)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/m_0>
+            rel material:binding:physics = </Asset/PhysicsMaterials/p_0>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            uniform token physics:approximation = "convexHull"
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (5.929462150893205e-17, 0, 0.07999999821186096)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_0"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_0/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.8, 0.8, 0.8)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_0/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.4
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.94
+                int inputs:useSpecularWorkflow = 0
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/tile.png@
+                float4 inputs:scale = (0.8, 0.8, 0.8, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_0/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "p_0" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 1
+            float physics:restitution = 0
+            float physics:staticFriction = 1
+        }
+    }
+}

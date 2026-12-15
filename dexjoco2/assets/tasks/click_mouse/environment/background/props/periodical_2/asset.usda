@@ -1,0 +1,167 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "5e5f74a0193885513fc9940e80f5985e8bbc27447cc38e167936a55cca40e710"
+        string sourceXML = "periodical_2.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_periodical_2_paper_edges" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "periodical_2_paper_edges"
+            rel material:binding = </Asset/Looks/m_390>
+            quatd xformOp:orient:conversion = (0.7071067811865478, 0, 0, 0.7071067811865482)
+            double3 xformOp:translate:conversion = (-0.0012998576690534946, 7.727680717550811e-10, 0.12000000476837158)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_1_periodical_2_periodical_2_cloth" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "periodical_2_periodical_2_cloth"
+            rel material:binding = </Asset/Looks/m_391>
+            quatd xformOp:orient:conversion = (0.7071067811865478, 0, 0, 0.7071067811865482)
+            double3 xformOp:translate:conversion = (0.021552346222577956, 7.450580596923828e-9, 0.1200000047683718)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_2_periodical_2_periodical_2_spine" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "periodical_2_periodical_2_spine"
+            rel material:binding = </Asset/Looks/m_392>
+            quatd xformOp:orient:conversion = (1, 0, 0, 0)
+            double3 xformOp:translate:conversion = (0.10250008148652467, 6.037741306919031e-8, 0.13199996948242254)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_390"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_390/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_390/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.85
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/92d9278de37f5d44.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_390/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_391"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_391/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_391/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.85
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/14f63ed8c9a998ef.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_391/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_392"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_392/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_392/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.85
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/6b9b89a2dd6aec4b.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_392/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+}
+

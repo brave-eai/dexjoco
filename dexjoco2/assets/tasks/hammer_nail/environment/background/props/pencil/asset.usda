@@ -1,0 +1,198 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "6361131fc31c66b94bd85b8fbbe66bd2e4d684dba63c3c8bf4948ba1b5dde666"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "pencil_hex_barrel" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.004, -0.003464102, -0.075), (0.004, 0.003464102, 0.075)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/m_40>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:conversion = (0.5000000000000003, 0.5000000000000003, 0.5000000000000002, 0.4999999999999991)
+            double3 xformOp:translate:conversion = (-0.010999999908052399, 2.1250362580715887e-17, 0.003464102046564221)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "pencil_sharpened_cedar" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.004, -0.003464102, -0.0055161286), (0.004, 0.003464102, 0.012483871)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/m_41>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:conversion = (0.5000000000000003, 0.5000000000000003, 0.5000000000000002, 0.4999999999999991)
+            double3 xformOp:translate:conversion = (0.06951613151110202, 1.3877787807814457e-17, 0.003464102046564221)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "pencil_lead_tip" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.0014329903, -0.0008, -0.0008), (0.0025670102, 0.0008, 0.0008)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/m_42>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:conversion = (1, 0, 0, 0)
+            double3 xformOp:translate:conversion = (0.08343299265510595, -5.551115123125783e-17, 0.003464102046564221)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_40"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_40/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_40/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/paint.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_40/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_41"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_41/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_41/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/cedar.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_41/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_42"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_42/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_42/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/graphite.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_42/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+}

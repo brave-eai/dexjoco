@@ -1,0 +1,2093 @@
+#usda 1.0
+(
+    defaultPrim = "FoodTongs"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "FoodTongs" (
+    prepend apiSchemas = ["PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
+)
+{
+    custom bool dexjoco2:objectArticulation = 1
+    custom double foodTongs:density = 7900
+    custom double foodTongs:gripCenter = 0.09
+    custom double foodTongs:gripDensity = 1100
+    custom double foodTongs:gripLandingCenter = 0.1
+    custom double foodTongs:gripLength = 0.07
+    custom double foodTongs:gripWidth = 0.028
+    custom double foodTongs:length = 0.24
+    custom double foodTongs:restOpeningDegrees = 26
+    custom double foodTongs:sheetThickness = 0.0012
+    custom double foodTongs:springNmPerRad = 0.55
+    custom double foodTongs:springTargetDegrees = -42
+    float physxArticulation:sleepThreshold = 0
+    bool physxArticulation:enabledSelfCollisions = 0
+    int physxArticulation:solverPositionIterationCount = 64
+    int physxArticulation:solverVelocityIterationCount = 1
+
+    def "Looks"
+    {
+        def Material "StainlessSteel"
+        {
+            token outputs:surface.connect = </FoodTongs/Looks/StainlessSteel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.56, 0.58, 0.6)
+                float inputs:metallic = 1
+                float inputs:roughness = 0.27
+                token outputs:surface
+            }
+        }
+
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.45
+            float physics:restitution = 0
+            float physics:staticFriction = 0.6
+            token physxMaterial:frictionCombineMode = "average"
+        }
+
+        def Material "SiliconeGrip" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            token outputs:surface.connect = </FoodTongs/Looks/SiliconeGrip/Surface.outputs:surface>
+            float physics:dynamicFriction = 0.7
+            float physics:restitution = 0
+            float physics:staticFriction = 0.9
+            bool physxMaterial:compliantContactAccelerationSpring = 0
+            float physxMaterial:compliantContactDamping = 10
+            float physxMaterial:compliantContactStiffness = 20000
+            token physxMaterial:frictionCombineMode = "average"
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.055, 0.14, 0.18)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+    }
+
+    def Xform "LeftArm" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (0.10868146, 0.0044451207, -3.7505206e-19)
+        float3 physics:diagonalInertia = (0.0000050084154, 0.0003708274, 0.00037490466)
+        float physics:mass = 0.07227011
+        quatf physics:principalAxes = (-0.70709646, 0.70710754, 0.002598012, -0.0025986803)
+        float physxContactReport:threshold = 0
+        bool physxRigidBody:enableCCD = 1
+        bool physxRigidBody:enableSpeculativeCCD = 1
+        float physxRigidBody:maxDepenetrationVelocity = 0.1
+        int physxRigidBody:solverPositionIterationCount = 64
+        int physxRigidBody:solverVelocityIterationCount = 1
+        float xformOp:rotateZ = 13
+        uniform token[] xformOpOrder = ["xformOp:rotateZ"]
+
+        def "Visuals"
+        {
+            def Mesh "StampedArm" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.004, 0.0015, -0.017746191), (0.24, 0.0067, 0.017746191)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </FoodTongs/Looks/StainlessSteel>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "GripPad" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.055, 0.0027, -0.014), (0.125, 0.013, 0.014)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </FoodTongs/Looks/SiliconeGrip>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Hinge_0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.006, -0.0105), (0.006, 0.006, -0.0055)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </FoodTongs/Looks/StainlessSteel>
+                rel material:binding:physics = </FoodTongs/Looks/Contact>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Hinge_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.006, 0.0055), (0.006, 0.006, 0.0105)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </FoodTongs/Looks/StainlessSteel>
+                rel material:binding:physics = </FoodTongs/Looks/Contact>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def "Collisions"
+        {
+            def "Handle"
+            {
+                def Mesh "Part_0_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.004, 0.0015, -0.007), (0.04, 0.0057, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_0_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.004, 0.0045, -0.0035), (0.04, 0.0067, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_0_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.004, 0.0045, 0), (0.04, 0.0067, 0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_0_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.004, 0.0015, 0.0035), (0.04, 0.0057, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_7_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.04, 0.0015, -0.014), (0.055, 0.0057, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_7_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.04, 0.0045, -0.007), (0.055, 0.0067, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_7_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.04, 0.0045, 0), (0.055, 0.0067, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_7_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.04, 0.0015, 0.0035), (0.055, 0.0057, 0.014)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, 0.0015, -0.014), (0.125, 0.0057, -0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, 0.0045, -0.007), (0.125, 0.0067, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, 0.0045, 0), (0.125, 0.0067, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, 0.0015, 0.007), (0.125, 0.0057, 0.014)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_26_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.125, 0.0015, -0.014), (0.14, 0.0057, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_26_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.125, 0.0045, -0.007), (0.14, 0.0067, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_26_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.125, 0.0045, 0), (0.14, 0.0067, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_26_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.125, 0.0015, 0.0035), (0.14, 0.0057, 0.014)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_30_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.14, 0.0015, -0.007), (0.17, 0.0057, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_30_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.14, 0.00375, -0.0035), (0.17, 0.0067, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_30_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.14, 0.00375, 0), (0.17, 0.0067, 0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_30_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.14, 0.0015, 0.0035), (0.17, 0.0057, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+            }
+
+            def "Jaws"
+            {
+                def Mesh "Part_36_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.17, 0.0015, -0.0138912), (0.182, 0.00495, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_36_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.17, 0.00375, -0.0069456), (0.182, 0.0057, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_36_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.17, 0.00375, 0), (0.182, 0.0057, 0.0069456)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_36_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.17, 0.0015, 0.0035), (0.182, 0.00495, 0.0138912)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_42_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.182, 0.0015, -0.0169769), (0.194, 0.00495, -0.0069456)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_42_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.182, 0.00375, -0.0084885), (0.194, 0.0057, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_42_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.182, 0.00375, 0), (0.194, 0.0057, 0.0084885)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_42_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.182, 0.0015, 0.0069456), (0.194, 0.00495, 0.0169769)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_48_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.194, 0.0015, -0.0177462), (0.206, 0.00495, -0.0083395)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_48_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.194, 0.00375, -0.0088731), (0.206, 0.0057, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_48_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.194, 0.00375, 0), (0.206, 0.0057, 0.0088731)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_48_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.194, 0.0015, 0.0083395), (0.206, 0.00495, 0.0177462)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_54_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.206, 0.0015, -0.0177462), (0.218, 0.00495, -0.0080203)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_54_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.206, 0.00375, -0.0088731), (0.218, 0.0057, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_54_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.206, 0.00375, 0), (0.218, 0.0057, 0.0088731)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_54_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.206, 0.0015, 0.0080203), (0.218, 0.00495, 0.0177462)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_60_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.218, 0.0015, -0.0160406), (0.23, 0.00495, -0.0067102)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_60_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.218, 0.00375, -0.0080203), (0.23, 0.0057, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_60_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.218, 0.00375, 0), (0.23, 0.0057, 0.0080203)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_60_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.218, 0.0015, 0.0067102), (0.23, 0.00495, 0.0160406)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_66_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.23, 0.0015, -0.0134204), (0.24, 0.00495, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_66_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.23, 0.00375, -0.0067102), (0.24, 0.0057, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_66_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.23, 0.00375, 0), (0.24, 0.0057, 0.0067102)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_66_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.23, 0.0015, 0.0035), (0.24, 0.00495, 0.0134204)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+            }
+
+            def "Grip"
+            {
+                def Mesh "Part_0_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, 0.002713, -0.0139773), (0.07, 0.013, -0.006)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_0_2" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, 0.0057032, -0.0069886), (0.07, 0.0115234, 0.0069886)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_0_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, 0.002713, 0.006), (0.07, 0.013, 0.0139773)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_3_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.07, 0.0027, -0.014), (0.11, 0.0115522, -0.0069886)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_3_2" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.07, 0.0057, -0.007), (0.11, 0.0100757, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_3_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.07, 0.0027, 0.0069886), (0.11, 0.0115522, 0.014)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.11, 0.002713, -0.0139773), (0.125, 0.013, -0.006)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_2" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.11, 0.0057032, -0.0069886), (0.125, 0.0115234, 0.0069886)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.11, 0.002713, 0.006), (0.125, 0.013, 0.0139773)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+            }
+        }
+    }
+
+    def Xform "RightArm" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (0.115793265, -0.004735997, -2.744305e-19)
+        float3 physics:diagonalInertia = (0.0000043172586, 0.00031479544, 0.0003184091)
+        float physics:mass = 0.06783142
+        quatf physics:principalAxes = (0.7071126, -0.7071006, 0.00048860186, -0.00048777394)
+        float physxContactReport:threshold = 0
+        bool physxRigidBody:enableCCD = 1
+        bool physxRigidBody:enableSpeculativeCCD = 1
+        float physxRigidBody:maxDepenetrationVelocity = 0.1
+        int physxRigidBody:solverPositionIterationCount = 64
+        int physxRigidBody:solverVelocityIterationCount = 1
+        float xformOp:rotateZ = -13
+        uniform token[] xformOpOrder = ["xformOp:rotateZ"]
+
+        def "Visuals"
+        {
+            def Mesh "StampedArm" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.004, -0.0067, -0.017746191), (0.24, -0.0015, 0.017746191)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </FoodTongs/Looks/StainlessSteel>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "GripPad" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.055, -0.013, -0.014), (0.125, -0.0027, 0.014)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </FoodTongs/Looks/SiliconeGrip>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Hinge_0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.006, -0.0025), (0.006, 0.006, 0.0025)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </FoodTongs/Looks/StainlessSteel>
+                rel material:binding:physics = </FoodTongs/Looks/Contact>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def "Collisions"
+        {
+            def "Handle"
+            {
+                def Mesh "Part_0_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.004, -0.0057, -0.007), (0.04, -0.0015, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_0_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.004, -0.0067, -0.0035), (0.04, -0.0045, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_0_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.004, -0.0067, 0), (0.04, -0.0045, 0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_0_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.004, -0.0057, 0.0035), (0.04, -0.0015, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_7_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.04, -0.0057, -0.014), (0.055, -0.0015, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_7_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.04, -0.0067, -0.007), (0.055, -0.0045, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_7_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.04, -0.0067, 0), (0.055, -0.0045, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_7_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.04, -0.0057, 0.0035), (0.055, -0.0015, 0.014)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, -0.0057, -0.014), (0.125, -0.0015, -0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, -0.0067, -0.007), (0.125, -0.0045, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, -0.0067, 0), (0.125, -0.0045, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, -0.0057, 0.007), (0.125, -0.0015, 0.014)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_26_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.125, -0.0057, -0.014), (0.14, -0.0015, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_26_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.125, -0.0067, -0.007), (0.14, -0.0045, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_26_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.125, -0.0067, 0), (0.14, -0.0045, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_26_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.125, -0.0057, 0.0035), (0.14, -0.0015, 0.014)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_30_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.14, -0.0057, -0.007), (0.17, -0.0015, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_30_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.14, -0.0067, -0.0035), (0.17, -0.00375, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_30_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.14, -0.0067, 0), (0.17, -0.00375, 0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_30_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.14, -0.0057, 0.0035), (0.17, -0.0015, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+            }
+
+            def "Jaws"
+            {
+                def Mesh "Part_36_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.17, -0.00495, -0.0138912), (0.182, -0.0015, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_36_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.17, -0.0057, -0.0069456), (0.182, -0.00375, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_36_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.17, -0.0057, 0), (0.182, -0.00375, 0.0069456)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_36_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.17, -0.00495, 0.0035), (0.182, -0.0015, 0.0138912)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_42_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.182, -0.00495, -0.0169769), (0.194, -0.0015, -0.0069456)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_42_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.182, -0.0057, -0.0084885), (0.194, -0.00375, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_42_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.182, -0.0057, 0), (0.194, -0.00375, 0.0084885)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_42_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.182, -0.00495, 0.0069456), (0.194, -0.0015, 0.0169769)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_48_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.194, -0.00495, -0.0177462), (0.206, -0.0015, -0.0083395)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_48_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.194, -0.0057, -0.0088731), (0.206, -0.00375, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_48_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.194, -0.0057, 0), (0.206, -0.00375, 0.0088731)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_48_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.194, -0.00495, 0.0083395), (0.206, -0.0015, 0.0177462)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_54_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.206, -0.00495, -0.0177462), (0.218, -0.0015, -0.0080203)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_54_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.206, -0.0057, -0.0088731), (0.218, -0.00375, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_54_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.206, -0.0057, 0), (0.218, -0.00375, 0.0088731)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_54_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.206, -0.00495, 0.0080203), (0.218, -0.0015, 0.0177462)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_60_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.218, -0.00495, -0.0160406), (0.23, -0.0015, -0.0067102)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_60_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.218, -0.0057, -0.0080203), (0.23, -0.00375, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_60_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.218, -0.0057, 0), (0.23, -0.00375, 0.0080203)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_60_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.218, -0.00495, 0.0067102), (0.23, -0.0015, 0.0160406)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_66_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.23, -0.00495, -0.0134204), (0.24, -0.0015, -0.0035)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_66_3" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.23, -0.0057, -0.0067102), (0.24, -0.00375, 0)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_66_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.23, -0.0057, 0), (0.24, -0.00375, 0.0067102)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_66_9" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.23, -0.00495, 0.0035), (0.24, -0.0015, 0.0134204)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/Contact>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+            }
+
+            def "Grip"
+            {
+                def Mesh "Part_0_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, -0.013, -0.0139773), (0.07, -0.002713, -0.006)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_0_2" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, -0.0115234, -0.0069886), (0.07, -0.0057032, 0.0069886)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_0_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.055, -0.013, 0.006), (0.07, -0.002713, 0.0139773)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_3_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.07, -0.0115522, -0.014), (0.11, -0.0027, -0.0069886)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_3_2" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.07, -0.0100757, -0.007), (0.11, -0.0057, 0.007)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_3_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.07, -0.0115522, 0.0069886), (0.11, -0.0027, 0.014)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.11, -0.013, -0.0139773), (0.125, -0.002713, -0.006)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_2" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.11, -0.0115234, -0.0069886), (0.125, -0.0057032, 0.0069886)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+
+                def Mesh "Part_11_6" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(0.11, -0.013, 0.006), (0.125, -0.002713, 0.0139773)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding:physics = </FoodTongs/Looks/SiliconeGrip>
+                    uniform token physics:approximation = "convexHull"
+                    bool physics:collisionEnabled = 1
+                    float physxCollision:contactOffset = 0.0005
+                    float physxCollision:restOffset = 0
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    token visibility = "invisible"
+                }
+            }
+        }
+    }
+
+    def PhysicsRevoluteJoint "OpeningHinge" (
+        prepend apiSchemas = ["PhysxJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+    )
+    {
+        custom double dexjoco2:initialPosition = -0.4537856055185257
+        custom double dexjoco2:initialVelocity = 0
+        float drive:angular:physics:damping = 0.00034906584
+        float drive:angular:physics:maxForce = 2
+        float drive:angular:physics:stiffness = 0.009599311
+        float drive:angular:physics:targetPosition = -42
+        float drive:angular:physics:targetVelocity = 0
+        uniform token drive:angular:physics:type = "force"
+        uniform token physics:axis = "Z"
+        rel physics:body0 = </FoodTongs/LeftArm>
+        rel physics:body1 = </FoodTongs/RightArm>
+        bool physics:collisionEnabled = 0
+        point3f physics:localPos0 = (0, 0, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        float physics:lowerLimit = -26
+        float physics:upperLimit = 0
+        float physxJoint:maxJointVelocity = 720
+        float state:angular:physics:position = -26
+        float state:angular:physics:velocity = 0
+    }
+}

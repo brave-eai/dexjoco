@@ -1,0 +1,596 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @counter_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "base centre on floor"
+        string asset_id = "cashier_counter"
+        int construction_layer = 2
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "retail_wood"
+        {
+            token outputs:surface.connect = </Asset/Looks/retail_wood/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/retail_wood/ColorTexture.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.38
+                float inputs:roughness.connect = </Asset/Looks/retail_wood/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "ColorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/retail_wood/v1/basecolor.jpg@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/retail_wood/Texcoord.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Texcoord"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/retail_wood/v1/roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/retail_wood/Texcoord.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "laminate_white"
+        {
+            token outputs:surface.connect = </Asset/Looks/laminate_white/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.86, 0.88, 0.86)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.36
+                token outputs:surface
+            }
+        }
+
+        def Material "black_gasket"
+        {
+            token outputs:surface.connect = </Asset/Looks/black_gasket/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.035, 0.047, 0.042)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.83
+                token outputs:surface
+            }
+        }
+
+        def Material "countertop_granite"
+        {
+            token outputs:surface.connect = </Asset/Looks/countertop_granite/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/countertop_granite/ColorTexture.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.25
+                float inputs:roughness.connect = </Asset/Looks/countertop_granite/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "ColorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../textures/cashier_counter_l2_countertop_granite_color.jpg@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/countertop_granite/Texcoord.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Texcoord"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../textures/cashier_counter_l2_countertop_granite_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/countertop_granite/Texcoord.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "counter_accent"
+        {
+            token outputs:surface.connect = </Asset/Looks/counter_accent/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.06, 0.23, 0.18)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.42
+                token outputs:surface
+            }
+        }
+
+        def Material "shelf_metal"
+        {
+            token outputs:surface.connect = </Asset/Looks/shelf_metal/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.48, 0.52, 0.52)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.82
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+
+        def Material "shelf_glass"
+        {
+            token outputs:surface.connect = </Asset/Looks/shelf_glass/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.74, 0.88, 0.88)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0
+                float inputs:opacity = 0.22
+                float inputs:roughness = 0.08
+                token outputs:surface
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "counter_base" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.12
+                string source_obj = "assets/cashier_counter/meshes/counter_base.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.6, -0.36, 0), (1.6, 0.36, 0.12)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/retail_wood>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_carcass" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.12
+                string source_obj = "assets/cashier_counter/meshes/left_carcass.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.6, -0.36, 0.12), (-1.48, 0.36, 1.1547827)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/retail_wood>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_carcass" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.12
+                string source_obj = "assets/cashier_counter/meshes/right_carcass.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.48, -0.36, 0.12), (1.6, 0.36, 1.1547827)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/retail_wood>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "central_support_divider" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.06
+                string source_obj = "assets/cashier_counter/meshes/central_support_divider.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.03, -0.33, 0.12), (0.03, 0.36, 1.1547827)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/retail_wood>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "front_kick_panel" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.06
+                string source_obj = "assets/cashier_counter/meshes/front_kick_panel.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.48, -0.39, 0.12), (1.48, -0.33, 0.8547826)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/counter_accent>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "countertop" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.08
+                string source_obj = "assets/cashier_counter/meshes/countertop.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.65, -0.425, 1.15), (1.65, 0.425, 1.23)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/countertop_granite>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_service_shelf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.035
+                string source_obj = "assets/cashier_counter/meshes/left_service_shelf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.48, -0.31, 0.32), (-0.03, 0.31, 0.355)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/laminate_white>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_shelf_cleat_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.015
+                string source_obj = "assets/cashier_counter/meshes/left_shelf_cleat_0.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.48, -0.3, 0.305), (-1.44, 0.3, 0.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_shelf_cleat_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.015
+                string source_obj = "assets/cashier_counter/meshes/left_shelf_cleat_1.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.07, -0.3, 0.305), (-0.03, 0.3, 0.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_service_shelf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.035
+                string source_obj = "assets/cashier_counter/meshes/right_service_shelf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.03, -0.31, 0.32), (1.48, 0.31, 0.355)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/laminate_white>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_shelf_cleat_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.015
+                string source_obj = "assets/cashier_counter/meshes/right_shelf_cleat_0.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.03, -0.3, 0.305), (0.07, 0.3, 0.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_shelf_cleat_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.015
+                string source_obj = "assets/cashier_counter/meshes/right_shelf_cleat_1.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.44, -0.3, 0.305), (1.48, 0.3, 0.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "transaction_frame" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.04
+                string source_obj = "assets/cashier_counter/meshes/transaction_frame.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.24, -0.37, 1.23), (1.24, -0.33, 1.81)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "transaction_glass" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.012
+                string source_obj = "assets/cashier_counter/meshes/transaction_glass.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.165, -0.356, 1.285), (1.165, -0.344, 1.755)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_glass>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "transaction_edge_packer" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.005
+                string source_obj = "assets/cashier_counter/meshes/transaction_edge_packer.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.175, -0.356, 1.28), (1.175, -0.344, 1.76)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "transaction_front_glazing_bead" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/cashier_counter/meshes/transaction_front_glazing_bead.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.175, -0.36, 1.28), (1.175, -0.356, 1.76)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "transaction_rear_glazing_bead" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/cashier_counter/meshes/transaction_rear_glazing_bead.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.175, -0.344, 1.28), (1.175, -0.34, 1.76)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "till_mount" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.025
+                string source_obj = "assets/cashier_counter/meshes/till_mount.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.66, -0.19, 1.23), (1.14, 0.15, 1.255)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

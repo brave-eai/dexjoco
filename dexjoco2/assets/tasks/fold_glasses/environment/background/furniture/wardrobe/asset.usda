@@ -1,0 +1,493 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Continuous plinth contacts floor at z=0; front -Y"
+        int constructionLayer = 2
+        double depth_y_m = 0.6
+        string front = "-Y"
+        double height_z_m = 2.1
+        string interior = "hollow cabinet with shelf and hanger rail"
+        string sourceGenerator = "source/build_l2_assets.py"
+        double width_x_m = 1.1
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "side_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "18mm full-depth cabinet side"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.018
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/side_left.obj"
+        }
+
+        def Mesh "side_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "18mm full-depth cabinet side"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.018
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/side_right.obj"
+        }
+
+        def Mesh "backboard" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "20mm fitted rear board +Y"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.02
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/backboard.obj"
+        }
+
+        def Mesh "top" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "22mm top panel with slight eased edge"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.022
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/top.obj"
+        }
+
+        def Mesh "bottom" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Interior bottom above plinth"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.022
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/bottom.obj"
+        }
+
+        def Mesh "plinth_front" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Closed plinth rail with lower face seated on floor"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.028
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/plinth_front.obj"
+        }
+
+        def Mesh "plinth_rear" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Closed plinth rail with lower face seated on floor"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.028
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/plinth_rear.obj"
+        }
+
+        def Mesh "plinth_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Closed plinth rail with lower face seated on floor"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.028
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/plinth_left.obj"
+        }
+
+        def Mesh "plinth_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Closed plinth rail with lower face seated on floor"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.028
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/plinth_right.obj"
+        }
+
+        def Mesh "door_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "22mm opaque door with 8mm centre seam, 2mm side gap"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.022
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/door_left.obj"
+        }
+
+        def Mesh "door_left_stile_outer" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Fitted 4mm oak door moulding"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/door_left_stile_outer.obj"
+        }
+
+        def Mesh "door_left_stile_inner" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Fitted 4mm oak door moulding"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/door_left_stile_inner.obj"
+        }
+
+        def Mesh "door_left_rail_top" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Fitted 4mm oak door moulding"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/door_left_rail_top.obj"
+        }
+
+        def Mesh "door_left_rail_bottom" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Fitted 4mm oak door moulding"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/door_left_rail_bottom.obj"
+        }
+
+        def Mesh "handle_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "160mm vertical brass handle"
+            rel material:binding = </Asset/Materials/brass>
+            custom double minimumSectionM = 0.016
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/handle_left.obj"
+        }
+
+        def Mesh "handle_left_post_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Brass post rear face ends on real 4mm oak moulding front y=-.304; hidden front stub brazes into grip"
+            rel material:binding = </Asset/Materials/brass>
+            custom double minimumSectionM = 0.012
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/handle_left_post_0.obj"
+        }
+
+        def Mesh "handle_left_post_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Brass post rear face ends on real 4mm oak moulding front y=-.304; hidden front stub brazes into grip"
+            rel material:binding = </Asset/Materials/brass>
+            custom double minimumSectionM = 0.012
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/handle_left_post_1.obj"
+        }
+
+        def Mesh "door_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "22mm opaque door with 8mm centre seam, 2mm side gap"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.022
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/door_right.obj"
+        }
+
+        def Mesh "door_right_stile_outer" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Fitted 4mm oak door moulding"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/door_right_stile_outer.obj"
+        }
+
+        def Mesh "door_right_stile_inner" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Fitted 4mm oak door moulding"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/door_right_stile_inner.obj"
+        }
+
+        def Mesh "door_right_rail_top" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Fitted 4mm oak door moulding"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/door_right_rail_top.obj"
+        }
+
+        def Mesh "door_right_rail_bottom" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Fitted 4mm oak door moulding"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/door_right_rail_bottom.obj"
+        }
+
+        def Mesh "handle_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "160mm vertical brass handle"
+            rel material:binding = </Asset/Materials/brass>
+            custom double minimumSectionM = 0.016
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/handle_right.obj"
+        }
+
+        def Mesh "handle_right_post_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Brass post rear face ends on real 4mm oak moulding front y=-.304; hidden front stub brazes into grip"
+            rel material:binding = </Asset/Materials/brass>
+            custom double minimumSectionM = 0.012
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/handle_right_post_0.obj"
+        }
+
+        def Mesh "handle_right_post_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Brass post rear face ends on real 4mm oak moulding front y=-.304; hidden front stub brazes into grip"
+            rel material:binding = </Asset/Materials/brass>
+            custom double minimumSectionM = 0.012
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/handle_right_post_1.obj"
+        }
+
+        def Mesh "upper_shelf" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "20mm upper shelf ends contact inner cabinet side faces"
+            rel material:binding = </Asset/Materials/oak_horizontal>
+            custom double minimumSectionM = 0.02
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/upper_shelf.obj"
+        }
+
+        def Mesh "hanger_rail" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "25mm clothes rail end faces contact cabinet sides"
+            rel material:binding = </Asset/Materials/steel>
+            custom double minimumSectionM = 0.025
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/hanger_rail.obj"
+        }
+
+        def Mesh "hinge_left_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Finite 55mm hinge barrel bridges 2mm closed door-to-carcass gap"
+            rel material:binding = </Asset/Materials/steel>
+            custom double minimumSectionM = 0.01
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/hinge_left_0.obj"
+        }
+
+        def Mesh "hinge_left_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Finite 55mm hinge barrel bridges 2mm closed door-to-carcass gap"
+            rel material:binding = </Asset/Materials/steel>
+            custom double minimumSectionM = 0.01
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/hinge_left_1.obj"
+        }
+
+        def Mesh "hinge_right_0" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Finite 55mm hinge barrel bridges 2mm closed door-to-carcass gap"
+            rel material:binding = </Asset/Materials/steel>
+            custom double minimumSectionM = 0.01
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/hinge_right_0.obj"
+        }
+
+        def Mesh "hinge_right_1" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Finite 55mm hinge barrel bridges 2mm closed door-to-carcass gap"
+            rel material:binding = </Asset/Materials/steel>
+            custom double minimumSectionM = 0.01
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/wardrobe/meshes/hinge_right_1.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "brass"
+        {
+            token outputs:surface.connect = </Asset/Materials/brass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.58, 0.44, 0.21)
+                float inputs:metallic = 1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.29
+                token outputs:surface
+            }
+        }
+
+        def Material "oak_horizontal"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_horizontal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_horizontal/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_horizontal/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/e07686bc7e73958f.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_horizontal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/8406d9c16c5630ea.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_horizontal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "oak_veneer"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_veneer/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_veneer/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_veneer/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/e07686bc7e73958f.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/8406d9c16c5630ea.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "steel"
+        {
+            token outputs:surface.connect = </Asset/Materials/steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.46, 0.48, 0.49)
+                float inputs:metallic = 1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+    }
+}
+

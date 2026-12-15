@@ -1,0 +1,362 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom of four adjustable legs at z=0; doors face +Y"
+        string front = "+Y"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "graphite"
+        {
+            token outputs:surface.connect = </Asset/Looks/graphite/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.095, 0.11, 0.12)
+                float inputs:metallic = 0.65
+                float inputs:opacity = 1
+                float inputs:roughness = 0.37
+                token outputs:surface
+            }
+        }
+
+        def Material "table_oak"
+        {
+            token outputs:surface.connect = </Asset/Looks/table_oak/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.55, 0.4, 0.23)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/table_oak/diff.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/table_oak/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                float inputs:roughness.connect = </Asset/Looks/table_oak/rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "st"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/oak_veneer/v1/basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/table_oak/st.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/oak_veneer/v1/roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/table_oak/st.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/oak_veneer/v1/normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/table_oak/st.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "metal"
+        {
+            token outputs:surface.connect = </Asset/Looks/metal/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.36, 0.39, 0.4)
+                float inputs:metallic = 0.8
+                float inputs:opacity = 1
+                float inputs:roughness = 0.32
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "foot__0_68__0_145" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/graphite>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "foot__0_68_0_145" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/graphite>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "foot_0_68__0_145" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/graphite>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "foot_0_68_0_145" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/graphite>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "cabinet_bottom" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/table_oak>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "back_panel" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/table_oak>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "side__0_7875" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/table_oak>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "side_0_7875" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/table_oak>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "closed_top" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/table_oak>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "middle_shelf" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/table_oak>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "door__0_392" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/table_oak>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "handle__0_392" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/metal>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "door_0_392" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/table_oak>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "handle_0_392" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/metal>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+}

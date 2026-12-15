@@ -1,0 +1,65 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "rear mounting plane y=0, center z=0"
+        string front = "local -Y"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "IvoryPolymer"
+        {
+            token outputs:surface.connect = </Asset/Materials/IvoryPolymer/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.73, 0.72, 0.65)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.53
+                token outputs:surface
+            }
+        }
+
+        def Material "Rocker"
+        {
+            token outputs:surface.connect = </Asset/Materials/Rocker/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.56, 0.56, 0.51)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Backplate" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/IvoryPolymer>
+    }
+
+    def Mesh "Rocker" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Rocker>
+    }
+}
+

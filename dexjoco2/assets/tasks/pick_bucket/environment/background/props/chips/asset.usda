@@ -1,0 +1,143 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "23328a18c043f617d20c9dce6bd5bda4471a57c10651838242eec06783e9a570"
+        string sourceXML = "merch_chips.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_merch_chips_g1" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "merch_chips_g1"
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.045, -0.085, -0.10803965), (0.045, 0.085, 0.12796035)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/m_82>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:conversion = (0.7071888113650485, 0, 0, 0.7070247414907707)
+            double3 xformOp:translate:conversion = (0, 0, 0.10803964734077465)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_1_merch_chips_g2" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "merch_chips_g2"
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.0029999986, -0.009, -0.07735), (0.0029999986, 0.009, 0.07735)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/m_83>
+            normal3f[] normals (
+                interpolation = "faceVarying"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+            quatd xformOp:orient:conversion = (-6.13317366673348e-19, 0.7071067811865482, 6.13317366673348e-19, 0.7071067811865469)
+            double3 xformOp:translate:conversion = (3.1361450986595965e-13, -3.818417506413728e-13, 0.2390000018157451)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_82"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_82/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_82/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.92
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/label.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_82/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_83"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_83/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_83/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.92
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/package_edges.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_83/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+}

@@ -1,0 +1,54 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom center; z=0 support"
+        int construction_layer = 3
+        string front = "-Y"
+        string physics_policy = "visual_only_non_task"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "polypropylene"
+        {
+            token outputs:surface.connect = </Asset/Materials/polypropylene/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.7, 0.8, 0.82)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.43
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "continuous_tray" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/polypropylene>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+}

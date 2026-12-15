@@ -1,0 +1,2669 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @pos_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+    variants = {
+        string mounting = "fixed"
+    }
+    prepend variantSets = "mounting"
+)
+{
+    string asset:description = "Blue touchscreen POS with open right-side magnetic swipe channel; mounting=fixed/free."
+    point3f physics:centerOfMass = (0, 0.012, 0.02)
+    float3 physics:diagonalInertia = (0.0039, 0.0007285714, 0.0043285714)
+    bool physics:kinematicEnabled
+    float physics:mass = 0.9
+    quatf physics:principalAxes = (1, 0, 0, 0)
+    bool physics:rigidBodyEnabled = 1
+    bool physxRigidBody:enableCCD = 1
+    float physxRigidBody:maxDepenetrationVelocity = 0.5
+    int physxRigidBody:solverPositionIterationCount = 16
+    int physxRigidBody:solverVelocityIterationCount = 4
+
+    def Xform "Visuals"
+    {
+        def Mesh "RearShell" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.044, -0.109, 0.0025), (0.044, 0.109, 0.02927)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/DarkBlue>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CaseSeam" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0445, -0.1095, 0.016036), (0.0445, 0.1095, 0.026964)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Rubber>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "FrontShell" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.045, -0.11, 0.01614), (0.045, 0.11, 0.03686)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/BlueABS>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "BlueFaceRim" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0435, -0.1085, 0.0257445), (0.0435, 0.1085, 0.0374555)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/BlueEdge>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ScreenGasket" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0415, -0.1015, 0.0268505), (0.0415, 0.0595, 0.0356595)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Rubber>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ScreenGlass" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0405, -0.1005, 0.0278), (0.0405, 0.0585, 0.03631)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/BlackGlass>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LCD" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0388, -0.083, 0.030025), (0.0388, 0.044, 0.03574)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/LCD>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Navigation" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.035, -0.097, 0.029415), (0.035, -0.0865, 0.0298875)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Navigation>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sensor0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03675, 0.04805, 0.035966), (-0.03525, 0.04955, 0.036086)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Head>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sensor1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.02775, 0.04805, 0.035966), (-0.02625, 0.04955, 0.036086)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Head>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sensor2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.01875, 0.04805, 0.035966), (-0.01725, 0.04955, 0.036086)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Head>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Sensor3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.00975, 0.04805, 0.035966), (-0.00825, 0.04955, 0.036086)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Head>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CameraRing" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.00005, 0.04675, 0.035936), (0.00405, 0.05085, 0.036136)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Black>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CameraLens" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.00035, 0.04715, 0.036036), (0.00365, 0.05045, 0.036256)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Head>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ProximityWindow" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0131, 0.04725, 0.035995), (0.0149, 0.05075, 0.036095)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Black>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "PrinterHood" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0425, 0.057, 0.0347285), (0.0425, 0.108, 0.0483465)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/BlueABS>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "PrinterTopEdge" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0405, 0.1051, 0.0419), (0.0405, 0.1069, 0.0439)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/BlueEdge>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "HoodMarkings" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.038, 0.061, 0.045895), (0.038, 0.103, 0.048205)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/HoodPrint>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ReceiptOutlet" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.038, 0.05625, 0.0349), (0.038, 0.05875, 0.0367)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Black>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ReceiptLowerLip" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0375, 0.0553, 0.03505), (0.0375, 0.0565, 0.03615)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/BlueEdge>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterBar" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0365, 0.05755, 0.0364), (0.0365, 0.05845, 0.037)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth00" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0359, 0.05665, 0.0365), (-0.0351, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth01" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.034716666, 0.05665, 0.0365), (-0.033916667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth02" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.033533335, 0.05665, 0.0365), (-0.032733332, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth03" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.03235, 0.05665, 0.0365), (-0.03155, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth04" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.031166667, 0.05665, 0.0365), (-0.030366667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth05" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.029983334, 0.05665, 0.0365), (-0.029183334, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth06" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0288, 0.05665, 0.0365), (-0.028, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth07" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.027616667, 0.05665, 0.0365), (-0.026816666, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth08" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.026433334, 0.05665, 0.0365), (-0.025633333, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth09" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.02525, 0.05665, 0.0365), (-0.02445, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.024066666, 0.05665, 0.0365), (-0.023266668, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.022883333, 0.05665, 0.0365), (-0.022083333, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth12" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0217, 0.05665, 0.0365), (-0.0209, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth13" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.020516668, 0.05665, 0.0365), (-0.019716667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth14" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.019333333, 0.05665, 0.0365), (-0.018533334, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth15" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.01815, 0.05665, 0.0365), (-0.01735, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth16" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.016966667, 0.05665, 0.0365), (-0.016166667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth17" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.015783334, 0.05665, 0.0365), (-0.014983334, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth18" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0146, 0.05665, 0.0365), (-0.0138, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth19" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.013416667, 0.05665, 0.0365), (-0.012616667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth20" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.012233334, 0.05665, 0.0365), (-0.011433333, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth21" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.01105, 0.05665, 0.0365), (-0.01025, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth22" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.009866667, 0.05665, 0.0365), (-0.0090666665, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth23" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.008683333, 0.05665, 0.0365), (-0.007883334, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth24" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0075, 0.05665, 0.0365), (-0.0067, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth25" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0063166665, 0.05665, 0.0365), (-0.0055166665, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth26" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005133333, 0.05665, 0.0365), (-0.004333333, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth27" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.00395, 0.05665, 0.0365), (-0.00315, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth28" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0027666667, 0.05665, 0.0365), (-0.0019666667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth29" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0015833334, 0.05665, 0.0365), (-0.0007833333, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth30" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0004, 0.05665, 0.0365), (0.0004, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth31" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0007833333, 0.05665, 0.0365), (0.0015833334, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth32" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0019666667, 0.05665, 0.0365), (0.0027666667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth33" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.00315, 0.05665, 0.0365), (0.00395, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth34" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.004333333, 0.05665, 0.0365), (0.005133333, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth35" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0055166665, 0.05665, 0.0365), (0.0063166665, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth36" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0067, 0.05665, 0.0365), (0.0075, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth37" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.007883334, 0.05665, 0.0365), (0.008683333, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth38" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0090666665, 0.05665, 0.0365), (0.009866667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth39" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.01025, 0.05665, 0.0365), (0.01105, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth40" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.011433333, 0.05665, 0.0365), (0.012233334, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth41" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.012616667, 0.05665, 0.0365), (0.013416667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth42" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0138, 0.05665, 0.0365), (0.0146, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth43" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.014983334, 0.05665, 0.0365), (0.015783334, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth44" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.016166667, 0.05665, 0.0365), (0.016966667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth45" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.01735, 0.05665, 0.0365), (0.01815, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth46" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.018533334, 0.05665, 0.0365), (0.019333333, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth47" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.019716667, 0.05665, 0.0365), (0.020516668, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth48" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0209, 0.05665, 0.0365), (0.0217, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth49" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.022083333, 0.05665, 0.0365), (0.022883333, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth50" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.023266668, 0.05665, 0.0365), (0.024066666, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth51" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.02445, 0.05665, 0.0365), (0.02525, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth52" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.025633333, 0.05665, 0.0365), (0.026433334, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth53" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.026816666, 0.05665, 0.0365), (0.027616667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth54" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.028, 0.05665, 0.0365), (0.0288, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth55" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.029183334, 0.05665, 0.0365), (0.029983334, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth56" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.030366667, 0.05665, 0.0365), (0.031166667, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth57" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.03155, 0.05665, 0.0365), (0.03235, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth58" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.032733332, 0.05665, 0.0365), (0.033533335, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth59" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.033916667, 0.05665, 0.0365), (0.034716666, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CutterTooth60" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0351, 0.05665, 0.0365), (0.0359, 0.05755, 0.0368)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "BatteryPanel" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.034, -0.0915, 0.00165), (0.034, 0.0415, 0.00315)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Black>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftButton0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.04625, -0.042, 0.01925), (-0.04375, -0.028, 0.02275)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/ReaderPlastic>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LeftButton1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.04625, -0.015, 0.01925), (-0.04375, -0.001, 0.02275)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/ReaderPlastic>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RubberFoot0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0375, -0.0975, 0), (-0.0245, -0.0765, 0.002)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Rubber>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RearScrew0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0326, -0.06946, 0.0022), (-0.0294, -0.06626, 0.0026)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RubberFoot1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0245, -0.0975, 0), (0.0375, -0.0765, 0.002)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Rubber>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RearScrew1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0294, -0.06946, 0.0022), (0.0326, -0.06626, 0.0026)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RubberFoot2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0365, 0.0755, 0), (-0.0235, 0.0965, 0.002)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Rubber>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RearScrew2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0316, 0.06548, 0.0022), (-0.0284, 0.06868, 0.0026)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RubberFoot3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0235, 0.0755, 0), (0.0365, 0.0965, 0.002)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Rubber>
+            normal3f[] normals (
+                interpolation = "vertex"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RearScrew3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.0284, 0.06548, 0.0022), (0.0316, 0.06868, 0.0026)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "SpeakerVent0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.008, -0.0635, 0.001575), (0.008, -0.0625, 0.001725)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/ReaderPlastic>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "SpeakerVent1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.008, -0.0605, 0.001575), (0.008, -0.0595, 0.001725)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/ReaderPlastic>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "SpeakerVent2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.008, -0.0575, 0.001575), (0.008, -0.0565, 0.001725)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/ReaderPlastic>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "SpeakerVent3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.008, -0.0545, 0.001575), (0.008, -0.0535, 0.001725)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/ReaderPlastic>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "SpeakerVent4" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.008, -0.0515, 0.001575), (0.008, -0.0505, 0.001725)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/ReaderPlastic>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "BottomUSBRecess" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0045, -0.109675, 0.0134), (0.0045, -0.109325, 0.0166)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Black>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "BottomUSBInner" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0034, -0.10992, 0.01435), (0.0034, -0.10952, 0.01565)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/Steel>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            uniform token subdivisionScheme = "none"
+        }
+
+        def "SwipeReader"
+        {
+            def Mesh "Guard" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.0469, -0.046, 0.0178), (0.0501, 0.046, 0.0348)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "GuardOuterSpine" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.04965, -0.042, 0.0189), (0.05065, 0.042, 0.0319)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/DarkBlue>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "InnerLiner" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.0425, -0.046, 0.0178), (0.0453, 0.046, 0.03355)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "ExitGuardFlare" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.0469, -0.055, 0.0178), (0.0501, -0.046, 0.0348)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "ExitInnerFlare" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.0425, -0.055, 0.0178), (0.0453, -0.046, 0.03355)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "EntryGuardFlare" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.0469, 0.046, 0.0178), (0.0501, 0.055, 0.0348)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "EntryInnerFlare" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.0425, 0.046, 0.0178), (0.0453, 0.055, 0.03355)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "ChannelFloor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.0425, -0.055, 0.0154), (0.0501, 0.055, 0.0178)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "MagneticHead" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.04475, -0.00275, 0.0266), (0.04545, 0.00275, 0.0326)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Head>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "GuardScrew0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050175, -0.04005, 0.02195), (0.050425, -0.03795, 0.02405)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Black>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "ScrewSlot0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050325, -0.03965, 0.02289), (0.050595, -0.03835, 0.02311)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Steel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "GuardScrew1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050175, 0.03795, 0.02195), (0.050425, 0.04005, 0.02405)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Black>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "ScrewSlot1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050325, 0.03835, 0.02289), (0.050595, 0.03965, 0.02311)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Steel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, -0.0336, 0.0202), (0.050975, -0.0324, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, -0.0276, 0.0202), (0.050975, -0.0264, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, -0.0216, 0.0202), (0.050975, -0.0204, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, -0.0156, 0.0202), (0.050975, -0.0144, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, -0.0096, 0.0202), (0.050975, -0.0084, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, -0.0036, 0.0202), (0.050975, -0.0024, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, 0.0024, 0.0202), (0.050975, 0.0036, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib7" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, 0.0084, 0.0202), (0.050975, 0.0096, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib8" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, 0.0144, 0.0202), (0.050975, 0.0156, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib9" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, 0.0204, 0.0202), (0.050975, 0.0216, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib10" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, 0.0264, 0.0202), (0.050975, 0.0276, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "OuterGripRib11" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.050625, 0.0324, 0.0202), (0.050975, 0.0336, 0.0272)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/ReaderPlastic>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Arrow0_029" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.0477, 0.027, 0.03486), (0.0498, 0.033, 0.03486)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/White>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Arrown0_028" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.0477, -0.03, 0.03486), (0.0498, -0.024, 0.03486)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/White>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+            }
+        }
+    }
+
+    def Xform "Collisions"
+    {
+        def "Feet"
+        {
+            def Cube "Foot0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding:physics = </Asset/Looks/FootFriction>
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.012, 0.02, 0.002)
+                double3 xformOp:translate:placement = (-0.031, -0.087, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Cube "Foot1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding:physics = </Asset/Looks/FootFriction>
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.012, 0.02, 0.002)
+                double3 xformOp:translate:placement = (0.031, -0.087, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Cube "Foot2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding:physics = </Asset/Looks/FootFriction>
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.012, 0.02, 0.002)
+                double3 xformOp:translate:placement = (-0.03, 0.086, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Cube "Foot3" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding:physics = </Asset/Looks/FootFriction>
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.012, 0.02, 0.002)
+                double3 xformOp:translate:placement = (0.03, 0.086, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+        }
+
+        def "Body"
+        {
+            def Mesh "MainShell" (
+                prepend apiSchemas = ["PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-44.5, -109, 3), (44.5, 109, 35.905)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Asset/Looks/BodyFriction>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 64
+                float physxConvexHullCollision:minThickness = 0.00001
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.001, 0.001, 0.001)
+                double3 xformOp:translate:placement = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Mesh "Printer" (
+                prepend apiSchemas = ["PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-41.8, 58, 33.19), (41.8, 107, 47.885)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Asset/Looks/BodyFriction>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 64
+                float physxConvexHullCollision:minThickness = 0.00001
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.001, 0.001, 0.001)
+                double3 xformOp:translate:placement = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Mesh "Screen" (
+                prepend apiSchemas = ["PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-40, -100, 27), (40, 58, 36.31)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Asset/Looks/BodyFriction>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.0002
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 64
+                float physxConvexHullCollision:minThickness = 0.00001
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.001, 0.001, 0.001)
+                double3 xformOp:translate:placement = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+        }
+
+        def "SwipeReader"
+        {
+            def Mesh "Guard" (
+                prepend apiSchemas = ["PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(46.9, -46, 17.8), (50.1, 46, 34.8)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Asset/Looks/SlotFriction>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 64
+                float physxConvexHullCollision:minThickness = 0.00001
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.001, 0.001, 0.001)
+                double3 xformOp:translate:placement = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Mesh "InnerLiner" (
+                prepend apiSchemas = ["PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(42.5, -46, 17.8), (45.3, 46, 33.55)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Asset/Looks/SlotFriction>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 64
+                float physxConvexHullCollision:minThickness = 0.00001
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.001, 0.001, 0.001)
+                double3 xformOp:translate:placement = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Mesh "ExitGuardFlare" (
+                prepend apiSchemas = ["PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(46.9, -55, 17.8), (50.1, -46, 34.8)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Asset/Looks/SlotFriction>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 64
+                float physxConvexHullCollision:minThickness = 0.00001
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.001, 0.001, 0.001)
+                double3 xformOp:translate:placement = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Mesh "ExitInnerFlare" (
+                prepend apiSchemas = ["PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(42.5, -55, 17.8), (45.3, -46, 33.55)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Asset/Looks/SlotFriction>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 64
+                float physxConvexHullCollision:minThickness = 0.00001
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.001, 0.001, 0.001)
+                double3 xformOp:translate:placement = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Mesh "EntryGuardFlare" (
+                prepend apiSchemas = ["PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(46.9, 46, 17.8), (50.1, 55, 34.8)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Asset/Looks/SlotFriction>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 64
+                float physxConvexHullCollision:minThickness = 0.00001
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.001, 0.001, 0.001)
+                double3 xformOp:translate:placement = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Mesh "EntryInnerFlare" (
+                prepend apiSchemas = ["PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(42.5, 46, 17.8), (45.3, 55, 33.55)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Asset/Looks/SlotFriction>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                int physxConvexHullCollision:hullVertexLimit = 64
+                float physxConvexHullCollision:minThickness = 0.00001
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.001, 0.001, 0.001)
+                double3 xformOp:translate:placement = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Cube "ChannelFloor" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding:physics = </Asset/Looks/SlotFriction>
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.0076, 0.11, 0.0024)
+                double3 xformOp:translate:placement = (0.0463, 0, 0.0166)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+
+            def Cube "MagneticHead" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding:physics = </Asset/Looks/SlotFriction>
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.0007, 0.0055, 0.006)
+                double3 xformOp:translate:placement = (0.0451, 0, 0.0296)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:scale"]
+            }
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "BlueABS"
+        {
+            token outputs:surface.connect = </Asset/Looks/BlueABS/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.009264311, 0.08353513, 0.7484141)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+
+        def Material "BlueEdge"
+        {
+            token outputs:surface.connect = </Asset/Looks/BlueEdge/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.027211782, 0.15487249, 0.93310684)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0
+                float inputs:roughness = 0.26
+                token outputs:surface
+            }
+        }
+
+        def Material "DarkBlue"
+        {
+            token outputs:surface.connect = </Asset/Looks/DarkBlue/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0024767802, 0.010816383, 0.063723795)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0
+                float inputs:roughness = 0.42
+                token outputs:surface
+            }
+        }
+
+        def Material "ReaderPlastic"
+        {
+            token outputs:surface.connect = </Asset/Looks/ReaderPlastic/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0027089783, 0.0054228688, 0.016338145)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+
+        def Material "Rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/Rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0027089783, 0.0032542152, 0.0041182735)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0
+                float inputs:roughness = 0.72
+                token outputs:surface
+            }
+        }
+
+        def Material "BlackGlass"
+        {
+            token outputs:surface.connect = </Asset/Looks/BlackGlass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0010835914, 0.0015479876, 0.0020897833)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0.05
+                float inputs:roughness = 0.14
+                token outputs:surface
+            }
+        }
+
+        def Material "Black"
+        {
+            token outputs:surface.connect = </Asset/Looks/Black/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0023219814, 0.0029411765, 0.003501016)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0
+                float inputs:roughness = 0.48
+                token outputs:surface
+            }
+        }
+
+        def Material "Steel"
+        {
+            token outputs:surface.connect = </Asset/Looks/Steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.233022, 0.2846467, 0.34239164)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0.85
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+
+        def Material "Head"
+        {
+            token outputs:surface.connect = </Asset/Looks/Head/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.027211782, 0.036306486, 0.05087609)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0.55
+                float inputs:roughness = 0.23
+                token outputs:surface
+            }
+        }
+
+        def Material "White"
+        {
+            token outputs:surface.connect = </Asset/Looks/White/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.8073459, 0.8900054, 0.9551046)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+
+        def Material "LED"
+        {
+            token outputs:surface.connect = </Asset/Looks/LED/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.046964202, 0.6382832, 0.42003328)
+                float inputs:ior = 1.46
+                float inputs:metallic = 0.1
+                float inputs:roughness = 0.22
+                token outputs:surface
+            }
+        }
+
+        def Material "LCD"
+        {
+            token outputs:surface.connect = </Asset/Looks/LCD/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/LCD/Texture.outputs:rgb>
+                color3f inputs:emissiveColor.connect = </Asset/Looks/LCD/EmissionTexture.outputs:rgb>
+                float inputs:ior = 1.46
+                float inputs:metallic = 0
+                float inputs:roughness = 0.43
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../textures/pos_screen_english.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/LCD/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float outputs:a
+                float3 outputs:rgb
+            }
+
+            def Shader "EmissionTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../textures/pos_screen_english.png@
+                float4 inputs:scale = (0.35, 0.35, 0.35, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/LCD/UV.outputs:result>
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "HoodPrint"
+        {
+            token outputs:surface.connect = </Asset/Looks/HoodPrint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/HoodPrint/Texture.outputs:rgb>
+                float inputs:ior = 1.46
+                float inputs:metallic = 0
+                float inputs:opacity.connect = </Asset/Looks/HoodPrint/Texture.outputs:a>
+                float inputs:opacityThreshold = 0.25
+                float inputs:roughness = 0.48
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../textures/pos_hood_english.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/HoodPrint/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float outputs:a
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "Navigation"
+        {
+            token outputs:surface.connect = </Asset/Looks/Navigation/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Navigation/Texture.outputs:rgb>
+                float inputs:ior = 1.46
+                float inputs:metallic = 0
+                float inputs:opacity.connect = </Asset/Looks/Navigation/Texture.outputs:a>
+                float inputs:opacityThreshold = 0.25
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../textures/navigation.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/Navigation/UV.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float outputs:a
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "FootFriction" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 1.0
+            float physics:restitution = 0
+            float physics:staticFriction = 1.2
+            token physxMaterial:frictionCombineMode = "max"
+        }
+
+        def Material "BodyFriction" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.45
+            float physics:restitution = 0
+            float physics:staticFriction = 0.6
+            token physxMaterial:frictionCombineMode = "min"
+            token physxMaterial:restitutionCombineMode = "min"
+        }
+
+        def Material "SlotFriction" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.15
+            float physics:restitution = 0
+            float physics:staticFriction = 0.2
+            token physxMaterial:frictionCombineMode = "min"
+            token physxMaterial:restitutionCombineMode = "min"
+        }
+    }
+
+    def Xform "SwipeGuides"
+    {
+        double3 swipe:axis = (0, -1, 0)
+        double swipe:cardThickness = 0.00076
+        double swipe:minHeadGap = 0.00145
+        double swipe:recommendedCardContactOffset = 0.0001
+        double swipe:slotFloorZ = 0.0178
+        double swipe:slotGap = 0.0015999999999999973
+
+        def Xform "Entry"
+        {
+            quatf xformOp:orient:placement = (0.5, -0.5, -0.5, 0.5)
+            double3 xformOp:translate:placement = (0.0461, 0.112, 0.044939999999999994)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Xform "Read"
+        {
+            quatf xformOp:orient:placement = (0.5, -0.5, -0.5, 0.5)
+            double3 xformOp:translate:placement = (0.0461, 0, 0.044939999999999994)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+
+        def Xform "Exit"
+        {
+            quatf xformOp:orient:placement = (0.5, -0.5, -0.5, 0.5)
+            double3 xformOp:translate:placement = (0.0461, -0.112, 0.044939999999999994)
+            uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+        }
+    }
+
+    def Xform "SwipeDetectors"
+    {
+        def Cube "A"
+        {
+            color3f[] primvars:displayColor
+            uniform token purpose = "guide"
+            double size = 1
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.0016, 0.002, 0.003)
+            double3 xformOp:translate = (0.0461, 0, 0.0192)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "B"
+        {
+            color3f[] primvars:displayColor
+            uniform token purpose = "guide"
+            double size = 1
+            token visibility = "invisible"
+            float3 xformOp:scale = (0.0016, 0.002, 0.003)
+            double3 xformOp:translate = (0.0461, -0.05, 0.0192)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+    variantSet "mounting" = {
+        "fixed" {
+            bool physics:kinematicEnabled = 1
+
+        }
+        "free" {
+            bool physics:kinematicEnabled = 0
+
+        }
+    }
+}

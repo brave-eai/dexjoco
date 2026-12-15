@@ -1,0 +1,43 @@
+#usda 1.0
+(
+    defaultPrim = "Robot"
+    doc = "Fixed dual-arm configuration: two reusable single-arm configurations, 0.8 m separation."
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Robot"
+{
+    def Xform "Left" (
+        prepend references = @../single_left/robot.usda@
+    )
+    {
+        double3 xformOp:translate:placement = (0, 0.4, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate:placement"]
+
+        over "FrankaSharpaLeft"
+        {
+            over "rootJoint"
+            {
+                point3f physics:localPos0 = (0.05, 0.4, 0.924)
+            }
+        }
+    }
+
+    def Xform "Right" (
+        prepend references = @../single_right/robot.usda@
+    )
+    {
+        double3 xformOp:translate:placement = (0, -0.4, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate:placement"]
+
+        over "FrankaSharpaRight"
+        {
+            over "rootJoint"
+            {
+                point3f physics:localPos0 = (0.05, -0.4, 0.924)
+            }
+        }
+    }
+}
+

@@ -1,0 +1,47 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    subLayers = [
+        @surfaces_geometry.usdc@
+    ]
+)
+
+def Xform "Asset"
+{
+    def "Geometry"
+    {
+        def "g_0_media_console_oak"
+        {
+            texCoord2f[] primvars:environmentUV (
+                interpolation = "faceVarying"
+            )
+
+            def GeomSubset "EnvironmentAppearanceSurface" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token elementType = "face"
+                uniform token familyName = "materialBind"
+                int[] indices
+                rel material:binding = </Asset/Looks/EnvironmentAppearance>
+            }
+        }
+
+        def "g_1_media_console_walnut"
+        {
+            texCoord2f[] primvars:environmentUV (
+                interpolation = "faceVarying"
+            )
+
+            def GeomSubset "EnvironmentAppearanceSurface" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token elementType = "face"
+                uniform token familyName = "materialBind"
+                int[] indices
+                rel material:binding = </Asset/Looks/EnvironmentAppearance>
+            }
+        }
+    }
+}

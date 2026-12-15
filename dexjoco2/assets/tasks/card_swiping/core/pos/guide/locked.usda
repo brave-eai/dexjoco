@@ -1,0 +1,32 @@
+#usda 1.0
+(
+    defaultPrim = "LockedGuide"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+# Separate preconfigured lock: runtime changes to D6 motion modes are not reliable.
+def PhysicsJoint "LockedGuide" (
+    prepend references = @asset.usda@
+    prepend apiSchemas = ["PhysicsDriveAPI:transY"]
+)
+{
+    # Velocity damping only: resist sliding without pulling back to an anchor.
+    # Runtime enables the configured resistance only while the guide is locked.
+    uniform token drive:transY:physics:type = "force"
+    float drive:transY:physics:stiffness = 0
+    float drive:transY:physics:damping = 0
+    float drive:transY:physics:maxForce = 0
+    float drive:transY:physics:targetPosition = 0
+    float drive:transY:physics:targetVelocity = 0
+    float limit:transX:physics:low = 1
+    float limit:transX:physics:high = -1
+    float limit:transZ:physics:low = 1
+    float limit:transZ:physics:high = -1
+    float limit:rotX:physics:low = 1
+    float limit:rotX:physics:high = -1
+    float limit:rotY:physics:low = 1
+    float limit:rotY:physics:high = -1
+    float limit:rotZ:physics:low = 1
+    float limit:rotZ:physics:high = -1
+}

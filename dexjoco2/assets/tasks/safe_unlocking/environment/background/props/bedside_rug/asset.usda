@@ -1,0 +1,124 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "full underside z=0"
+        string asset_id = "bedside_rug"
+        string front = "-Y"
+    }
+)
+{
+    def Scope "Geometry"
+    {
+        def Mesh "woven_pile_body" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/wool_lavender>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            uniform token physics:approximation = "none"
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bound_perimeter" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/wool_lavender>
+            normal3f[] normals (
+                interpolation = "uniform"
+            )
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Scope "Looks"
+    {
+        def Material "wool_lavender"
+        {
+            token outputs:surface.connect = </Asset/Looks/wool_lavender/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.57, 0.42, 0.7)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/wool_lavender/Texture_diffuseColor.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/wool_lavender/Texture_normal.outputs:rgb>
+                float inputs:roughness = 0.985
+                float inputs:roughness.connect = </Asset/Looks/wool_lavender/Texture_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "Primvar"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture_diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/bedside_rug_wool_lavender_bedside_rug_wool_lavender_diff_2k.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/wool_lavender/Primvar.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Texture_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/bedside_rug_wool_lavender_matte_rough_2k.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/wool_lavender/Primvar.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Texture_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-0.6, -0.6, -1, 0)
+                asset inputs:file = @textures/bedside_rug_wool_lavender_bedside_rug_wool_lavender_nor_gl_2k.png@
+                float4 inputs:scale = (1.2, 1.2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/wool_lavender/Primvar.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+}

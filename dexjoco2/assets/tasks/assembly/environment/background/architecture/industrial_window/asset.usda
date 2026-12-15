@@ -1,0 +1,279 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    custom string frontDirection = "+Y"
+    custom string supportAnchor = "rough-opening bottom center, wall mid-depth; local +Y faces interior"
+
+    def Scope "Looks"
+    {
+        def Material "aluminum"
+        {
+            token outputs:surface.connect = </Asset/Looks/aluminum/Preview.outputs:surface>
+
+            def Shader "Preview"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.48, 0.53, 0.55)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.78
+                float inputs:opacity = 1
+                float inputs:roughness = 0.31
+                token outputs:surface
+            }
+        }
+
+        def Material "rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/rubber/Preview.outputs:surface>
+
+            def Shader "Preview"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.032, 0.033)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+
+        def Material "glass"
+        {
+            token outputs:surface.connect = </Asset/Looks/glass/Preview.outputs:surface>
+
+            def Shader "Preview"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.68, 0.8, 0.84)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 0.12
+                float inputs:roughness = 0.075
+                token outputs:surface
+            }
+        }
+
+        def Material "sill"
+        {
+            token outputs:surface.connect = </Asset/Looks/sill/Preview.outputs:surface>
+
+            def Shader "Preview"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.63, 0.67, 0.68)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.5
+                float inputs:opacity = 1
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+        }
+    }
+
+    def Xform "Geometry"
+    {
+        def Mesh "welded_outer_frame" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/aluminum>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "gasket_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/rubber>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "glass_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/glass>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "gasket_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/rubber>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "glass_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/glass>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "gasket_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/rubber>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "glass_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/glass>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "mullion_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/aluminum>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "mullion_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/aluminum>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "projecting_sill" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/sill>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

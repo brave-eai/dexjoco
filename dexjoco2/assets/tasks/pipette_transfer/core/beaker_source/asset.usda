@@ -1,0 +1,116 @@
+#usda 1.0
+(
+    defaultPrim = "BeakerA"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "BeakerA" (
+    prepend apiSchemas = ["PhysicsMassAPI"]
+    prepend references = @meshes/vessel.usda@
+)
+{
+    custom float contained_water_mass_kg = 0.26154938
+    custom float liquid_depth_m = 0.06
+    point3f physics:centerOfMass = (0.000025507941, 2.8221686e-7, 0.035509657)
+    float3 physics:diagonalInertia = (0.0003717616, 0.0004257414, 0.0004266974)
+    float physics:mass = 0.4098873
+    quatf physics:principalAxes = (0.4989149, 0.4965511, 0.5033904, -0.5011178)
+    custom string task:contents = "Iodine-potassium iodide solution"
+    custom string task:label = "Beaker A"
+
+    over "Looks"
+    {
+        over "BlueLiquid"
+        {
+            token outputs:mdl:displacement.connect = </BeakerA/Looks/BlueLiquid/PhysicalLiquid.outputs:out>
+            token outputs:mdl:surface.connect = </BeakerA/Looks/BlueLiquid/PhysicalLiquid.outputs:out>
+            token outputs:mdl:volume.connect = </BeakerA/Looks/BlueLiquid/PhysicalLiquid.outputs:out>
+            token outputs:surface.connect = </BeakerA/Looks/BlueLiquid/Surface.outputs:surface>
+
+            over "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.55, 0.22, 0.025)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.333
+                float inputs:opacity = 0.25
+                float inputs:roughness = 0.055
+            }
+
+            over "PhysicalLiquid"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @OmniSurface.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniSurface"
+                color3f inputs:diffuse_reflection_color = (0.55, 0.22, 0.025)
+                float inputs:diffuse_reflection_weight = 0.12
+                color3f inputs:emission_color = (1, 1, 1)
+                float inputs:emission_intensity = 0
+                float inputs:emission_weight = 0
+                bool inputs:enable_specular_transmission = 1
+                color3f inputs:specular_reflection_color = (1, 1, 1)
+                float inputs:specular_reflection_ior = 1.333
+                float inputs:specular_reflection_roughness = 0.055
+                float inputs:specular_reflection_weight = 0.5
+                color3f inputs:specular_transmission_color = (0.7, 0.32, 0.055)
+                float inputs:specular_transmission_scatter_anisotropy = 0.15
+                color3f inputs:specular_transmission_scattering_color = (0.25, 0.1, 0.015)
+                float inputs:specular_transmission_scattering_depth = 0.025
+                float inputs:specular_transmission_weight = 0.94
+                bool inputs:thin_walled = 0
+            }
+        }
+
+        over "Glass"
+        {
+            token outputs:mdl:displacement.connect = </BeakerA/Looks/Glass/PhysicalGlass.outputs:out>
+            token outputs:mdl:surface.connect = </BeakerA/Looks/Glass/PhysicalGlass.outputs:out>
+            token outputs:mdl:volume.connect = </BeakerA/Looks/Glass/PhysicalGlass.outputs:out>
+            token outputs:surface.connect = </BeakerA/Looks/Glass/Surface.outputs:surface>
+
+            over "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0, 0, 0)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:opacity = 0.08
+                float inputs:roughness = 0.035
+                color3f inputs:specularColor = (0.0362, 0.0362, 0.0362)
+                int inputs:useSpecularWorkflow = 1
+            }
+
+            over "PhysicalGlass"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @OmniGlass.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniGlass"
+                float inputs:depth = 0.001
+                bool inputs:enable_opacity = 0
+                float inputs:frosting_roughness = 0.035
+                color3f inputs:glass_color = (1, 1, 1)
+                float inputs:glass_ior = 1.47
+                color3f inputs:reflection_color = (1, 1, 1)
+                bool inputs:thin_walled = 0
+            }
+        }
+    }
+
+    def Xform "Liquid"
+    {
+        over "Volume"
+        {
+            bool primvars:doNotCastShadows = 0
+        }
+    }
+
+    over "Visuals"
+    {
+        over "GlassShell"
+        {
+            bool primvars:doNotCastShadows = 0
+        }
+    }
+}

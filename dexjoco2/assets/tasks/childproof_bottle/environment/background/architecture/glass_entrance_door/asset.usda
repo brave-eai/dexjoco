@@ -1,0 +1,329 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "threshold centre at inside wall plane"
+        string asset_id = "glass_entrance_door"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "steel"
+        {
+            token outputs:surface.connect = </Asset/Looks/steel/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6, 0.64, 0.65)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.95
+                float inputs:opacity = 1
+                float inputs:roughness = 0.21
+                token outputs:surface
+            }
+        }
+
+        def Material "glass"
+        {
+            token outputs:surface.connect = </Asset/Looks/glass/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.76, 0.88, 0.88)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0
+                float inputs:opacity = 0.18
+                float inputs:roughness = 0.05
+                token outputs:surface
+            }
+        }
+
+        def Material "aluminum"
+        {
+            token outputs:surface.connect = </Asset/Looks/aluminum/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.54, 0.57, 0.59)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.85
+                float inputs:opacity = 1
+                float inputs:roughness = 0.27
+                token outputs:surface
+            }
+        }
+
+        def Material "black_gasket"
+        {
+            token outputs:surface.connect = </Asset/Looks/black_gasket/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.035, 0.047, 0.042)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.83
+                token outputs:surface
+            }
+        }
+
+        def Material "door_notice"
+        {
+            token outputs:surface.connect = </Asset/Looks/door_notice/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/door_notice/ColorTexture.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+
+            def Shader "ColorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/glass_entrance_door_ph_door_hours.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/door_notice/Texcoord.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Texcoord"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "opening_frame" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.05
+                string source_obj = "assets/glass_entrance_door/meshes/opening_frame.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.8, -0.015, 0), (0.8, 0.2, 2.6)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/aluminum>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "welded_door_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.045
+                string source_obj = "assets/glass_entrance_door/meshes/welded_door_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.745, 0.04, 0.055), (0.745, 0.085, 2.545)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/aluminum>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "door_glass" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/glass_entrance_door/meshes/door_glass.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.68, 0.056, 0.14), (0.68, 0.066, 2.46)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/glass>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "door_edge_packer" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.005
+                string source_obj = "assets/glass_entrance_door/meshes/door_edge_packer.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.685, 0.056, 0.135), (0.685, 0.066, 2.465)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "interior_door_bead" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.005
+                string source_obj = "assets/glass_entrance_door/meshes/interior_door_bead.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.685, 0.051, 0.135), (0.685, 0.056, 2.465)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "exterior_door_bead" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.005
+                string source_obj = "assets/glass_entrance_door/meshes/exterior_door_bead.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.685, 0.066, 0.135), (0.685, 0.071, 2.465)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "inside_pull" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.02
+                string source_obj = "assets/glass_entrance_door/meshes/inside_pull.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.698, -0.027999993, 0.92), (0.718, 0.04, 1.3)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "outside_pull" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.02
+                string source_obj = "assets/glass_entrance_door/meshes/outside_pull.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.698, 0.085, 0.92), (0.718, 0.153, 1.3)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "hinge_barrels" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.018
+                string source_obj = "assets/glass_entrance_door/meshes/hinge_barrels.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.7565, 0.0535, 0.255), (-0.7385, 0.0715, 2.345)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "opening_hours_placard" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.002
+                string source_obj = "assets/glass_entrance_door/meshes/opening_hours_placard.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.16, 0.054, 1.72), (0.16, 0.056, 1.92)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/door_notice>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

@@ -1,0 +1,2733 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    custom string construction = "7.2m full-length continuous rubber belt conveyor with four leg bents; separate roller machine referenced by scene"
+    custom string frontDirection = "-Y"
+    custom string supportAnchor = "floor bottom center; z=0"
+
+    def Scope "Looks"
+    {
+        def Material "rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.94, 0.97, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/rubber/Color.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.84
+                float inputs:roughness.connect = </Asset/Looks/rubber/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/rubber_color.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/rubber/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/rubber_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/rubber/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "paint"
+        {
+            token outputs:surface.connect = </Asset/Looks/paint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.38, 0.5, 0.59)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/paint/Color.outputs:rgb>
+                float inputs:metallic = 0.35
+                float inputs:opacity = 1
+                float inputs:roughness = 0.44
+                float inputs:roughness.connect = </Asset/Looks/paint/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/blue_painted_metal_color.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/paint/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/painted_metal_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/paint/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "hardware"
+        {
+            token outputs:surface.connect = </Asset/Looks/hardware/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.45, 0.49, 0.51)
+                float inputs:metallic = 0.9
+                float inputs:opacity = 1
+                float inputs:roughness = 0.27
+                token outputs:surface
+            }
+        }
+
+        def Material "motor"
+        {
+            token outputs:surface.connect = </Asset/Looks/motor/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.2, 0.22)
+                float inputs:metallic = 0.55
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+
+        def Material "guard"
+        {
+            token outputs:surface.connect = </Asset/Looks/guard/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.94, 0.64, 0.055)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/guard/Color.outputs:rgb>
+                float inputs:metallic = 0.25
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                float inputs:roughness.connect = </Asset/Looks/guard/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/conveyor_guard_color.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/guard/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/painted_metal_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/guard/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "foot"
+        {
+            token outputs:surface.connect = </Asset/Looks/foot/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.045, 0.05, 0.055)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.88
+                token outputs:surface
+            }
+        }
+    }
+
+    def Xform "Geometry"
+    {
+        def Mesh "continuous_endless_belt" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/rubber>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "folded_sidebeam_m1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "folded_sidebeam_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "end_roller_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "axle_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bearing_0_m1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bearing_seat_0_m1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bearing_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bearing_seat_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "end_roller_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "axle_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bearing_1_m1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bearing_seat_1_m1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bearing_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bearing_seat_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_axle_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_axle_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_axle_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_2_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_2_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_axle_3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_3_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_3_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_4" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_axle_4" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_4_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_4_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_5" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_axle_5" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_5_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_5_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_6" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_axle_6" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_6_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "carry_idler_seat_6_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bent_crossbeam_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "square_tube_leg_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "threaded_leg_insert_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "leveling_spindle_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "footplate_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "floor_pad_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/foot>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "adjuster_nut_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "frame_bolt_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "square_tube_leg_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "threaded_leg_insert_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "leveling_spindle_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "footplate_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "floor_pad_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/foot>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "adjuster_nut_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "frame_bolt_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bent_crossbeam_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "square_tube_leg_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "threaded_leg_insert_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "leveling_spindle_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "footplate_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "floor_pad_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/foot>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "adjuster_nut_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "frame_bolt_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "square_tube_leg_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "threaded_leg_insert_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "leveling_spindle_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "footplate_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "floor_pad_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/foot>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "adjuster_nut_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "frame_bolt_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bent_crossbeam_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "square_tube_leg_2_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "threaded_leg_insert_2_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "leveling_spindle_2_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "footplate_2_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "floor_pad_2_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/foot>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "adjuster_nut_2_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "frame_bolt_2_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "square_tube_leg_2_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "threaded_leg_insert_2_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "leveling_spindle_2_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "footplate_2_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "floor_pad_2_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/foot>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "adjuster_nut_2_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "frame_bolt_2_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "bent_crossbeam_3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "square_tube_leg_3_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "threaded_leg_insert_3_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "leveling_spindle_3_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "footplate_3_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "floor_pad_3_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/foot>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "adjuster_nut_3_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "frame_bolt_3_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "square_tube_leg_3_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "threaded_leg_insert_3_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "leveling_spindle_3_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "footplate_3_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "floor_pad_3_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/foot>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "adjuster_nut_3_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "frame_bolt_3_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "low_stretcher_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "low_stretcher_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "low_stretcher_0_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "low_stretcher_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "low_stretcher_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "low_stretcher_1_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "drive_motor_case" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_cooling_fin_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_cooling_fin_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_cooling_fin_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_cooling_fin_3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_cooling_fin_4" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_cooling_fin_5" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_cooling_fin_6" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_cooling_fin_7" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_cooling_fin_8" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_cooling_fin_9" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_mount" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_bracket_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_bracket_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "drive_support_crossbeam" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/paint>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "motor_gear_coupling" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "gearbox" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/motor>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "drive_guard" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/guard>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "guard_fixing_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "guard_fixing_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "guard_standoff_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "guard_standoff_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            bool doubleSided = 0
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/hardware>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

@@ -1,0 +1,27 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    subLayers = [
+        @surfaces_geometry.usdc@
+    ]
+)
+
+def Xform "Asset"
+{
+    def "laminated_wood_top"
+    {
+        texCoord2f[] primvars:environmentUV (
+            interpolation = "faceVarying"
+        )
+
+        def GeomSubset "EnvironmentAppearanceSurface" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform token elementType = "face"
+            uniform token familyName = "materialBind"
+            int[] indices
+            rel material:binding = </Asset/Looks/EnvironmentAppearance>
+        }
+    }
+}

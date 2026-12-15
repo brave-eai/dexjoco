@@ -1,0 +1,1921 @@
+#usda 1.0
+(
+    defaultPrim = "Pipettor"
+    metersPerUnit = 1
+    subLayers = [
+        @appearance_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Pipettor" (
+    prepend references = @../../asset.usda@
+)
+{
+    over "Looks"
+    {
+        over "IvoryABS"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/IvoryABS/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/IvoryABS/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/IvoryABS/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/IvoryABS/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/IvoryABS_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/IvoryABS/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/IvoryABS_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/IvoryABS/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/IvoryABS_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/IvoryABS/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "DarkPolymer"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/DarkPolymer/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/DarkPolymer/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/DarkPolymer/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/DarkPolymer/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/DarkPolymer_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/DarkPolymer/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/DarkPolymer_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/DarkPolymer/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/DarkPolymer_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/DarkPolymer/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Steel"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/Steel/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/Steel/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.92
+                normal3f inputs:normal.connect = </Pipettor/Looks/Steel/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/Steel/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Steel_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/Steel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Steel_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/Steel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Steel_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/Steel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "WhitePrint"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/WhitePrint/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/WhitePrint/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/WhitePrint/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/WhitePrint/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/WhitePrint_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/WhitePrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Polypropylene_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/WhitePrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Polypropylene_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/WhitePrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "YellowPolymer"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/YellowPolymer/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/YellowPolymer/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/YellowPolymer/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/YellowPolymer/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/YellowPolymer_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/YellowPolymer/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/YellowPolymer_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/YellowPolymer/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/YellowPolymer_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/YellowPolymer/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "ShellRear"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/ShellRear/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/ShellRear/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/ShellRear/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/ShellRear/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ShellRear_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/ShellRear/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ShellRear_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/ShellRear/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/ShellRear_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/ShellRear/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Seam"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/Seam/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/Seam/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/Seam/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/Seam/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Seam_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/Seam/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Seam_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/Seam/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Seam_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/Seam/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "SleevePolymer"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/SleevePolymer/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/SleevePolymer/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/SleevePolymer/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/SleevePolymer/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/SleevePolymer_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/SleevePolymer/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/SleevePolymer_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/SleevePolymer/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/SleevePolymer_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/SleevePolymer/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "WindowBezel"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/WindowBezel/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/WindowBezel/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/WindowBezel/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/WindowBezel/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/DarkPolymer_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/WindowBezel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/DarkPolymer_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/WindowBezel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/DarkPolymer_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/WindowBezel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "WindowEdge"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/WindowEdge/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/WindowEdge/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/WindowEdge/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/WindowEdge/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ShellRear_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/WindowEdge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ShellRear_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/WindowEdge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/ShellRear_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/WindowEdge/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "DrumPrint"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/DrumPrint/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/DrumPrint/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/DrumPrint/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/DrumPrint/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/DrumPrint_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/DrumPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Polypropylene_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/DrumPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Polypropylene_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/DrumPrint/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "ModelPrintInk"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/ModelPrintInk/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/ModelPrintInk/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/ModelPrintInk/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:opacity.connect = </Pipettor/Looks/ModelPrintInk/Randomized_basecolor.outputs:a>
+                float inputs:opacityThreshold = 0.1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/ModelPrintInk/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ModelPrintInk_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/ModelPrintInk/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Polypropylene_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/ModelPrintInk/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Polypropylene_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/ModelPrintInk/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "ServicePrintInk"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/ServicePrintInk/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/ServicePrintInk/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/ServicePrintInk/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:opacity.connect = </Pipettor/Looks/ServicePrintInk/Randomized_basecolor.outputs:a>
+                float inputs:opacityThreshold = 0.1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/ServicePrintInk/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/ServicePrintInk_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/ServicePrintInk/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Polypropylene_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/ServicePrintInk/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Polypropylene_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/ServicePrintInk/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "UnitsPrintInk"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </Pipettor/Looks/UnitsPrintInk/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Pipettor/Looks/UnitsPrintInk/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Pipettor/Looks/UnitsPrintInk/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:opacity.connect = </Pipettor/Looks/UnitsPrintInk/Randomized_basecolor.outputs:a>
+                float inputs:opacityThreshold = 0.1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Pipettor/Looks/UnitsPrintInk/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/UnitsPrintInk_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Pipettor/Looks/UnitsPrintInk/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Polypropylene_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/UnitsPrintInk/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Polypropylene_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Pipettor/Looks/UnitsPrintInk/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    over "Body"
+    {
+        over "Visuals"
+        {
+            over "DisposableTip"
+            {
+            }
+
+            over "ErgonomicHandle"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "LowerGrip"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Shaft"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "EjectorSleeveFixed"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "FingerRest"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "TopCollar"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Detail"
+            {
+                over "ShellSeam0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ShellSeam1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "LowerJoint"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ShaftJoint"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarJoint"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "SleeveLip"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute00"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute01"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute02"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute03"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute04"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute05"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute06"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute07"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute08"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute09"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute10"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute11"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute12"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute13"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute14"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute15"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute16"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute17"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute18"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute19"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute20"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute21"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute22"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute23"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute24"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute25"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute26"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute27"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute28"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute29"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute30"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "CollarFlute31"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "LowerGripGroove0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "LowerGripGroove1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "LowerGripGroove2"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ReadoutHousing"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ReadoutBezel"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ReadoutLip"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "VolumeCodeBand"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "EjectorPaddleBorder"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "EjectorPaddle"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "EjectorRidge0"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "EjectorRidge1"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "EjectorRidge2"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+            }
+        }
+    }
+
+    over "TopButton"
+    {
+        over "Visuals"
+        {
+            over "Stem"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Cap"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Detail"
+            {
+                over "ButtonFlute00"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute01"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute02"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute03"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute04"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute05"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute06"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute07"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute08"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute09"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute10"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute11"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute12"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute13"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute14"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute15"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute16"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute17"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute18"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute19"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute20"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute21"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute22"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute23"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute24"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute25"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute26"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute27"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute28"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute29"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute30"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute31"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute32"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute33"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute34"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute35"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute36"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute37"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute38"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "ButtonFlute39"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,98 @@
+# Both wrists use robot_wrist unless their task group selects a different mount.
+robot_wrist = "palmar_ulnar"
+resolution = [640, 480]
+vertical_aperture = 15.71625
+clipping_range_m = [0.01, 100.0]
+default_intrinsics = { ego = "head", wrist_left = "shw5g", wrist_right = "shw5g" }
+
+# Pinhole intrinsics use the reference resolution above. The head camera has square pixels
+# and a centered principal point. The wrist cameras use the rectified IsaacCapture SHW5G calibration.
+[intrinsics]
+head = { vertical_fov_deg = 37.0 }
+shw5g = { fx = 197.59812625996165, fy = 197.7184965904461, cx = 343.56961516392596, cy = 239.65671136722236 }
+
+# Each 4x4 matrix maps USD camera coordinates into the right hand flange frame. Translation is in metres.
+# Flange +X points toward the palm and +Z along the extended fingers. The left mount mirrors flange Y and camera X.
+[wrist_mounts]
+# Locally estimated mount on the palm side of the wrist, offset toward the little finger.
+palmar_ulnar = [
+  [-0.683744972689,  0.437857552189, -0.583758148820,  0.040],
+  [ 0.661144711003,  0.710285111803, -0.241625187149, -0.038],
+  [ 0.308837309008, -0.551158619585, -0.775141079173,  0.048],
+  [0, 0, 0, 1],
+]
+dorsal_thumb = [
+  [-0.355500648365, -0.716121447956, -0.600657440468, -0.045],
+  [-0.934675726022,  0.272896015500,  0.227835580867,  0.065],
+  [ 0.000759076118,  0.642415625979, -0.766356044735,  0.048],
+  [0, 0, 0, 1],
+]
+
+# Tasks in a group share all three camera settings. Ego height is measured from the ground.
+# Ego yaw, pitch and setback use the arm bases as their reference.
+# Omitted wrist mounts inherit robot_wrist.
+[defaults.standing.single_right]
+tasks = ["safe_unlocking"]
+ego = { height_m = 1.80, pitch_down_deg = 30, yaw_right_deg = 20, back_m = 0.30 }
+
+[defaults.standing.bimanual]
+tasks = []
+ego = { height_m = 1.80, pitch_down_deg = 30, yaw_right_deg = 0, back_m = 0.30 }
+
+[defaults.seated.single_right]
+tasks = ["card_swiping", "fold_glasses", "weigh_boxes"]
+ego = { height_m = 1.30, pitch_down_deg = 15, yaw_right_deg = 20, back_m = 0.30 }
+
+[defaults.seated.bimanual]
+tasks = ["unlock_phone"]
+ego = { height_m = 1.30, pitch_down_deg = 15, yaw_right_deg = 0, back_m = 0.30 }
+
+# List each task once. Tasks that share an override can use the same tasks list.
+# Example overrides: intrinsics = { wrist_left = "shw5g" } or ego = { pitch_down_deg = 22 }.
+[[defaults.standing.single_right.overrides]]
+tasks = ["power_screwdriving"]
+wrist_right = "dorsal_thumb"
+
+[[defaults.standing.bimanual.overrides]]
+tasks = ["cabinet_retrieval"]
+wrist_left = "dorsal_thumb"
+wrist_right = "dorsal_thumb"
+ego = { height_m = 2.18, pitch_down_deg = 74, back_m = -0.35 }
+
+[[defaults.seated.bimanual.overrides]]
+tasks = ["childproof_bottle"]
+wrist_left = "dorsal_thumb"
+
+[[defaults.seated.bimanual.overrides]]
+tasks = ["assembly", "microwave_cook"]
+wrist_left = "dorsal_thumb"
+wrist_right = "dorsal_thumb"
+
+[[defaults.seated.bimanual.overrides]]
+tasks = ["photograph"]
+ego = { pitch_down_deg = 9 }
+
+[[defaults.seated.bimanual.overrides]]
+tasks = ["hanoi"]
+ego = { pitch_down_deg = 25 }
+wrist_left = "dorsal_thumb"
+wrist_right = "dorsal_thumb"
+
+[[defaults.seated.single_right.overrides]]
+tasks = ["water_plant"]
+ego = { pitch_down_deg = 20 }
+wrist_right = "dorsal_thumb"
+
+[[defaults.seated.single_right.overrides]]
+tasks = ["insert_usb"]
+ego = { pitch_down_deg = 25 }
+wrist_right = "dorsal_thumb"
+
+[[defaults.seated.single_right.overrides]]
+tasks = ["pick_bucket"]
+ego = { height_m = 1.33, back_m = 0.35, yaw_right_deg = 26, pitch_down_deg = 20 }
+wrist_right = "dorsal_thumb"
+
+[[defaults.seated.single_right.overrides]]
+tasks = ["click_mouse", "hammer_nail", "pipette_transfer"]
+wrist_right = "dorsal_thumb"

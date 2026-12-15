@@ -1,0 +1,136 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "lowest supporting surface z=0"
+        string asset_id = "soap_dispenser"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "kp_amber"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_amber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.25, 0.085, 0.023)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.22
+                token outputs:surface
+            }
+        }
+
+        def Material "kp_black"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_black/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.024, 0.028, 0.03)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.42
+                token outputs:surface
+            }
+        }
+
+        def Material "kp_soap_label"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_soap_label/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/kp_soap_label/diff.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.62
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/kp_soap_label/UV.outputs:result>
+                float2 inputs:scale = (1, 1)
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/soap_label.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/kp_soap_label/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "bottle" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_amber>
+    }
+
+    def Mesh "collar" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.01
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_black>
+    }
+
+    def Mesh "pump_nozzle" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_black>
+    }
+
+    def Mesh "body_label" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.0004
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_soap_label>
+    }
+}
+

@@ -1,0 +1,47 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "lowest supporting surface z=0"
+        string asset_id = "mug_03"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "kp_ivory"
+        {
+            token outputs:surface.connect = </Asset/Looks/kp_ivory/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.84, 0.83, 0.77)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.21
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "hollow_mug_and_welded_open_handle" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.004
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/kp_ivory>
+    }
+}
+

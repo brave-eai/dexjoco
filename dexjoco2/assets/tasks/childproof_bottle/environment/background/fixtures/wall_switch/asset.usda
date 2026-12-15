@@ -1,0 +1,135 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "rear mount plane at lower edge centre"
+        string asset_id = "wall_switch"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "steel"
+        {
+            token outputs:surface.connect = </Asset/Looks/steel/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6, 0.64, 0.65)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.95
+                float inputs:opacity = 1
+                float inputs:roughness = 0.21
+                token outputs:surface
+            }
+        }
+
+        def Material "white_metal"
+        {
+            token outputs:surface.connect = </Asset/Looks/white_metal/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.82, 0.85, 0.84)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.12
+                float inputs:opacity = 1
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "mount_plate" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/wall_switch/meshes/mount_plate.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.045, -0.01, 0), (0.045, 0, 0.14)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/white_metal>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "rocker" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.007
+                string source_obj = "assets/wall_switch/meshes/rocker.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.0205, -0.017, 0.038), (0.0205, -0.01, 0.102)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/white_metal>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "upper_screw" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.002
+                string source_obj = "assets/wall_switch/meshes/upper_screw.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.003, -0.012, 0.122), (0.003, -0.01, 0.128)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "lower_screw" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.002
+                string source_obj = "assets/wall_switch/meshes/lower_screw.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.003, -0.012, 0.012), (0.003, -0.01, 0.018)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

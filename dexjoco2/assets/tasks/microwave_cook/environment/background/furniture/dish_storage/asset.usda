@@ -1,0 +1,281 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "floor contact plane centre at z=0"
+        string asset_id = "dish_storage"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "cabinet_paint"
+        {
+            token outputs:surface.connect = </Asset/Looks/cabinet_paint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.72, 0.77, 0.7)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.4
+                token outputs:surface
+            }
+        }
+
+        def Material "rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.027, 0.028)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+
+        def Material "cabinet_wood"
+        {
+            token outputs:surface.connect = </Asset/Looks/cabinet_wood/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/cabinet_wood/diff.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/cabinet_wood/nor_gl.outputs:rgb>
+                float inputs:roughness = 0.45
+                float inputs:roughness.connect = </Asset/Looks/cabinet_wood/rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/cabinet_wood/UV.outputs:result>
+                float2 inputs:scale = (0.5, 0.5)
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/63ae5cd18619.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/cabinet_wood/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/c788876d80e4.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/cabinet_wood/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/d56f02c91139.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/cabinet_wood/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Mesh "left_side" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "right_side" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "bottom" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.017999999999999988
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "back" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.017999999999999988
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "top_stretcher_front" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.03499999999999992
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "top_stretcher_rear" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.03499999999999992
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "adjustable_foot_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.048
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "adjustable_foot_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.048
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "adjustable_foot_2" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.048
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "adjustable_foot_3" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.048
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "toe_kick" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "open_shelf_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_wood>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "open_shelf_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_wood>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "open_shelf_2" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_wood>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "storage_top" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_wood>
+        uniform token physics:approximation = "none"
+    }
+}
+

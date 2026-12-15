@@ -1,0 +1,2315 @@
+#usda 1.0
+(
+    defaultPrim = "SafeTaskAdapter"
+    metersPerUnit = 1
+    subLayers = [
+        @appearance_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "SafeTaskAdapter" (
+    prepend references = @../../asset.usda@
+)
+{
+    over "_materials"
+    {
+        over "_3___Brushed_stainless_steel"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/_materials/_3___Brushed_stainless_steel/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/_materials/_3___Brushed_stainless_steel/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.93
+                normal3f inputs:normal.connect = </SafeTaskAdapter/_materials/_3___Brushed_stainless_steel/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/_materials/_3___Brushed_stainless_steel/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_3___Brushed_stainless_steel_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_3___Brushed_stainless_steel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_3___Brushed_stainless_steel_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_3___Brushed_stainless_steel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_3___Brushed_stainless_steel_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_3___Brushed_stainless_steel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "_4___Polished_nickel_bolts"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/_materials/_4___Polished_nickel_bolts/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/_materials/_4___Polished_nickel_bolts/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.93
+                normal3f inputs:normal.connect = </SafeTaskAdapter/_materials/_4___Polished_nickel_bolts/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/_materials/_4___Polished_nickel_bolts/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_3___Brushed_stainless_steel_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_4___Polished_nickel_bolts/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_3___Brushed_stainless_steel_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_4___Polished_nickel_bolts/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_3___Brushed_stainless_steel_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_4___Polished_nickel_bolts/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "_6___EPDM_seal"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/_materials/_6___EPDM_seal/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/_materials/_6___EPDM_seal/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </SafeTaskAdapter/_materials/_6___EPDM_seal/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/_materials/_6___EPDM_seal/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_6___EPDM_seal_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_6___EPDM_seal/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_6___EPDM_seal_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_6___EPDM_seal/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_6___EPDM_seal_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_6___EPDM_seal/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "_9___Recesses_and_engraving"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/_materials/_9___Recesses_and_engraving/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/_materials/_9___Recesses_and_engraving/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </SafeTaskAdapter/_materials/_9___Recesses_and_engraving/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/_materials/_9___Recesses_and_engraving/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_6___EPDM_seal_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_9___Recesses_and_engraving/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_6___EPDM_seal_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_9___Recesses_and_engraving/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_6___EPDM_seal_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_9___Recesses_and_engraving/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "_2___Gray_interior_enamel"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/_materials/_2___Gray_interior_enamel/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/_materials/_2___Gray_interior_enamel/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </SafeTaskAdapter/_materials/_2___Gray_interior_enamel/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/_materials/_2___Gray_interior_enamel/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_2___Gray_interior_enamel_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_2___Gray_interior_enamel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_2___Gray_interior_enamel_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_2___Gray_interior_enamel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_2___Gray_interior_enamel_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_2___Gray_interior_enamel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "_7___Dense_charcoal_felt"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/_materials/_7___Dense_charcoal_felt/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/_materials/_7___Dense_charcoal_felt/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </SafeTaskAdapter/_materials/_7___Dense_charcoal_felt/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/_materials/_7___Dense_charcoal_felt/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_6___EPDM_seal_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_7___Dense_charcoal_felt/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_6___EPDM_seal_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_7___Dense_charcoal_felt/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_6___EPDM_seal_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_7___Dense_charcoal_felt/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "_1___Anthracite_fine_powder_coat"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/_materials/_1___Anthracite_fine_powder_coat/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/_materials/_1___Anthracite_fine_powder_coat/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.02
+                normal3f inputs:normal.connect = </SafeTaskAdapter/_materials/_1___Anthracite_fine_powder_coat/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/_materials/_1___Anthracite_fine_powder_coat/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_1___Anthracite_fine_powder_coat_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_1___Anthracite_fine_powder_coat/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_1___Anthracite_fine_powder_coat_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_1___Anthracite_fine_powder_coat/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_1___Anthracite_fine_powder_coat_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_1___Anthracite_fine_powder_coat/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "_5___Black_oxide_fasteners"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/_materials/_5___Black_oxide_fasteners/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/_materials/_5___Black_oxide_fasteners/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.92
+                normal3f inputs:normal.connect = </SafeTaskAdapter/_materials/_5___Black_oxide_fasteners/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/_materials/_5___Black_oxide_fasteners/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_5___Black_oxide_fasteners_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_5___Black_oxide_fasteners/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_5___Black_oxide_fasteners_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_5___Black_oxide_fasteners/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_5___Black_oxide_fasteners_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/_materials/_5___Black_oxide_fasteners/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    over "TaskLooks"
+    {
+        over "IndicatorBezel"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/TaskLooks/IndicatorBezel/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/TaskLooks/IndicatorBezel/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </SafeTaskAdapter/TaskLooks/IndicatorBezel/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/TaskLooks/IndicatorBezel/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/IndicatorBezel_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/IndicatorBezel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/IndicatorBezel_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/IndicatorBezel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/IndicatorBezel_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/IndicatorBezel/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Armor"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/TaskLooks/Armor/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/TaskLooks/Armor/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.02
+                normal3f inputs:normal.connect = </SafeTaskAdapter/TaskLooks/Armor/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/TaskLooks/Armor/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_1___Anthracite_fine_powder_coat_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/Armor/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_1___Anthracite_fine_powder_coat_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/Armor/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_1___Anthracite_fine_powder_coat_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/Armor/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Chrome"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/TaskLooks/Chrome/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/TaskLooks/Chrome/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.93
+                normal3f inputs:normal.connect = </SafeTaskAdapter/TaskLooks/Chrome/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/TaskLooks/Chrome/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_3___Brushed_stainless_steel_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/Chrome/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/_3___Brushed_stainless_steel_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/Chrome/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/_3___Brushed_stainless_steel_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/Chrome/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        over "Black"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/TaskLooks/Black/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/TaskLooks/Black/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </SafeTaskAdapter/TaskLooks/Black/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/TaskLooks/Black/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Black_basecolor.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/Black/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/Black_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/Black/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/Black_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/Black/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "RevisionIdentity"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/TaskLooks/RevisionIdentity/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/TaskLooks/RevisionIdentity/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0.35
+                normal3f inputs:normal.connect = </SafeTaskAdapter/TaskLooks/RevisionIdentity/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/TaskLooks/RevisionIdentity/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/safe_identity_v2_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/RevisionIdentity/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/safe_identity_v2_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/RevisionIdentity/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/safe_identity_v2_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/RevisionIdentity/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "OldLetterMask"
+        {
+            custom token outputs:mdl:displacement
+            token outputs:mdl:displacement.connect = None
+            custom token outputs:mdl:surface
+            token outputs:mdl:surface.connect = None
+            custom token outputs:mdl:volume
+            token outputs:mdl:volume.connect = None
+            token outputs:surface.connect = </SafeTaskAdapter/TaskLooks/OldLetterMask/RandomizedSurface.outputs:surface>
+
+            def Shader "RandomizedSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SafeTaskAdapter/TaskLooks/OldLetterMask/Randomized_basecolor.outputs:rgb>
+                float inputs:ior = 1.48
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </SafeTaskAdapter/TaskLooks/OldLetterMask/Randomized_normal.outputs:rgb>
+                float inputs:opacity = 0
+                float inputs:opacityThreshold = 0.5
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </SafeTaskAdapter/TaskLooks/OldLetterMask/Randomized_roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "RandomizedUV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Randomized_basecolor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/safe_identity_v2_print.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/OldLetterMask/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/safe_identity_v2_roughness.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/OldLetterMask/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "Randomized_normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/safe_identity_v2_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </SafeTaskAdapter/TaskLooks/OldLetterMask/RandomizedUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:a
+                float outputs:b
+                float outputs:g
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    over "SAFE_ROOT___620_x_500_x_850_mm"
+    {
+        over "DOOR_PIVOT___rotate_local_Z_to_open"
+        {
+            over "OuterArmor"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "HandleMount"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Keypad"
+            {
+                over "UnlockIndicatorBezel"
+                {
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+
+                over "UnlockIndicatorLens"
+                {
+                }
+
+                over "Plate"
+                {
+                    over "Backing"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Column_0"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Column_1"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Column_2"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Column_3"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_0_0"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_0_1"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_0_2"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_0_3"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_0_4"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_1_0"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_1_1"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_1_2"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_1_3"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_1_4"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_2_0"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_2_1"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_2_2"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_2_3"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+
+                    over "Rail_2_4"
+                    {
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        int[] primvars:st:indices
+                    }
+                }
+            }
+
+            over "Hinge___door_leaf_001"
+            {
+                over "Cube_141"
+                {
+                    rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+                }
+            }
+
+            over "Hinge___door_leaf"
+            {
+                over "Cube_139"
+                {
+                    rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+                }
+            }
+
+            over "Hinge_knuckle_001"
+            {
+                over "Cylinder_053"
+                {
+                    rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+                }
+            }
+
+            over "Hinge_knuckle_004"
+            {
+                over "Cylinder_061"
+                {
+                    rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+                }
+            }
+
+            over "Face___identity_plate"
+            {
+                over "Cube_151"
+                {
+                    rel material:binding = </SafeTaskAdapter/TaskLooks/RevisionIdentity>
+                    texCoord2f[] primvars:st (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices
+                }
+            }
+
+            over "Nameplate___model"
+            {
+                over "Nameplate___model"
+                {
+                    rel material:binding = </SafeTaskAdapter/TaskLooks/OldLetterMask>
+                }
+            }
+
+            over "Nameplate___descriptor"
+            {
+                over "Nameplate___descriptor"
+                {
+                    rel material:binding = </SafeTaskAdapter/TaskLooks/OldLetterMask>
+                }
+            }
+        }
+
+        over "Hinge_knuckle_005"
+        {
+            over "Cylinder_062"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge_knuckle_003"
+        {
+            over "Cylinder_060"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge_knuckle_002"
+        {
+            over "Cylinder_054"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge_knuckle"
+        {
+            over "Cylinder_052"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___thrust_washer_003"
+        {
+            over "Cylinder_064"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___thrust_washer_002"
+        {
+            over "Cylinder_063"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___thrust_washer_001"
+        {
+            over "Cylinder_056"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___thrust_washer"
+        {
+            over "Cylinder_055"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___pin_cap_003"
+        {
+            over "Cylinder_066"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___pin_cap_002"
+        {
+            over "Cylinder_065"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___pin_cap_001"
+        {
+            over "Cylinder_058"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___pin_cap"
+        {
+            over "Cylinder_057"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___continuous_pivot_001"
+        {
+            over "Cylinder_067"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___continuous_pivot"
+        {
+            over "Cylinder_059"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___cabinet_weld_leaf_001"
+        {
+            over "Cube_140"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+
+        over "Hinge___cabinet_weld_leaf"
+        {
+            over "Cube_138"
+            {
+                rel material:binding = </SafeTaskAdapter/TaskLooks/Armor>
+            }
+        }
+    }
+
+    over "CabinetGeometry"
+    {
+        over "ExteriorLeft"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ExteriorRight"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ExteriorFloor"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ExteriorTop"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "ExteriorBack"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Shelf"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "InnerLeft"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "InnerRight"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "InnerFloor"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "InnerCeiling"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "InnerBack"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+    }
+
+    over "TaskHandle"
+    {
+        over "Shaft"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Hub"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Spoke_1"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Tip_1"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Spoke_2"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Tip_2"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Spoke_3"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Tip_3"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+    }
+
+    over "KeypadButton_1"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Number"
+        {
+            over "b"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "c"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_2"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Number"
+        {
+            over "a"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "b"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "g"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "e"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "d"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_3"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Number"
+        {
+            over "a"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "b"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "g"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "c"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "d"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_4"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Number"
+        {
+            over "f"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "g"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "b"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "c"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_5"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Number"
+        {
+            over "a"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "f"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "g"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "c"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "d"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_6"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Number"
+        {
+            over "a"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "f"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "g"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "e"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "c"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "d"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_7"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Number"
+        {
+            over "a"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "b"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "c"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_8"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Number"
+        {
+            over "a"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "b"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "c"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "d"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "e"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "f"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "g"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_9"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Number"
+        {
+            over "a"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "b"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "f"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "g"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "c"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "d"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_Delete"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Symbol"
+        {
+            over "Stroke_0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Stroke_1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Stroke_2"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Stroke_3"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Stroke_4"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Stroke_5"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Stroke_6"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_0"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Number"
+        {
+            over "a"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "b"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "c"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "d"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "e"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "f"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+
+    over "KeypadButton_Confirm"
+    {
+        over "Cap"
+        {
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+        }
+
+        over "Symbol"
+        {
+            over "Stroke_0"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Stroke_1"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Stroke_2"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+
+            over "Stroke_3"
+            {
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices
+            }
+        }
+    }
+}

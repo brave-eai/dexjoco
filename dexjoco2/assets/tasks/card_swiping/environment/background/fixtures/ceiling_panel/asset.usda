@@ -1,0 +1,84 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "top mounting plane"
+        string asset_id = "ceiling_panel"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "diffuser"
+        {
+            token outputs:surface.connect = </Asset/Looks/diffuser/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.92, 0.94, 0.96)
+                color3f inputs:emissiveColor = (5, 5, 5)
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+
+        def Material "casing"
+        {
+            token outputs:surface.connect = </Asset/Looks/casing/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.65, 0.67, 0.69)
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Housing" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.38, -0.22, -0.025), (0.38, 0.22, 0.015)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/casing>
+        point3f[] points
+        uniform token subdivisionScheme = "none"
+        uniform token subsetFamily:materialBind:familyType = "nonOverlapping"
+
+        def GeomSubset "DiffuserFace" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform token elementType = "face"
+            uniform token familyName = "materialBind"
+            int[] indices
+            rel material:binding = </Asset/Looks/diffuser>
+        }
+    }
+
+    def RectLight "DiffuserEmission"
+    {
+        color3f inputs:color = (1, 1, 1)
+        float inputs:colorTemperature = 6500
+        bool inputs:enableColorTemperature = 1
+        float inputs:height = 0.38
+        float inputs:intensity = 15000
+        bool inputs:normalize = 1
+        float inputs:width = 0.72
+        double3 xformOp:translate = (0, 0, -0.03)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

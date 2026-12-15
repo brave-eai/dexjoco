@@ -1,0 +1,130 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "suspension-leg backplate centre"
+        string asset_id = "ceiling_led_panel"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "diffuser"
+        {
+            token outputs:surface.connect = </Asset/Looks/diffuser/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.96, 0.98, 1)
+                color3f inputs:emissiveColor = (0.25, 0.28, 0.32)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.34
+                token outputs:surface
+            }
+        }
+
+        def Material "white_metal"
+        {
+            token outputs:surface.connect = </Asset/Looks/white_metal/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.82, 0.85, 0.84)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.12
+                float inputs:opacity = 1
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "welded_housing" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.0175
+                string source_obj = "assets/ceiling_led_panel/meshes/welded_housing.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.3, -0.3, -0.045), (0.3, 0.3, -0.01)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/white_metal>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "back_plate" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/ceiling_led_panel/meshes/back_plate.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.3, -0.3, -0.01), (0.3, 0.3, 0)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/white_metal>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "opal_diffuser" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                double min_thickness_m = 0.006
+                string source_obj = "assets/ceiling_led_panel/meshes/opal_diffuser.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.2825, -0.2825, -0.044), (0.2825, 0.2825, -0.038)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/diffuser>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def RectLight "DiffuserEmission"
+    {
+        color3f inputs:color = (1, 1, 1)
+        float inputs:colorTemperature = 6500
+        bool inputs:enableColorTemperature = 1
+        float inputs:exposure = 0
+        float inputs:height = 0.54
+        float inputs:intensity = 15000
+        bool inputs:normalize = 1
+        float inputs:width = 0.54
+        double3 xformOp:translate = (0, 0, -0.046)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

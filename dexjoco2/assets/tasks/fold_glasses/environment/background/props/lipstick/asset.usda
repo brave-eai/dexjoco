@@ -1,0 +1,124 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "MaterialBindingAPI"]
+    customData = {
+        int constructionLayer = 3
+        string front = "-X"
+        string sourceGenerator = "source/build_vanity_props.py"
+        string supportAnchor = "local Z=0 on flat support surface"
+    }
+)
+{
+    rel material:binding:physics = </Asset/PhysicsMaterials/Contact> (
+        bindMaterialAs = "strongerThanDescendants"
+    )
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 0.025
+    bool physics:rigidBodyEnabled = 1
+    float physxRigidBody:angularDamping = 0.05
+    bool physxRigidBody:disableGravity = 0
+    bool physxRigidBody:enableCCD = 1
+    float physxRigidBody:linearDamping = 0.05
+
+    def "Materials"
+    {
+        def Material "black_steel"
+        {
+            token outputs:surface.connect = </Asset/Materials/black_steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.075, 0.085, 0.09)
+                float inputs:metallic = 0.8
+                float inputs:roughness = 0.34
+                token outputs:surface
+            }
+        }
+
+        def Material "brass"
+        {
+            token outputs:surface.connect = </Asset/Materials/brass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.68, 0.51, 0.26)
+                float inputs:metallic = 0.9
+                float inputs:roughness = 0.34
+                token outputs:surface
+            }
+        }
+
+        def Material "rose"
+        {
+            token outputs:surface.connect = </Asset/Materials/rose/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.64, 0.27, 0.34)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "weighted_base" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/brass>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+        }
+
+        def Mesh "sleeve" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/black_steel>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+        }
+
+        def Mesh "pigment" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/rose>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0
+            float physics:staticFriction = 0.5
+        }
+    }
+}

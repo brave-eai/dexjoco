@@ -1,0 +1,764 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Bottom support center, z=0"
+        string description = "Traditional steel cantilever toolbox: full-width lower pan, paired two upper tray levels, pinned side linkages and raised carrying bar; closed fixed pose."
+        string front = "-Y"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "Paint"
+        {
+            token outputs:surface.connect = </Asset/Materials/Paint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.38, 0.1, 0.07)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/Paint/Diffuse.outputs:rgb>
+                float inputs:metallic = 0.35
+                normal3f inputs:normal.connect = </Asset/Materials/Paint/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.59
+                float inputs:roughness.connect = </Asset/Materials/Paint/Rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Diffuse"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/160f167891d3690a.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/Paint/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                color3f outputs:rgb
+            }
+
+            def Shader "Rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/f1a1aab2b2c5dfc7.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Paint/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/f780ff7728020be4.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/Paint/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                normal3f outputs:rgb
+            }
+        }
+
+        def Material "Zinc"
+        {
+            token outputs:surface.connect = </Asset/Materials/Zinc/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.55, 0.58, 0.57)
+                float inputs:metallic = 0.85
+                float inputs:opacity = 1
+                float inputs:roughness = 0.32
+                token outputs:surface
+            }
+        }
+
+        def Material "Rubber"
+        {
+            token outputs:surface.connect = </Asset/Materials/Rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.029, 0.028)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.82
+                token outputs:surface
+            }
+        }
+
+        def Material "DarkSteel"
+        {
+            token outputs:surface.connect = </Asset/Materials/DarkSteel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.1, 0.12, 0.125)
+                float inputs:metallic = 0.65
+                float inputs:opacity = 1
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Foot00" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Foot01" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Foot10" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "Foot11" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "LowerPan" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "UpperTray0_1" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "UpperTray01" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "UpperTray1_1" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TopLid_1" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "UpperTray11" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TopLid1" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "TierSeat000" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "TierSeat001" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "TierSeat010" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "TierSeat011" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "TierSeat100" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "TierSeat101" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "TierSeat110" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "TierSeat111" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Linkage000" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin0000Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft0000" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin0001Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft0001" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Linkage001" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin0010Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft0010" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin0011Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft0011" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Linkage010" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin0100Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft0100" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin0101Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft0101" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Linkage011" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin0110Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft0110" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin0111Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft0111" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Linkage100" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin1000Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft1000" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin1001Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft1001" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Linkage101" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin1010Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft1010" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin1011Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft1011" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Linkage110" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin1100Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft1100" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin1101Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft1101" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Linkage111" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin1110Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft1110" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "Pin1111Head" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "RivetShaft1111" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Zinc>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "CarryBar" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/DarkSteel>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "HandleGrip" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Rubber>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+}

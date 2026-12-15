@@ -1,0 +1,53 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "91a754b830bcbc732ce73373df24302ce9de35106dd2d08ae540f568087411d8"
+        string sourceXML = "remote_control.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_remote_control_black" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "remote_control_black"
+            rel material:binding = </Asset/Looks/m_87>
+            quatd xformOp:orient:conversion = (0.5006163831546451, 0.4993828560505064, -0.4993828560505065, 0.5006163831546465)
+            double3 xformOp:translate:conversion = (3.1604493327952454e-17, -0.0005702348655319894, 0.009616703041357368)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_87"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_87/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.035, 0.04, 0.039)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.78
+                token outputs:surface
+            }
+        }
+    }
+}
+

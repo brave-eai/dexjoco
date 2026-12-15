@@ -1,0 +1,54 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom support interface at z=0"
+        string front = "-Y"
+        string revision = "r4 four corner stacking posts removed; full tray shell unchanged"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "l3_steel"
+        {
+            token outputs:surface.connect = </Asset/Looks/l3_steel/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.81, 0.83, 0.8)
+                float inputs:metallic = 0.28
+                float inputs:opacity = 1
+                float inputs:roughness = 0.43
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "folded_document_tray" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/l3_steel>
+        normal3f[] normals (
+            interpolation = "uniform"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+}

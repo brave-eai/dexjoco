@@ -1,0 +1,655 @@
+#usda 1.0
+(
+    defaultPrim = "Right_Sharpa_Wave"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Right_Sharpa_Wave" (
+    prepend references = @wave.usda@
+)
+{
+    def Material "ElastomerContact" (
+        prepend references = @../sharpa_elastomer_material.usda@
+    )
+    {
+    }
+
+    over "right_hand_flange"
+    {
+        def Xform "mount_collisions" (
+            prepend references = @../../adapters/mount_b/flange_collision.usda@
+        )
+        {
+        }
+
+        over "visuals" (
+            instanceable = false
+        )
+        {
+            over "flange_A" (
+                active = false
+            )
+            {
+            }
+
+            def Mesh "flange_B" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+                prepend references = @../../adapters/mount_b/visuals.usdc@</MountB/flange_B>
+            )
+            {
+                rel material:binding = </Right_Sharpa_Wave/Looks/material_CAD1EE>
+            }
+        }
+    }
+
+    over "right_hand_wrist"
+    {
+        over "visuals" (
+            instanceable = false
+        )
+        {
+            over "wrist_A" (
+                active = false
+            )
+            {
+            }
+
+            def Mesh "wrist_B" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+                prepend references = @../../adapters/mount_b/visuals.usdc@</MountB/wrist_B>
+            )
+            {
+                rel material:binding = </Right_Sharpa_Wave/Looks/material_CAD1EE>
+            }
+        }
+
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "wrist_collision"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_hand_C_MC"
+    {
+        rel physics:filteredPairs = [
+            </Right_Sharpa_Wave/right_thumb_MC>,
+            </Right_Sharpa_Wave/right_index_PP>,
+            </Right_Sharpa_Wave/right_middle_PP>,
+            </Right_Sharpa_Wave/right_ring_PP>,
+            </Right_Sharpa_Wave/right_pinky_PP>,
+        ]
+
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_hand_C_MC"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_index_MCP_VL"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "MCP_VL"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_index_PP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_PP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_index_MP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_MP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_index_DP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_DP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_index_elastomer"
+    {
+        over "collisions" (
+            instanceable = false
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            over "elastomer"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+            rel material:binding:physics = </Right_Sharpa_Wave/ElastomerContact> (
+                bindMaterialAs = "strongerThanDescendants"
+            )
+        }
+    }
+
+    over "right_middle_MCP_VL"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "MCP_VL"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_middle_PP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_PP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_middle_MP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_MP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_middle_DP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_DP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_middle_elastomer"
+    {
+        over "collisions" (
+            instanceable = false
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            over "elastomer"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+            rel material:binding:physics = </Right_Sharpa_Wave/ElastomerContact> (
+                bindMaterialAs = "strongerThanDescendants"
+            )
+        }
+    }
+
+    over "right_pinky_MC"
+    {
+        rel physics:filteredPairs = </Right_Sharpa_Wave/right_pinky_PP>
+
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_pinky_MC"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_pinky_MCP_VL"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "MCP_VL"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_pinky_PP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_PP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_pinky_MP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_MP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_pinky_DP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_DP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_pinky_elastomer"
+    {
+        over "collisions" (
+            instanceable = false
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            over "elastomer"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+            rel material:binding:physics = </Right_Sharpa_Wave/ElastomerContact> (
+                bindMaterialAs = "strongerThanDescendants"
+            )
+        }
+    }
+
+    over "right_ring_MCP_VL"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "MCP_VL"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_ring_PP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_PP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_ring_MP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_MP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_ring_DP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_DP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_ring_elastomer"
+    {
+        over "collisions" (
+            instanceable = false
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            over "elastomer"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+            rel material:binding:physics = </Right_Sharpa_Wave/ElastomerContact> (
+                bindMaterialAs = "strongerThanDescendants"
+            )
+        }
+    }
+
+    over "right_thumb_MC"
+    {
+        rel physics:filteredPairs = </Right_Sharpa_Wave/right_thumb_PP>
+
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_thumb_MC"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_thumb_PP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_thumb_PP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_thumb_DP"
+    {
+        over "collisions" (
+            instanceable = false
+        )
+        {
+            over "right_thumb_DP"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+        }
+    }
+
+    over "right_thumb_elastomer"
+    {
+        over "collisions" (
+            instanceable = false
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            over "thumb_elastomer"
+            {
+                over "node_STL_BINARY_" (
+                    prepend apiSchemas = ["PhysxCollisionAPI"]
+                )
+                {
+                    float physxCollision:contactOffset = 0.0002
+                    float physxCollision:restOffset = 0
+                }
+            }
+            rel material:binding:physics = </Right_Sharpa_Wave/ElastomerContact> (
+                bindMaterialAs = "strongerThanDescendants"
+            )
+        }
+    }
+
+    over "right_thumb_fingertip"
+    {
+        over "visuals" (
+            active = false
+        )
+        {
+        }
+    }
+
+    over "right_index_fingertip"
+    {
+        over "visuals" (
+            active = false
+        )
+        {
+        }
+    }
+
+    over "right_middle_fingertip"
+    {
+        over "visuals" (
+            active = false
+        )
+        {
+        }
+    }
+
+    over "right_ring_fingertip"
+    {
+        over "visuals" (
+            active = false
+        )
+        {
+        }
+    }
+
+    over "right_pinky_fingertip"
+    {
+        over "visuals" (
+            active = false
+        )
+        {
+        }
+    }
+}
+

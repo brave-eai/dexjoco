@@ -1,0 +1,228 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def Xform "PharmacyInventory" (
+        customData = {
+            string asset_id = "inventory_SKU_020"
+            string medicine_name = "Bisacodyl"
+            string readable_front = "local -Y"
+            string sku = "SKU_020"
+            string strength = "5 mg"
+            string support_anchor = "closed bottom at local z=0"
+        }
+    )
+    {
+        def Scope "Looks"
+        {
+            def Material "carton_stock"
+            {
+                token outputs:surface.connect = </World/PharmacyInventory/Looks/carton_stock/PreviewSurface.outputs:surface>
+
+                def Shader "PreviewSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.93, 0.93, 0.87)
+                    float inputs:roughness = 0.42
+                    token outputs:surface
+                }
+            }
+
+            def Material "tube_stock"
+            {
+                token outputs:surface.connect = </World/PharmacyInventory/Looks/tube_stock/PreviewSurface.outputs:surface>
+
+                def Shader "PreviewSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.94, 0.94, 0.91)
+                    float inputs:roughness = 0.42
+                    token outputs:surface
+                }
+            }
+
+            def Material "vessel_stock"
+            {
+                token outputs:surface.connect = </World/PharmacyInventory/Looks/vessel_stock/PreviewSurface.outputs:surface>
+
+                def Shader "PreviewSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.9, 0.89, 0.79)
+                    float inputs:roughness = 0.42
+                    token outputs:surface
+                }
+            }
+
+            def Material "closure_white"
+            {
+                token outputs:surface.connect = </World/PharmacyInventory/Looks/closure_white/PreviewSurface.outputs:surface>
+
+                def Shader "PreviewSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.9, 0.92, 0.89)
+                    float inputs:roughness = 0.42
+                    token outputs:surface
+                }
+            }
+
+            def Material "SKU_020_front"
+            {
+                token outputs:surface.connect = </World/PharmacyInventory/Looks/SKU_020_front/PreviewSurface.outputs:surface>
+
+                def Shader "PreviewSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </World/PharmacyInventory/Looks/SKU_020_front/Texture.outputs:rgb>
+                    float inputs:roughness = 0.46
+                    token outputs:surface
+                }
+
+                def Shader "Texture"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/SKU_020_front.png@
+                    float4 inputs:scale = (1, 1, 1, 1)
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </World/PharmacyInventory/Looks/SKU_020_front/Texcoord.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    color3f outputs:rgb
+                }
+
+                def Shader "Texcoord"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+            }
+
+            def Material "SKU_020_back"
+            {
+                token outputs:surface.connect = </World/PharmacyInventory/Looks/SKU_020_back/PreviewSurface.outputs:surface>
+
+                def Shader "PreviewSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </World/PharmacyInventory/Looks/SKU_020_back/Texture.outputs:rgb>
+                    float inputs:roughness = 0.46
+                    token outputs:surface
+                }
+
+                def Shader "Texture"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/SKU_020_back.png@
+                    float4 inputs:scale = (1, 1, 1, 1)
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </World/PharmacyInventory/Looks/SKU_020_back/Texcoord.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    color3f outputs:rgb
+                }
+
+                def Shader "Texcoord"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+            }
+
+            def Material "SKU_020_side"
+            {
+                token outputs:surface.connect = </World/PharmacyInventory/Looks/SKU_020_side/PreviewSurface.outputs:surface>
+
+                def Shader "PreviewSurface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor.connect = </World/PharmacyInventory/Looks/SKU_020_side/Texture.outputs:rgb>
+                    float inputs:roughness = 0.46
+                    token outputs:surface
+                }
+
+                def Shader "Texture"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/SKU_020_side.png@
+                    float4 inputs:scale = (1, 1, 1, 1)
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </World/PharmacyInventory/Looks/SKU_020_side/Texcoord.outputs:result>
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    color3f outputs:rgb
+                }
+
+                def Shader "Texcoord"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+            }
+        }
+
+        def Mesh "folded_carton" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+            customData = {
+                string local_front = "-Y"
+                string medicine_name = "Bisacodyl"
+                string package_form = "tablet_carton"
+                string sku = "SKU_020"
+                string strength = "5 mg"
+                string support_anchor = "z=0"
+            }
+        )
+        {
+            uniform bool doubleSided = 1
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </World/PharmacyInventory/Looks/carton_stock>
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+
+            def GeomSubset "frontPrint" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token elementType = "face"
+                uniform token familyName = "materialBind"
+                int[] indices
+                rel material:binding = </World/PharmacyInventory/Looks/SKU_020_front>
+            }
+
+            def GeomSubset "backPrint" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token elementType = "face"
+                uniform token familyName = "materialBind"
+                int[] indices
+                rel material:binding = </World/PharmacyInventory/Looks/SKU_020_back>
+            }
+
+            def GeomSubset "sidePrint" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token elementType = "face"
+                uniform token familyName = "materialBind"
+                int[] indices
+                rel material:binding = </World/PharmacyInventory/Looks/SKU_020_side>
+            }
+        }
+    }
+}

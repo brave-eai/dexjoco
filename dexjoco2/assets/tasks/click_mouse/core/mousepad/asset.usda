@@ -1,0 +1,348 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@,
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsMassAPI"]
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "312098596e67c3fb2d4c3262f9e93c49de21ff8a9c938338945d394bf7eae9f2"
+        string sourceXML = "mousepad.xml"
+    }
+)
+{
+    point3f physics:centerOfMass = (6.289579e-19, -4.2371897e-18, 0.0009957161)
+    float physics:density = 1400
+    float3 physics:diagonalInertia = (0.0031488354, 0.0054324, 0.008580988)
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 0.3731549
+    quatf physics:principalAxes = (1, -1.2443651e-18, 0, 0)
+    bool physics:rigidBodyEnabled = 1
+    bool physxRigidBody:disableGravity = 0
+    bool physxRigidBody:enableCCD = 0
+    bool physxRigidBody:enableSpeculativeCCD = 1
+    int physxRigidBody:solverPositionIterationCount = 32
+    int physxRigidBody:solverVelocityIterationCount = 8
+    custom float task:cornerRadius = 0.02
+
+    def Xform "Geometry"
+    {
+        float3 xformOp:scale = (1, 1, 0.36363637)
+        uniform token[] xformOpOrder = ["xformOp:scale"]
+
+        def Mesh "g_0_mousepad_mousepad_rubber" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "mousepad_mousepad_rubber"
+            rel material:binding = </Asset/Looks/m_77>
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (1.1102230246251565e-16, -1.1102230246251565e-16, 0.0020000040531158447)
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "g_1_mousepad_mousepad_cloth" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "mousepad_mousepad_cloth"
+            rel material:binding = </Asset/Looks/m_78>
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (3.3306690738754696e-16, 2.9802322054628405e-8, 0.00475001335144043)
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "g_2_mousepad_mousepad_stitch" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "mousepad_mousepad_stitch"
+            rel material:binding = </Asset/Looks/m_79>
+            texCoord2f[] primvars:st (
+                interpolation = "vertex"
+            )
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (-1.7347626712904685e-7, 2.9802322498717615e-8, 0.005450010299682839)
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "g_3_mousepad_collision" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "mousepad_collision"
+            rel material:binding = </Asset/Looks/m_80>
+            rel material:binding:physics = </Asset/PhysicsMaterials/p_92>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 0
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            token visibility = "invisible"
+            quatd xformOp:orient:conversion = (0, 0.7071067811865482, 0, 0.7071067811865468)
+            double3 xformOp:translate:conversion = (-1.1102230246251565e-16, 1.1102230246251565e-16, 0.002750009298324807)
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_77"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_77/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.09, 0.09, 0.095)
+                color3f inputs:diffuseColor.connect = None
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:metallic.connect = None
+                float inputs:opacity = 1
+                float inputs:roughness = 0.9
+                float inputs:roughness.connect = None
+                token outputs:surface
+            }
+        }
+
+        def Material "m_78"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_78/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.09, 0.09, 0.095)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_78/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:metallic.connect = None
+                float inputs:opacity = 1
+                float inputs:roughness = 0.9
+                float inputs:roughness.connect = None
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/charcoal_weave.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_78/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_79"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_79/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.24, 0.24, 0.25)
+                color3f inputs:diffuseColor.connect = None
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:metallic.connect = None
+                float inputs:opacity = 1
+                float inputs:roughness = 0.9
+                float inputs:roughness.connect = None
+                token outputs:surface
+            }
+        }
+
+        def Material "m_80"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_80/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.09, 0.09, 0.095)
+                color3f inputs:diffuseColor.connect = None
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:metallic.connect = None
+                float inputs:opacity = 1
+                float inputs:roughness = 0.9
+                float inputs:roughness.connect = None
+                token outputs:surface
+            }
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "p_92" (
+            apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 1
+            float physics:restitution = 0
+            float physics:staticFriction = 1
+            token physxMaterial:frictionCombineMode = "average"
+        }
+
+        def Material "RubberBase" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 1
+            float physics:restitution = 0
+            float physics:staticFriction = 1.2
+            token physxMaterial:frictionCombineMode = "max"
+        }
+    }
+
+    def Mesh "TactileExterior"
+    {
+        float3[] extent = [(-0.21, -0.16, 0), (0.21, 0.16, 0.002)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        point3f[] points
+        uniform token subdivisionScheme = "none"
+        custom rel tactile:source = [
+            </Asset/Geometry/g_0_mousepad_mousepad_rubber>,
+            </Asset/Geometry/g_1_mousepad_mousepad_cloth>,
+        ]
+        token visibility = "invisible"
+    }
+
+    def "ContactRegions"
+    {
+        def Mesh "Top" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "PhysxConvexHullCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-210, -160, 1.4545456), (210, 160, 2)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </Asset/PhysicsMaterials/p_92>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.0001
+            float physxCollision:restOffset = 0
+            int physxConvexHullCollision:hullVertexLimit = 256
+            float physxConvexHullCollision:minThickness = 0.01
+            point3f[] points
+            custom rel refinement:source = </Asset/Geometry/g_3_mousepad_collision>
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+            float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+            uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+        }
+
+        def Mesh "BottomLeftBack" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "PhysxConvexHullCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-210, -160, 0), (0, 0, 1.4545456)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </Asset/PhysicsMaterials/RubberBase>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.00001
+            float physxCollision:restOffset = 0
+            int physxConvexHullCollision:hullVertexLimit = 256
+            float physxConvexHullCollision:minThickness = 0.01
+            point3f[] points
+            custom rel refinement:source = </Asset/Geometry/g_3_mousepad_collision>
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+            float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+            uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+        }
+
+        def Mesh "BottomLeftFront" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "PhysxConvexHullCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-210, 0, 0), (0, 160, 1.4545456)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </Asset/PhysicsMaterials/RubberBase>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.00001
+            float physxCollision:restOffset = 0
+            int physxConvexHullCollision:hullVertexLimit = 256
+            float physxConvexHullCollision:minThickness = 0.01
+            point3f[] points
+            custom rel refinement:source = </Asset/Geometry/g_3_mousepad_collision>
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+            float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+            uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+        }
+
+        def Mesh "BottomRightBack" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "PhysxConvexHullCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0, -160, 0), (210, 0, 1.4545456)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </Asset/PhysicsMaterials/RubberBase>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.00001
+            float physxCollision:restOffset = 0
+            int physxConvexHullCollision:hullVertexLimit = 256
+            float physxConvexHullCollision:minThickness = 0.01
+            point3f[] points
+            custom rel refinement:source = </Asset/Geometry/g_3_mousepad_collision>
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+            float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+            uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+        }
+
+        def Mesh "BottomRightFront" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "PhysxConvexHullCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0, 0, 0), (210, 160, 1.4545456)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding:physics = </Asset/PhysicsMaterials/RubberBase>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.00001
+            float physxCollision:restOffset = 0
+            int physxConvexHullCollision:hullVertexLimit = 256
+            float physxConvexHullCollision:minThickness = 0.01
+            point3f[] points
+            custom rel refinement:source = </Asset/Geometry/g_3_mousepad_collision>
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+            float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+            uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+        }
+    }
+}

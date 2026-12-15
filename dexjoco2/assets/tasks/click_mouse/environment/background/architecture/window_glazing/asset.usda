@@ -1,0 +1,87 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "4fa6aeadf8e3cac1f8bff488e9fd9318864f6a80d402630edb5e11088f9f0662"
+        string sourceXML = "window_glazing.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_window_glazing_glass" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "window_glazing_glass"
+            rel material:binding = </Asset/Looks/m_15>
+            quatd xformOp:orient:conversion = (0.5000000000000003, 0.5000000000000003, 0.5000000000000003, 0.499999999999999)
+            double3 xformOp:translate:conversion = (2.7594707087232958e-17, 0, 0.6949999928474446)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_15"
+        {
+            token outputs:mdl:surface.connect = </Asset/Looks/m_15/Glass.outputs:out>
+            token outputs:surface.connect = </Asset/Looks/m_15/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.82, 0.92, 0.96)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_15/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 0.18
+                float inputs:roughness = 0.100000024
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/3cfc2f79d7c00577.png@
+                float4 inputs:scale = (0.82, 0.92, 0.96, 0.18)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_15/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Glass"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @materials/OmniGlass.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniGlass"
+                float inputs:depth = 0.002
+                color3f inputs:glass_color = (0.82, 0.92, 0.96)
+                float inputs:glass_ior = 1.49
+                color3f inputs:reflection_color = (0.12, 0.12, 0.12)
+                bool inputs:thin_walled = 1
+                token outputs:out
+            }
+        }
+    }
+}
+

@@ -1,0 +1,65 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+    customData = {
+        string anchor = "independent local support center at z=0"
+        string asset_id = "fruit_bowl"
+    }
+)
+{
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 1.7
+    bool physics:rigidBodyEnabled = 1
+    bool physxRigidBody:enableCCD = 1
+    float physxRigidBody:maxDepenetrationVelocity = 0.3
+    int physxRigidBody:solverPositionIterationCount = 16
+    int physxRigidBody:solverVelocityIterationCount = 4
+
+    def "Looks"
+    {
+        def Material "dining_fruit_bowl_lp_charcoal_glaze"
+        {
+            token outputs:surface.connect = </Asset/Looks/dining_fruit_bowl_lp_charcoal_glaze/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.085, 0.095, 0.09)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.24
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "stoneware_bowl" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "PhysxConvexDecompositionCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/dining_fruit_bowl_lp_charcoal_glaze>
+        uniform token physics:approximation = "convexDecomposition"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+        float physxConvexDecompositionCollision:errorPercentage = 0.2
+        int physxConvexDecompositionCollision:hullVertexLimit = 64
+        int physxConvexDecompositionCollision:maxConvexHulls = 64
+        float physxConvexDecompositionCollision:minThickness = 0.001
+        int physxConvexDecompositionCollision:voxelResolution = 500000
+    }
+}
+

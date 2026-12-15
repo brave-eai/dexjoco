@@ -1,0 +1,178 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "local z=0 actual supporting contact; see per-component load path"
+        string asset_id = "serving_tray"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "lp_tray_oak"
+        {
+            token outputs:surface.connect = </Asset/Looks/lp_tray_oak/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/lp_tray_oak/diff.outputs:rgb>
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/lp_tray_oak/nor_gl.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.7
+                float inputs:roughness.connect = </Asset/Looks/lp_tray_oak/rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/lp_tray_oak/UV.outputs:result>
+                float2 inputs:scale = (1, 1)
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/460dd08d240f.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/lp_tray_oak/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/a2ca9ae89dfe.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/lp_tray_oak/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/9bf7ddf5721e.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/lp_tray_oak/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "lp_charcoal_glaze"
+        {
+            token outputs:surface.connect = </Asset/Looks/lp_charcoal_glaze/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.085, 0.095, 0.09)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.24
+                token outputs:surface
+            }
+        }
+
+        def Material "lp_cream_glaze"
+        {
+            token outputs:surface.connect = </Asset/Looks/lp_cream_glaze/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.78, 0.75, 0.63)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.24
+                token outputs:surface
+            }
+        }
+
+        def Material "lp_tea"
+        {
+            token outputs:surface.connect = </Asset/Looks/lp_tea/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.09, 0.035, 0.009)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.08
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "bent_plywood_grip_tray" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.008
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/lp_tray_oak>
+    }
+
+    def Mesh "tea_coaster" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/lp_charcoal_glaze>
+    }
+
+    def Mesh "tea_mug_with_integral_handle" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.004
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/lp_cream_glaze>
+    }
+
+    def Mesh "tea_surface_volume" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.075
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/lp_tea>
+    }
+}
+

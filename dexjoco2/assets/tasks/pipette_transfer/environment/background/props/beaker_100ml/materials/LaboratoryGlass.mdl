@@ -1,0 +1,25 @@
+mdl 1.7;
+import ::df::*;
+import ::math::*;
+import ::state::*;
+import ::tex::*;
+import ::OmniGlass::*;
+export material LaboratoryGlass(
+ uniform texture_2d markings = texture_2d(),
+ uniform float reflection_strength = 1.0,
+ uniform float glass_ior = 1.47,
+ uniform float roughness = 0.035
+) = let {
+ material clear = ::OmniGlass::OmniGlass(glass_color:color(1.0), reflection_color:color(reflection_strength), frosting_roughness:roughness, glass_ior:glass_ior, thin_walled:false);
+ float3 uvw = state::texture_coordinate(0);
+ float4 ink = tex::texture_isvalid(markings) ? tex::lookup_float4(markings,float2(uvw.x,uvw.y),tex::wrap_repeat,tex::wrap_clamp) : float4(0.0);
+ float ink_weight = tex::texture_isvalid(markings) ? math::clamp((ink.w-0.28235294)/0.67843137,0.0,1.0) : 0.0;
+ bsdf coating = df::weighted_layer(weight:ink_weight,layer:df::diffuse_reflection_bsdf(tint:color(ink.x,ink.y,ink.z),roughness:0.4),base:clear.surface.scattering);
+} in material(
+ thin_walled:false,
+ surface:material_surface(scattering:coating),
+ backface:clear.backface,
+ ior:clear.ior,
+ volume:clear.volume,
+ geometry:clear.geometry
+);

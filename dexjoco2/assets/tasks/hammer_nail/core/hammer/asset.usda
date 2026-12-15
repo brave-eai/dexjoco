@@ -1,0 +1,343 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+)
+{
+    custom double3 hammer_nail:strikingNormal = (0, -1, 0)
+    point3f physics:centerOfMass = (0.047812175, 0.0009866554, 0.018)
+    float3 physics:diagonalInertia = (0.007341523, 0.0066251443, 0.00083091046)
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 0.72239804
+    quatf physics:principalAxes = (0.010730635, 0.70702535, -0.01073282, 0.70702535)
+    bool physics:rigidBodyEnabled = 1
+    float physxContactReport:threshold = 0
+    bool physxRigidBody:disableGravity = 0
+    bool physxRigidBody:enableCCD = 1
+    int physxRigidBody:solverPositionIterationCount = 16
+    int physxRigidBody:solverVelocityIterationCount = 4
+    quatd xformOp:orient = (1, 0, 0, 0)
+    double3 xformOp:translate = (0, 0, 0)
+    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+    def "Looks"
+    {
+        def Material "m_74"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_74/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_74/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.88
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/steel.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_74/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_75"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_75/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0, 0, 0)
+                float inputs:opacity = 0
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+
+        def Material "m_76"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_76/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_76/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/wood.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_76/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "p_539" (
+            apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0
+            float physics:staticFriction = 0.7
+            uniform token physxMaterial:frictionCombineMode = "average"
+        }
+
+        def Material "p_541" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 1
+            float physics:restitution = 0
+            float physics:staticFriction = 1
+        }
+    }
+
+    def Mesh "Head" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-0.018, -0.033135414, -0.086276345), (0.018, 0.03693074, 0.07466345)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/m_74>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+        quatd xformOp:orient:conversion = (0.41423983292521915, 0.5730666286027195, -0.41423983292521915, 0.5730666286027184)
+        double3 xformOp:translate:conversion = (0.10956937639876381, 0.0015888817142695032, 0.017999999153710085)
+        uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+    }
+
+    def Mesh "HeadCollision" (
+        apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "PhysxConvexDecompositionCollisionAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(0.051000334, -0.064, -7.142965e-11), (0.148, 0.07703969, 0.036)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/m_75>
+        rel material:binding:physics = </Asset/PhysicsMaterials/p_539>
+        uniform token physics:approximation = "convexDecomposition"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0005
+        float physxCollision:restOffset = 0
+        float physxConvexDecompositionCollision:errorPercentage = 0.05
+        int physxConvexDecompositionCollision:hullVertexLimit = 64
+        custom int physxConvexDecompositionCollision:maxConvexHulls = 128
+        float physxConvexDecompositionCollision:minThickness = 0.00001
+        bool physxConvexDecompositionCollision:shrinkWrap = 1
+        int physxConvexDecompositionCollision:voxelResolution = 1000000
+        point3f[] points
+        uniform token purpose = "guide"
+        uniform token subdivisionScheme = "none"
+        token visibility = "invisible"
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+
+    def Mesh "Handle" (
+        apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-0.013999998, -0.016999999, -0.12663251), (0.0139999995, 0.016999999, 0.1603675)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/m_76>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+        quatd xformOp:orient:conversion = (-0.00019268225022961528, 0.7071067549341821, -0.0001926822502296149, 0.7071067549341835)
+        double3 xformOp:translate:conversion = (-0.05336750228588849, -7.256218195750286e-13, 0.018000000017463155)
+        uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+    }
+
+    def Cube "StrikingFace" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        rel material:binding:physics = </Asset/PhysicsMaterials/p_539>
+        float physxCollision:contactOffset = 0.0005
+        float physxCollision:restOffset = 0
+        uniform token purpose = "guide"
+        double size = 1
+        float3 xformOp:scale = (0.05, 0.002, 0.036)
+        double3 xformOp:translate = (0.118, -0.065, 0.018)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Mesh "HandleCollision" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-180.00002, -17.000002, 4.0000005), (-175, 17.000002, 32)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding:physics = </Asset/PhysicsMaterials/p_541>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0005
+        float physxCollision:restOffset = 0
+        int physxConvexHullCollision:hullVertexLimit = 256
+        float physxConvexHullCollision:minThickness = 0.01
+        point3f[] points
+        uniform token purpose = "guide"
+        custom rel refinement:source = </Asset/Handle>
+        uniform token subdivisionScheme = "none"
+        token visibility = "invisible"
+        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+    }
+
+    def Mesh "HandleCollision_01" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-175, -17.000002, 4.0000005), (-130, 17.000002, 32)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding:physics = </Asset/PhysicsMaterials/p_541>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0005
+        float physxCollision:restOffset = 0
+        int physxConvexHullCollision:hullVertexLimit = 256
+        float physxConvexHullCollision:minThickness = 0.01
+        point3f[] points
+        uniform token purpose = "guide"
+        custom rel refinement:source = </Asset/Handle>
+        uniform token subdivisionScheme = "none"
+        token visibility = "invisible"
+        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+    }
+
+    def Mesh "HandleCollision_02" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-130, -15, 6), (-29.999998, 15, 30)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding:physics = </Asset/PhysicsMaterials/p_541>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0005
+        float physxCollision:restOffset = 0
+        int physxConvexHullCollision:hullVertexLimit = 256
+        float physxConvexHullCollision:minThickness = 0.01
+        point3f[] points
+        uniform token purpose = "guide"
+        custom rel refinement:source = </Asset/Handle>
+        uniform token subdivisionScheme = "none"
+        token visibility = "invisible"
+        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+    }
+
+    def Mesh "HandleCollision_03" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-29.999998, -13, 7.0000005), (84, 13, 28.999998)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding:physics = </Asset/PhysicsMaterials/p_541>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0005
+        float physxCollision:restOffset = 0
+        int physxConvexHullCollision:hullVertexLimit = 256
+        float physxConvexHullCollision:minThickness = 0.01
+        point3f[] points
+        uniform token purpose = "guide"
+        custom rel refinement:source = </Asset/Handle>
+        uniform token subdivisionScheme = "none"
+        token visibility = "invisible"
+        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+    }
+
+    def Mesh "HandleCollision_04" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+    )
+    {
+        float3[] extent = [(84, -11.5, 8.000001), (107, 11.5, 28.000002)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding:physics = </Asset/PhysicsMaterials/p_541>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.0005
+        float physxCollision:restOffset = 0
+        int physxConvexHullCollision:hullVertexLimit = 256
+        float physxConvexHullCollision:minThickness = 0.01
+        point3f[] points
+        uniform token purpose = "guide"
+        custom rel refinement:source = </Asset/Handle>
+        uniform token subdivisionScheme = "none"
+        token visibility = "invisible"
+        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+    }
+}

@@ -1,0 +1,167 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Full lower cover at z=0; spine -X"
+        string book_state = "closed hardback"
+        int constructionLayer = 2
+        string front = "+Z"
+        string placement_support = "bedside_table top z=.550 in table-local frame"
+        string sourceGenerator = "assets/bedside_book/source/build_asset.py"
+        double support_surface_z_m = 0
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "lower_cover" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Woven lower hardcover"
+            rel material:binding = </Asset/Materials/cover_teal>
+            custom double minimumSectionM = 0.003
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_book/meshes/lower_cover.obj"
+        }
+
+        def Mesh "page_block" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Bound cream paper block with visible cut edges"
+            rel material:binding = </Asset/Materials/page_ivory>
+            custom double minimumSectionM = 0.017
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_book/meshes/page_block.obj"
+        }
+
+        def Mesh "upper_cover" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Woven upper hardcover"
+            rel material:binding = </Asset/Materials/cover_teal>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_book/meshes/upper_cover.obj"
+        }
+
+        def Mesh "spine" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Closed rigid spine joining covers"
+            rel material:binding = </Asset/Materials/cover_teal>
+            custom double minimumSectionM = 0.007
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_book/meshes/spine.obj"
+        }
+
+        def Mesh "foil_rule_front" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string assemblyRole = "Foil stamped decorative cover rule"
+            rel material:binding = </Asset/Materials/foil_gold>
+            custom double minimumSectionM = 0.00035
+            custom string sourceObj = "assets/bedside_book/meshes/foil_rule_front.obj"
+        }
+
+        def Mesh "foil_rule_rear" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string assemblyRole = "Foil stamped decorative cover rule"
+            rel material:binding = </Asset/Materials/foil_gold>
+            custom double minimumSectionM = 0.00035
+            custom string sourceObj = "assets/bedside_book/meshes/foil_rule_rear.obj"
+        }
+
+        def Mesh "foil_title_panel" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string assemblyRole = "Embossed rectangular title panel"
+            rel material:binding = </Asset/Materials/foil_gold>
+            custom double minimumSectionM = 0.0006
+            custom string sourceObj = "assets/bedside_book/meshes/foil_title_panel.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "cover_teal"
+        {
+            token outputs:surface.connect = </Asset/Materials/cover_teal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.19, 0.42, 0.38)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/cover_teal/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.75
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/1c73e2ad842bb332.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/cover_teal/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "foil_gold"
+        {
+            token outputs:surface.connect = </Asset/Materials/foil_gold/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.59, 0.43, 0.2)
+                float inputs:metallic = 0.68
+                float inputs:opacity = 1
+                float inputs:roughness = 0.32
+                token outputs:surface
+            }
+        }
+
+        def Material "page_ivory"
+        {
+            token outputs:surface.connect = </Asset/Materials/page_ivory/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.84, 0.8, 0.7)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.93
+                token outputs:surface
+            }
+        }
+    }
+}
+

@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dexjoco2"
+version = "0.0.1"
+description = "Dexterous manipulation and tactile simulation with Isaac Sim"
+readme = "README.md"
+license = "MIT AND Apache-2.0 AND BSD-3-Clause"
+license-files = [
+    "LICENSE",
+    "src/dexjoco2/sensors/tacmap_sensor/LICENSE",
+    "src/dexjoco2/sensors/tacmap_sensor/NOTICE",
+]
+requires-python = ">=3.11,<3.12"
+dependencies = ["numpy>=1.26,<2", "scipy>=1.11,<2", "manifold3d>=3,<4"]
+
+[project.optional-dependencies]
+sim = [
+    "isaacsim[all,extscache]==5.1.0",
+    "isaaclab==2.3.2.post1",
+    "torch==2.7.0+cu128",
+    "torchvision==0.22.0+cu128",
+    "torchaudio==2.7.0+cu128",
+]
+teleop = ["pyzmq==26.2.0", "protobuf>=3.20,<7", "openvr==2.12.1401"]
+collection = ["zarr>=2.18,<3", "numcodecs>=0.12,<0.16", "imageio-ffmpeg>=0.5", "matplotlib>=3.7,<4", "protobuf>=3.20,<7"]
+dataset = ["dexjoco2[collection]", "pyarrow>=14", "av>=14", "orjson>=3.9", "huggingface-hub>=0.24"]
+test = ["pytest>=8,<10", "dexjoco2[collection]"]
+typing = ["mypy==1.20.2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["dexjoco2", "dexjoco2.*"]
+
+[tool.setuptools.package-data]
+"dexjoco2.robots" = ["*.json"]
+"dexjoco2.sensors.tacmap_sensor" = ["LICENSE", "NOTICE", "SOURCE.md"]
+"dexjoco2.simulation" = ["cameras.toml"]
+"dexjoco2.tasks" = ["*/scene.usda"]
+"dexjoco2.protocols.proto" = ["*.proto"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/dexjoco2/collection/config.py", "src/dexjoco2/control/protocol.py", "src/dexjoco2/teleop/loop.py"]
+mypy_path = "src"
+follow_imports = "skip"
+check_untyped_defs = true
+warn_unused_ignores = true

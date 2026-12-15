@@ -1,0 +1,115 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+)
+{
+    custom double hammer_nail:headRadius = 0.006
+    custom double3 hammer_nail:topCentre = (0, 0, 0.018875)
+    custom double3 hammer_nail:topNormal = (0, 0, 1)
+    point3f physics:centerOfMass = (-5.6331736e-20, 2.7732545e-20, 0.0070523717)
+    float3 physics:diagonalInertia = (6.026118e-7, 6.026118e-7, 3.7266403e-8)
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 0.0048779687
+    quatf physics:principalAxes = (1, 0, 0, 0)
+    bool physics:rigidBodyEnabled = 1
+    float physxContactReport:threshold = 0
+    bool physxRigidBody:disableGravity = 0
+    bool physxRigidBody:enableCCD = 1
+    int physxRigidBody:lockedPosAxis = 3
+    int physxRigidBody:lockedRotAxis = 7
+    int physxRigidBody:solverPositionIterationCount = 32
+    int physxRigidBody:solverVelocityIterationCount = 8
+    quatd xformOp:orient = (1, 0, 0, 0)
+    double3 xformOp:translate = (0, 0, 0)
+    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+    def Scope "Looks"
+    {
+        def Material "Steel"
+        {
+            token outputs:surface.connect = </Asset/Looks/Steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.36, 0.39, 0.42)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.9
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+    }
+
+    def Material "PhysicsMaterial" (
+        prepend apiSchemas = ["PhysicsMaterialAPI"]
+    )
+    {
+        float physics:dynamicFriction = 0.5
+        float physics:restitution = 0
+        float physics:staticFriction = 0.7
+    }
+
+    def Mesh "Body" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.006, -0.006, -0.016875), (0.006, 0.006, 0.018875)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/Steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "Shaft" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.002, -0.002, -0.016875), (0.002, 0.002, 0.016875)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding:physics = </Asset/PhysicsMaterial>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "convexHull"
+        float physxCollision:contactOffset = 0.00003
+        float physxCollision:restOffset = 0
+        point3f[] points
+        uniform token purpose = "guide"
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "Head" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.006, -0.006, 0.016875), (0.006, 0.006, 0.018875)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding:physics = </Asset/PhysicsMaterial>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "convexHull"
+        float physxCollision:contactOffset = 0.00003
+        float physxCollision:restOffset = 0
+        point3f[] points
+        uniform token purpose = "guide"
+        uniform token subdivisionScheme = "none"
+    }
+}

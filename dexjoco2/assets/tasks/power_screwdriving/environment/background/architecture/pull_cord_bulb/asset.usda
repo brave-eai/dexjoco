@@ -1,0 +1,123 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    def Scope "Looks"
+    {
+        def Material "CeilingRose"
+        {
+            token outputs:surface.connect = </Asset/Looks/CeilingRose/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.28, 0.19, 0.11)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.75
+                token outputs:surface
+            }
+        }
+
+        def Material "Cord"
+        {
+            token outputs:surface.connect = </Asset/Looks/Cord/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.075, 0.065, 0.052)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.9
+                token outputs:surface
+            }
+        }
+
+        def Material "Socket"
+        {
+            token outputs:surface.connect = </Asset/Looks/Socket/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.78, 0.74, 0.62)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+        }
+
+        def Material "FrostedBulb"
+        {
+            token outputs:surface.connect = </Asset/Looks/FrostedBulb/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.9, 0.72)
+                color3f inputs:emissiveColor = (24, 18, 9)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+    }
+
+    def Scope "Geometry"
+    {
+        def Cube "CeilingRose"
+        {
+            rel material:binding = </Asset/Looks/CeilingRose>
+            double size = 1
+            float3 xformOp:scale = (0.11, 0.11, 0.025)
+            double3 xformOp:translate = (0, 0, -0.025)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cylinder "PullCord"
+        {
+            double height = 0.82
+            rel material:binding = </Asset/Looks/Cord>
+            double radius = 0.008
+            double3 xformOp:translate = (0, 0, -0.45)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cube "LampSocket"
+        {
+            rel material:binding = </Asset/Looks/Socket>
+            double size = 1
+            float3 xformOp:scale = (0.055, 0.055, 0.12)
+            double3 xformOp:translate = (0, 0, -0.88)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Sphere "Bulb"
+        {
+            rel material:binding = </Asset/Looks/FrostedBulb>
+            double radius = 0.095
+            double3 xformOp:translate = (0, 0, -1.04)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def SphereLight "DiffuserEmission"
+    {
+        color3f inputs:color = (1, 1, 1)
+        float inputs:colorTemperature = 6500
+        bool inputs:enableColorTemperature = 1
+        float inputs:intensity = 15000
+        bool inputs:normalize = 1
+        float inputs:radius = 0.075
+        double3 xformOp:translate = (0, 0, -1.04)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
+

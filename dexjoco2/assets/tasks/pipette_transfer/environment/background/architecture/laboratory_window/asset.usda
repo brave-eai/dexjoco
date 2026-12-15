@@ -1,0 +1,307 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom center of 2.2 m opening, interior wall plane"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "aluminum"
+        {
+            token outputs:surface.connect = </Asset/Materials/aluminum/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.5, 0.56, 0.58)
+                float inputs:metallic = 0.85
+                float inputs:roughness = 0.29
+                token outputs:surface
+            }
+        }
+
+        def Material "rubber"
+        {
+            token outputs:surface.connect = </Asset/Materials/rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.024, 0.03, 0.032)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.75
+                token outputs:surface
+            }
+        }
+
+        def Material "glass"
+        {
+            token outputs:surface.connect = </Asset/Materials/glass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.78, 0.91, 0.94)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0
+                float inputs:opacity = 0.18
+                float inputs:roughness = 0.1
+                token outputs:surface
+            }
+        }
+
+        def Material "skirting"
+        {
+            token outputs:surface.connect = </Asset/Materials/skirting/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.17, 0.23, 0.23)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.4
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "outer_rebated_frame" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.065
+            string source_obj = "assets/laboratory_window/meshes/outer_rebated_frame.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/aluminum>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "interior_architrave" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.017
+            string source_obj = "assets/laboratory_window/meshes/interior_architrave.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/aluminum>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "central_mullion" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.05
+            string source_obj = "assets/laboratory_window/meshes/central_mullion.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/aluminum>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sash_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.028
+            string source_obj = "assets/laboratory_window/meshes/sash_0.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/aluminum>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "glazing_gasket_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.012
+            string source_obj = "assets/laboratory_window/meshes/glazing_gasket_0.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/rubber>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "glass_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.008
+            string source_obj = "assets/laboratory_window/meshes/glass_0.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sash_2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.028
+            string source_obj = "assets/laboratory_window/meshes/sash_2.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/aluminum>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "glazing_gasket_2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.012
+            string source_obj = "assets/laboratory_window/meshes/glazing_gasket_2.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/rubber>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "glass_2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.008
+            string source_obj = "assets/laboratory_window/meshes/glass_2.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sloped_stone_sill" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double minimum_section_m = 0.025
+            string source_obj = "assets/laboratory_window/meshes/sloped_stone_sill.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/skirting>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+}

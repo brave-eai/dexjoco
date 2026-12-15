@@ -1,0 +1,55 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom support interface at z=0"
+        string contents = "empty; prepared hospitality glass carafe"
+        string front = "radial"
+        string role = "visual context; no liquid or pouring required for USB insertion"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "l3_glass"
+        {
+            token outputs:surface.connect = </Asset/Looks/l3_glass/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.82, 0.91, 0.93)
+                float inputs:metallic = 0
+                float inputs:opacity = 0.2
+                float inputs:roughness = 0.055
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "continuous_glass_vessel" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/l3_glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+}

@@ -1,0 +1,208 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI", "PhysicsMassAPI"]
+    variants = {
+        string contents = "empty"
+    }
+    prepend variantSets = "contents"
+)
+{
+    bool physics:rigidBodyEnabled = 1
+    float physxContactReport:threshold = 0
+    bool physxRigidBody:enableCCD = 1
+
+    def "Looks"
+    {
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.6
+            float physics:restitution = 0.03
+            float physics:staticFriction = 0.75
+        }
+
+        def Material "PetrolPolypropylene"
+        {
+            token outputs:surface.connect = </Asset/Looks/PetrolPolypropylene/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.024, 0.145, 0.17)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.43
+                token outputs:surface
+            }
+        }
+
+        def Material "MoldedLid"
+        {
+            token outputs:surface.connect = </Asset/Looks/MoldedLid/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.048, 0.22, 0.235)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+
+        def Material "SafetyOrange"
+        {
+            token outputs:surface.connect = </Asset/Looks/SafetyOrange/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.9, 0.21, 0.025)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.42
+                token outputs:surface
+            }
+        }
+
+        def Material "PadPrint"
+        {
+            token outputs:surface.connect = </Asset/Looks/PadPrint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.72, 0.78, 0.7)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Case" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-0.04, -0.027, 0), (0.04, 0.027, 0.025)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/PetrolPolypropylene>
+        rel material:binding:physics = </Asset/Looks/Contact>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+        point3f[] points
+        color3f[] primvars:displayColor
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "Lid" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-0.041, -0.028, 0.025), (0.041, 0.028, 0.035)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/MoldedLid>
+        rel material:binding:physics = </Asset/Looks/Contact>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+        point3f[] points
+        color3f[] primvars:displayColor
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "SnapLatch" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-0.01, 0.025, 0.018), (0.01, 0.029, 0.031)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/SafetyOrange>
+        rel material:binding:physics = </Asset/Looks/Contact>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+        point3f[] points
+        color3f[] primvars:displayColor
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "LidRib0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        float3[] extent = [(-0.0258, -0.018, 0.035), (-0.0222, 0.018, 0.036)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/MoldedLid>
+        rel material:binding:physics = </Asset/Looks/Contact>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+        point3f[] points
+        color3f[] primvars:displayColor
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "LidRib1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI"]
+    )
+    {
+        float3[] extent = [(0.0222, -0.018, 0.035), (0.0258, 0.018, 0.036)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/MoldedLid>
+        rel material:binding:physics = </Asset/Looks/Contact>
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+        point3f[] points
+        color3f[] primvars:displayColor
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "ScrewPictogram" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.016, -0.005, 0.03508), (0.016, 0.005, 0.03508)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/PadPrint>
+        point3f[] points
+        uniform token subdivisionScheme = "none"
+    }
+    variantSet "contents" = {
+        "empty" {
+            point3f physics:centerOfMass = (0, 0, 0.0175)
+            float3 physics:diagonalInertia = (0.00003269662, 0.00005378464, 0.00006492012)
+            float physics:mass = 0.06
+            quatf physics:principalAxes = (1, 0, 0, 0)
+
+        }
+        "screws" {
+            point3f physics:centerOfMass = (0, 0, 0.0115)
+            float3 physics:diagonalInertia = (0.00008283662, 0.00015960463, 0.00020524013)
+            float physics:mass = 0.3
+            quatf physics:principalAxes = (1, 0, 0, 0)
+
+        }
+    }
+}

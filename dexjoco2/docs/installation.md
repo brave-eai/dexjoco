@@ -1,0 +1,159 @@
+# Installation
+
+[Documentation](README.md) · [Collection](collection.md) · [Replay](replay.md)
+
+Run commands from the DexJoCo2 root. For offline reading, go to [offline data tools](#offline-data-tools).
+Simulation and replay need the asset files. Only live teleoperation needs the [vendor SDK](../third_party/README.md).
+
+## Simulation environment
+
+Use Linux x86-64, Python 3.11 and a compatible NVIDIA RTX GPU and driver.
+Check the [Isaac Sim 5.1 requirements](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html)
+for Ubuntu 22.04 or 24.04. The pip installation needs glibc 2.35 or newer.
+Allow space for the simulator, extensions, asset files and shader cache.
+
+### Conda
+
+Install Git LFS and Conda, then use the [environment file](../environment.yml).
+
+```bash
+conda env create -f environment.yml
+conda activate dexjoco2
+python -m pip check
+git lfs install --local
+git lfs pull --include="$(git rev-parse --show-prefix)assets/**" --exclude=""
+```
+
+Conda installs Python and pip, then pip installs the editable project with its
+`sim`, `teleop` and `collection` extras. The project pins Isaac Sim 5.1.0,
+Isaac Lab 2.3.2.post1 and PyTorch 2.7.0 with CUDA 12.8 wheels. The environment
+selects `packaging=23.0` for Isaac Sim. The first launch may prompt for NVIDIA
+terms and download extensions. No separate Isaac Lab checkout is needed.
+
+### Existing Python 3.11 environment
+
+Use a clean environment without an Isaac Lab source install. Run the following
+instead of the Conda installation and fetch the assets with Git LFS as above.
+
+```bash
+python -m pip install -c constraints.txt -e '.[sim,teleop,collection]' \
+  --extra-index-url https://pypi.nvidia.com \
+  --extra-index-url https://download.pytorch.org/whl/cu128
+python -m pip check
+```
+
+See the [project dependencies](../pyproject.toml), [tested constraints](../constraints.txt),
+[Isaac Lab package](https://pypi.org/project/isaaclab/2.3.2.post1/)
+and [Isaac Sim pip guide](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_python.html).
+If an existing build tool conflicts with the pinned packaging version, use the clean Conda environment.
+
+## Check the installation
+
+```bash
+python tools/assets/check_assets.py --task insert_usb
+python tools/assets/view_scene.py --task insert_usb --headless --play --steps 120
+```
+
+The first command checks scene references and assemblies without running physics.
+Look for `ASSETS_PASS` and `SHARED_ROBOTS_PASS`. The second launches the simulator
+for a short run. Omit `--headless --play --steps 120` for an interactive, paused scene.
+
+- **Missing meshes or textures** — Check `git lfs status` and repeat the [asset download](../assets/README.md#git-lfs). A small text pointer cannot be loaded as a model.
+- **Renderer fails to start** — Check `nvidia-smi` and run the [compatibility checker](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_workstation.html#isaac-sim-compatibility-checker) with `isaacsim isaacsim.exp.compatibility_check`. Use headless mode on machines without a display.
+- **Replay cannot find a demonstration** — Try `python examples/replay_demo.py --headless` with the bundled sample, or supply a local episode to `scripts/replay_data.py` with `--input`.
+
+### Run the tests
+
+Use Python 3.11 from the DexJoCo2 directory with the [Git LFS assets](../assets/README.md#git-lfs)
+available locally. The tests read the bundled USB recording and the TacMap-LI
+tables. They run on CPU without Isaac Sim, a vendor SDK, tracking devices or
+a dataset download.
+
+```bash
+python -m pip install -c constraints.txt -e '.[test]'
+python -m pytest
+```
+
+For full USD scene checks and a simulation run, use the commands under
+[Check the installation](#check-the-installation).
+
+## Offline data tools
+
+For a machine that only reads recordings, install the collection extra in a clean
+Python 3.11 environment. You can set `GIT_LFS_SKIP_SMUDGE=1` when cloning to skip
+the simulation assets. The bundled USB recording works without a dataset download.
+
+```bash
+python -m pip install -c constraints.txt -e '.[collection]'
+python -m pip check
+episode=$(mktemp -d)
+python -m zipfile -e examples/data/insert_usb.zip "$episode"
+python examples/inspect_episode.py --input "$episode"
+```
+
+No simulator, GPU, trackers or SDK are required for this reader.
+
+## Teleoperation hardware
+
+### Prepare the SDK and worker
+
+Provide the licensed SDK and calibrations as described in [vendor setup](../third_party/README.md).
+The default directory is `third_party/sharpa-manus-sdk-1.2.0`.
+The retargeting worker uses Python 3.10 in a separate environment.
+
+```bash
+sdk=third_party/sharpa-manus-sdk-1.2.0
+conda env create -f "$sdk/retargeting_alg_release_V5.0/environment.yml"
+conda run -n sharpa_retarget python -m pip install ./src
+conda run -n sharpa_retarget python -m dexjoco2.teleop.retarget_manus --help
+```
+
+If the SDK environment already exists, run just the last two commands.
+[The worker package](../src/pyproject.toml) includes the shared protocol modules.
+Reinstall it after changing those modules or the worker. Keep the main project's
+Python 3.11 constraints out of this environment.
+
+### Build the client and bind trackers
+
+Install missing build dependencies on Ubuntu, then compile in the simulation environment.
+
+```bash
+sudo apt install build-essential pkg-config libeigen3-dev libzmq3-dev libncurses-dev procps
+conda activate dexjoco2
+python scripts/teleop/start_manus.py --build-only
+```
+
+For a custom Eigen installation set `EIGEN3_INCLUDE_DIR` to the directory containing
+`Eigen/Core`. The launcher also builds the client on first use.
+
+Pair the trackers with SteamVR and start SteamVR. List devices and create the local
+configuration once.
+
+```bash
+python scripts/teleop/send_vive_pose.py --list-devices
+cp -n scripts/teleop/teleop.example.toml teleop.local.toml
+```
+
+Set `right_serial` and `left_serial` under `[vive]` to unique serial substrings.
+Only the right tracker must be online for a right-hand task. Under `[paths]` you can
+override `isaac_python`, `retarget_python` and `sdk_root`. Relative paths resolve from
+the TOML file and `~` is supported. Keep this file local. Run the worker and Isaac
+on the same Linux host so their input clocks can be checked.
+
+```bash
+python scripts/start_collection.py --task insert_usb --dry-run
+```
+
+Review the printed commands, then follow the [collection guide](collection.md).
+
+## Resource paths
+
+| Variable | Default |
+| --- | --- |
+| `DEXJOCO2_RESOURCE_ROOT` | Source checkout. Set it explicitly for an installed wheel. |
+| `DEXJOCO2_OUTPUT_ROOT` | `outputs/` under the checkout, or under the working directory for a wheel |
+| `DEXJOCO2_SDK_ROOT` | `third_party/sharpa-manus-sdk-1.2.0` under the resource root |
+
+Preserve the relative layout of `assets/` and `src/dexjoco2/tasks/<task>/scene.usda`.
+The [runtime](../src/dexjoco2/paths.py) uses both paths. The wheel omits large assets,
+the vendor SDK and checkout-only scripts and tools.

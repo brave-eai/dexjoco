@@ -1,0 +1,1476 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Front = {
+                double3 position = (5, 0, 0)
+                double radius = 5
+            }
+            dictionary Perspective = {
+                double3 position = (0, -2.55, 1.32)
+                double3 target = (0, -1.57, 0.86)
+            }
+            dictionary Right = {
+                double3 position = (0, -5, 0)
+                double radius = 5
+            }
+            dictionary Top = {
+                double3 position = (0, 0, 5)
+                double radius = 5
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+        dictionary omni_layer = {
+            string authoring_layer = "./scene.usda"
+        }
+        dictionary renderSettings = {
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    # Original surface geometry queried by TacMap; independent of CollisionAPI.
+    custom rel tactile:meshes = [
+        </World/Environment/Workspace/table/Geometry/g_0_task_table__solid_wood_top>,
+        </World/Environment/Workspace/table/Geometry/g_10_task_table__apron_bolt_0_0>,
+        </World/Environment/Workspace/table/Geometry/g_11_task_table__apron_bolt_0_1>,
+        </World/Environment/Workspace/table/Geometry/g_12_task_table__long_apron_1>,
+        </World/Environment/Workspace/table/Geometry/g_13_task_table__apron_bolt_1_0>,
+        </World/Environment/Workspace/table/Geometry/g_14_task_table__apron_bolt_1_1>,
+        </World/Environment/Workspace/table/Geometry/g_15_task_table__end_apron_0>,
+        </World/Environment/Workspace/table/Geometry/g_16_task_table__end_apron_1>,
+        </World/Environment/Workspace/table/Geometry/g_1_task_table__foot_glide_0>,
+        </World/Environment/Workspace/table/Geometry/g_2_task_table__steel_leg_0>,
+        </World/Environment/Workspace/table/Geometry/g_3_task_table__foot_glide_1>,
+        </World/Environment/Workspace/table/Geometry/g_4_task_table__steel_leg_1>,
+        </World/Environment/Workspace/table/Geometry/g_5_task_table__foot_glide_2>,
+        </World/Environment/Workspace/table/Geometry/g_6_task_table__steel_leg_2>,
+        </World/Environment/Workspace/table/Geometry/g_7_task_table__foot_glide_3>,
+        </World/Environment/Workspace/table/Geometry/g_8_task_table__steel_leg_3>,
+        </World/Environment/Workspace/table/Geometry/g_9_task_table__long_apron_0>,
+        </World/Objects/hanoi_board/Geometry/g_0_hanoi_base_lower_visual>,
+        </World/Objects/hanoi_board/Geometry/g_2_hanoi_base_upper_visual>,
+        </World/Objects/hanoi_board/Geometry/g_4_hanoi_post_a_visual>,
+        </World/Objects/hanoi_board/Geometry/g_6_hanoi_post_b_visual>,
+        </World/Objects/hanoi_board/Geometry/g_8_hanoi_post_c_visual>,
+        </World/Objects/large_disk/Body/Visuals/Disk>,
+        </World/Objects/medium_disk/Body/Visuals/Disk>,
+        </World/Objects/small_disk/Body/Visuals/Disk>
+    ]
+
+    def PhysicsScene "PhysicsScene" (
+        apiSchemas = ["PhysxSceneAPI"]
+    )
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+        bool physxScene:enableCCD = 1
+        bool physxScene:enableEnhancedDeterminism = 1
+        bool physxScene:enableGPUDynamics = 0
+        bool physxScene:enableStabilization = 1
+        uniform token physxScene:solverType = "TGS"
+        bool physxScene:enableExternalForcesEveryIteration = 1
+        uint physxScene:timeStepsPerSecond = 120
+    }
+
+    def Xform "Cameras"
+    {
+        def Camera "ego"
+        {
+            float2 clippingRange = (0.01, 100)
+            float focalLength = 23.48546
+            float focusDistance = 0
+            float fStop = 0
+            float horizontalAperture = 20.955
+            float horizontalApertureOffset = 0
+            token projection = "perspective"
+            float verticalAperture = 15.71625
+            float verticalApertureOffset = 0
+            matrix4d xformOp:transform = ( (1, -2.220446049250313e-16, 0, 0), (9.384010496231708e-17, 0.42261826174069944, 0.9063077870366499, 0), (-2.0124075451303235e-16, -0.9063077870366499, 0.42261826174069944, 0), (-1.835065273070313e-8, -2.5782865338608523, 1.3, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+
+    def "Environment"
+    {
+        def "Background"
+        {
+            def Xform "Architecture"
+            {
+                def Xform "floor_collider" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/floor_collider/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.0219999999403954, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "wall_clock" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/wall_clock/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-1, 1.2246467991473532e-16, 0, 0), (-1.2246467991473532e-16, -1, 0, 0), (0, 0, 1, 0), (1.12, -2.9690000000912695, 2.0100000011920924, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Looks"
+                    {
+                        over "m_64"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+                    }
+                }
+
+                def Xform "window_1" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/window_1/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-1.75, 2.9939999984502794, 1.0840000007748605, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "window_2" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/window_2/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.75, 2.9939999984502794, 1.0840000007748605, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "wall_02" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/wall_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-1, 1.2246467991473532e-16, 0, 0), (-1.2246467991473532e-16, -1, 0, 0), (0, 0, 1, 0), (-6.556506015806345e-9, -3.0900000000000003, -7.450582581447485e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "wall_03" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/wall_03/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.59, 1.9984014443252786e-17, -7.450582442669607e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "wall_04" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/wall_04/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.59, 1.9984014443252786e-17, -7.450582442669607e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "trim_02" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/trim_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-1, 1.2246467991473532e-16, 0, 0), (-1.2246467991473532e-16, -1, 0, 0), (0, 0, 1, 0), (-6.556508001471462e-9, -2.986, 1.3411043456312832e-9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "trim_03" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/trim_03/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.486, -3.1086244689503918e-18, 1.341104359509071e-9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "trim_04" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/trim_04/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.486, -3.1086244689503918e-18, 1.341104359509071e-9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "switch" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/switch/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-1, 1.2246467991473532e-16, 0, 0), (-1.2246467991473532e-16, -1, 0, 0), (0, 0, 1, 0), (-1.6, -2.9910000000130386, 1.2069999985396862, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "floor" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/floor/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.18199999821186097, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "wall" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/wall/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 3.09, -7.450582581447485e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "trim" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/trim/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 2.986, 1.3411043456312832e-9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "door" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/architecture/door/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-1, 1.2246467991473532e-16, 0, 0), (-1.2246467991473532e-16, -1, 0, 0), (0, 0, 1, 0), (-2.42, -3.065, -2.1606686492064986e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Geometry"
+                    {
+                        over "g_10_entry_door__glass_bead_1_075"
+                        {
+                            quatd xformOp:orient = (0.5000000000000004, 0.5000000000000002, 0.5000000000000004, 0.49999999999999906)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, -0.0847612843719725, 1.075000000216067)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_11_entry_door__glass_bead_1_979"
+                        {
+                            quatd xformOp:orient = (0.5000000000000004, 0.5000000000000002, 0.5000000000000004, 0.49999999999999906)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, -0.0847612843719725, 1.979000000216067)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_12_entry_door__hinge_0_38"
+                        {
+                            quatd xformOp:orient = (1, 0, 0, 0)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (-0.502, -0.0807612843719725, 0.3800000002160668)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_13_entry_door__hinge_1_18"
+                        {
+                            quatd xformOp:orient = (1, 0, 0, 0)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (-0.502, -0.0807612843719725, 1.1800000002160669)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_14_entry_door__hinge_2_01"
+                        {
+                            quatd xformOp:orient = (1, 0, 0, 0)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (-0.502, -0.0807612843719725, 2.0100000002160665)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_15_entry_door__rose__1"
+                        {
+                            quatd xformOp:orient = (6.123233995736766e-17, 0.7071067811865471, -0.707106781186548, -5.1446614418218776e-18)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0.3650000000000002, -0.08776128437197261, 1.010000000216067)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_16_entry_door__handle_neck__1"
+                        {
+                            quatd xformOp:orient = (0.7071067811865476, 0.7071067811865475, 1.7105694144590052e-49, 8.982795273571683e-34)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0.3650000000000002, -0.10976128437197286, 1.010000000216067)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_17_entry_door__lever__1"
+                        {
+                            quatd xformOp:orient = (0.5000000000000004, 0.5000000000000002, 0.5000000000000004, 0.49999999999999906)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0.31700000000000017, -0.12876128437197254, 1.010000000216067)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_3_entry_door__leaf_bottom"
+                        {
+                            quatd xformOp:orient = (0.7071067811865477, 0, 0, 0.7071067811865474)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, -0.05776128437197281, 0.5500000002160669)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_4_entry_door__leaf_top"
+                        {
+                            quatd xformOp:orient = (0.5000000000000004, 0.5000000000000002, 0.5000000000000004, 0.49999999999999906)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, -0.05776128437197281, 2.132000000216067)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_5_entry_door__leaf_l"
+                        {
+                            quatd xformOp:orient = (0.7071067811865477, 0, 0, 0.7071067811865474)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (-0.32699999999999996, -0.05776128437197281, 1.5270000002160669)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_6_entry_door__leaf_r"
+                        {
+                            quatd xformOp:orient = (0.7071067811865477, 0, 0, 0.7071067811865474)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0.32699999999999996, -0.05776128437197281, 1.5270000002160669)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_8_entry_door__glass_bead__0_169"
+                        {
+                            quatd xformOp:orient = (0.7071067811865477, 0, 0, 0.7071067811865474)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (-0.16900000000000004, -0.0847612843719725, 1.5270000002160669)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_9_entry_door__glass_bead_0_169"
+                        {
+                            quatd xformOp:orient = (0.7071067811865477, 0, 0, 0.7071067811865474)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0.16900000000000004, -0.0847612843719725, 1.5270000002160669)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_18_entry_door__rose_1"
+                        {
+                            quatd xformOp:orient = (6.123233995736766e-17, 0.7071067811865471, -0.707106781186548, 1.507394278253798e-17)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0.36500000000000066, -0.02622037697587709, 1.0100000002159801)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_19_entry_door__handle_neck_1"
+                        {
+                            quatd xformOp:orient = (0.7071067811865476, 0.7071067811865475, 8.552847072295026e-50, 8.982795273571683e-34)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0.36500000000000066, -0.0042203769758772935, 1.0100000002160672)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_20_entry_door__lever_1"
+                        {
+                            quatd xformOp:orient = (0.5000000000000004, 0.5000000000000002, 0.5000000000000003, 0.49999999999999906)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0.31700000000000017, 0.014779623024122834, 1.0100000002159835)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        over "g_7_entry_door__vision_glass"
+                        {
+                            quatd xformOp:orient = (0.7071067811865477, 0, 0, 0.7071067811865474)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, -0.05974616618573725, 1.5270000002160669)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+                    }
+
+                    over "Looks"
+                    {
+                        over "m_29"
+                        {
+                            over "Surface"
+                            {
+                                color3f inputs:emissiveColor = (0, 0, 0)
+                            }
+                        }
+
+                        over "m_30"
+                        {
+                            over "Surface"
+                            {
+                                color3f inputs:emissiveColor = (0, 0, 0)
+                            }
+                        }
+
+                        over "m_31"
+                        {
+                            over "Surface"
+                            {
+                                color3f inputs:emissiveColor = (0, 0, 0)
+                            }
+
+                            over "Glass"
+                            {
+                                float inputs:depth = 0.001
+                                color3f inputs:glass_color = (1, 1, 1)
+                            }
+                        }
+
+                        over "m_32"
+                        {
+                            over "Surface"
+                            {
+                                color3f inputs:emissiveColor = (0, 0, 0)
+                            }
+                        }
+
+                        over "m_33"
+                        {
+                            over "Surface"
+                            {
+                                color3f inputs:emissiveColor = (0, 0, 0)
+                            }
+                        }
+                    }
+                }
+
+                def Xform "Ceiling" (
+                    references = @../../../../assets/tasks/hanoi/environment/background/architecture/ceiling/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 3.1, 1) )
+                    double3 xformOp:translate = (0, 0, 3.1)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "ceiling_light_01" (
+                    references = @../../../../assets/tasks/hanoi/environment/background/architecture/ceiling_light_1/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-1.9, -1.2, 3.029999999973923, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:colorTemperature = 6500
+                        bool inputs:enableColorTemperature = 1
+                        float inputs:intensity = 15000
+                        bool inputs:normalize = 1
+                    }
+                }
+
+                def Xform "ceiling_light_02" (
+                    references = @../../../../assets/tasks/hanoi/environment/background/architecture/ceiling_light_2/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-1.9, 1.2, 3.029999999973923, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:colorTemperature = 6500
+                        bool inputs:enableColorTemperature = 1
+                        float inputs:intensity = 15000
+                        bool inputs:normalize = 1
+                    }
+                }
+
+                def Xform "ceiling_light_03" (
+                    references = @../../../../assets/tasks/hanoi/environment/background/architecture/ceiling_light_3/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.9, -1.2, 3.029999999973923, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:colorTemperature = 6500
+                        bool inputs:enableColorTemperature = 1
+                        float inputs:intensity = 15000
+                        bool inputs:normalize = 1
+                    }
+                }
+
+                def Xform "ceiling_light_04" (
+                    references = @../../../../assets/tasks/hanoi/environment/background/architecture/ceiling_light_4/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.9, 1.2, 3.029999999973923, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:colorTemperature = 6500
+                        bool inputs:enableColorTemperature = 1
+                        float inputs:intensity = 15000
+                        bool inputs:normalize = 1
+                    }
+                }
+            }
+
+            def Xform "Props"
+            {
+                def Xform "child_drawing_01" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/child_drawing_01/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.9300000000000002, 1.04, 0.5199999999869614, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Looks"
+                    {
+                        over "m_297"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+                    }
+                }
+
+                def Xform "color_pencils_01" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/color_pencils_01/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.72, 0.7, 0.5215000001937151, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "playroom_sign" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/playroom_sign/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 2.9840000001685696, 2.1800000065565106, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Looks"
+                    {
+                        over "m_52"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = -1
+                            }
+                        }
+
+                        over "m_53"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+                    }
+                }
+
+                def Xform "crayon_set_01" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/crayon_set_01/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.72, 0.91, 0.519999999947846, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "book_display" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/book_display/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.179999999999753, 1.3000000000000058, 3.5783018770274566e-9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "water_cup_01" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/water_cup_01/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (2.149000000705943, 0.91, 0.5199999998100102, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "drawing_1" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/drawing_1/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.47999999981001, -1.8, 1.2500000007748602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Looks"
+                    {
+                        over "m_36"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+
+                        over "m_35"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+                    }
+                }
+
+                def Xform "drawing_2" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/drawing_2/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.47999999981001, -0.15000000000000013, 1.2500000007748602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Looks"
+                    {
+                        over "m_38"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+
+                        over "m_39"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+
+                        over "m_37"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = -1
+                            }
+                        }
+                    }
+                }
+
+                def Xform "drawing_3" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/drawing_3/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.47999999981001, 1.4999999999999998, 1.2500000007748602, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Looks"
+                    {
+                        over "m_42"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+
+                        over "m_41"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+                    }
+                }
+
+                def Xform "drawing_4" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/drawing_4/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.47999999981001, -1.7, 1.3000000007748604, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Looks"
+                    {
+                        over "m_44"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+
+                        over "m_45"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+                    }
+                }
+
+                def Xform "drawing_5" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/drawing_5/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.47999999981001, -0.05000000000000005, 1.3000000007748604, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Looks"
+                    {
+                        over "m_47"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+
+                        over "m_48"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+                    }
+                }
+
+                def Xform "drawing_6" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/drawing_6/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.47999999981001, 1.5999999999999999, 1.3000000007748604, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Looks"
+                    {
+                        over "m_50"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+
+                        over "m_51"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+                    }
+                }
+
+                def Xform "figure_00" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/figure_00/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.6674703023895031, -0.7446266278947972, -0.00381843660265158, 0), (0.7446324598583874, 0.6674746987291282, 0.00016211633590820502, 0), (0.002427993680437152, -0.0029515396799966774, 0.9999926966034328, 0), (3.1387109659774066, -0.46971791134119095, 0.7475247645411854, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "figure_00"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "figure_01" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/figure_01/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9230031763632552, 0.37934390231486126, 0.06452395059103633, 0), (-0.3801360448576313, 0.9249305851792322, -1.0825430782693268e-8, 0), (-0.05968017948480425, -0.024527869384358775, 0.9979161587027867, 0), (-0.24769249192122628, 2.690948359812448, 0.38551071643177603, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "figure_01"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "figure_02" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/figure_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.3978140576759004, 0.5686924991464655, -0.7199533435785839, 0), (-0.9048723757309018, -0.1136275335694219, 0.4102374522810457, 0), (0.15149243926529377, 0.8146641179219059, 0.5597967629559626, 0), (2.1964196733167642, 0.6851182327933811, 0.5238986297494981, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "figure_02"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "figure_03" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/figure_03/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.47521104168710426, -0.37936801669952985, -0.7938856175571667, 0), (0.6238915932815706, -0.7815108955303045, 8.127523837275774e-8, 0), (-0.6204302907589554, -0.4952985241981734, 0.6080671231335155, 0), (0.5470299307311485, -1.1223710503105826, 0.7521307379415344, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "figure_03"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "figure_04" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/figure_04/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.09705136975528961, -0.02166730476910103, -0.9950434963018778, 0), (-0.17512922744672282, 0.9837922718206984, -0.03850350113669017, 0), (0.9797503688810413, 0.17799801630892398, 0.09168380918980168, 0), (2.5300485254852974, 1.479989166306452, 0.027455868955073886, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "figure_04"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "figure_05" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/figure_05/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.10548462027116678, -0.3626202319953038, 0.9259479263079105, 0), (-0.9600132776769033, 0.2799543418341667, 0.0002705036923301152, 0), (-0.25932123239391086, -0.8888937697137216, -0.3776511149114121, 0), (-0.5502373403006764, 0.15918410480380676, 0.06371178490928128, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "figure_05"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "figure_06" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/figure_06/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.13383774342729793, 0.4617128349450408, 0.8768744017710306, 0), (0.9605010864740393, 0.2782762241732796, 0.0000770847138083508, 0), (-0.2439777065973025, 0.8422491324464969, -0.4807195414965413, 0), (0.9289962169809995, 0.6034628460663455, 0.07360048881094876, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "figure_06"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "figure_07" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/figure_07/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.47861756515407594, 0.7036496592072028, 0.5251689094220746, 0), (-0.13452087962131637, -0.5322991856602353, 0.8358000418110529, 0), (0.8676573974051573, -0.470674764612506, -0.16011216907240677, 0), (2.630406824641992, 0.43059810216365774, 0.03236864140441153, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "figure_07"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "block_00" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/block_00/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9171208228166051, 0.3986093279844229, 0, 0), (-0.3986093279844229, 0.9171208228166051, 0, 0), (0, 0, 1, 0), (3.13, -1.06, 0.7484000005066394, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "block_00"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "block_01" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/block_01/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.3716598722605331, 0.9283689672491666, 0, 0), (-0.9283689672491666, 0.3716598722605331, 0, 0), (0, 0, 1, 0), (-0.58, 2.69, 0.3876000003352761, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "block_01"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "block_02" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/block_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.5220081751547074, 0.8529404815528762, 0, 0), (-0.8529404815528762, -0.5220081751547074, 0, 0), (0, 0, 1, 0), (1.8, 0.79, 0.5199999991059302, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "block_02"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "block_03" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/block_03/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.7899922314973652, -0.6131168519734337, 0, 0), (0.6131168519734337, 0.7899922314973652, 0, 0), (0, 0, 1, 0), (0.31, -1.12, 0.7499999992400395, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Looks"
+                    {
+                        over "m_225"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                            }
+                        }
+
+                        over "m_223"
+                        {
+                            over "Surface"
+                            {
+                                float inputs:metallic = 0
+                                normal3f inputs:normal = (0.3, 0, 1)
+                            }
+                        }
+                    }
+
+                    over "Bodies"
+                    {
+                        over "block_03"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "block_04" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/block_04/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.2563109082275228, 0.9665943918332975, 0, 0), (-0.9665943918332975, -0.2563109082275228, 0, 0), (0, 0, 1, 0), (0.07, -0.35, -7.003545764161512e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "block_04"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "block_05" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/block_05/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.19944972099757297, -0.9799080613986142, 0, 0), (0.9799080613986142, 0.19944972099757297, 0, 0), (0, 0, 1, 0), (1.01, 0.12000000000000001, -2.0861625621426683e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "block_05"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "block_06" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/block_06/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9975510002532797, 0.06994284733753178, 0, 0), (-0.06994284733753178, 0.9975510002532797, 0, 0), (0, 0, 1, 0), (2.58, 1.1, -5.364418735609444e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "block_06"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "block_07" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/block_07/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9280727102093325, 0.3723990394250557, 0, 0), (-0.3723990394250557, -0.9280727102093325, 0, 0), (0, 0, 1, 0), (2.6301861991933513, -0.019535964458234644, -3.7997963976688087e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "block_07"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "doll_00" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/doll_00/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.03556713078648799, -0.25546576520145325, 0.966163662128551, 0), (0.27742479392894503, 0.9262538879900271, 0.25512588793934793, 0), (-0.960088778666379, 0.2771118506910058, 0.03792834409127921, 0), (3.1300355673520377, -1.0597445341912757, 0.4495213640866277, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "doll_00"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "doll_01" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/doll_01/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.5161974493062569, -0.3627764806435757, 0.7758436816921149, 0), (-0.6618285742979916, 0.40601399770071234, 0.6301869341027104, 0), (-0.5436203928960007, -0.8387764057023466, -0.0305124509774366, 0), (-0.5794838024287402, 2.689637223897538, 0.7344002398714433, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "doll_01"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "doll_02" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/doll_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.748743093987148, 0.6586375827240334, 0.07470149817772422, 0), (-0.6605494507845204, -0.7507815980650823, -0.0011895692965760464, 0), (0.05530101513374798, -0.05023471538970703, 0.9972052301782678, 0), (2.1796256287864657, 1.1703293184974404, 0.5198564346574797, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "doll_02"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "doll_03" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/doll_03/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.33074458087339687, -0.023858117352897834, 0.943418683543662, 0), (0.9411121908464419, -0.08260918573507792, 0.3278468646676336, 0), (0.07011324028378119, 0.9962963980003956, 0.04977570560369826, 0), (-0.5199999999904985, -1.2550000000531158, 0.7755368432568314, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "doll_03"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "doll_04" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/doll_04/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.4815103680021269, -0.5202697284103253, -0.7053135297201542, 0), (-0.4980510480993683, 0.49975393317516226, -0.7086544713491026, 0), (0.7211746799448641, 0.6925066180014469, -0.018484183255453424, 0), (-0.7771109373797551, -0.48312161815725807, 0.03143454328875693, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "doll_04"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "doll_05" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/doll_05/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.6057629802425679, 0.4317401860987159, 0.6683200008043217, 0), (-0.6492272740964774, -0.21736120250734414, 0.7288745119798189, 0), (0.45995125647931406, -0.8754167689460878, 0.14862813431881794, 0), (1.1351489852091925, -0.6663302080485282, 0.021314041512473906, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "doll_05"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "book_00" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/book_00/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (3.2679489669895645e-7, 0.9999999999999466, 0, 0), (-0.9999999999999466, 3.2679489669895645e-7, 0, 0), (0, 0, 1, 0), (3.1899999999999995, 0.9599999991506338, 0.05100000119209276, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "book_01" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/book_01/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (3.2679489669895645e-7, 0.9999999999999466, 0, 0), (-0.9999999999999466, 3.2679489669895645e-7, 0, 0), (0, 0, 1, 0), (3.1899999999999995, 1.1399999991506338, 0.05100000119209276, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "book_02" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/book_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (3.2679489669895645e-7, 0.9999999999999466, 0, 0), (-0.9999999999999466, 3.2679489669895645e-7, 0, 0), (0, 0, 1, 0), (3.1899999999999995, 1.3799999991506338, 0.05100000119209276, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "book_03" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/book_03/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (3.2679489669895645e-7, 0.9999999999999466, 0, 0), (-0.9999999999999466, 3.2679489669895645e-7, 0, 0), (0, 0, 1, 0), (3.1899999999999995, 1.559999999150634, 0.2980000011920928, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "book_04" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/book_04/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (3.2679489669895645e-7, 0.9999999999999466, 0, 0), (-0.9999999999999466, 3.2679489669895645e-7, 0, 0), (0, 0, 1, 0), (3.1899999999999995, 0.9599999991506338, 0.2980000011920928, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "book_05" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/book_05/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (3.2679489669895645e-7, 0.9999999999999466, 0, 0), (-0.9999999999999466, 3.2679489669895645e-7, 0, 0), (0, 0, 1, 0), (3.1899999999999995, 1.1399999991506338, 0.2980000011920928, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "book_06" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/book_06/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (3.2679489669895645e-7, 0.9999999999999466, 0, 0), (-0.9999999999999466, 3.2679489669895645e-7, 0, 0), (0, 0, 1, 0), (3.1899999999999995, 0.9599999991506338, 0.5450000011920928, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "book_07" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/book_07/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (3.2679489669895645e-7, 0.9999999999999466, 0, 0), (-0.9999999999999466, 3.2679489669895645e-7, 0, 0), (0, 0, 1, 0), (3.1899999999999995, 1.3799999991506338, 0.5450000011920928, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "car_00" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/car_00/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.9427546655283464, 0.33348709214081385, 0, 0), (-0.33348709214081385, 0.9427546655283464, 0, 0), (0, 0, 1, 0), (3.129528622589971, -0.4601667435734018, 0.4267000002281935, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "car_00"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "car_01" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/car_01/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.43568244627671215, -0.900100442176505, 0, 0), (0.900100442176505, 0.43568244627671215, 0, 0), (0, 0, 1, 0), (0.0797821587411547, 2.690450050294857, 0.3876000005501645, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "car_01"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "car_02" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/car_02/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.6822212072876135, 0.7311458297268959, 0, 0), (-0.7311458297268959, 0.6822212072876135, 0, 0), (0, 0, 1, 0), (1.6796588893404438, 1.0996344270252145, 0.5200000002518921, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "car_02"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "car_03" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/car_03/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.7828316566380653, 0.6222335553193046, 0, 0), (-0.6222335553193046, -0.7828316566380653, 0, 0), (0, 0, 1, 0), (-0.3096085841075229, -1.1203111168286557, 0.7499999993033186, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "car_03"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "car_04" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/car_04/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (0.8727445076457513, -0.4881772468829075, 0, 0), (0.4881772468829075, 0.8727445076457513, 0, 0), (0, 0, 1, 0), (-0.2793811899426402, -0.640346136798913, -1.3293948043086035e-9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "car_04"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "car_05" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/car_05/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.009203543268808234, 0.99995764649874, 0, 0), (-0.99995764649874, -0.009203543268808234, 0, 0), (0, 0, 1, 0), (0.5500312000123156, -0.46338985649054576, 2.2819346499197701e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "car_05"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "car_06" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/car_06/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.9937799986185563, 0.1113611886866496, 0, 0), (-0.1113611886866496, -0.9937799986185563, 0, 0), (0, 0, 1, 0), (-1.0195031099192442, 0.31994431939652995, 2.2819346499197712e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "car_06"
+                        {
+                        }
+                    }
+                }
+
+                def Xform "car_07" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/props/car_07/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-0.4699231137276021, -0.8827073508159741, 0, 0), (0.8827073508159741, -0.4699231137276021, 0, 0), (0, 0, 1, 0), (2.620234961595377, 2.4804413537477514, -3.213927882508849e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "Bodies"
+                    {
+                        over "car_07"
+                        {
+                        }
+                    }
+                }
+            }
+
+            def Xform "Furniture"
+            {
+                def Xform "child_chair_1" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/furniture/child_chair_1/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (-1, 1.2246467991473532e-16, 0, 0), (-1.2246467991473532e-16, -1, 0, 0), (0, 0, 1, 0), (1.9500000000025586, 0.15999999999921374, -5.215380037559836e-11, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "child_chair_2" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/furniture/child_chair_2/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (1.1999999999992137, 0.8999999999974417, -5.215379950823662e-11, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "child_chair_3" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/furniture/child_chair_3/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.9499999999974418, 1.6400000000007862, -5.215380037559836e-11, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "child_table" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/furniture/child_table/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.9500000000000486, 0.8999999999995618, 2.2354892242892888e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "play_slide" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/furniture/play_slide/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-2.2299999999909597, 1.065000002911778, 7.746045888046282e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "storage_1" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/furniture/storage_1/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.1135000018701398, -1.999999999999988, -8.948466204139471e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "storage_2" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/furniture/storage_2/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.152750001993087, -0.7599999999999656, -8.948466204139471e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "storage_3" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/furniture/storage_3/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-0.2499999999999174, 2.682750001992984, -8.94846627352841e-10, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "bench_1" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/furniture/bench_1/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-3.099999999993019, -0.609999999986743, 1.1922170750633398e-9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "bench_2" (
+                    prepend references = @../../../../assets/tasks/hanoi/environment/background/furniture/bench_2/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.050000000006385, 2.689999999998388, 1.1922170750633398e-9, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+            }
+        }
+
+        def Xform "Workspace"
+        {
+            def Xform "table" (
+                prepend references = @../../../../assets/tasks/hanoi/environment/workspace/table/asset.usda@</Asset>
+            )
+            {
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, -1.44, -1.341104683902361e-10, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+        }
+    }
+
+    def Xform "Objects"
+    {
+        def Xform "hanoi_board" (
+            prepend references = @../../../../assets/tasks/hanoi/core/hanoi_board/asset.usda@</Asset>
+        )
+        {
+            matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-0.1, -1.57, 0.7499999992400395, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Xform "medium_disk" (
+            prepend references = @../../../../assets/tasks/hanoi/core/medium_disk/asset.usda@</Asset>
+        )
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-0.1, -1.57, 0.7864999992400394, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Xform "large_disk" (
+            prepend references = @../../../../assets/tasks/hanoi/core/large_disk/asset.usda@</Asset>
+        )
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0.09, -1.57, 0.7864999992400394, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Xform "small_disk" (
+            prepend references = @../../../../assets/tasks/hanoi/core/small_disk/asset.usda@</Asset>
+        )
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-0.29, -1.57, 0.7864999992400394, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+
+    def Xform "Robot" (
+        prepend references = @../../../../assets/robots/configurations/dual_vention_585/robot.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-1.8350652672168685e-8, -2.3282865338608524, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        over "Left"
+        {
+            over "FrankaSharpaLeft"
+            {
+                over "panda_link7"
+                {
+                    over "CollectionCamera"
+                    {
+                        matrix4d xformOp:transform = ( (0.6603787832361164, 0.6614523049040589, 0.355500648365, 0), (0.6472230737138476, -0.2612898096561862, -0.716121447956, 0), (-0.38079148559774106, 0.7029996327930349, -0.600657440468, 0), (0.11525840672771884, -0.02333452384199447, 0.11200000524520874, 1) )
+                    }
+                }
+            }
+        }
+
+        over "Right"
+        {
+            over "FrankaSharpaRight"
+            {
+                over "panda_link7"
+                {
+                    over "CollectionCamera"
+                    {
+                        matrix4d xformOp:transform = ( (0.6614522789981215, 0.6603788091841659, -0.355500648365, 0), (0.2612898350460388, -0.6472230634637339, -0.716121447956, 0), (-0.7029996477310675, 0.3807914580198346, -0.600657440468, 0), (0.023334526976504316, -0.11525840719928228, 0.11200000524520874, 1) )
+                    }
+                }
+            }
+        }
+    }
+
+    def Scope "Lighting"
+    {
+        def DomeLight "Ambient"
+        {
+            color3f inputs:color = (1, 1, 1)
+            float inputs:intensity = 100
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def DistantLight "Downward"
+        {
+            float inputs:angle = 4
+            color3f inputs:color = (1, 1, 1)
+            float inputs:intensity = 650
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+}

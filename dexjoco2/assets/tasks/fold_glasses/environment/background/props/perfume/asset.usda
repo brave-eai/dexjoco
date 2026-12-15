@@ -1,0 +1,135 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "MaterialBindingAPI"]
+    customData = {
+        int constructionLayer = 3
+        string front = "-X"
+        string sourceGenerator = "source/build_vanity_props.py"
+        string supportAnchor = "local Z=0 on flat support surface"
+    }
+)
+{
+    rel material:binding:physics = </Asset/PhysicsMaterials/Contact> (
+        bindMaterialAs = "strongerThanDescendants"
+    )
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 0.18
+    bool physics:rigidBodyEnabled = 1
+    float physxRigidBody:angularDamping = 0.05
+    bool physxRigidBody:disableGravity = 0
+    bool physxRigidBody:enableCCD = 1
+    float physxRigidBody:linearDamping = 0.05
+
+    def "Materials"
+    {
+        def Material "amber_glass"
+        {
+            token outputs:surface.connect = </Asset/Materials/amber_glass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.38, 0.21, 0.095)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.14
+                token outputs:surface
+            }
+        }
+
+        def Material "brass"
+        {
+            token outputs:surface.connect = </Asset/Materials/brass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.68, 0.51, 0.26)
+                float inputs:metallic = 0.9
+                float inputs:roughness = 0.34
+                token outputs:surface
+            }
+        }
+
+        def Material "ivory"
+        {
+            token outputs:surface.connect = </Asset/Materials/ivory/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.87, 0.84, 0.76)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.36
+                token outputs:surface
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "glass_flacon" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/amber_glass>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+        }
+
+        def Mesh "neck" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/brass>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+        }
+
+        def Mesh "cap" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/ivory>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+        }
+
+        def Mesh "neck_band" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/brass>
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0
+            float physics:staticFriction = 0.5
+        }
+    }
+}

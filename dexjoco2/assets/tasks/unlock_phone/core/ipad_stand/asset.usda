@@ -1,0 +1,238 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["MaterialBindingAPI", "PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsMassAPI"]
+)
+{
+    rel material:binding:physics = </Asset/Materials/SupportGrip>
+    point3f physics:centerOfMass = (2.400239e-11, 0.0010728791, 0.0064728614)
+    float3 physics:diagonalInertia = (0.000115576026, 0.00013163807, 0.0002363282)
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 0.22902554
+    quatf physics:principalAxes = (-0.70706314, -0.007855414, -0.007855414, 0.70706314)
+    bool physics:rigidBodyEnabled = 1
+    bool physxRigidBody:enableCCD = 1
+    int physxRigidBody:solverPositionIterationCount = 16
+    int physxRigidBody:solverVelocityIterationCount = 4
+
+    def "Materials"
+    {
+        def Material "BeadBlastedAluminium"
+        {
+            token outputs:surface.connect = </Asset/Materials/BeadBlastedAluminium/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.46, 0.49, 0.53)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0.88
+                float inputs:roughness = 0.34
+                token outputs:surface
+            }
+        }
+
+        def Material "Silicone"
+        {
+            token outputs:surface.connect = </Asset/Materials/Silicone/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.035, 0.039, 0.043)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0
+                float inputs:roughness = 0.82
+                token outputs:surface
+            }
+        }
+
+        def Material "StainlessFastener"
+        {
+            token outputs:surface.connect = </Asset/Materials/StainlessFastener/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.55, 0.57, 0.59)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0.95
+                float inputs:roughness = 0.2
+                token outputs:surface
+            }
+        }
+
+        def Material "SupportGrip" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.75
+            float physics:restitution = 0
+            float physics:staticFriction = 0.9
+        }
+
+        def Material "BottomGrip" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.8
+            float physics:restitution = 0
+            float physics:staticFriction = 1
+            token physxMaterial:frictionCombineMode = "max"
+        }
+    }
+
+    def Mesh "Base" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/BeadBlastedAluminium>
+        uniform token physics:approximation = "convexHull"
+        custom float physxCollision:contactOffset = 0.0002
+        custom float physxCollision:restOffset = 0
+        float3 xformOp:scale:standSize = (0.47, 0.58, 0.82)
+        uniform token[] xformOpOrder = ["xformOp:scale:standSize"]
+    }
+
+    def Mesh "Foot_0_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Silicone>
+        rel material:binding:physics = </Asset/Materials/BottomGrip>
+        uniform token physics:approximation = "convexHull"
+        custom float physxCollision:contactOffset = 0.0002
+        custom float physxCollision:restOffset = 0
+        float3 xformOp:scale:standSize = (0.47, 0.58, 0.82)
+        uniform token[] xformOpOrder = ["xformOp:scale:standSize"]
+    }
+
+    def Mesh "Foot_0_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Silicone>
+        rel material:binding:physics = </Asset/Materials/BottomGrip>
+        uniform token physics:approximation = "convexHull"
+        custom float physxCollision:contactOffset = 0.0002
+        custom float physxCollision:restOffset = 0
+        float3 xformOp:scale:standSize = (0.47, 0.58, 0.82)
+        uniform token[] xformOpOrder = ["xformOp:scale:standSize"]
+    }
+
+    def Mesh "Foot_1_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Silicone>
+        rel material:binding:physics = </Asset/Materials/BottomGrip>
+        uniform token physics:approximation = "convexHull"
+        custom float physxCollision:contactOffset = 0.0002
+        custom float physxCollision:restOffset = 0
+        float3 xformOp:scale:standSize = (0.47, 0.58, 0.82)
+        uniform token[] xformOpOrder = ["xformOp:scale:standSize"]
+    }
+
+    def Mesh "Foot_1_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Asset/Materials/Silicone>
+        rel material:binding:physics = </Asset/Materials/BottomGrip>
+        uniform token physics:approximation = "convexHull"
+        custom float physxCollision:contactOffset = 0.0002
+        custom float physxCollision:restOffset = 0
+        float3 xformOp:scale:standSize = (0.47, 0.58, 0.82)
+        uniform token[] xformOpOrder = ["xformOp:scale:standSize"]
+    }
+
+    def Xform "Cradle"
+    {
+        float3 xformOp:rotateXYZ = (77, 0, 180)
+        double3 xformOp:translate = (0, 0.015, 0.01)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+        def Mesh "Backplate" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/BeadBlastedAluminium>
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+        }
+
+        def Mesh "BackPad_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/Silicone>
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+        }
+
+        def Mesh "Shelf_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/BeadBlastedAluminium>
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+        }
+
+        def Mesh "Lip_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/Silicone>
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double3 xformOp:translate = (0, 0, -0.0027)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Mesh "BackPad_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/Silicone>
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+        }
+
+        def Mesh "Shelf_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/BeadBlastedAluminium>
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+        }
+
+        def Mesh "Lip_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/Silicone>
+            uniform token physics:approximation = "convexHull"
+            custom float physxCollision:contactOffset = 0.0002
+            custom float physxCollision:restOffset = 0
+            double3 xformOp:translate = (0, 0, -0.0027)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+}
+

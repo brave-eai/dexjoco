@@ -1,0 +1,815 @@
+#usda 1.0
+(
+    defaultPrim = "Basket"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Basket"
+{
+    def Material "PhysicsMaterial" (
+        prepend apiSchemas = ["PhysicsMaterialAPI"]
+    )
+    {
+        float physics:dynamicFriction = 0.5
+        float physics:restitution = 0
+        float physics:staticFriction = 0.6
+    }
+
+    def "Looks"
+    {
+        def Material "RedPolypropylene"
+        {
+            token outputs:surface.connect = </Basket/Looks/RedPolypropylene/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.48, 0.012, 0.018)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.66
+                float inputs:roughness.connect = </Basket/Looks/RedPolypropylene/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/polymer_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Basket/Looks/RedPolypropylene/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "BlackHandle"
+        {
+            token outputs:surface.connect = </Basket/Looks/BlackHandle/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.012, 0.014, 0.017)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:roughness = 0.66
+                float inputs:roughness.connect = </Basket/Looks/BlackHandle/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/polymer_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Basket/Looks/BlackHandle/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "Pivot"
+        {
+            token outputs:surface.connect = </Basket/Looks/Pivot/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.18, 0.19, 0.2)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0.85
+                float inputs:roughness = 0.26
+                token outputs:surface
+            }
+        }
+    }
+
+    def Xform "Body" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (0, 0, 0.077)
+        float3 physics:diagonalInertia = (0.0028, 0.0058, 0.0074)
+        float physics:mass = 0.47
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        custom float physxContactReport:threshold = 0
+        custom bool physxRigidBody:enableCCD = 1
+        custom float physxRigidBody:maxDepenetrationVelocity = 1
+        custom int physxRigidBody:solverPositionIterationCount = 32
+        custom int physxRigidBody:solverVelocityIterationCount = 4
+        custom double pickBucket:depth = 0.258
+        custom double pickBucket:floor = 0.006
+        custom double pickBucket:height = 0.18
+        custom double pickBucket:innerCornerRadius = 0.018
+        custom double pickBucket:innerDepthBottom = 0.198
+        custom double pickBucket:innerDepthTop = 0.24
+        custom double pickBucket:innerWidthBottom = 0.33
+        custom double pickBucket:innerWidthTop = 0.372
+        custom double pickBucket:width = 0.39
+
+        def "Visuals"
+        {
+            def Mesh "Shell" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.19530317, -0.12930392, -0.000013482264), (0.195319, 0.12932658, 0.18001305)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Basket/Looks/RedPolypropylene>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+
+                def "ContactGeometry"
+                {
+                    def Mesh "Shell" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxSDFMeshCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.19530317, -0.12930392, -0.000013482264), (0.195319, 0.12932658, 0.18001305)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding:physics = </Basket/PhysicsMaterial>
+                        uniform token physics:approximation = "sdf"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0003
+                        float physxCollision:restOffset = 0
+                        bool physxSDFMeshCollision:sdfEnableRemeshing = 0
+                        int physxSDFMeshCollision:sdfResolution = 512
+                        int physxSDFMeshCollision:sdfSubgridResolution = 6
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Basket/Body/Visuals/Shell>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                    }
+                }
+            }
+
+            def Mesh "Pivot_Left" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.007, -0.132, 0.167), (0.007, -0.109, 0.181)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Basket/Looks/Pivot>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Pivot_Right" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.007, 0.109, 0.167), (0.007, 0.132, 0.181)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Basket/Looks/Pivot>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def "Collisions"
+        {
+            def Mesh "Floor" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.171, -0.105, 0), (0.171, 0.105, 0.006)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Pivot_Left" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.007, -0.132, 0.167), (0.007, -0.109, 0.181)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Pivot_Right" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.007, 0.109, 0.167), (0.007, 0.132, 0.181)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+        }
+    }
+
+    def Xform "Handle" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (0, 0, 0.128)
+        float3 physics:diagonalInertia = (0.0009, 0.00035, 0.00055)
+        float physics:mass = 0.075
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        custom float physxContactReport:threshold = 0
+        custom bool physxRigidBody:enableCCD = 1
+        custom float physxRigidBody:maxDepenetrationVelocity = 1
+        custom int physxRigidBody:solverPositionIterationCount = 32
+        custom int physxRigidBody:solverVelocityIterationCount = 4
+        double3 xformOp:translate = (0, 0, 0.174)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def "Visuals"
+        {
+            def Mesh "Bail" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.117, 0), (0.00375, 0.117, 0.183)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Basket/Looks/BlackHandle>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "Grip" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0045, -0.075, 0.172), (0.0045, 0.075, 0.184)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Basket/Looks/BlackHandle>
+                normal3f[] normals (
+                    interpolation = "vertex"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def "Collisions"
+        {
+            def Mesh "Bail_00" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.117, 0), (0.00375, -0.107, 0.16)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_01" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.11698929, 0.15967299), (0.00375, -0.10685671, 0.16267648)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_02" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.116749935, 0.16137402), (0.00375, -0.10648274, 0.1656342)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_03" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.116121314, 0.16305155), (0.00375, -0.105895184, 0.1684955)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_04" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.1151142, 0.16467686), (0.00375, -0.105104096, 0.17121144)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_05" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.11374581, 0.16622216), (0.00375, -0.10412301, 0.17373556)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_06" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.11203956, 0.16766098), (0.00375, -0.10296872, 0.17602465)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_07" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.11002465, 0.16896872), (0.00375, -0.101660974, 0.17803957)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_08" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.10773556, 0.17012301), (0.00375, -0.10022215, 0.17974581)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_09" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.105211444, 0.17110409), (0.00375, -0.09867686, 0.1811142)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_10" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.1024955, 0.17189518), (0.00375, -0.097051546, 0.18212132)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_11" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.09963419, 0.17248274), (0.00375, -0.09537402, 0.18274993)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_12" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.096676484, 0.17285672), (0.00375, -0.09367298, 0.1829893)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_13" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, -0.094, 0.173), (0.00375, 0.094, 0.183)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_14" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.09367298, 0.17285672), (0.00375, 0.096676484, 0.1829893)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_15" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.09537402, 0.17248274), (0.00375, 0.09963419, 0.18274993)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_16" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.097051546, 0.17189518), (0.00375, 0.1024955, 0.18212132)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_17" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.09867686, 0.17110409), (0.00375, 0.105211444, 0.1811142)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_18" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.10022215, 0.17012301), (0.00375, 0.10773556, 0.17974581)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_19" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.101660974, 0.16896872), (0.00375, 0.11002465, 0.17803957)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_20" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.10296872, 0.16766098), (0.00375, 0.11203956, 0.17602465)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_21" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.10412301, 0.16622216), (0.00375, 0.11374581, 0.17373556)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_22" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.105104096, 0.16467686), (0.00375, 0.1151142, 0.17121144)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_23" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.105895184, 0.16305155), (0.00375, 0.116121314, 0.1684955)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_24" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.10648274, 0.16137402), (0.00375, 0.116749935, 0.1656342)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_25" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.10685671, 0.15967299), (0.00375, 0.11698929, 0.16267648)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Bail_26" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.00375, 0.107, 0), (0.00375, 0.117, 0.16)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Mesh "Grip" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0045, -0.075, 0.172), (0.0045, 0.075, 0.184)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding:physics = </Basket/PhysicsMaterial>
+                uniform token physics:approximation = "convexHull"
+                custom float physxCollision:contactOffset = 0.0003
+                custom float physxCollision:restOffset = 0
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+        }
+
+        def "Tactile"
+        {
+            def Mesh "Bail"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Basket/Handle/Visuals/Bail>
+                token visibility = "invisible"
+            }
+
+            def Mesh "Grip"
+            {
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                point3f[] points
+                uniform token purpose = "guide"
+                uniform token subdivisionScheme = "none"
+                custom rel tactile:source = </Basket/Handle/Visuals/Grip>
+                token visibility = "invisible"
+            }
+        }
+    }
+
+    def PhysicsRevoluteJoint "HandleJoint" (
+        prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+    )
+    {
+        float drive:angular:physics:damping = 0.0005
+        float drive:angular:physics:maxForce = 0.18
+        float drive:angular:physics:stiffness = 0
+        float drive:angular:physics:targetPosition = 0
+        uniform token drive:angular:physics:type = "force"
+        uniform token physics:axis = "Y"
+        rel physics:body0 = </Basket/Body>
+        rel physics:body1 = </Basket/Handle>
+        bool physics:collisionEnabled = 0
+        point3f physics:localPos0 = (0, 0, 0.174)
+        point3f physics:localPos1 = (0, 0, 0)
+        float physics:lowerLimit = -90
+        float physics:upperLimit = 90
+    }
+}

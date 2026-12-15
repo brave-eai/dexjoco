@@ -1,0 +1,1844 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom center on support floor"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "epoxy_worktop"
+        {
+            token outputs:surface.connect = </Asset/Materials/epoxy_worktop/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.055, 0.064, 0.067)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/epoxy_worktop/Color.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.3
+                float inputs:roughness.connect = </Asset/Materials/epoxy_worktop/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/epoxy_black_diff_1k.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/epoxy_worktop/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/epoxy_black_rough_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/epoxy_worktop/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "cabinet_dark"
+        {
+            token outputs:surface.connect = </Asset/Materials/cabinet_dark/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.045, 0.055, 0.052)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.64
+                token outputs:surface
+            }
+        }
+
+        def Material "cabinet_body"
+        {
+            token outputs:surface.connect = </Asset/Materials/cabinet_body/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.75, 0.79, 0.76)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/cabinet_body/Color.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.46
+                float inputs:roughness.connect = </Asset/Materials/cabinet_body/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/clean_powdercoat_diff_1k.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/cabinet_body/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/clean_powdercoat_rough_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/cabinet_body/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "cabinet_front"
+        {
+            token outputs:surface.connect = </Asset/Materials/cabinet_front/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.59, 0.42, 0.25)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/cabinet_front/Color.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/Materials/cabinet_front/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/wood_table_001_diff_1k.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/cabinet_front/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/wood_table_001_rough_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/cabinet_front/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "steel"
+        {
+            token outputs:surface.connect = </Asset/Materials/steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6, 0.63, 0.64)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/steel/Color.outputs:rgb>
+                float inputs:metallic = 0.95
+                float inputs:roughness = 0.23
+                float inputs:roughness.connect = </Asset/Materials/steel/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/fine_brushed_steel_diff_1k.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/steel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/fine_brushed_steel_rough_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/steel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "sink_ceramic"
+        {
+            token outputs:surface.connect = </Asset/Materials/sink_ceramic/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.68, 0.71, 0.69)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/sink_ceramic/Color.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.25
+                float inputs:roughness.connect = </Asset/Materials/sink_ceramic/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/formed_sink_diff_1k.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/sink_ceramic/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/formed_sink_rough_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/sink_ceramic/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "door_blue"
+        {
+            token outputs:surface.connect = </Asset/Materials/door_blue/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.28, 0.36)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/door_blue/Color.outputs:rgb>
+                float inputs:metallic = 0.05
+                float inputs:roughness = 0.42
+                float inputs:roughness.connect = </Asset/Materials/door_blue/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/blue_powdercoat_diff_1k.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/door_blue/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/blue_powdercoat_rough_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/door_blue/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "white_plastic"
+        {
+            token outputs:surface.connect = </Asset/Materials/white_plastic/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.87, 0.88, 0.85)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+        }
+
+        def Material "shelf_laminate"
+        {
+            token outputs:surface.connect = </Asset/Materials/shelf_laminate/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.76, 0.78, 0.7)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/shelf_laminate/Color.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.4
+                float inputs:roughness.connect = </Asset/Materials/shelf_laminate/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Color"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/clean_laminate_diff_1k.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/shelf_laminate/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/clean_laminate_rough_1k.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/shelf_laminate/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+    }
+
+    def Mesh "solid_epoxy_worktop_with_sink_cutout" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.03
+            string source_obj = "assets/student_lab_bench/meshes/solid_epoxy_worktop_with_sink_cutout.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/epoxy_worktop>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_recessed_toekick" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.1
+            string source_obj = "assets/student_lab_bench/meshes/left_case_recessed_toekick.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_dark>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_side__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/left_case_side_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_side_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/left_case_side_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_bottom" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/left_case_bottom.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_back" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.012
+            string source_obj = "assets/student_lab_bench/meshes/left_case_back.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_door_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/left_case_door_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_front>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_door_handle_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.011
+            string source_obj = "assets/student_lab_bench/meshes/left_case_door_handle_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_drawer_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/left_case_drawer_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_front>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_drawer_handle_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.011
+            string source_obj = "assets/student_lab_bench/meshes/left_case_drawer_handle_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_interior_shelf" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/left_case_interior_shelf.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_top_stretcher__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.03
+            string source_obj = "assets/student_lab_bench/meshes/left_case_top_stretcher_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "left_case_top_stretcher_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.03
+            string source_obj = "assets/student_lab_bench/meshes/left_case_top_stretcher_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_case_recessed_toekick" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.1
+            string source_obj = "assets/student_lab_bench/meshes/sink_case_recessed_toekick.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_dark>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_case_side__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/sink_case_side_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_case_side_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/sink_case_side_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_case_bottom" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/sink_case_bottom.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_case_back" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.012
+            string source_obj = "assets/student_lab_bench/meshes/sink_case_back.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_case_sink_access_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/sink_case_sink_access_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_front>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_case_access_handle_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.011
+            string source_obj = "assets/student_lab_bench/meshes/sink_case_access_handle_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_case_top_stretcher__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.03
+            string source_obj = "assets/student_lab_bench/meshes/sink_case_top_stretcher_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_case_top_stretcher_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.03
+            string source_obj = "assets/student_lab_bench/meshes/sink_case_top_stretcher_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_recessed_toekick" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.1
+            string source_obj = "assets/student_lab_bench/meshes/right_case_recessed_toekick.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_dark>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_side__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/right_case_side_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_side_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/right_case_side_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_bottom" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/right_case_bottom.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_back" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.012
+            string source_obj = "assets/student_lab_bench/meshes/right_case_back.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_door_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/right_case_door_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_front>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_door_handle_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.011
+            string source_obj = "assets/student_lab_bench/meshes/right_case_door_handle_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_drawer_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/right_case_drawer_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_front>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_drawer_handle_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.011
+            string source_obj = "assets/student_lab_bench/meshes/right_case_drawer_handle_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_interior_shelf" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/right_case_interior_shelf.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_top_stretcher__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.03
+            string source_obj = "assets/student_lab_bench/meshes/right_case_top_stretcher_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "right_case_top_stretcher_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.03
+            string source_obj = "assets/student_lab_bench/meshes/right_case_top_stretcher_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "support_apron__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.025
+            string source_obj = "assets/student_lab_bench/meshes/support_apron_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "support_apron_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.025
+            string source_obj = "assets/student_lab_bench/meshes/support_apron_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cabinet_body>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_formed_epoxy_sink" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.006
+            string source_obj = "assets/student_lab_bench/meshes/sink_formed_epoxy_sink.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/sink_ceramic>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_drain_basket" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.005
+            string source_obj = "assets/student_lab_bench/meshes/sink_drain_basket.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_drain_strainer_0_00" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.003
+            string source_obj = "assets/student_lab_bench/meshes/sink_drain_strainer_0.00.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_drain_strainer_1_57" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.003
+            string source_obj = "assets/student_lab_bench/meshes/sink_drain_strainer_1.57.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_tap_rosette" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.009
+            string source_obj = "assets/student_lab_bench/meshes/sink_tap_rosette.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.027, -0.282, 0.9), (0.027, -0.228, 0.909)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_swan_neck_tap" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.024
+            string source_obj = "assets/student_lab_bench/meshes/sink_swan_neck_tap.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.012, -0.267, 0.904), (0.012, -0.053, 1.227)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_tap_valve" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.034
+            string source_obj = "assets/student_lab_bench/meshes/sink_tap_valve.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(0.008, -0.272, 0.973), (0.052, -0.238, 1.007)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_tap_lever" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.012
+            string source_obj = "assets/student_lab_bench/meshes/sink_tap_lever.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(0.044002637, -0.32241255, 0.98515034), (0.05599736, -0.25258744, 1.0298496)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/door_blue>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_waste_P_trap" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.036
+            string source_obj = "assets/student_lab_bench/meshes/sink_waste_P_trap.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/white_plastic>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_threaded_waste_tailpiece" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.01
+            string source_obj = "assets/student_lab_bench/meshes/sink_threaded_waste_tailpiece.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "sink_floor_drain_grate" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.008
+            string source_obj = "assets/student_lab_bench/meshes/sink_floor_drain_grate.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_upright__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.036
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_upright_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.968, -0.393, 0.9), (-0.932, -0.357, 1.561)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_base__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.012
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_base_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_upright_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.036
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_upright_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(0.932, -0.393, 0.9), (0.968, -0.357, 1.561)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_base_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.012
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_base_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_shelf_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_shelf_0.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/shelf_laminate>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_support_collar_0__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.0125
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_support_collar_0_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_support_collar_0_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.0125
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_support_collar_0_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_retaining_lip_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.012
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_retaining_lip_0.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_shelf_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.018
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_shelf_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.99, -0.495, 1.561), (0.99, -0.255, 1.579)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/shelf_laminate>
+        normal3f[] normals (
+            interpolation = "vertex"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_support_collar_1__1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.0125
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_support_collar_1_-1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_support_collar_1_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.0125
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_support_collar_1_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "service_rack_retaining_lip_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            string asset_id = "student_lab_bench"
+            double minimum_section_m = 0.012
+            string source_obj = "assets/student_lab_bench/meshes/service_rack_retaining_lip_1.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/steel>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token physics:approximation = "none"
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices
+        uniform token subdivisionScheme = "none"
+    }
+}

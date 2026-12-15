@@ -1,0 +1,1172 @@
+#usda 1.0
+(
+    defaultPrim = "Microwave"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@,
+        @meshes/geometry.usdc@,
+        @meshes/collisions.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Microwave" (
+    prepend apiSchemas = ["PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
+)
+{
+    custom bool dexjoco2:objectArticulation = 1
+    bool physxArticulation:enabledSelfCollisions = 0
+
+    def "Looks"
+    {
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0
+            float physics:staticFriction = 0.65
+        }
+
+        def Material "FootContact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 1
+            float physics:restitution = 0
+            float physics:staticFriction = 1.2
+            token physxMaterial:frictionCombineMode = "max"
+        }
+
+        def Material "Steel"
+        {
+            token outputs:surface.connect = </Microwave/Looks/Steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.52, 0.54, 0.56)
+                float inputs:metallic = 0.85
+                normal3f inputs:normal.connect = </Microwave/Looks/Steel/normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.6
+                float inputs:roughness.connect = </Microwave/Looks/Steel/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/steel_normal.png@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Microwave/Looks/Steel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/steel_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Microwave/Looks/Steel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "Interior"
+        {
+            token outputs:surface.connect = </Microwave/Looks/Interior/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.68, 0.7, 0.68)
+                float inputs:metallic = 0.65
+                normal3f inputs:normal.connect = </Microwave/Looks/Interior/normal.outputs:rgb>
+                float inputs:opacity = 1
+                float inputs:roughness = 0.34
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/metal_plate_normal.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Microwave/Looks/Interior/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "Graphite"
+        {
+            token outputs:surface.connect = </Microwave/Looks/Graphite/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.018, 0.023, 0.027)
+                float inputs:metallic = 0.2
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+            }
+        }
+
+        def Material "Rubber"
+        {
+            token outputs:surface.connect = </Microwave/Looks/Rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.008, 0.009, 0.01)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.78
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+            }
+        }
+
+        def Material "Glass"
+        {
+            token outputs:surface.connect = </Microwave/Looks/Glass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.045, 0.065, 0.072)
+                float inputs:metallic = 0.05
+                float inputs:opacity = 0.23
+                float inputs:roughness = 0.12
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+            }
+        }
+
+        def Material "Screen"
+        {
+            token outputs:surface.connect = </Microwave/Looks/Screen/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.04, 0.044, 0.046)
+                float inputs:metallic = 0.7
+                float inputs:opacity = 1
+                float inputs:opacity.connect = </Microwave/Looks/Screen/opacity.outputs:r>
+                float inputs:opacityThreshold = 0.5
+                float inputs:roughness = 0.42
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "opacity"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/screen_opacity.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Microwave/Looks/Screen/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "Panel"
+        {
+            token outputs:surface.connect = </Microwave/Looks/Panel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.5, 0.5, 0.5)
+                color3f inputs:diffuseColor.connect = </Microwave/Looks/Panel/diffuseColor.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/panel_basecolor.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Microwave/Looks/Panel/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "ButtonPlastic"
+        {
+            token outputs:surface.connect = </Microwave/Looks/ButtonPlastic/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.018, 0.023, 0.027)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+            }
+        }
+
+        def Material "Power"
+        {
+            token outputs:surface.connect = </Microwave/Looks/Power/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.72, 0.82, 0.77)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+            }
+        }
+
+        def Material "Tray"
+        {
+            token outputs:surface.connect = </Microwave/Looks/Tray/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.65, 0.73, 0.73)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+            }
+        }
+    }
+
+    def Xform "Body" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+    )
+    {
+        float physics:mass = 20.248808
+        bool physxRigidBody:enableCCD = 1
+        int physxRigidBody:solverPositionIterationCount = 16
+        int physxRigidBody:solverVelocityIterationCount = 4
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def "Visuals"
+        {
+            def Mesh "LeftShell" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Steel>
+            }
+
+            def Mesh "RightShell" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Steel>
+            }
+
+            def Mesh "Roof" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Steel>
+            }
+
+            def Mesh "Back" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Steel>
+            }
+
+            def Mesh "Bottom" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Steel>
+            }
+
+            def Mesh "InnerLeft" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Interior>
+            }
+
+            def Mesh "InnerRight" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Interior>
+            }
+
+            def Mesh "InnerRoof" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Interior>
+            }
+
+            def Mesh "InnerBack" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Interior>
+            }
+
+            def Mesh "InnerFloor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Interior>
+            }
+
+            def Mesh "ControlHousing" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Foot_n25_n17" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Rubber>
+            }
+
+            def Mesh "Foot_n25_21" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Rubber>
+            }
+
+            def Mesh "Foot_25_n17" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Rubber>
+            }
+
+            def Mesh "Foot_25_21" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Rubber>
+            }
+
+            def Mesh "Turntable" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Tray>
+            }
+
+            def Mesh "TurntableHub" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "ControlPanel" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Panel>
+
+                def "ContactGeometry"
+                {
+                    def Cube "Panel" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </Microwave/Looks/Contact>
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0003
+                        float physxCollision:restOffset = 0
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Microwave/Body/Visuals/ControlPanel>
+                        double size = 1
+                        token visibility = "invisible"
+                        float3 xformOp:scale = (0.09800002, 0.00005, 0.31)
+                        double3 xformOp:translate = (0.2370000034570694, -0.2175000011920929, 0.006999999284744263)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+                }
+            }
+
+            def Mesh "ButtonTop" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.2165, -0.2178, -0.082), (0.2555, -0.2172, -0.0813)]
+                rel material:binding = </Microwave/Looks/ButtonPlastic>
+                normal3f[] normals
+                point3f[] points
+            }
+
+            def Mesh "ButtonBottom" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.2165, -0.2178, -0.1067), (0.2555, -0.2172, -0.106)]
+                rel material:binding = </Microwave/Looks/ButtonPlastic>
+                normal3f[] normals
+                point3f[] points
+            }
+
+            def Mesh "ButtonLeft" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.2158, -0.2178, -0.106), (0.2165, -0.2172, -0.082)]
+                rel material:binding = </Microwave/Looks/ButtonPlastic>
+                normal3f[] normals
+                point3f[] points
+            }
+
+            def Mesh "ButtonRight" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.2555, -0.2178, -0.106), (0.2562, -0.2172, -0.082)]
+                rel material:binding = </Microwave/Looks/ButtonPlastic>
+                normal3f[] normals
+                point3f[] points
+            }
+
+            def Mesh "Vent_00" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_01" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_02" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_03" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_04" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_05" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_06" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_07" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_08" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_09" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_10" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_11" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_12" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_13" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_14" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Vent_15" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Screw_n0_282_n0_138" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Screw_n0_282_0_164" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Screw_0_278_n0_138" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Screw_0_278_0_164" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+        }
+
+        def "Collisions"
+        {
+            def Mesh "LeftShell" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "RightShell" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "Roof" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "Back" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "Bottom" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "InnerLeft" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "InnerRight" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "InnerRoof" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "InnerBack" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "InnerFloor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "ControlHousing" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "Foot_n25_n17" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/FootContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "Foot_n25_21" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/FootContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "Foot_25_n17" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/FootContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "Foot_25_21" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/FootContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "Turntable" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "TurntableHub" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "ButtonTop" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.2165, -0.2178, -0.082), (0.2555, -0.2172, -0.0813)]
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                point3f[] points
+            }
+
+            def Mesh "ButtonBottom" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.2165, -0.2178, -0.1067), (0.2555, -0.2172, -0.106)]
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                point3f[] points
+            }
+
+            def Mesh "ButtonLeft" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.2158, -0.2178, -0.106), (0.2165, -0.2172, -0.082)]
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                point3f[] points
+            }
+
+            def Mesh "ButtonRight" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(0.2555, -0.2178, -0.106), (0.2562, -0.2172, -0.082)]
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                point3f[] points
+            }
+        }
+    }
+
+    def Xform "Door" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+    )
+    {
+        float physics:mass = 1.25
+        bool physxRigidBody:enableCCD = 1
+        int physxRigidBody:solverPositionIterationCount = 16
+        int physxRigidBody:solverVelocityIterationCount = 4
+        double3 xformOp:translate = (-0.286, -0.219, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def "Visuals"
+        {
+            def Mesh "TopRail" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Steel>
+            }
+
+            def Mesh "BottomRail" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Steel>
+            }
+
+            def Mesh "HingeRail" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "HandleRail" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Graphite>
+            }
+
+            def Mesh "Window" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Glass>
+            }
+
+            def Mesh "PerforatedScreen" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Screen>
+
+                def Scope "ContactGeometry"
+                {
+                    def Mesh "Part_0000" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(23, -8.525001, -122), (403, -8.475, 132)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding:physics = </Microwave/Looks/Contact>
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0003
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Microwave/Door/Visuals/PerforatedScreen>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+                }
+            }
+
+            def Mesh "HandlePost_n0_103" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Steel>
+            }
+
+            def Mesh "HandlePost_0_115" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Steel>
+            }
+
+            def Mesh "Handle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </Microwave/Looks/Steel>
+            }
+        }
+
+        def "Collisions"
+        {
+            def Mesh "TopRail" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "BottomRail" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "HingeRail" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "HandleRail" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "Window" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "HandlePost_n0_103" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "HandlePost_0_115" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+
+            def Mesh "Handle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+            }
+        }
+    }
+
+    def Xform "Button" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (9.491144e-22, 0.0004104477, 1.5185831e-20)
+        float3 physics:diagonalInertia = (3.378786e-8, 8.665245e-8, 1.1655128e-7)
+        float physics:mass = 0.0011915434
+        quatf physics:principalAxes = (-0.70710677, 0.70710677, 0, 0)
+        bool physxRigidBody:enableCCD = 1
+        int physxRigidBody:solverPositionIterationCount = 16
+        int physxRigidBody:solverVelocityIterationCount = 4
+        double3 xformOp:translate = (0.236, -0.2179000011920929, -0.094)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def "Visuals"
+        {
+            def Mesh "Cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.018, -0.0008, -0.011), (0.018, 0.0008, 0.011)]
+                rel material:binding = </Microwave/Looks/ButtonPlastic>
+                normal3f[] normals
+                point3f[] points
+            }
+
+            def Mesh "Plunger" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.003, 0.0008, -0.003), (0.003, 0.0058, 0.003)]
+                rel material:binding = </Microwave/Looks/ButtonPlastic>
+                normal3f[] normals
+                point3f[] points
+            }
+
+            def Mesh "PowerSymbol" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.005, -0.000825, -0.0046), (0.005, -0.000825, 0.0054)]
+                rel material:binding = </Microwave/Looks/Power>
+                normal3f[] normals
+                point3f[] points
+            }
+        }
+
+        def "Collisions"
+        {
+            def Mesh "Cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.018, -0.0008, -0.011), (0.018, 0.0008, 0.011)]
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                point3f[] points
+            }
+
+            def Mesh "Plunger" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.003, 0.0008, -0.003), (0.003, 0.0058, 0.003)]
+                rel material:binding:physics = </Microwave/Looks/Contact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                point3f[] points
+            }
+        }
+    }
+
+    over "Mount" (
+        active = false
+    )
+    {
+    }
+
+    def PhysicsRevoluteJoint "DoorHinge" (
+        prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+    )
+    {
+        custom double dexjoco2:initialPosition = 0
+        custom double dexjoco2:initialVelocity = 0
+        float drive:angular:physics:damping = 0.035
+        float drive:angular:physics:maxForce = 10
+        float drive:angular:physics:stiffness = 0
+        float drive:angular:physics:targetVelocity = 0
+        uniform token drive:angular:physics:type = "force"
+        uniform token physics:axis = "Z"
+        rel physics:body0 = </Microwave/Body>
+        rel physics:body1 = </Microwave/Door>
+        bool physics:collisionEnabled = 0
+        point3f physics:localPos0 = (-0.286, -0.219, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        float physics:lowerLimit = -105
+        float physics:upperLimit = 0
+        float state:angular:physics:position = 0
+        float state:angular:physics:velocity = 0
+    }
+
+    def PhysicsPrismaticJoint "ButtonSlide" (
+        prepend apiSchemas = ["PhysicsDriveAPI:linear", "PhysicsJointStateAPI:linear"]
+    )
+    {
+        custom double dexjoco2:initialPosition = 0
+        custom double dexjoco2:initialVelocity = 0
+        float drive:linear:physics:damping = 3
+        float drive:linear:physics:maxForce = 10
+        float drive:linear:physics:stiffness = 2000
+        float drive:linear:physics:targetPosition = -0.0005
+        float drive:linear:physics:targetVelocity = 0
+        uniform token drive:linear:physics:type = "force"
+        uniform token physics:axis = "Y"
+        rel physics:body0 = </Microwave/Body>
+        rel physics:body1 = </Microwave/Button>
+        bool physics:collisionEnabled = 0
+        point3f physics:localPos0 = (0.236, -0.21790001, -0.094)
+        point3f physics:localPos1 = (0, 0, 0)
+        float physics:lowerLimit = 0
+        float physics:upperLimit = 0.0008
+        float state:linear:physics:position = 0
+        float state:linear:physics:velocity = 0
+    }
+
+    def Xform "Interior"
+    {
+        custom double3 task:lower = (-0.274, -0.201, -0.136)
+        custom double3 task:upper = (0.17, 0.233, 0.148)
+    }
+}

@@ -1,0 +1,681 @@
+#usda 1.0
+(
+    customLayerData = {
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    custom rel tactile:meshes = [
+        </World/Environment/Workspace/Workbench/Asset/Geometry/steel_workbench_visual>,
+        </World/Objects/Board/Nail/Body>,
+        </World/Objects/Board/Wood/Geometry/fence_picket_center_visual>,
+        </World/Objects/Board/Wood/Geometry/fence_rail_lower_visual>,
+        </World/Objects/Board/Wood/Geometry/fence_rail_upper_visual>,
+        </World/Objects/Hammer/Handle>,
+        </World/Objects/Hammer/Head>,
+        </World/Environment/Background/Props/phillips_screwdriver/Asset/Geometry/phillips_screwdriver_fluted_grip>,
+        </World/Environment/Background/Props/phillips_screwdriver/Asset/Geometry/phillips_screwdriver_shaft>,
+        </World/Environment/Background/Props/phillips_screwdriver/Asset/Geometry/phillips_screwdriver_phillips_tip>,
+        </World/Environment/Background/Props/slotted_screwdriver/Asset/Geometry/slotted_screwdriver_fluted_grip>,
+        </World/Environment/Background/Props/slotted_screwdriver/Asset/Geometry/slotted_screwdriver_shaft_blade>,
+        </World/Environment/Background/Props/panel_handsaw/Asset/Geometry/panel_handsaw_open_grip>,
+        </World/Environment/Background/Props/panel_handsaw/Asset/Geometry/panel_handsaw_toothed_blade>,
+        </World/Environment/Background/Props/panel_handsaw/Asset/Geometry/panel_handsaw_bolt_0>,
+        </World/Environment/Background/Props/panel_handsaw/Asset/Geometry/panel_handsaw_bolt_1>,
+        </World/Environment/Background/Props/panel_handsaw/Asset/Geometry/panel_handsaw_bolt_2>,
+    ]
+
+    def PhysicsScene "PhysicsScene" (
+        apiSchemas = ["PhysxSceneAPI"]
+    )
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+        bool physxScene:enableCCD = 1
+        bool physxScene:enableEnhancedDeterminism = 1
+        bool physxScene:enableExternalForcesEveryIteration = 1
+        bool physxScene:enableGPUDynamics = 0
+        uniform token physxScene:solverType = "TGS"
+        uint physxScene:timeStepsPerSecond = 120
+    }
+
+    def Xform "Environment"
+    {
+        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.11, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        def "Background"
+        {
+            def Xform "Architecture"
+            {
+                def Xform "openings" (
+                    prepend references = @../../../../assets/tasks/hammer_nail/environment/background/architecture/door_windows/asset.usda@
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DoorLeaf"
+                    {
+                        float xformOp:rotateX = 0
+                        float xformOp:rotateY = 0
+                        float xformOp:rotateZ = 0
+                        float3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (-2.35, -3.07, 0.115)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY", "xformOp:rotateX", "xformOp:rotateZ", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "ground"
+                {
+                    quatd xformOp:orient:conversion = (1, 0, 0, 0)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.20500000357627907, 1) )
+                    double3 xformOp:translate:conversion = (0, 0, -0.20500000357627907)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/architecture/ground/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "floor"
+                {
+                    quatd xformOp:orient:conversion = (1, 0, 0, 0)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (4.440892098500626e-16, -0.007500000000000062, 0.07200000061094752, 1) )
+                    double3 xformOp:translate:conversion = (4.440892098500626e-16, -0.007500000000000062, 0.07200000061094752)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/architecture/floor/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "walls" (
+                    prepend references = @../../../../assets/tasks/hammer_nail/environment/background/architecture/walls/asset.usda@
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "PitchedRoof" (
+                    prepend references = @../../../../assets/tasks/hammer_nail/environment/background/architecture/pitched_roof_iron/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 3.13, 1) )
+                    double3 xformOp:translate = (0, 0, 3.13)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "ceiling_light_01" (
+                    prepend references = @../../../../assets/tasks/hammer_nail/environment/background/architecture/pull_cord_bulb/asset.usda@</Asset>
+                )
+                {
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 4.56, 1) )
+                    double3 xformOp:translate = (0, 0, 4.56)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    over "DiffuserEmission"
+                    {
+                        float inputs:exposure = 1
+                        float inputs:radius = 0.5
+                    }
+
+                    over "Geometry"
+                    {
+                        over "Bulb"
+                        {
+                            quatf xformOp:orient = (1, 0, 0, 0)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, -1.0258144139803296)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+                    }
+                }
+            }
+
+            def Xform "Furniture"
+            {
+                def Xform "masonry_stove" (
+                    prepend references = @../../../../assets/tasks/hammer_nail/environment/background/furniture/masonry_stove/asset.usda@
+                )
+                {
+                    float xformOp:rotateX = 0
+                    float xformOp:rotateY = 0
+                    float xformOp:rotateZ = 90
+                    float3 xformOp:scale = (1, 1, 1)
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (-2.9861597521549212, 1.28, 0.11, 1) )
+                    double3 xformOp:translate = (-2.9861597521549212, 1.28, 0.11)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Xform "tool_chest"
+                {
+                    quatd xformOp:orient:conversion = (1, 0, 0, 0)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (3.1049999955105463, 1.78, 0.10999999999999999, 1) )
+                    double3 xformOp:translate:conversion = (3.1049999955105463, 1.78, 0.10999999999999999)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/furniture/tool_chest/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "sideboard"
+                {
+                    quatd xformOp:orient:conversion = (1, 0, 0, 0)
+                    float3 xformOp:scale = (0.9, 0.92, 0.95)
+                    matrix4d xformOp:transform = ( (0.8999999761581421, 0, 0, 0), (0, 0.9200000166893005, 0, 0), (0, 0, 0.949999988079071, 0), (3.1884999915957453, -1.55, 0.11000000112442507, 1) )
+                    double3 xformOp:translate:conversion = (3.1884999915957453, -1.55, 0.11000000112442507)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/furniture/sideboard/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "low_table"
+                {
+                    quatd xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1.1, 0.92, 1.08)
+                    matrix4d xformOp:transform = ( (1.100000023841858, 0, 0, 0), (0, 0.9200000166893005, 0, 0), (0, 0, 1.0800000429153442, 0), (1.6993815688756253, -1.5500000000000005, 0.10999999627303685, 1) )
+                    double3 xformOp:translate = (1.6993815688756253, -1.5500000000000005, 0.10999999627303685)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/furniture/low_table/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "stool"
+                {
+                    quatd xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1.08, 1.08, 1.1)
+                    matrix4d xformOp:transform = ( (1.0800000429153442, 0, 0, 0), (0, 1.0800000429153442, 0, 0), (0, 0, 1.100000023841858, 0), (1.6758054696666693, -0.6428918161043152, 0.11000000020136702, 1) )
+                    double3 xformOp:translate = (1.6758054696666693, -0.6428918161043152, 0.11000000020136702)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/furniture/stool/asset.usda@
+                    )
+                    {
+                    }
+                }
+            }
+
+            def Xform "Props"
+            {
+                def Xform "phillips_screwdriver"
+                {
+                    quatd xformOp:orient:conversion = (0.9993908270086963, 0, 0, 0.03489949700030368)
+                    matrix4d xformOp:transform = ( (0.9975640502182519, 0.06975647433863784, 0, 0), (-0.06975647433863784, 0.9975640502182519, 0, 0), (0, 0, 1, 0), (0.26950122158432505, 0.7699651220145949, 0.9600000090416825, 1) )
+                    double3 xformOp:translate:conversion = (0.26950122158432505, 0.7699651220145949, 0.9774999992454276)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/phillips_screwdriver/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "slotted_screwdriver"
+                {
+                    quatd xformOp:orient:conversion = (0.9981347983919514, 0, 0, -0.06104854002397277)
+                    matrix4d xformOp:transform = ( (0.992546151521883, -0.12186934437790073, 0, 0), (0.12186934437790073, 0.992546151521883, 0, 0), (0, 0, 1, 0), (0.2679776413272958, 0.6096343916135041, 0.9600000090416825, 1) )
+                    double3 xformOp:translate:conversion = (0.2679776413272958, 0.6096343916135041, 0.9774999992454276)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/slotted_screwdriver/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "leaning_board_01"
+                {
+                    quatd xformOp:orient:conversion = (0.9945218953920737, 0.10452846304120861, 0, 0)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 0.9781476008284855, 0.2079116903723254, 0), (0, -0.2079116903723254, 0.9781476008284855, 0), (2.5, -2.316999126466636, 0.11395072423325037, 1) )
+                    double3 xformOp:translate:conversion = (2.5, -2.316999126466636, 0.11395072423325037)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/leaning_board_01/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "leaning_board_02"
+                {
+                    quatd xformOp:orient:conversion = (0.9925461516956562, 0.12186934296263129, 0, 0)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 0.9702957264917131, 0.24192189473447565, 0), (0, -0.24192189473447565, 0.9702957264917131, 0), (2.78, -2.3999976979686832, 0.11435435525125781, 1) )
+                    double3 xformOp:translate:conversion = (2.78, -2.3999976979686832, 0.11435435525125781)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/leaning_board_02/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "leaning_board_03"
+                {
+                    quatd xformOp:orient:conversion = (0.9961946980691393, 0.08715574300604889, 0, 0)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 0.9848077529221272, 0.1736481781778043, 0), (0, -0.1736481781778043, 0.9848077529221272, 0), (3.08, -2.340430901319235, 0.11364697452842076, 1) )
+                    double3 xformOp:translate:conversion = (3.08, -2.340430901319235, 0.11364697452842076)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/leaning_board_03/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "leaning_board_04"
+                {
+                    quatd xformOp:orient:conversion = (0.9902680687410722, 0.13917310096361007, 0, 0)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 0.9612616959363458, 0.27563735582388005, 0), (0, -0.27563735582388005, 0.9612616959363458, 0), (3.35, -2.4140049669978048, 0.114685647679862, 1) )
+                    double3 xformOp:translate:conversion = (3.35, -2.4140049669978048, 0.114685647679862)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/leaning_board_04/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "leaning_board_05"
+                {
+                    quatd xformOp:orient:conversion = (0.9975640502407546, 0.0697564740168352, 0, 0)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 0.9902680686654773, 0.13917310150149478, 0), (0, -0.13917310150149478, 0.9902680686654773, 0), (2.24, -2.5405171307178254, 0.11278344678178964, 1) )
+                    double3 xformOp:translate:conversion = (2.24, -2.5405171307178254, 0.11278344678178964)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/leaning_board_05/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "floor_board_01"
+                {
+                    quatd xformOp:orient = (0.9961946980691393, 0, 0, 0.08715574300604867)
+                    float3 xformOp:scale = (1, 1, 1)
+                    matrix4d xformOp:transform = ( (0.9848077529221272, 0.1736481781778043, 0, 0), (-0.1736481781778043, 0.9848077529221272, 0, 0), (0, 0, 1, 0), (-1.0157239470207053, -1.76, 0.11000000061094753, 1) )
+                    double3 xformOp:translate = (-1.0157239470207053, -1.76, 0.11000000061094753)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/floor_board_01/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "floor_board_02"
+                {
+                    quatd xformOp:orient = (0.9975640502598243, 0, 0, 0.06975647374412443)
+                    float3 xformOp:scale = (1, 1, 1)
+                    matrix4d xformOp:transform = ( (0.9902680687415706, 0.13917310096006372, 0, 0), (-0.13917310096006372, 0.9902680687415706, 0, 0), (0, 0, 1, 0), (-1.2776138475694974, -2.16, 0.11000000044703437, 1) )
+                    double3 xformOp:translate = (-1.2776138475694974, -2.16, 0.11000000044703437)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/floor_board_02/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "floor_board_03"
+                {
+                    quatd xformOp:orient:conversion = (0.9990482215985741, 0, 0, 0.04361938698247337)
+                    matrix4d xformOp:transform = ( (0.9961946981585472, 0.08715574198411144, 0, 0), (-0.08715574198411144, 0.9961946981585472, 0, 0), (0, 0, 1, 0), (-0.43, -2.49, 0.11000000077486029, 1) )
+                    double3 xformOp:translate:conversion = (-0.43, -2.49, 0.11000000077486029)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/floor_board_03/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "floor_board_04"
+                {
+                    quatd xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0.3987968013045564, -1.7513130578383356, 0.10999999907612794, 1) )
+                    double3 xformOp:translate = (0.3987968013045564, -1.7513130578383356, 0.10999999907612794)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/floor_board_04/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "floor_board_05"
+                {
+                    quatd xformOp:orient = (0.9848077530122081, 0, 0, 0.17364817766692994)
+                    float3 xformOp:scale = (1, 1, 1)
+                    matrix4d xformOp:transform = ( (0.9396926207859086, 0.34202014332566794, 0, 0), (-0.34202014332566794, 0.9396926207859086, 0, 0), (0, 0, 1, 0), (-0.9685294366318128, -1.285894536323017, 0.11000000044703472, 1) )
+                    double3 xformOp:translate = (-0.9685294366318128, -1.285894536323017, 0.11000000044703472)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/floor_board_05/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "panel_handsaw"
+                {
+                    quatd xformOp:orient:conversion = (0.9990482215985741, 0, 0, -0.04361938698247337)
+                    matrix4d xformOp:transform = ( (0.9961946981585472, -0.08715574198411144, 0, 0), (0.08715574198411144, 0.9961946981585472, 0, 0), (0, 0, 1, 0), (0.9875084687174914, 0.5607687195312844, 0.9600000099863518, 1) )
+                    double3 xformOp:translate:conversion = (0.9875084687174914, 0.5607687195312844, 0.977500000190097)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/panel_handsaw/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "circular_saw"
+                {
+                    quatd xformOp:orient:conversion = (0.7071067811865476, 0, 0, 0.7071067811865477)
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.1279999999769474, 2.0080000067821553, 0.935, 1) )
+                    double3 xformOp:translate:conversion = (3.1279999999769474, 2.0080000067821553, 0.935)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/circular_saw/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "finish_tin"
+                {
+                    quatd xformOp:orient:conversion = (1, 0, 0, 0)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (3.1898499991595743, -1.642, 0.9574000101889216, 1) )
+                    double3 xformOp:translate:conversion = (3.1898499991595743, -1.642, 0.9574000101889216)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/finish_tin/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "paintbrush"
+                {
+                    quatd xformOp:orient:conversion = (0.6946583704589973, 0, 0, 0.7193398003386511)
+                    matrix4d xformOp:transform = ( (-0.03489949670250114, 0.9993908270190959, 0, 0), (-0.9993908270190959, -0.03489949670250114, 0, 0), (0, 0, 1, 0), (3.1632583232883134, -1.2859527147981469, 0.9574000084056179, 1) )
+                    double3 xformOp:translate:conversion = (3.1632583232883134, -1.2859527147981469, 0.9574000084056179)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/paintbrush/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "wood_glue"
+                {
+                    quatd xformOp:orient:conversion = (0.7071067811865476, 0, 0, 0.7071067811865475)
+                    matrix4d xformOp:transform = ( (2.220446049250313e-16, 1, 0, 0), (-1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (3.1538499991595743, -1.8628, 0.9574000060678977, 1) )
+                    double3 xformOp:translate:conversion = (3.1538499991595743, -1.8628, 0.9574000060678977)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/wood_glue/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "notebook"
+                {
+                    quatd xformOp:orient:conversion = (0.9990482215818578, 0, 0, -0.043619387365336)
+                    matrix4d xformOp:transform = ( (0.9961946980917457, -0.08715574274765654, 0, 0), (0.08715574274765654, 0.9961946980917457, 0, 0), (0, 0, 1, 0), (1.7053562794992785, -1.53147972512997, 0.6521599982358488, 1) )
+                    double3 xformOp:translate:conversion = (1.7053562794992785, -1.53147972512997, 0.6521599982358488)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/notebook/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "coaster"
+                {
+                    quatd xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.855701687951284, -1.3108, 0.6521599982481595, 1) )
+                    double3 xformOp:translate = (1.855701687951284, -1.3108, 0.6521599982481595)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/coaster/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "pencil"
+                {
+                    quatd xformOp:orient = (0.9945218953682734, 0, 0, -0.10452846326765287)
+                    float3 xformOp:scale = (1, 1, 1)
+                    matrix4d xformOp:transform = ( (0.9781476007338059, -0.20791169081775815, 0, 0), (0.20791169081775815, 0.9781476007338059, 0, 0), (0, 0, 1, 0), (1.4390577452835205, -1.7168142932983694, 0.6521599977973216, 1) )
+                    double3 xformOp:translate = (1.4390577452835205, -1.7168142932983694, 0.6521599977973216)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/pencil/asset.usda@
+                    )
+                    {
+                    }
+                }
+
+                def Xform "mug"
+                {
+                    quatd xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1.873882126797156, -1.3109287782258503, 0.6571599971628417, 1) )
+                    double3 xformOp:translate = (1.873882126797156, -1.3109287782258503, 0.6571599971628417)
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                    def Xform "Asset" (
+                        prepend references = @../../../../assets/tasks/hammer_nail/environment/background/props/mug/asset.usda@
+                    )
+                    {
+                    }
+                }
+            }
+        }
+
+        def Xform "Workspace"
+        {
+            def Xform "Workbench"
+            {
+                quatd xformOp:orient:conversion = (1, 0, 0, 0)
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0.35000000000000003, 0.9675, 0.10999998305118319, 1) )
+                double3 xformOp:translate:conversion = (0.35000000000000003, 0.9675, 0.10999998305118319)
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                def Xform "Asset" (
+                    prepend references = @../../../../assets/tasks/hammer_nail/environment/workspace/workbench/asset.usda@
+                )
+                {
+                }
+            }
+        }
+    }
+
+    def Xform "Objects"
+    {
+        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.11, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        def Xform "Hammer" (
+            prepend references = @../../../../assets/tasks/hammer_nail/core/hammer/asset.usda@
+        )
+        {
+            quatd xformOp:orient = (0.6750467400227761, 0.6261788741817655, -0.3284813807941879, -0.2105039163165922)
+            double3 xformOp:translate = (0.1, 1.36, 1.0086973060103683)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "Board"
+        {
+            quatd xformOp:orient = (0.7071067811865476, 0.7071067811865476, 0, 0)
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 2.220446049250313e-16, 1, 0), (0, -1, 2.220446049250313e-16, 0), (0.35, 1.4800000143051153, 1.0902500090487393, 1) )
+            double3 xformOp:translate = (0.35, 1.4800000143051153, 1.1077499992524844)
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Xform "Wood" (
+                prepend references = @../../../../assets/tasks/hammer_nail/core/board/asset.usda@
+            )
+            {
+            }
+
+            def Xform "Nail" (
+                prepend references = @../../../../assets/tasks/hammer_nail/core/nail/asset.usda@
+            )
+            {
+                quatd xformOp:orient = (0.7071067811865476, -0.7071067811865476, 0, 0)
+                double3 xformOp:translate = (0, -0.011562499252484402, 0.22000001430511523)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def PhysicsPrismaticJoint "NailGuide" (
+                prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+            )
+            {
+                float drive:linear:physics:damping = 10000
+                float drive:linear:physics:maxForce = 10
+                float drive:linear:physics:stiffness = 0
+                float drive:linear:physics:targetPosition = 0
+                float drive:linear:physics:targetVelocity = 0
+                uniform token drive:linear:physics:type = "force"
+                uniform token physics:axis = "Z"
+                rel physics:body0 = </World/Objects/Board/Wood>
+                rel physics:body1 = </World/Objects/Board/Nail>
+                bool physics:collisionEnabled = 0
+                point3f physics:localPos0 = (0, -0.011562499, 0.22000001)
+                point3f physics:localPos1 = (0, 0, 0)
+                quatf physics:localRot0 = (0.70710677, -0.70710677, 0, 0)
+                quatf physics:localRot1 = (1, 0, 0, 0)
+                float physics:lowerLimit = -0.0155625
+                float physics:upperLimit = 0
+            }
+        }
+    }
+
+    def Xform "Cameras"
+    {
+        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.11, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        def Camera "ego"
+        {
+            float2 clippingRange = (0.01, 100)
+            float focalLength = 23.48546
+            float focusDistance = 0
+            float fStop = 0
+            float horizontalAperture = 20.955
+            float horizontalApertureOffset = 0
+            token projection = "perspective"
+            float verticalAperture = 15.71625
+            float verticalApertureOffset = 0
+            matrix4d xformOp:transform = ( (-0.9396926207859084, 0.3420201433256685, 0, 0), (-0.0885213269013768, -0.24321034680169396, 0.9659258262890683, 0), (0.3303660895493519, 0.9076733711903688, 0.25881904510252074, 0), (0.6, 2.1174999999999997, 1.4100000000000001, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+
+    def Xform "Robot" (
+        prepend references = @../../../../assets/robots/configurations/dual_vention_585/robot.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (0.6, 1.8675, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        over "Left"
+        {
+            over "FrankaSharpaLeft"
+            {
+                over "rootJoint"
+                {
+                    point3f physics:localPos0 = (0.05, 0.4, 0.48624998)
+                }
+            }
+        }
+
+        over "Right"
+        {
+            over "FrankaSharpaRight"
+            {
+                over "rootJoint"
+                {
+                    point3f physics:localPos0 = (0.05, -0.4, 0.48624998)
+                }
+
+                over "panda_link7"
+                {
+                    over "CollectionCamera"
+                    {
+                        matrix4d xformOp:transform = ( (0.6614522789981215, 0.6603788091841659, -0.355500648365, 0), (0.2612898350460388, -0.6472230634637339, -0.716121447956, 0), (-0.7029996477310675, 0.3807914580198346, -0.600657440468, 0), (0.023334526976504316, -0.11525840719928228, 0.11200000524520874, 1) )
+                    }
+                }
+            }
+        }
+    }
+
+    def Scope "Lighting"
+    {
+        def DomeLight "Ambient"
+        {
+            color3f inputs:color = (1, 1, 1)
+            float inputs:intensity = 100
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.11, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def DistantLight "Downward"
+        {
+            float inputs:angle = 4
+            color3f inputs:color = (1, 1, 1)
+            float inputs:intensity = 650
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.11, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+}

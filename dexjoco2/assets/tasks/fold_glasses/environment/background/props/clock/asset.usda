@@ -1,0 +1,1119 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Two rubber feet at z=0; face toward -Y"
+        int constructionLayer = 3
+        string display_type = "analog bedside clock"
+        string front = "-Y"
+        string placement_support = "bedside_table top z=.550 in table-local frame"
+        string sourceGenerator = "assets/bedside_clock/source/fix_clock_v6.py"
+        double support_surface_z_m = 0
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "case" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Closed circular ivory clock case"
+            rel material:binding = </Asset/Materials/clock_shell>
+            custom double minimumSectionM = 0.05
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_clock/meshes/case.obj"
+        }
+
+        def Mesh "dial" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Recessed matte dial; true flat front/back normals"
+            rel material:binding = </Asset/Materials/dial_cream>
+            custom double minimumSectionM = 0.004
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/dial.obj"
+        }
+
+        def Mesh "bezel" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Brass rim retaining dial glass"
+            rel material:binding = </Asset/Materials/clock_brass>
+            custom double minimumSectionM = 0.008
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/bezel.obj"
+        }
+
+        def Mesh "glass" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Closed 1 mm optical cover; bevel edge seated in brass bezel; transmission/refraction"
+            rel material:binding = </Asset/Materials/clock_glass>
+            custom double minimumSectionM = 0.001
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/glass.obj"
+        }
+
+        def Mesh "foot_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Rubber support foot bearing on tabletop"
+            rel material:binding = </Asset/Materials/clock_rubber>
+            custom double minimumSectionM = 0.019
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_clock/meshes/foot_left.obj"
+        }
+
+        def Mesh "foot_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Rubber support foot bearing on tabletop"
+            rel material:binding = </Asset/Materials/clock_rubber>
+            custom double minimumSectionM = 0.019
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_clock/meshes/foot_right.obj"
+        }
+
+        def Mesh "marker_00" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_00.obj"
+        }
+
+        def Mesh "marker_01" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_01.obj"
+        }
+
+        def Mesh "marker_02" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_02.obj"
+        }
+
+        def Mesh "marker_03" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_03.obj"
+        }
+
+        def Mesh "marker_04" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_04.obj"
+        }
+
+        def Mesh "marker_05" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_05.obj"
+        }
+
+        def Mesh "marker_06" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_06.obj"
+        }
+
+        def Mesh "marker_07" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_07.obj"
+        }
+
+        def Mesh "marker_08" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_08.obj"
+        }
+
+        def Mesh "marker_09" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_09.obj"
+        }
+
+        def Mesh "marker_10" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_10.obj"
+        }
+
+        def Mesh "marker_11" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied flat hour marker on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/marker_11.obj"
+        }
+
+        def Mesh "hour_hand" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Flat tapered hour pointer; attached at shared spindle behind glass"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.0003
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/hour_hand.obj"
+        }
+
+        def Mesh "minute_hand" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Flat tapered minute pointer; separate axial plane behind glass"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.0003
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_hand.obj"
+        }
+
+        def Mesh "hand_hub" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Hand pivot cap; intentional central mechanical fit with both hands"
+            rel material:binding = </Asset/Materials/clock_brass>
+            custom double minimumSectionM = 0.0014
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/hand_hub.obj"
+        }
+
+        def Mesh "top_button" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Alarm shutoff button, rooted into case top"
+            rel material:binding = </Asset/Materials/clock_brass>
+            custom double minimumSectionM = 0.016
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/top_button.obj"
+        }
+
+        def Mesh "minute_tick_01" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_01.obj"
+        }
+
+        def Mesh "minute_tick_02" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_02.obj"
+        }
+
+        def Mesh "minute_tick_03" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_03.obj"
+        }
+
+        def Mesh "minute_tick_04" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_04.obj"
+        }
+
+        def Mesh "minute_tick_06" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_06.obj"
+        }
+
+        def Mesh "minute_tick_07" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_07.obj"
+        }
+
+        def Mesh "minute_tick_08" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_08.obj"
+        }
+
+        def Mesh "minute_tick_09" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_09.obj"
+        }
+
+        def Mesh "minute_tick_11" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_11.obj"
+        }
+
+        def Mesh "minute_tick_12" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_12.obj"
+        }
+
+        def Mesh "minute_tick_13" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_13.obj"
+        }
+
+        def Mesh "minute_tick_14" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_14.obj"
+        }
+
+        def Mesh "minute_tick_16" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_16.obj"
+        }
+
+        def Mesh "minute_tick_17" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_17.obj"
+        }
+
+        def Mesh "minute_tick_18" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_18.obj"
+        }
+
+        def Mesh "minute_tick_19" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_19.obj"
+        }
+
+        def Mesh "minute_tick_21" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_21.obj"
+        }
+
+        def Mesh "minute_tick_22" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_22.obj"
+        }
+
+        def Mesh "minute_tick_23" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_23.obj"
+        }
+
+        def Mesh "minute_tick_24" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_24.obj"
+        }
+
+        def Mesh "minute_tick_26" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_26.obj"
+        }
+
+        def Mesh "minute_tick_27" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_27.obj"
+        }
+
+        def Mesh "minute_tick_28" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_28.obj"
+        }
+
+        def Mesh "minute_tick_29" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_29.obj"
+        }
+
+        def Mesh "minute_tick_31" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_31.obj"
+        }
+
+        def Mesh "minute_tick_32" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_32.obj"
+        }
+
+        def Mesh "minute_tick_33" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_33.obj"
+        }
+
+        def Mesh "minute_tick_34" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_34.obj"
+        }
+
+        def Mesh "minute_tick_36" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_36.obj"
+        }
+
+        def Mesh "minute_tick_37" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_37.obj"
+        }
+
+        def Mesh "minute_tick_38" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_38.obj"
+        }
+
+        def Mesh "minute_tick_39" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_39.obj"
+        }
+
+        def Mesh "minute_tick_41" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_41.obj"
+        }
+
+        def Mesh "minute_tick_42" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_42.obj"
+        }
+
+        def Mesh "minute_tick_43" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_43.obj"
+        }
+
+        def Mesh "minute_tick_44" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_44.obj"
+        }
+
+        def Mesh "minute_tick_46" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_46.obj"
+        }
+
+        def Mesh "minute_tick_47" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_47.obj"
+        }
+
+        def Mesh "minute_tick_48" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_48.obj"
+        }
+
+        def Mesh "minute_tick_49" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_49.obj"
+        }
+
+        def Mesh "minute_tick_51" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_51.obj"
+        }
+
+        def Mesh "minute_tick_52" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_52.obj"
+        }
+
+        def Mesh "minute_tick_53" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_53.obj"
+        }
+
+        def Mesh "minute_tick_54" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_54.obj"
+        }
+
+        def Mesh "minute_tick_56" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_56.obj"
+        }
+
+        def Mesh "minute_tick_57" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_57.obj"
+        }
+
+        def Mesh "minute_tick_58" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_58.obj"
+        }
+
+        def Mesh "minute_tick_59" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Applied minute tick on dial, behind glazing"
+            rel material:binding = </Asset/Materials/clock_ink>
+            custom double minimumSectionM = 0.00035
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/bedside_clock/meshes/minute_tick_59.obj"
+        }
+
+        def Mesh "foot_mount_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Rubber mounting neck linking preserved support foot into curved shell; bottom footprint unchanged"
+            rel material:binding = </Asset/Materials/clock_rubber>
+            custom double minimumSectionM = 0.012
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_clock/meshes/foot_mount_left.obj"
+        }
+
+        def Mesh "foot_mount_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Rubber mounting neck linking preserved support foot into curved shell; bottom footprint unchanged"
+            rel material:binding = </Asset/Materials/clock_rubber>
+            custom double minimumSectionM = 0.012
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/bedside_clock/meshes/foot_mount_right.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "clock_brass"
+        {
+            token outputs:surface.connect = </Asset/Materials/clock_brass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.72, 0.55, 0.3)
+                float inputs:metallic = 1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.27
+                token outputs:surface
+            }
+        }
+
+        def Material "clock_glass"
+        {
+            token outputs:mdl:displacement.connect = </Asset/Materials/clock_glass/Shader.outputs:out>
+            token outputs:mdl:surface.connect = </Asset/Materials/clock_glass/Shader.outputs:out>
+            token outputs:mdl:volume.connect = </Asset/Materials/clock_glass/Shader.outputs:out>
+
+            def Shader "Shader"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @materials/OmniGlass.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniGlass"
+                float inputs:cutout_opacity = 1
+                float inputs:depth = 0.001
+                bool inputs:enable_opacity = 0
+                float inputs:frosting_roughness = 0
+                color3f inputs:glass_color = (1, 1, 1)
+                float inputs:glass_ior = 1.491
+                color3f inputs:reflection_color = (0.12, 0.12, 0.12)
+                bool inputs:thin_walled = 0
+                token outputs:out
+            }
+        }
+
+        def Material "clock_ink"
+        {
+            token outputs:surface.connect = </Asset/Materials/clock_ink/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.2, 0.19)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.57
+                token outputs:surface
+            }
+        }
+
+        def Material "clock_rubber"
+        {
+            token outputs:surface.connect = </Asset/Materials/clock_rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.13, 0.13)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.82
+                token outputs:surface
+            }
+        }
+
+        def Material "clock_shell"
+        {
+            token outputs:surface.connect = </Asset/Materials/clock_shell/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.7, 0.77, 0.75)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.42
+                token outputs:surface
+            }
+        }
+
+        def Material "dial_cream"
+        {
+            token outputs:surface.connect = </Asset/Materials/dial_cream/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.92, 0.89, 0.81)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+}

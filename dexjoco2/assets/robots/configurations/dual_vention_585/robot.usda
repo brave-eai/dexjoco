@@ -1,0 +1,42 @@
+#usda 1.0
+(
+    defaultPrim = "Robot"
+    doc = "Dual Franka-Sharpa ready pose on Vention 585 mm pedestals. Arm mounting height 596.25 mm, floor origin, 0.8 m separation."
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Robot"
+{
+    def Xform "Left" (
+        prepend references = @../../assemblies/franka_sharpa_left_with_vention_585/robot.usda@
+    )
+    {
+        double3 xformOp:translate:placement = (0, 0.4, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate:placement"]
+
+        over "FrankaSharpaLeft"
+        {
+            over "rootJoint"
+            {
+                point3f physics:localPos0 = (0.05, 0.4, 0.59625)
+            }
+        }
+    }
+
+    def Xform "Right" (
+        prepend references = @../../assemblies/franka_sharpa_right_with_vention_585/robot.usda@
+    )
+    {
+        double3 xformOp:translate:placement = (0, -0.4, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate:placement"]
+
+        over "FrankaSharpaRight"
+        {
+            over "rootJoint"
+            {
+                point3f physics:localPos0 = (0.05, -0.4, 0.59625)
+            }
+        }
+    }
+}

@@ -1,0 +1,208 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "95b3c1c4c87bf4afe32bed2a3ffd5a011c783fc42a120fea92a3c66c6dff5c04"
+        string sourceXML = "block_03.xml"
+    }
+)
+{
+    def "Bodies"
+    {
+        def Xform "block_03" (
+            apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+        )
+        {
+            point3f physics:centerOfMass = (-4.7665217e-21, -5.3437176e-21, 0.022022069)
+            float3 physics:diagonalInertia = (0.00028654805, 0.00025072708, 0.0001189858)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.29848823
+            quatf physics:principalAxes = (0.5, 0.5, 0.5, 0.5)
+            bool physics:rigidBodyEnabled = 1
+            bool physxRigidBody:disableGravity = 0
+            bool physxRigidBody:enableCCD = 1
+            int physxRigidBody:solverPositionIterationCount = 16
+            int physxRigidBody:solverVelocityIterationCount = 4
+            quatd xformOp:orient:conversion = (1.0000000000000002, 0, 0, 0)
+            double3 xformOp:translate:conversion = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+
+            def Mesh "g_0_block_03__roof_block" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom string conversion:sourceGeom = "block_03__roof_block"
+                rel material:binding = </Asset/Looks/m_223>
+                quatd xformOp:orient:conversion = (0.5000000000000004, 0.5000000000000003, 0.5000000000000004, 0.499999999999999)
+                double3 xformOp:translate:conversion = (0, 0, 0.01933333277702332)
+                uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+            }
+
+            def Mesh "g_1_block_03__roof_block__collision_00" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                custom string conversion:sourceGeom = "block_03__roof_block__collision_00"
+                rel material:binding = </Asset/Looks/m_224>
+                rel material:binding:physics = </Asset/PhysicsMaterials/p_1864>
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.001
+                float physxCollision:restOffset = 0
+                token visibility = "invisible"
+                quatd xformOp:orient:conversion = (0.5000000000000004, 0.5000000000000003, 0.5000000000000004, 0.499999999999999)
+                double3 xformOp:translate:conversion = (0, 0, 0.01933333277702332)
+                uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+            }
+
+            def Mesh "g_2_block_03__ridge" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom string conversion:sourceGeom = "block_03__ridge"
+                rel material:binding = </Asset/Looks/m_225>
+                quatd xformOp:orient:conversion = (0.5000000000000004, 0.5000000000000003, 0.5000000000000004, 0.499999999999999)
+                double3 xformOp:translate:conversion = (0, 0, 0.053999999934913126)
+                uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+            }
+
+            def Mesh "g_3_block_03__ridge__collision_00" (
+                apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                custom string conversion:sourceGeom = "block_03__ridge__collision_00"
+                rel material:binding = </Asset/Looks/m_224>
+                rel material:binding:physics = </Asset/PhysicsMaterials/p_1866>
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                float physxCollision:contactOffset = 0.001
+                float physxCollision:restOffset = 0
+                token visibility = "invisible"
+                quatd xformOp:orient:conversion = (0.5000000000000004, 0.5000000000000003, 0.5000000000000004, 0.499999999999999)
+                double3 xformOp:translate:conversion = (0, 0, 0.053999999934913126)
+                uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+            }
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_223"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_223/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_223/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.88
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/b6630fe001ca4859.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_223/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_224"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_224/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.5, 0.5, 0.5)
+                float inputs:opacity = 1
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+
+        def Material "m_225"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_225/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_225/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.88
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/767cbdf381ff4a6b.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_225/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    def "PhysicsMaterials"
+    {
+        def Material "p_1864" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.9
+            float physics:restitution = 0
+            float physics:staticFriction = 0.9
+        }
+
+        def Material "p_1866" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.9
+            float physics:restitution = 0
+            float physics:staticFriction = 0.9
+        }
+    }
+}
+

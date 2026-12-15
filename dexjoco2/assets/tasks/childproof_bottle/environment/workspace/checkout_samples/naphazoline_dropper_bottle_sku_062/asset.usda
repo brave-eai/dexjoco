@@ -1,0 +1,91 @@
+#usda 1.0
+(
+    defaultPrim = "Medicine"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Medicine" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+)
+{
+    float physics:mass = 0.035
+    int physxRigidBody:solverPositionIterationCount = 16
+    int physxRigidBody:solverVelocityIterationCount = 4
+
+    def Xform "Visual" (
+        prepend references = @../../../background/props/medicine_inventory/sku_062_naphazoline/asset.usda@</World/PharmacyInventory>
+    )
+    {
+    }
+
+    def "Colliders"
+    {
+        def Mesh "vessel_body_00" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.0005
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "vessel_body_01" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.0005
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "vessel_body_02" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.0005
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+
+        def Mesh "tapered_ribbed_dropper_overcap_00" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            uniform token physics:approximation = "convexHull"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.0005
+            float physxCollision:restOffset = 0
+            point3f[] points
+            uniform token purpose = "guide"
+            uniform token subdivisionScheme = "none"
+            token visibility = "invisible"
+        }
+    }
+}

@@ -1,0 +1,125 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/background_contacts.usdc@,
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom centre at z=0"
+        int construction_layer = 3
+        string front = "-Y"
+        string purpose = "non-task educational display; not protected L4 source"
+    }
+)
+{
+    def "Materials"
+    {
+        def Material "glass"
+        {
+            token outputs:mdl:displacement.connect = </Asset/Materials/glass/PhysicalGlass.outputs:out>
+            token outputs:mdl:surface.connect = </Asset/Materials/glass/PhysicalGlass.outputs:out>
+            token outputs:mdl:volume.connect = </Asset/Materials/glass/PhysicalGlass.outputs:out>
+            token outputs:surface.connect = </Asset/Materials/glass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0, 0, 0)
+                color3f inputs:diffuseColor.connect = None
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:ior = 1.47
+                float inputs:metallic = 0
+                float inputs:opacity = 0.08
+                float inputs:opacity.connect = None
+                float inputs:roughness = 0.035
+                color3f inputs:specularColor = (0.0362, 0.0362, 0.0362)
+                int inputs:useSpecularWorkflow = 1
+                token outputs:surface
+            }
+
+            def Shader "PhysicalGlass"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @OmniGlass.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniGlass"
+                float inputs:depth = 0.001
+                bool inputs:enable_opacity = 0
+                float inputs:frosting_roughness = 0.035
+                color3f inputs:glass_color = (1, 1, 1)
+                float inputs:glass_ior = 1.47
+                color3f inputs:reflection_color = (1, 1, 1)
+                bool inputs:thin_walled = 0
+                token outputs:out
+            }
+        }
+    }
+
+    def Mesh "shallow_open_base" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_petri_dish/meshes/shallow_open_base.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "overlapping_glass_lid" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_petri_dish/meshes/overlapping_glass_lid.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "lid_internal_seating_shoulder" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            string source_obj = "assets/display_petri_dish/meshes/lid_internal_seating_shoulder.obj"
+        }
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/glass>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+}

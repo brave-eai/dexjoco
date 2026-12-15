@@ -1,0 +1,200 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "source-oriented bottom-center of complete geometry bounds"
+        string forward = "source local +X; source orientation preserved"
+        string geometrySignature = "e5b44a9aa949db8c976ed860df2cc0ce57d870ba331d6e58b291fca7be017516"
+        string sourceXML = "wall_clock.xml"
+    }
+)
+{
+    def "Geometry"
+    {
+        def Mesh "g_0_wall_clock__housing" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "wall_clock__housing"
+            rel material:binding = </Asset/Looks/m_63>
+            quatd xformOp:orient:conversion = (5.551115123125779e-17, 0.7071067811865472, -0.707106781186548, 5.551115123125779e-17)
+            double3 xformOp:translate:conversion = (-8.572527482258521e-19, 0.006999999908730459, 0.21999999880790755)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_1_wall_clock__dial" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "wall_clock__dial"
+            rel material:binding = </Asset/Looks/m_64>
+            quatd xformOp:orient:conversion = (5.551115123125779e-17, 0.7071067811865472, -0.707106781186548, 5.551115123125779e-17)
+            double3 xformOp:translate:conversion = (2.3268289295572417e-18, -0.019000000091269342, 0.21999999880790755)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_2_wall_clock__spindle" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "wall_clock__spindle"
+            rel material:binding = </Asset/Looks/m_65>
+            quatd xformOp:orient:conversion = (0.7071067811865476, 0.7071067811865475, 0, 8.982795273571683e-34)
+            double3 xformOp:translate:conversion = (2.8166876492161835e-18, -0.023000000091269346, 0.21999999880790755)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_3_wall_clock__hour" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "wall_clock__hour"
+            rel material:binding = </Asset/Looks/m_65>
+            quatd xformOp:orient:conversion = (0.6123724356957947, -0.3535533905932741, -0.3535533905932741, 0.6123724356957954)
+            double3 xformOp:translate:conversion = (-0.048497422611928576, -0.02350000009126952, 0.24799999880790757)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_4_wall_clock__minute" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "wall_clock__minute"
+            rel material:binding = </Asset/Looks/m_65>
+            quatd xformOp:orient:conversion = (0.6123724356957947, 0.3535533905932741, 0.3535533905932741, 0.6123724356957954)
+            double3 xformOp:translate:conversion = (0.06928203230275498, -0.023500000091269506, 0.2599999988079076)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+
+        def Mesh "g_5_wall_clock__cap" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom string conversion:sourceGeom = "wall_clock__cap"
+            rel material:binding = </Asset/Looks/m_65>
+            quatd xformOp:orient:conversion = (5.551115123125779e-17, 0.7071067811865472, -0.707106781186548, 5.551115123125779e-17)
+            double3 xformOp:translate:conversion = (3.4290110487899015e-18, -0.028000000091269683, 0.21999999880790755)
+            uniform token[] xformOpOrder = ["xformOp:translate:conversion", "xformOp:orient:conversion"]
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "m_63"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_63/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_63/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.88
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/5aabad41d8e9f0d1.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_63/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_64"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_64/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_64/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.88
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/74c8b4651a945d32.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_64/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "m_65"
+        {
+            token outputs:surface.connect = </Asset/Looks/m_65/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/m_65/Texture.outputs:rgb>
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = -1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.88
+                token outputs:surface
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/10d3c607050784d0.png@
+                float4 inputs:scale = (1, 1, 1, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/m_65/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+}
+

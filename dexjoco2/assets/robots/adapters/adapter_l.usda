@@ -1,0 +1,35 @@
+#usda 1.0
+(
+    defaultPrim = "AdapterL"
+    doc = "Shared visual adapter for the original L bracket: millimeters to meters, Z-up alignment, and source cameras/lights disabled."
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "AdapterL" (
+    prepend references = @./adapter_l.usdc@
+)
+{
+    quatd xformOp:orient = (0.7071067811865476, 0.7071067811865475, 0, 0)
+    float3 xformOp:scale = (0.001, 0.001, 0.001)
+    double3 xformOp:translate = (0, 0, 0)
+    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+    over "Light" (
+        active = false
+    )
+    {
+    }
+
+    over "Camera" (
+        active = false
+    )
+    {
+    }
+
+    over "env_light" (
+        active = false
+    )
+    {
+    }
+}

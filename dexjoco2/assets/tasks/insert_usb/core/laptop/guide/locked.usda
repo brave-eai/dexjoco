@@ -1,0 +1,23 @@
+#usda 1.0
+(
+    defaultPrim = "LockedGuide"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+# Author the locked D6 axes before PhysX initializes; only insertion Y is free.
+def PhysicsJoint "LockedGuide" (
+    prepend references = @asset.usda@
+)
+{
+    float limit:transX:physics:low = 1
+    float limit:transX:physics:high = -1
+    float limit:transZ:physics:low = 1
+    float limit:transZ:physics:high = -1
+    float limit:rotX:physics:low = 1
+    float limit:rotX:physics:high = -1
+    float limit:rotY:physics:low = 1
+    float limit:rotY:physics:high = -1
+    float limit:rotZ:physics:low = 1
+    float limit:rotZ:physics:high = -1
+}

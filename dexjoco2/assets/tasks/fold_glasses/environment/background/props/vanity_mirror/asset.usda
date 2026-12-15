@@ -1,0 +1,164 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Lower frame at z=0; rear cleat wall-contact plane x=.028, front -X"
+        int constructionLayer = 2
+        string front = "-X"
+        double mirror_thickness_m = 0.006
+        string mounting_note = "Rear steel cleats and oak frame share wall-contact plane local x=.028; lower frame may sit above vanity rear top"
+        string optics = "opaque metallic silver; not transmissive glazing"
+        string rear_rebate = '{"shoulder_x_m": -0.013, "open_rear_x_m": 0.028, "pocket_y_m": [-0.517, 0.517], "pocket_z_m": [0.037, 0.884], "front_aperture_y_m": [-0.501, 0.501], "front_aperture_z_m": [0.052, 0.868], "front_lip_depth_m": 0.015, "backing_lower_bearing_z_m": 0.037}'
+        string sourceGenerator = "source/build_l2_assets.py"
+        double wall_mount_plane_local_x_m = 0.028
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "mirror_panel" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "6mm opaque silvered reflective panel; front -X"
+            rel material:binding = </Asset/Materials/mirror_silver>
+            custom double minimumSectionM = 0.006
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            float physxCollision:contactOffset = 0.001
+            float physxCollision:restOffset = 0
+            custom string sourceObj = "assets/vanity_mirror/meshes/mirror_panel.obj"
+        }
+
+        def Mesh "mirror_backboard" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "12mm protective backing touching rear mirror face"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.012
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_mirror/meshes/mirror_backboard.obj"
+        }
+
+        def Mesh "frame_ring" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Closed 56mm oak frame with real 41mm rear rebate, 15mm retaining lip, backing lower bearing and eased reveals; continuous rail grain"
+            rel material:binding = </Asset/Materials/oak_veneer>
+            custom double minimumSectionM = 0.015
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_mirror/meshes/frame_ring.obj"
+        }
+
+        def Mesh "mounting_cleat_left" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Rear 23mm steel cleat attached to backboard, ending at oak frame wall-contact plane"
+            rel material:binding = </Asset/Materials/steel>
+            custom double minimumSectionM = 0.023
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_mirror/meshes/mounting_cleat_left.obj"
+        }
+
+        def Mesh "mounting_cleat_right" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            custom string assemblyRole = "Rear 23mm steel cleat attached to backboard, ending at oak frame wall-contact plane"
+            rel material:binding = </Asset/Materials/steel>
+            custom double minimumSectionM = 0.023
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/vanity_mirror/meshes/mounting_cleat_right.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "mirror_silver"
+        {
+            token outputs:surface.connect = </Asset/Materials/mirror_silver/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.92, 0.94, 0.95)
+                float inputs:metallic = 1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.018
+                token outputs:surface
+            }
+        }
+
+        def Material "oak_veneer"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_veneer/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.83, 0.73, 0.57)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_veneer/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Materials/oak_veneer/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/4989abfa70db76fd.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/8e3beb97c3cbbfe1.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_veneer/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "steel"
+        {
+            token outputs:surface.connect = </Asset/Materials/steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.46, 0.48, 0.49)
+                float inputs:metallic = 1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+    }
+}

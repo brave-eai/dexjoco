@@ -1,0 +1,13 @@
+name: dexjoco2
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip>=25
+  # Match isaacsim-core before Conda resolves pip's own dependencies.
+  - packaging=23.0
+  - pip:
+      - --extra-index-url https://pypi.nvidia.com
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - -c constraints.txt
+      - -e .[sim,teleop,collection]

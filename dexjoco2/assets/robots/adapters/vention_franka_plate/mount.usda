@@ -1,0 +1,33 @@
+#usda 1.0
+(
+    defaultPrim = "Mount"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Mount"
+{
+    def Xform "Visual" (
+        prepend references = @./visual.usdc@
+    )
+    {
+    }
+
+    def Xform "Collisions"
+    {
+        uniform token purpose = "guide"
+
+        def Cube "Solid_02" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            custom float physxCollision:contactOffset = 0.001
+            custom float physxCollision:restOffset = 0
+            double size = 1
+            double3 xformOp:scale = (0.22500000020000005, 0.25500000020000013, 0.011250000199999999)
+            double3 xformOp:translate = (0, -2.7755575615628914e-17, 0.005625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+}
+

@@ -1,0 +1,26 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    def Xform "Body" (
+        prepend references = @meshes/corn.usda@
+    )
+    {
+        over "Looks"
+        {
+            over "Contact" (
+                prepend apiSchemas = ["PhysxMaterialAPI"]
+            )
+            {
+                float physics:staticFriction = 1.2
+                float physics:dynamicFriction = 1
+                uniform token physxMaterial:frictionCombineMode = "max"
+            }
+        }
+    }
+}

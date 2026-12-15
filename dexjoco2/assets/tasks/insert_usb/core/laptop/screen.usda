@@ -1,0 +1,118 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    subLayers = [
+        @screen_geometry.usdc@
+    ]
+)
+
+over "Asset"
+{
+    over "Source"
+    {
+        def Scope "ScreenDisplay"
+        {
+            def Mesh "idle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                bool doubleSided = 0
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Source/ScreenDisplay/idleMaterial>
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "vertex"
+                )
+                uniform token subdivisionScheme = "none"
+                token visibility = "inherited"
+            }
+
+            def Material "idleMaterial"
+            {
+                token outputs:surface.connect = </Asset/Source/ScreenDisplay/idleMaterial/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0, 0, 0)
+                    color3f inputs:emissiveColor.connect = </Asset/Source/ScreenDisplay/idleMaterial/Texture.outputs:rgb>
+                    float inputs:roughness = 0.85
+                    float inputs:specular = 0
+                    color3f inputs:specularColor = (0, 0, 0)
+                    int inputs:useSpecularWorkflow = 1
+                    token outputs:surface
+                }
+
+                def Shader "Texture"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/screen_idle.png@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/ScreenDisplay/idleMaterial/UV.outputs:result>
+                    token inputs:wrapS = "clamp"
+                    token inputs:wrapT = "clamp"
+                    float3 outputs:rgb
+                }
+
+                def Shader "UV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+            }
+
+            def Mesh "connected" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                bool doubleSided = 0
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Source/ScreenDisplay/connectedMaterial>
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "vertex"
+                )
+                uniform token subdivisionScheme = "none"
+                token visibility = "invisible"
+            }
+
+            def Material "connectedMaterial"
+            {
+                token outputs:surface.connect = </Asset/Source/ScreenDisplay/connectedMaterial/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0, 0, 0)
+                    color3f inputs:emissiveColor.connect = </Asset/Source/ScreenDisplay/connectedMaterial/Texture.outputs:rgb>
+                    float inputs:roughness = 0.85
+                    float inputs:specular = 0
+                    color3f inputs:specularColor = (0, 0, 0)
+                    int inputs:useSpecularWorkflow = 1
+                    token outputs:surface
+                }
+
+                def Shader "Texture"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @textures/screen_connected.png@
+                    token inputs:sourceColorSpace = "sRGB"
+                    float2 inputs:st.connect = </Asset/Source/ScreenDisplay/connectedMaterial/UV.outputs:result>
+                    token inputs:wrapS = "clamp"
+                    token inputs:wrapT = "clamp"
+                    float3 outputs:rgb
+                }
+
+                def Shader "UV"
+                {
+                    uniform token info:id = "UsdPrimvarReader_float2"
+                    token inputs:varname = "st"
+                    float2 outputs:result
+                }
+            }
+        }
+    }
+}

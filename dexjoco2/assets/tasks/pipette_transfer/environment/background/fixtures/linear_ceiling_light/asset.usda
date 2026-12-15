@@ -1,0 +1,141 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "top mounting plane center z=0; length along local Y; emission along -Z"
+        string asset_id = "linear_ceiling_light"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "powdercoat"
+        {
+            token outputs:surface.connect = </Asset/Looks/powdercoat/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.68, 0.71, 0.74)
+                float inputs:roughness = 0.36
+                token outputs:surface
+            }
+        }
+
+        def Material "endcap"
+        {
+            token outputs:surface.connect = </Asset/Looks/endcap/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.78, 0.8, 0.81)
+                float inputs:roughness = 0.44
+                token outputs:surface
+            }
+        }
+
+        def Material "diffuser"
+        {
+            token outputs:surface.connect = </Asset/Looks/diffuser/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.92, 0.94, 0.96)
+                color3f inputs:emissiveColor = (5, 5, 5)
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Housing" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.08, -0.73, -0.06), (0.08, 0.73, 0)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/powdercoat>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token orientation = "rightHanded"
+        point3f[] points
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "EndcapFront" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.08, -0.75, -0.06), (0.08, -0.73, 0)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/endcap>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token orientation = "rightHanded"
+        point3f[] points
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "EndcapRear" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.08, 0.73, -0.06), (0.08, 0.75, 0)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/endcap>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token orientation = "rightHanded"
+        point3f[] points
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "Diffuser" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.06, -0.71, -0.066), (0.06, 0.71, -0.058)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/diffuser>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        uniform token orientation = "rightHanded"
+        point3f[] points
+        uniform token subdivisionScheme = "none"
+    }
+
+    def RectLight "DiffuserEmission"
+    {
+        color3f inputs:color = (1, 1, 1)
+        float inputs:colorTemperature = 6500
+        bool inputs:enableColorTemperature = 1
+        float inputs:height = 1.4
+        float inputs:intensity = 15000
+        bool inputs:normalize = 1
+        float inputs:width = 0.108
+        double3 xformOp:translate = (0, 0, -0.068)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

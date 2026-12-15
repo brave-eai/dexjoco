@@ -1,0 +1,529 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "floor contact plane centre at z=0"
+        string asset_id = "stove_cabinet"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "cabinet_paint"
+        {
+            token outputs:surface.connect = </Asset/Looks/cabinet_paint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.72, 0.77, 0.7)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.4
+                token outputs:surface
+            }
+        }
+
+        def Material "rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/rubber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.027, 0.028)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+
+        def Material "counter_stone"
+        {
+            token outputs:surface.connect = </Asset/Looks/counter_stone/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 1, 1)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/counter_stone/diff.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/counter_stone/nor_gl.outputs:rgb>
+                float inputs:roughness = 0.25
+                float inputs:roughness.connect = </Asset/Looks/counter_stone/rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/counter_stone/UV.outputs:result>
+                float2 inputs:scale = (0.6392694, 1.1111112)
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/55c200e220b3.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/counter_stone/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/53636ac720e6.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/counter_stone/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/4918bd135098.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/counter_stone/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "metal"
+        {
+            token outputs:surface.connect = </Asset/Looks/metal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.57, 0.6, 0.62)
+                float inputs:metallic = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+
+        def Material "appliance_glass"
+        {
+            token outputs:surface.connect = </Asset/Looks/appliance_glass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.06, 0.075, 0.09)
+                float inputs:metallic = 0.1
+                float inputs:opacity = 0.8
+                float inputs:roughness = 0.12
+                token outputs:surface
+            }
+        }
+
+        def Material "appliance_black"
+        {
+            token outputs:surface.connect = </Asset/Looks/appliance_black/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.018, 0.022, 0.026)
+                float inputs:metallic = 0.15
+                float inputs:roughness = 0.22
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "left_side" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "right_side" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "bottom" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.017999999999999988
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "back" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "top_stretcher_front" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.03500000000000003
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "top_stretcher_rear" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.03500000000000003
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "adjustable_foot_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.048
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "adjustable_foot_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.048
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "adjustable_foot_2" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.048
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "adjustable_foot_3" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.048
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/rubber>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "toe_kick" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.018000000000000016
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/cabinet_paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "countertop" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.003
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/counter_stone>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "oven_support_bearer" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.021999999999999992
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "oven_liner_left" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.020000000000000018
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "oven_liner_right" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.020000000000000018
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "oven_liner_floor" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.01999999999999999
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "oven_liner_top" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.020000000000000018
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "oven_liner_back" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.019999999999999962
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "oven_front_frame" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.023
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "oven_window" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.00599999999999995
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/appliance_glass>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "oven_controls" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.022999999999999965
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/appliance_black>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "oven_knob_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.024
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "oven_knob_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.024
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "oven_knob_2" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.024
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "oven_knob_3" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.024
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "oven_handle" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.012
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "hob_glass" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.008000000000000007
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/appliance_black>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "burner_ring_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.001
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "burner_ring_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.001
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "burner_ring_2" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.001
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+
+    def Mesh "burner_ring_3" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.001
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.001
+        float physxCollision:restOffset = 0
+    }
+}

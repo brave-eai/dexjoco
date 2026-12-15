@@ -1,0 +1,50 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Support bottom Z=0; XY centre; identity root"
+        string front = "-Y customer-facing"
+    }
+)
+{
+    def Mesh "one_piece_molded_tray" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Materials/cp_tray>
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def "Materials"
+    {
+        def Material "cp_tray"
+        {
+            token outputs:surface.connect = </Asset/Materials/cp_tray/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.21, 0.17)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.53
+                token outputs:surface
+            }
+        }
+    }
+}

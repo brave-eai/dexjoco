@@ -1,0 +1,67 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string mountAnchor = "underside center at z=0; slab extends upward 0.14 m"
+    }
+)
+{
+    def Scope "Looks"
+    {
+        def Material "WallFinish" (
+            displayName = "White Stucco - editable diffuseColor"
+        )
+        {
+            token outputs:mdl:surface.connect = </Asset/Looks/WallFinish/Surface.outputs:out>
+
+            def Shader "Surface"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @../../../shared/materials/WhiteStucco.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "WhiteStucco"
+                color3f inputs:diffuseColor = (0.89, 0.89, 1.01)
+                asset inputs:diffuseTexture = @../../../shared/textures/white_stucco_color.jpg@ (
+                    colorSpace = "sRGB"
+                )
+                asset inputs:normalTexture = @../../../shared/textures/white_stucco_normal.jpg@ (
+                    colorSpace = "raw"
+                )
+                asset inputs:roughnessTexture = @../../../shared/textures/white_stucco_roughness.jpg@ (
+                    colorSpace = "raw"
+                )
+                token outputs:out
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "CeilingSlab" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-5.15, -6.15, 0), (5.15, 6.15, 0.14)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/WallFinish>
+            uniform token orientation = "rightHanded"
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}

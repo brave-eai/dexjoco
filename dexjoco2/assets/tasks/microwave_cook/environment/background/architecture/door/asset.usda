@@ -1,0 +1,376 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@,
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom centre of west-wall door opening at interior plane x=0"
+        string asset_id = "door"
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "paint"
+        {
+            token outputs:surface.connect = </Asset/Looks/paint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.82, 0.83, 0.78)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.38
+                token outputs:surface
+            }
+        }
+
+        def Material "oak"
+        {
+            token outputs:surface.connect = </Asset/Looks/oak/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.56, 0.36, 0.18)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/oak/diff.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/oak/nor_gl.outputs:rgb>
+                float inputs:roughness = 0.48
+                float inputs:roughness.connect = </Asset/Looks/oak/rough.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "MetricUV"
+            {
+                uniform token info:id = "UsdTransform2d"
+                float2 inputs:in.connect = </Asset/Looks/oak/UV.outputs:result>
+                float2 inputs:scale = (0.5, 0.5)
+                float2 outputs:result
+            }
+
+            def Shader "diff"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/63ae5cd18619.jpg@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/oak/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "rough"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../../shared/textures/c788876d80e4.jpg@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/oak/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "nor_gl"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @../../../shared/textures/d56f02c91139.jpg@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/oak/MetricUV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "metal"
+        {
+            token outputs:surface.connect = </Asset/Looks/metal/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.43, 0.46, 0.47)
+                float inputs:metallic = 0.95
+                float inputs:roughness = 0.24
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "door_frame_u" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.045
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/paint>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "hinge_stile" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.044
+        }
+    )
+    {
+        float3[] extent = [(-0.088, -0.451, 0.012), (-0.044000003, -0.331, 2.25)]
+        rel material:binding = </Asset/Looks/oak>
+        uniform token physics:approximation = "none"
+        point3f[] points
+    }
+
+    def Mesh "latch_stile" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.044
+        }
+    )
+    {
+        float3[] extent = [(-0.088, 0.331, 0.012), (-0.044000003, 0.451, 2.25)]
+        rel material:binding = </Asset/Looks/oak>
+        uniform token physics:approximation = "none"
+        point3f[] points
+    }
+
+    def Mesh "bottom_rail" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.044
+        }
+    )
+    {
+        float3[] extent = [(-0.088, -0.331, 0.012), (-0.044000003, 0.331, 0.19)]
+        rel material:binding = </Asset/Looks/oak>
+        uniform token physics:approximation = "none"
+        point3f[] points
+    }
+
+    def Mesh "mid_rail" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.044
+        }
+    )
+    {
+        float3[] extent = [(-0.088, -0.331, 0.99), (-0.044000003, 0.331, 1.15)]
+        rel material:binding = </Asset/Looks/oak>
+        uniform token physics:approximation = "none"
+        point3f[] points
+    }
+
+    def Mesh "top_rail" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.044
+        }
+    )
+    {
+        float3[] extent = [(-0.088, -0.331, 2.08), (-0.044000003, 0.331, 2.25)]
+        rel material:binding = </Asset/Looks/oak>
+        uniform token physics:approximation = "none"
+        point3f[] points
+    }
+
+    def Mesh "lower_recessed_panel" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.016
+        }
+    )
+    {
+        float3[] extent = [(-0.078999996, -0.331, 0.19), (-0.053, 0.331, 0.99)]
+        rel material:binding = </Asset/Looks/oak>
+        uniform token physics:approximation = "none"
+        point3f[] points
+    }
+
+    def Mesh "upper_recessed_panel" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.016
+        }
+    )
+    {
+        float3[] extent = [(-0.078999996, -0.331, 1.15), (-0.053, 0.331, 2.08)]
+        rel material:binding = </Asset/Looks/oak>
+        uniform token physics:approximation = "none"
+        point3f[] points
+    }
+
+    def Mesh "threshold" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        customData = {
+            double section_thickness_m = 0.01
+        }
+    )
+    {
+        rel material:binding = </Asset/Looks/metal>
+        uniform token physics:approximation = "none"
+    }
+
+    def Mesh "handle_rose" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.014
+        }
+    )
+    {
+        float3[] extent = [(-0.044000003, 0.364, 1.028), (-0.030000001, 0.418, 1.082)]
+        rel material:binding = </Asset/Looks/metal>
+        point3f[] points
+    }
+
+    def Mesh "bent_lever" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.02
+        }
+    )
+    {
+        float3[] extent = [(-0.030000001, 0.296, 1.045), (0.03, 0.401, 1.065)]
+        rel material:binding = </Asset/Looks/metal>
+        point3f[] points
+    }
+
+    def Mesh "key_escutcheon" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        float3[] extent = [(-0.044000003, 0.373, 0.922), (-0.038, 0.409, 0.958)]
+        rel material:binding = </Asset/Looks/metal>
+        point3f[] points
+    }
+
+    def Mesh "rear_handle_rose" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.014
+        }
+    )
+    {
+        float3[] extent = [(-0.102, 0.364, 1.028), (-0.088, 0.418, 1.082)]
+        rel material:binding = </Asset/Looks/metal>
+        point3f[] points
+    }
+
+    def Mesh "rear_bent_lever" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.02
+        }
+    )
+    {
+        float3[] extent = [(-0.162, 0.296, 1.045), (-0.102, 0.401, 1.065)]
+        rel material:binding = </Asset/Looks/metal>
+        point3f[] points
+    }
+
+    def Mesh "rear_key_escutcheon" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        customData = {
+            double section_thickness_m = 0.006
+        }
+    )
+    {
+        float3[] extent = [(-0.094, 0.373, 0.922), (-0.088, 0.409, 0.958)]
+        rel material:binding = </Asset/Looks/metal>
+        point3f[] points
+    }
+
+    over "offset_hinge_0" (
+        active = false
+    )
+    {
+    }
+
+    over "offset_hinge_1" (
+        active = false
+    )
+    {
+    }
+
+    over "offset_hinge_2" (
+        active = false
+    )
+    {
+    }
+
+    def Mesh "edge_hinge_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.056, -0.466, 0.2475), (-0.03, -0.44, 0.3525)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/metal>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "edge_hinge_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.056, -0.466, 1.0475), (-0.03, -0.44, 1.1525)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/metal>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "edge_hinge_2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-0.056, -0.466, 1.8975), (-0.03, -0.44, 2.0025)]
+        int[] faceVertexCounts
+        int[] faceVertexIndices
+        rel material:binding = </Asset/Looks/metal>
+        normal3f[] normals (
+            interpolation = "faceVarying"
+        )
+        point3f[] points
+        texCoord2f[] primvars:st (
+            interpolation = "faceVarying"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+}

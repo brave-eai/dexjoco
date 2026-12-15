@@ -1,0 +1,128 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "Top finished floor centre; z=0"
+        int constructionLayer = 1
+        string front = "-Y"
+        string sourceGenerator = "source/build_architecture.py"
+    }
+)
+{
+    def Xform "Geometry"
+    {
+        def Mesh "structural_subfloor" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            assetInfo = {
+                string sourceObj = "assets/floor/meshes/structural_subfloor.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "Floor load bearing closed substrate"
+            rel material:binding = </Asset/Materials/concrete>
+            custom double minimumSectionM = 0.146
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/floor/meshes/structural_subfloor.obj"
+        }
+
+        def Mesh "oak_floorboards" (
+            apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            assetInfo = {
+                string sourceObj = "assets/floor/meshes/oak_floorboards.obj"
+            }
+        )
+        {
+            custom string assemblyRole = "Tongue-and-groove oak boards; visible 0.7mm bevel seams"
+            rel material:binding = </Asset/Materials/oak_floor>
+            custom double minimumSectionM = 0.014
+            uniform token physics:approximation = "none"
+            custom string sourceObj = "assets/floor/meshes/oak_floorboards.obj"
+        }
+    }
+
+    def "Materials"
+    {
+        def Material "concrete"
+        {
+            token outputs:surface.connect = </Asset/Materials/concrete/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.3, 0.31, 0.3)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.93
+                token outputs:surface
+            }
+        }
+
+        def Material "oak_floor"
+        {
+            token outputs:surface.connect = </Asset/Materials/oak_floor/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.82, 0.78, 0.68)
+                color3f inputs:diffuseColor.connect = </Asset/Materials/oak_floor/BasecolorTexture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.42
+                float inputs:roughness.connect = </Asset/Materials/oak_floor/RoughnessTexture.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UVReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "BasecolorTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/71dd582bf00a95af.png@
+                float4 inputs:scale = (0.82, 0.78, 0.68, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Materials/oak_floor/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughnessTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/75d552525c1b81b3.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_floor/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+
+            def Shader "NormalTexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/fcca34abbb060677.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Materials/oak_floor/UVReader.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+                float3 outputs:rgb
+            }
+        }
+    }
+}
+

@@ -1,0 +1,2365 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    apiSchemas = ["PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
+    customData = {
+        string anchor = "Z-up; four feet on z=0; origin at the center of the foot support footprint"
+        string front = "-Y; upper door permanently held at 90 degrees open"
+    }
+    doc = "Standalone cabinet uses a ground-centered Z-up asset frame. Geometry and rigid-body frames share the same normalization; hinge coordinates remain body-local."
+)
+{
+    custom float door:openingAngleDeg = 90
+    bool physxArticulation:enabledSelfCollisions = 0
+
+    def Xform "Cabinet_40x60x50cm" (
+        customData = {
+            double3 dimensions_m = (0.62, 0.6, 0.45)
+        }
+        displayName = "Two-tier cabinet 62 x 60 x 45 cm, Z-up"
+    )
+    {
+        matrix4d xformOp:transform:assetFrame = ( (0, 0, -1, 0), (0, 1, 0, 0), (1, 0, 0, 0), (-0.26, 0, 0.16, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform:assetFrame"]
+
+        def Xform "Left_side"
+        {
+            double3 xformOp:translate = (-0.15, 0.065, -0.0624)
+            double3 xformOp:scale = (1, 0.7833333333333333, 1.24)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def Mesh "Visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.009, -0.3, -0.25), (0.009, 0.3, 0.25)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Oak>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.14100000000000001, 0, 0.26)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Cube "Contact" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Asset/Looks/WoodContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                float3 xformOp:scale = (0.018, 0.6, 0.5)
+                double3 xformOp:translate:placement = (-0.14100000000000001, 0, 0.26)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+            }
+        }
+
+        def Xform "Right_side"
+        {
+            double3 xformOp:translate = (0, 0, -0.0624)
+            double3 xformOp:scale = (1, 1, 1.24)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def Mesh "Visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.009, -0.3, -0.25), (0.009, 0.3, 0.25)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Oak>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (0.14100000000000001, 0, 0.26)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Cube "Contact" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Asset/Looks/WoodContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                float3 xformOp:scale = (0.018, 0.6, 0.5)
+                double3 xformOp:translate:placement = (0.14100000000000001, 0, 0.26)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+            }
+        }
+
+        def Xform "Top"
+        {
+            double3 xformOp:scale = (1.5681818181818181, 1, 1)
+            double3 xformOp:translate = (-0.075, 0, 0.06)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def Mesh "Visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.132, -0.3, -0.009), (0.132, 0.3, 0.009)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Oak>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (0, 0, 0.501)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Cube "Contact" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Asset/Looks/WoodContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                float3 xformOp:scale = (0.264, 0.6, 0.018)
+                double3 xformOp:translate:placement = (0, 0, 0.501)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+            }
+        }
+
+        def Xform "Bottom"
+        {
+            double3 xformOp:scale = (1.5681818181818181, 1, 1)
+            double3 xformOp:translate = (-0.075, 0, -0.06)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def Mesh "Visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.132, -0.3, -0.009), (0.132, 0.3, 0.009)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Oak>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (0, 0, 0.019)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Cube "Contact" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Asset/Looks/WoodContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                float3 xformOp:scale = (0.264, 0.6, 0.018)
+                double3 xformOp:translate:placement = (0, 0, 0.019)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+            }
+        }
+
+        def Xform "Back"
+        {
+            double3 xformOp:scale = (1.5681818181818181, 1, 1.2586206896551724)
+            double3 xformOp:translate = (-0.075, 0, -0.067241379310345)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def Mesh "Visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.132, -0.0045, -0.232), (0.132, 0.0045, 0.232)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Oak>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (0, 0.2955, 0.26)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Cube "Contact" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Asset/Looks/WoodContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                float3 xformOp:scale = (0.264, 0.009, 0.464)
+                double3 xformOp:translate:placement = (0, 0.2955, 0.26)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+            }
+        }
+
+        def "Foot_0_0"
+        {
+            def Mesh "Visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.021, -0.021, -0.005), (0.021, 0.021, 0.005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Rubber>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (0.7071067811865476, 0, 0.7071067811865475, 0)
+                double3 xformOp:translate:placement = (0.15499999999999997, -0.266, 0.054)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Cube "Contact" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Asset/Looks/WoodContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                quatd xformOp:orient:placement = (0.7071067811865476, 0, 0.7071067811865475, 0)
+                float3 xformOp:scale = (0.042, 0.042, 0.01)
+                double3 xformOp:translate:placement = (0.15499999999999997, -0.266, 0.054)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+            }
+        }
+
+        def "Foot_0_1"
+        {
+            def Mesh "Visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.021, -0.021, -0.005), (0.021, 0.021, 0.005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Rubber>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (0.7071067811865476, 0, 0.7071067811865475, 0)
+                double3 xformOp:translate:placement = (0.15499999999999997, 0.266, 0.054)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Cube "Contact" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Asset/Looks/WoodContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                quatd xformOp:orient:placement = (0.7071067811865476, 0, 0.7071067811865475, 0)
+                float3 xformOp:scale = (0.042, 0.042, 0.01)
+                double3 xformOp:translate:placement = (0.15499999999999997, 0.266, 0.054)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+            }
+        }
+
+        def "Foot_1_0"
+        {
+            def Mesh "Visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.021, -0.021, -0.005), (0.021, 0.021, 0.005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Rubber>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (0.7071067811865476, 0, 0.7071067811865475, 0)
+                double3 xformOp:translate:placement = (0.15499999999999997, -0.266, 0.466)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Cube "Contact" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Asset/Looks/WoodContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                quatd xformOp:orient:placement = (0.7071067811865476, 0, 0.7071067811865475, 0)
+                float3 xformOp:scale = (0.042, 0.042, 0.01)
+                double3 xformOp:translate:placement = (0.15499999999999997, -0.266, 0.466)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+            }
+        }
+
+        def "Foot_1_1"
+        {
+            def Mesh "Visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.021, -0.021, -0.005), (0.021, 0.021, 0.005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Rubber>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (0.7071067811865476, 0, 0.7071067811865475, 0)
+                double3 xformOp:translate:placement = (0.15499999999999997, 0.266, 0.466)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Cube "Contact" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Asset/Looks/WoodContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                quatd xformOp:orient:placement = (0.7071067811865476, 0, 0.7071067811865475, 0)
+                float3 xformOp:scale = (0.042, 0.042, 0.01)
+                double3 xformOp:translate:placement = (0.15499999999999997, 0.266, 0.466)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+            }
+        }
+
+        def Xform "Door_hinge_pivot___animate_Y" (
+            apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+        )
+        {
+            point3f physics:centerOfMass = (0.118, -0.012, 0.005)
+            float3 physics:diagonalInertia = (0.046754801, 0.053927895, 0.007263070)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 1.6662240
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            float physxRigidBody:angularDamping = 0.12
+            bool physxRigidBody:enableCCD = 1
+            int physxRigidBody:solverPositionIterationCount = 32
+            int physxRigidBody:solverVelocityIterationCount = 8
+            float3 xformOp:rotateXYZ = (0, 0, -90)
+            double3 xformOp:translate = (-0.304, -0.172, 0.255)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def Xform "Single_door"
+            {
+                def Xform "Board"
+                {
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    double3 xformOp:scale = (0.76, 1, 1.16)
+                    double3 xformOp:translate = (0.00096, 0, -0.0008)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                    def Mesh "Visual" (
+                        apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.15, -0.009, -0.25), (0.15, 0.009, 0.25)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding = </Asset/Looks/Oak>
+                        normal3f[] normals (
+                            interpolation = "uniform"
+                        )
+                        point3f[] points
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        uniform token subdivisionScheme = "none"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        double3 xformOp:translate:placement = (0.15399999999999997, -0.01200000000000001, 0.0050000000000000044)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                    }
+
+                    def Cube "Contact" (
+                        apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </Asset/Looks/WoodContact> (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        float3 xformOp:scale = (0.3, 0.018, 0.5)
+                        double3 xformOp:translate:placement = (0.15399999999999997, -0.01200000000000001, 0.0050000000000000044)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "Handle_LowerPost"
+                {
+                    double3 xformOp:translate = (-0.072, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+
+                    def Mesh "Visual" (
+                        apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.007, -0.015, -0.007), (0.007, 0.015, 0.007)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding = </Asset/Looks/SatinSteel>
+                        normal3f[] normals (
+                            interpolation = "uniform"
+                        )
+                        point3f[] points
+                        uniform token subdivisionScheme = "none"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        double3 xformOp:translate:placement = (0.254, -0.03600000000000003, -0.07500000000000001)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+
+                        def Scope "ContactGeometry"
+                        {
+                            def Mesh "Part_0000" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                            )
+                            {
+                                float3[] extent = [(-7, -15, -7), (7, 15, 7)]
+                                int[] faceVertexCounts
+                                int[] faceVertexIndices
+                                rel material:binding:physics = </Asset/Looks/WoodContact>
+                                uniform token physics:approximation = "convexHull"
+                                bool physics:collisionEnabled = 1
+                                float physxCollision:contactOffset = 0.0005
+                                float physxCollision:restOffset = 0
+                                int physxConvexHullCollision:hullVertexLimit = 256
+                                float physxConvexHullCollision:minThickness = 0.01
+                                point3f[] points
+                                uniform token purpose = "guide"
+                                custom rel refinement:source = </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Single_door/Handle_LowerPost/Visual>
+                                uniform token subdivisionScheme = "none"
+                                token visibility = "invisible"
+                                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                            }
+                        }
+                    }
+
+                    def Cube "Contact" (
+                        apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </Asset/Looks/WoodContact> (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                        bool physics:collisionEnabled = 0
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        float3 xformOp:scale = (0.014, 0.03, 0.014)
+                        double3 xformOp:translate:placement = (0.254, -0.03600000000000003, -0.07500000000000001)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "Handle_UpperPost"
+                {
+                    double3 xformOp:translate = (-0.072, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+
+                    def Mesh "Visual" (
+                        apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.007, -0.015, -0.007), (0.007, 0.015, 0.007)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding = </Asset/Looks/SatinSteel>
+                        normal3f[] normals (
+                            interpolation = "uniform"
+                        )
+                        point3f[] points
+                        uniform token subdivisionScheme = "none"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        double3 xformOp:translate:placement = (0.254, -0.03600000000000003, 0.08500000000000002)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+
+                        def Scope "ContactGeometry"
+                        {
+                            def Mesh "Part_0000" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                            )
+                            {
+                                float3[] extent = [(-7, -15, -7), (7, 15, 7)]
+                                int[] faceVertexCounts
+                                int[] faceVertexIndices
+                                rel material:binding:physics = </Asset/Looks/WoodContact>
+                                uniform token physics:approximation = "convexHull"
+                                bool physics:collisionEnabled = 1
+                                float physxCollision:contactOffset = 0.0005
+                                float physxCollision:restOffset = 0
+                                int physxConvexHullCollision:hullVertexLimit = 256
+                                float physxConvexHullCollision:minThickness = 0.01
+                                point3f[] points
+                                uniform token purpose = "guide"
+                                custom rel refinement:source = </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Single_door/Handle_UpperPost/Visual>
+                                uniform token subdivisionScheme = "none"
+                                token visibility = "invisible"
+                                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                            }
+                        }
+                    }
+
+                    def Cube "Contact" (
+                        apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </Asset/Looks/WoodContact> (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                        bool physics:collisionEnabled = 0
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        float3 xformOp:scale = (0.014, 0.03, 0.014)
+                        double3 xformOp:translate:placement = (0.254, -0.03600000000000003, 0.08500000000000002)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "Handle_Grip"
+                {
+                    double3 xformOp:translate = (-0.072, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+
+                    def Mesh "Visual" (
+                        apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.007, -0.007, -0.087), (0.007, 0.007, 0.087)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding = </Asset/Looks/SatinSteel>
+                        normal3f[] normals (
+                            interpolation = "uniform"
+                        )
+                        point3f[] points
+                        uniform token subdivisionScheme = "none"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        double3 xformOp:translate:placement = (0.254, -0.04799999999999999, 0.0050000000000000044)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+
+                        def Scope "ContactGeometry"
+                        {
+                            def Mesh "Part_0000" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                            )
+                            {
+                                float3[] extent = [(-7, -7, -87), (7, 7, 87)]
+                                int[] faceVertexCounts
+                                int[] faceVertexIndices
+                                rel material:binding:physics = </Asset/Looks/WoodContact>
+                                uniform token physics:approximation = "convexHull"
+                                bool physics:collisionEnabled = 1
+                                float physxCollision:contactOffset = 0.0005
+                                float physxCollision:restOffset = 0
+                                int physxConvexHullCollision:hullVertexLimit = 256
+                                float physxConvexHullCollision:minThickness = 0.01
+                                point3f[] points
+                                uniform token purpose = "guide"
+                                custom rel refinement:source = </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Single_door/Handle_Grip/Visual>
+                                uniform token subdivisionScheme = "none"
+                                token visibility = "invisible"
+                                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                            }
+                        }
+                    }
+
+                    def Cube "Contact" (
+                        apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </Asset/Looks/WoodContact> (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                        bool physics:collisionEnabled = 0
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        float3 xformOp:scale = (0.014, 0.014, 0.174)
+                        double3 xformOp:translate:placement = (0.254, -0.04799999999999999, 0.0050000000000000044)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+                    }
+                }
+            }
+
+            def Xform "Hinge0_MovingLeaf"
+            {
+                def Mesh "Leaf" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0040000044, -0.003999994, -0.192), (0.039999995, 0.0039999923, -0.11800001)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding = </Asset/Looks/SatinSteel>
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+
+                    def Scope "ContactGeometry"
+                    {
+                        def Mesh "Part_0000" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                        )
+                        {
+                            float3[] extent = [(-4.0000043, -3.999994, -192), (39.999996, 3.9999924, -118.00001)]
+                            int[] faceVertexCounts
+                            int[] faceVertexIndices
+                            rel material:binding:physics = </Asset/Looks/WoodContact>
+                            uniform token physics:approximation = "convexHull"
+                            bool physics:collisionEnabled = 1
+                            float physxCollision:contactOffset = 0.0005
+                            float physxCollision:restOffset = 0
+                            int physxConvexHullCollision:hullVertexLimit = 256
+                            float physxConvexHullCollision:minThickness = 0.01
+                            point3f[] points
+                            uniform token purpose = "guide"
+                            custom rel refinement:source = </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Hinge0_MovingLeaf/Leaf>
+                            uniform token subdivisionScheme = "none"
+                            token visibility = "invisible"
+                            float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                            uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                        }
+                    }
+                }
+
+                def Mesh "Screw0" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0032, -0.0006, -0.0032), (0.0032, 0.0006, 0.0032)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding = </Asset/Looks/SatinSteel>
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.0014000000000000123, -0.177)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "ScrewShank0" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0017, -0.006, -0.0017), (0.0017, 0.006, 0.0017)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding = </Asset/Looks/SatinSteel>
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.007800000000000029, -0.177)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "Screw1" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0032, -0.0006, -0.0032), (0.0032, 0.0006, 0.0032)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding = </Asset/Looks/SatinSteel>
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.0014000000000000123, -0.133)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "ScrewShank1" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0017, -0.006, -0.0017), (0.0017, 0.006, 0.0017)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding = </Asset/Looks/SatinSteel>
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.007800000000000029, -0.133)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+            }
+
+            def Xform "Hinge1_MovingLeaf"
+            {
+                def Mesh "Leaf" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0040000044, -0.003999994, 0.11799999), (0.039999995, 0.0039999923, 0.192)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding = </Asset/Looks/SatinSteel>
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+
+                    def Scope "ContactGeometry"
+                    {
+                        def Mesh "Part_0000" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                        )
+                        {
+                            float3[] extent = [(-4.0000043, -3.999994, 117.99999), (39.999996, 3.9999924, 192)]
+                            int[] faceVertexCounts
+                            int[] faceVertexIndices
+                            rel material:binding:physics = </Asset/Looks/WoodContact>
+                            uniform token physics:approximation = "convexHull"
+                            bool physics:collisionEnabled = 1
+                            float physxCollision:contactOffset = 0.0005
+                            float physxCollision:restOffset = 0
+                            int physxConvexHullCollision:hullVertexLimit = 256
+                            float physxConvexHullCollision:minThickness = 0.01
+                            point3f[] points
+                            uniform token purpose = "guide"
+                            custom rel refinement:source = </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Hinge1_MovingLeaf/Leaf>
+                            uniform token subdivisionScheme = "none"
+                            token visibility = "invisible"
+                            float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                            uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                        }
+                    }
+                }
+
+                def Mesh "Screw0" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0032, -0.0006, -0.0032), (0.0032, 0.0006, 0.0032)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding = </Asset/Looks/SatinSteel>
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.0014000000000000123, 0.13299999999999995)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "ScrewShank0" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0017, -0.006, -0.0017), (0.0017, 0.006, 0.0017)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding = </Asset/Looks/SatinSteel>
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.007800000000000029, 0.13299999999999995)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "Screw1" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0032, -0.0006, -0.0032), (0.0032, 0.0006, 0.0032)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding = </Asset/Looks/SatinSteel>
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.0014000000000000123, 0.177)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "ScrewShank1" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0017, -0.006, -0.0017), (0.0017, 0.006, 0.0017)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding = </Asset/Looks/SatinSteel>
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.007800000000000029, 0.177)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+            }
+        }
+
+        def Xform "Hinge0_FixedLeaf"
+        {
+            double3 xformOp:translate = (-0.15, 0.13, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Mesh "Leaf" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.158, -0.306, 0.063), (-0.13080001, -0.247, 0.137)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+
+                def Scope "ContactGeometry"
+                {
+                    def Mesh "Part_0000" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-158, -306, 63), (-130.8, -247, 137)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding:physics = </Asset/Looks/WoodContact>
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Cabinet_40x60x50cm/Hinge0_FixedLeaf/Leaf>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+                }
+            }
+
+            def Mesh "Pin" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0028, -0.0028, -0.039), (0.0028, 0.0028, 0.039)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.1)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "PinHead0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0044, -0.0044, -0.0005), (0.0044, 0.0044, 0.0005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.06060000000000001)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "PinHead1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0044, -0.0044, -0.0005), (0.0044, 0.0044, 0.0005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.1394)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "Screw0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0006, -0.0032, -0.0032), (0.0006, 0.0032, 0.0032)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13040000000000002, -0.27, 0.07800000000000001)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "ScrewShank0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.0017, -0.0017), (0.006, 0.0017, 0.0017)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13679999999999998, -0.27, 0.07800000000000001)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "Screw1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0006, -0.0032, -0.0032), (0.0006, 0.0032, 0.0032)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13040000000000002, -0.27, 0.122)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "ScrewShank1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.0017, -0.0017), (0.006, 0.0017, 0.0017)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13679999999999998, -0.27, 0.122)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+        }
+
+        def Xform "Hinge1_FixedLeaf"
+        {
+            double3 xformOp:translate = (-0.15, 0.13, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Mesh "Leaf" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.158, -0.306, 0.373), (-0.13080001, -0.247, 0.447)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+
+                def Scope "ContactGeometry"
+                {
+                    def Mesh "Part_0000" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-158, -306, 373), (-130.8, -247, 447)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding:physics = </Asset/Looks/WoodContact>
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Cabinet_40x60x50cm/Hinge1_FixedLeaf/Leaf>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+                }
+            }
+
+            def Mesh "Pin" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0028, -0.0028, -0.039), (0.0028, 0.0028, 0.039)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.41)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "PinHead0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0044, -0.0044, -0.0005), (0.0044, 0.0044, 0.0005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.3706)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "PinHead1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0044, -0.0044, -0.0005), (0.0044, 0.0044, 0.0005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.44939999999999997)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "Screw0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0006, -0.0032, -0.0032), (0.0006, 0.0032, 0.0032)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13040000000000002, -0.27, 0.38799999999999996)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "ScrewShank0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.0017, -0.0017), (0.006, 0.0017, 0.0017)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13679999999999998, -0.27, 0.38799999999999996)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "Screw1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0006, -0.0032, -0.0032), (0.0006, 0.0032, 0.0032)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13040000000000002, -0.27, 0.432)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "ScrewShank1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.0017, -0.0017), (0.006, 0.0017, 0.0017)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13679999999999998, -0.27, 0.432)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+        }
+
+        def Xform "MiddleShelf"
+        {
+            double3 xformOp:scale = (1, 0.985, 1.168)
+            double3 xformOp:translate = (-0.2, -0.0045, -0.04368)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def Mesh "Visual" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.009, -0.3, -0.25), (0.009, 0.3, 0.25)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/Oak>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                texCoord2f[] primvars:st (
+                    interpolation = "faceVarying"
+                )
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (0.14100000000000001, 0, 0.26)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Cube "Contact" (
+                apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </Asset/Looks/WoodContact> (
+                    bindMaterialAs = "weakerThanDescendants"
+                )
+                float physxCollision:contactOffset = 0.0005
+                float physxCollision:restOffset = 0
+                double size = 1
+                token visibility = "invisible"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                float3 xformOp:scale = (0.018, 0.6, 0.5)
+                double3 xformOp:translate:placement = (0.14100000000000001, 0, 0.26)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+            }
+        }
+
+        def Xform "LowerDoor" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Asset/Looks/SatinSteel>
+            rel material:binding:physics = </Asset/Looks/WoodContact>
+            point3f physics:centerOfMass = (0.104, -0.012, 0.005)
+            float3 physics:diagonalInertia = (0.050091065, 0.055256880, 0.005250185)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 1.5624
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            float physxRigidBody:angularDamping = 0.12
+            bool physxRigidBody:enableCCD = 1
+            int physxRigidBody:solverPositionIterationCount = 32
+            int physxRigidBody:solverVelocityIterationCount = 8
+            float3 xformOp:rotateXYZ = (0, 0, 0)
+            double3 xformOp:translate = (-0.054, -0.302, 0.255)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def Xform "Single_door"
+            {
+                def Xform "Board"
+                {
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    double3 xformOp:scale = (0.6666666666666667, 1, 1.24)
+                    double3 xformOp:translate = (0.001333333333333333, 0, -0.0012)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                    def Mesh "Visual" (
+                        apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.15, -0.009, -0.25), (0.15, 0.009, 0.25)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding = </Asset/Looks/Oak>
+                        normal3f[] normals (
+                            interpolation = "uniform"
+                        )
+                        point3f[] points
+                        texCoord2f[] primvars:st (
+                            interpolation = "faceVarying"
+                        )
+                        uniform token subdivisionScheme = "none"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        double3 xformOp:translate:placement = (0.15399999999999997, -0.01200000000000001, 0.0050000000000000044)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                    }
+
+                    def Cube "Contact" (
+                        apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        float3 xformOp:scale = (0.3, 0.018, 0.5)
+                        double3 xformOp:translate:placement = (0.15399999999999997, -0.01200000000000001, 0.0050000000000000044)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "Handle_LowerPost"
+                {
+                    double3 xformOp:translate = (-0.1, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+
+                    def Mesh "Visual" (
+                        apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.007, -0.015, -0.007), (0.007, 0.015, 0.007)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding
+                        normal3f[] normals (
+                            interpolation = "uniform"
+                        )
+                        point3f[] points
+                        uniform token subdivisionScheme = "none"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        double3 xformOp:translate:placement = (0.254, -0.03600000000000003, -0.07500000000000001)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+
+                        def Scope "ContactGeometry"
+                        {
+                            def Mesh "Part_0000" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                            )
+                            {
+                                float3[] extent = [(-7, -15, -7), (7, 15, 7)]
+                                int[] faceVertexCounts
+                                int[] faceVertexIndices
+                                uniform token physics:approximation = "convexHull"
+                                bool physics:collisionEnabled = 1
+                                float physxCollision:contactOffset = 0.0005
+                                float physxCollision:restOffset = 0
+                                int physxConvexHullCollision:hullVertexLimit = 256
+                                float physxConvexHullCollision:minThickness = 0.01
+                                point3f[] points
+                                uniform token purpose = "guide"
+                                custom rel refinement:source = </Asset/Cabinet_40x60x50cm/LowerDoor/Single_door/Handle_LowerPost/Visual>
+                                uniform token subdivisionScheme = "none"
+                                token visibility = "invisible"
+                                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                            }
+                        }
+                    }
+
+                    def Cube "Contact" (
+                        apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                        bool physics:collisionEnabled = 0
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        float3 xformOp:scale = (0.014, 0.03, 0.014)
+                        double3 xformOp:translate:placement = (0.254, -0.03600000000000003, -0.07500000000000001)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "Handle_UpperPost"
+                {
+                    double3 xformOp:translate = (-0.1, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+
+                    def Mesh "Visual" (
+                        apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.007, -0.015, -0.007), (0.007, 0.015, 0.007)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding
+                        normal3f[] normals (
+                            interpolation = "uniform"
+                        )
+                        point3f[] points
+                        uniform token subdivisionScheme = "none"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        double3 xformOp:translate:placement = (0.254, -0.03600000000000003, 0.08500000000000002)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+
+                        def Scope "ContactGeometry"
+                        {
+                            def Mesh "Part_0000" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                            )
+                            {
+                                float3[] extent = [(-7, -15, -7), (7, 15, 7)]
+                                int[] faceVertexCounts
+                                int[] faceVertexIndices
+                                uniform token physics:approximation = "convexHull"
+                                bool physics:collisionEnabled = 1
+                                float physxCollision:contactOffset = 0.0005
+                                float physxCollision:restOffset = 0
+                                int physxConvexHullCollision:hullVertexLimit = 256
+                                float physxConvexHullCollision:minThickness = 0.01
+                                point3f[] points
+                                uniform token purpose = "guide"
+                                custom rel refinement:source = </Asset/Cabinet_40x60x50cm/LowerDoor/Single_door/Handle_UpperPost/Visual>
+                                uniform token subdivisionScheme = "none"
+                                token visibility = "invisible"
+                                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                            }
+                        }
+                    }
+
+                    def Cube "Contact" (
+                        apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                        bool physics:collisionEnabled = 0
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        float3 xformOp:scale = (0.014, 0.03, 0.014)
+                        double3 xformOp:translate:placement = (0.254, -0.03600000000000003, 0.08500000000000002)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "Handle_Grip"
+                {
+                    double3 xformOp:translate = (-0.1, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+
+                    def Mesh "Visual" (
+                        apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.007, -0.007, -0.087), (0.007, 0.007, 0.087)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding
+                        normal3f[] normals (
+                            interpolation = "uniform"
+                        )
+                        point3f[] points
+                        uniform token subdivisionScheme = "none"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        double3 xformOp:translate:placement = (0.254, -0.04799999999999999, 0.0050000000000000044)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+
+                        def Scope "ContactGeometry"
+                        {
+                            def Mesh "Part_0000" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                            )
+                            {
+                                float3[] extent = [(-7, -7, -87), (7, 7, 87)]
+                                int[] faceVertexCounts
+                                int[] faceVertexIndices
+                                uniform token physics:approximation = "convexHull"
+                                bool physics:collisionEnabled = 1
+                                float physxCollision:contactOffset = 0.0005
+                                float physxCollision:restOffset = 0
+                                int physxConvexHullCollision:hullVertexLimit = 256
+                                float physxConvexHullCollision:minThickness = 0.01
+                                point3f[] points
+                                uniform token purpose = "guide"
+                                custom rel refinement:source = </Asset/Cabinet_40x60x50cm/LowerDoor/Single_door/Handle_Grip/Visual>
+                                uniform token subdivisionScheme = "none"
+                                token visibility = "invisible"
+                                float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                                uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                            }
+                        }
+                    }
+
+                    def Cube "Contact" (
+                        apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                        bool physics:collisionEnabled = 0
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        quatd xformOp:orient:placement = (1, 0, 0, 0)
+                        float3 xformOp:scale = (0.014, 0.014, 0.174)
+                        double3 xformOp:translate:placement = (0.254, -0.04799999999999999, 0.0050000000000000044)
+                        uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement", "xformOp:scale"]
+                    }
+                }
+            }
+
+            def Xform "Hinge0_MovingLeaf"
+            {
+                def Mesh "Leaf" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0040000044, -0.003999994, -0.192), (0.039999995, 0.0039999923, -0.11800001)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+
+                    def Scope "ContactGeometry"
+                    {
+                        def Mesh "Part_0000" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                        )
+                        {
+                            float3[] extent = [(-4.0000043, -3.999994, -192), (39.999996, 3.9999924, -118.00001)]
+                            int[] faceVertexCounts
+                            int[] faceVertexIndices
+                            rel material:binding:physics = </Asset/Looks/WoodContact>
+                            uniform token physics:approximation = "convexHull"
+                            bool physics:collisionEnabled = 1
+                            float physxCollision:contactOffset = 0.0005
+                            float physxCollision:restOffset = 0
+                            int physxConvexHullCollision:hullVertexLimit = 256
+                            float physxConvexHullCollision:minThickness = 0.01
+                            point3f[] points
+                            uniform token purpose = "guide"
+                            custom rel refinement:source = </Asset/Cabinet_40x60x50cm/LowerDoor/Hinge0_MovingLeaf/Leaf>
+                            uniform token subdivisionScheme = "none"
+                            token visibility = "invisible"
+                            float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                            uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                        }
+                    }
+                }
+
+                def Mesh "Screw0" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0032, -0.0006, -0.0032), (0.0032, 0.0006, 0.0032)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.0014000000000000123, -0.177)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "ScrewShank0" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0017, -0.006, -0.0017), (0.0017, 0.006, 0.0017)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.007800000000000029, -0.177)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "Screw1" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0032, -0.0006, -0.0032), (0.0032, 0.0006, 0.0032)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.0014000000000000123, -0.133)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "ScrewShank1" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0017, -0.006, -0.0017), (0.0017, 0.006, 0.0017)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.007800000000000029, -0.133)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+            }
+
+            def Xform "Hinge1_MovingLeaf"
+            {
+                def Mesh "Leaf" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0040000044, -0.003999994, 0.11799999), (0.039999995, 0.0039999923, 0.192)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+
+                    def Scope "ContactGeometry"
+                    {
+                        def Mesh "Part_0000" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                        )
+                        {
+                            float3[] extent = [(-4.0000043, -3.999994, 117.99999), (39.999996, 3.9999924, 192)]
+                            int[] faceVertexCounts
+                            int[] faceVertexIndices
+                            rel material:binding:physics = </Asset/Looks/WoodContact>
+                            uniform token physics:approximation = "convexHull"
+                            bool physics:collisionEnabled = 1
+                            float physxCollision:contactOffset = 0.0005
+                            float physxCollision:restOffset = 0
+                            int physxConvexHullCollision:hullVertexLimit = 256
+                            float physxConvexHullCollision:minThickness = 0.01
+                            point3f[] points
+                            uniform token purpose = "guide"
+                            custom rel refinement:source = </Asset/Cabinet_40x60x50cm/LowerDoor/Hinge1_MovingLeaf/Leaf>
+                            uniform token subdivisionScheme = "none"
+                            token visibility = "invisible"
+                            float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                            uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                        }
+                    }
+                }
+
+                def Mesh "Screw0" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0032, -0.0006, -0.0032), (0.0032, 0.0006, 0.0032)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.0014000000000000123, 0.13299999999999995)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "ScrewShank0" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0017, -0.006, -0.0017), (0.0017, 0.006, 0.0017)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.007800000000000029, 0.13299999999999995)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "Screw1" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0032, -0.0006, -0.0032), (0.0032, 0.0006, 0.0032)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.0014000000000000123, 0.177)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+
+                def Mesh "ScrewShank1" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.0017, -0.006, -0.0017), (0.0017, 0.006, 0.0017)]
+                    int[] faceVertexCounts
+                    int[] faceVertexIndices
+                    rel material:binding
+                    normal3f[] normals (
+                        interpolation = "uniform"
+                    )
+                    point3f[] points
+                    uniform token subdivisionScheme = "none"
+                    quatd xformOp:orient:placement = (1, 0, 0, 0)
+                    double3 xformOp:translate:placement = (0.033999999999999975, -0.007800000000000029, 0.177)
+                    uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+                }
+            }
+        }
+
+        def Xform "LowerHinge0_FixedLeaf"
+        {
+            double3 xformOp:translate = (0.1, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Mesh "Leaf" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.158, -0.306, 0.063), (-0.13080001, -0.247, 0.137)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+
+                def Scope "ContactGeometry"
+                {
+                    def Mesh "Part_0000" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-158, -306, 63), (-130.8, -247, 137)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding:physics = </Asset/Looks/WoodContact>
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Cabinet_40x60x50cm/LowerHinge0_FixedLeaf/Leaf>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+                }
+            }
+
+            def Mesh "Pin" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0028, -0.0028, -0.039), (0.0028, 0.0028, 0.039)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.1)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "PinHead0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0044, -0.0044, -0.0005), (0.0044, 0.0044, 0.0005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.06060000000000001)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "PinHead1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0044, -0.0044, -0.0005), (0.0044, 0.0044, 0.0005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.1394)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "Screw0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0006, -0.0032, -0.0032), (0.0006, 0.0032, 0.0032)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13040000000000002, -0.27, 0.07800000000000001)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "ScrewShank0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.0017, -0.0017), (0.006, 0.0017, 0.0017)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13679999999999998, -0.27, 0.07800000000000001)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "Screw1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0006, -0.0032, -0.0032), (0.0006, 0.0032, 0.0032)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13040000000000002, -0.27, 0.122)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "ScrewShank1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.0017, -0.0017), (0.006, 0.0017, 0.0017)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13679999999999998, -0.27, 0.122)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+        }
+
+        def Xform "LowerHinge1_FixedLeaf"
+        {
+            double3 xformOp:translate = (0.1, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Mesh "Leaf" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.158, -0.306, 0.373), (-0.13080001, -0.247, 0.447)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+
+                def Scope "ContactGeometry"
+                {
+                    def Mesh "Part_0000" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+                    )
+                    {
+                        float3[] extent = [(-158, -306, 373), (-130.8, -247, 447)]
+                        int[] faceVertexCounts
+                        int[] faceVertexIndices
+                        rel material:binding:physics = </Asset/Looks/WoodContact>
+                        uniform token physics:approximation = "convexHull"
+                        bool physics:collisionEnabled = 1
+                        float physxCollision:contactOffset = 0.0005
+                        float physxCollision:restOffset = 0
+                        int physxConvexHullCollision:hullVertexLimit = 256
+                        float physxConvexHullCollision:minThickness = 0.01
+                        point3f[] points
+                        uniform token purpose = "guide"
+                        custom rel refinement:source = </Asset/Cabinet_40x60x50cm/LowerHinge1_FixedLeaf/Leaf>
+                        uniform token subdivisionScheme = "none"
+                        token visibility = "invisible"
+                        float3 xformOp:scale:collisionUnits = (0.001, 0.001, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:scale:collisionUnits"]
+                    }
+                }
+            }
+
+            def Mesh "Pin" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0028, -0.0028, -0.039), (0.0028, 0.0028, 0.039)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.41)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "PinHead0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0044, -0.0044, -0.0005), (0.0044, 0.0044, 0.0005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.3706)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "PinHead1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0044, -0.0044, -0.0005), (0.0044, 0.0044, 0.0005)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.15399999999999997, -0.302, 0.44939999999999997)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "Screw0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0006, -0.0032, -0.0032), (0.0006, 0.0032, 0.0032)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13040000000000002, -0.27, 0.38799999999999996)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "ScrewShank0" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.0017, -0.0017), (0.006, 0.0017, 0.0017)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13679999999999998, -0.27, 0.38799999999999996)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "Screw1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.0006, -0.0032, -0.0032), (0.0006, 0.0032, 0.0032)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13040000000000002, -0.27, 0.432)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+
+            def Mesh "ScrewShank1" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.006, -0.0017, -0.0017), (0.006, 0.0017, 0.0017)]
+                int[] faceVertexCounts
+                int[] faceVertexIndices
+                rel material:binding = </Asset/Looks/SatinSteel>
+                normal3f[] normals (
+                    interpolation = "uniform"
+                )
+                point3f[] points
+                uniform token subdivisionScheme = "none"
+                quatd xformOp:orient:placement = (1, 0, 0, 0)
+                double3 xformOp:translate:placement = (-0.13679999999999998, -0.27, 0.432)
+                uniform token[] xformOpOrder = ["xformOp:translate:placement", "xformOp:orient:placement"]
+            }
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "Oak"
+        {
+            token outputs:surface.connect = </Asset/Looks/Oak/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.44798842, 0.19599418, 0.05925352)
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Oak/diffuseColor.outputs:rgb>
+                float inputs:metallic = 0
+                normal3f inputs:normal.connect = </Asset/Looks/Oak/normal.outputs:rgb>
+                float inputs:roughness = 0.45
+                float inputs:roughness.connect = </Asset/Looks/Oak/roughness.outputs:r>
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "diffuseColor"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/wood_basecolor.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Asset/Looks/Oak/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+
+            def Shader "roughness"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/wood_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Oak/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "normal"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, 0)
+                asset inputs:file = @textures/wood_normal.png@
+                float4 inputs:scale = (2, 2, 2, 1)
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Asset/Looks/Oak/UV.outputs:result>
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "SatinSteel"
+        {
+            token outputs:surface.connect = </Asset/Looks/SatinSteel/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.34239164, 0.36724648, 0.39312312)
+                float inputs:metallic = 0.85
+                float inputs:roughness = 0.24
+                token outputs:surface
+            }
+        }
+
+        def Material "Rubber"
+        {
+            token outputs:surface.connect = </Asset/Looks/Rubber/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.00440085, 0.0039359396, 0.003501016)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+
+        def Material "WoodContact" (
+            apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.55
+            float physics:restitution = 0
+            float physics:staticFriction = 0.7
+        }
+    }
+
+    def "Physics"
+    {
+        def Xform "Anchor" (
+            apiSchemas = ["PhysicsMassAPI", "PhysicsRigidBodyAPI"]
+            doc = "Fixed structural mount; 8 kg carcass approximation, 0.45 x 0.6 x 0.62 m box inertia. Fixed to world; never a free cabinet."
+        )
+        {
+            float3 physics:diagonalInertia = (0.49626667, 0.39126667, 0.375)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 8
+            matrix4d xformOp:transform:assetFrame = ( (0, 0, -1, 0), (0, 1, 0, 0), (1, 0, 0, 0), (-0.26, 0, 0.16, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform:assetFrame"]
+        }
+
+        def PhysicsRevoluteJoint "DoorHinge" (
+            apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+            displayName = "Cabinet Door (fixed 90 degrees open)"
+            doc = "Upper door: authored, initial, drive and joint-state angles are 90 degrees. Equal lower/upper limits lock the door open, including reset and Stop/Play."
+        )
+        {
+            custom double dexjoco2:initialPosition = 1.5707963267948966
+            custom double dexjoco2:initialVelocity = 0
+            float drive:angular:physics:damping = 100
+            float drive:angular:physics:maxForce = 1000
+            float drive:angular:physics:stiffness = 2000
+            float drive:angular:physics:targetPosition = 90
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </Asset/Physics/Anchor>
+            rel physics:body1 = </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y>
+            bool physics:collisionEnabled = 0
+            point3f physics:localPos0 = (-0.304, -0.172, 0.255)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0, 1, 0, 0)
+            quatf physics:localRot1 = (0, 1, 0, 0)
+            float physics:lowerLimit = 90
+            float physics:upperLimit = 90
+            float state:angular:physics:position = 90
+            float state:angular:physics:velocity = 0
+        }
+
+        def PhysicsFixedJoint "RootJoint"
+        {
+            rel physics:body1 = </Asset/Physics/Anchor>
+            bool physics:collisionEnabled = 0
+            point3f physics:localPos0 = (-0.26, 0, 0.16)
+            quatf physics:localRot0 = (0.70710677, 0, 0.70710677, 0)
+        }
+    }
+
+    def "HingeCollisionGroups"
+    {
+        def PhysicsCollisionGroup "Hinges" (
+            prepend apiSchemas = ["CollectionAPI:colliders"]
+        )
+        {
+            uniform token collection:colliders:expansionRule = "expandPrims"
+            rel collection:colliders:includes = [
+                </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Hinge0_MovingLeaf/Leaf/ContactGeometry>,
+                </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Hinge1_MovingLeaf/Leaf/ContactGeometry>,
+                </Asset/Cabinet_40x60x50cm/Hinge0_FixedLeaf/Leaf/ContactGeometry>,
+                </Asset/Cabinet_40x60x50cm/Hinge1_FixedLeaf/Leaf/ContactGeometry>,
+                </Asset/Cabinet_40x60x50cm/LowerDoor/Hinge0_MovingLeaf/Leaf/ContactGeometry>,
+                </Asset/Cabinet_40x60x50cm/LowerDoor/Hinge1_MovingLeaf/Leaf/ContactGeometry>,
+                </Asset/Cabinet_40x60x50cm/LowerHinge0_FixedLeaf/Leaf/ContactGeometry>,
+                </Asset/Cabinet_40x60x50cm/LowerHinge1_FixedLeaf/Leaf/ContactGeometry>,
+            ]
+            rel physics:filteredGroups = [
+                </Asset/HingeCollisionGroups/Hinges>,
+                </Asset/HingeCollisionGroups/Structure>,
+            ]
+        }
+
+        def PhysicsCollisionGroup "Structure" (
+            prepend apiSchemas = ["CollectionAPI:colliders"]
+        )
+        {
+            uniform token collection:colliders:expansionRule = "expandPrims"
+            rel collection:colliders:includes = [
+                </Asset/Cabinet_40x60x50cm/Left_side/Contact>,
+                </Asset/Cabinet_40x60x50cm/Right_side/Contact>,
+                </Asset/Cabinet_40x60x50cm/Top/Contact>,
+                </Asset/Cabinet_40x60x50cm/Bottom/Contact>,
+                </Asset/Cabinet_40x60x50cm/Back/Contact>,
+                </Asset/Cabinet_40x60x50cm/Foot_0_0/Contact>,
+                </Asset/Cabinet_40x60x50cm/Foot_0_1/Contact>,
+                </Asset/Cabinet_40x60x50cm/Foot_1_0/Contact>,
+                </Asset/Cabinet_40x60x50cm/Foot_1_1/Contact>,
+                </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Single_door/Board/Contact>,
+                </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Single_door/Handle_LowerPost/Visual/ContactGeometry/Part_0000>,
+                </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Single_door/Handle_UpperPost/Visual/ContactGeometry/Part_0000>,
+                </Asset/Cabinet_40x60x50cm/Door_hinge_pivot___animate_Y/Single_door/Handle_Grip/Visual/ContactGeometry/Part_0000>,
+                </Asset/Cabinet_40x60x50cm/MiddleShelf/Contact>,
+                </Asset/Cabinet_40x60x50cm/LowerDoor/Single_door/Board/Contact>,
+                </Asset/Cabinet_40x60x50cm/LowerDoor/Single_door/Handle_LowerPost/Visual/ContactGeometry/Part_0000>,
+                </Asset/Cabinet_40x60x50cm/LowerDoor/Single_door/Handle_UpperPost/Visual/ContactGeometry/Part_0000>,
+                </Asset/Cabinet_40x60x50cm/LowerDoor/Single_door/Handle_Grip/Visual/ContactGeometry/Part_0000>,
+            ]
+            rel physics:filteredGroups = </Asset/HingeCollisionGroups/Hinges>
+        }
+    }
+}

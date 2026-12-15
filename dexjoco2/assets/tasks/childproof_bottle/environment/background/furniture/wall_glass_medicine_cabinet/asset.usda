@@ -1,0 +1,1334 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    subLayers = [
+        @meshes/asset_geometry.usdc@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        string anchor = "bottom plinth on floor / rear y=.25"
+        string asset_id = "wall_glass_medicine_cabinet"
+        int construction_layer = 2
+    }
+)
+{
+    def "Looks"
+    {
+        def Material "black_gasket"
+        {
+            token outputs:surface.connect = </Asset/Looks/black_gasket/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.035, 0.047, 0.042)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.83
+                token outputs:surface
+            }
+        }
+
+        def Material "laminate_white"
+        {
+            token outputs:surface.connect = </Asset/Looks/laminate_white/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.86, 0.88, 0.86)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.36
+                token outputs:surface
+            }
+        }
+
+        def Material "shelf_metal"
+        {
+            token outputs:surface.connect = </Asset/Looks/shelf_metal/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.48, 0.52, 0.52)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.82
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+
+        def Material "shelf_glass"
+        {
+            token outputs:mdl:displacement.connect = </Asset/Looks/shelf_glass/NativeGlass.outputs:out>
+            token outputs:mdl:surface.connect = </Asset/Looks/shelf_glass/NativeGlass.outputs:out>
+            token outputs:mdl:volume.connect = </Asset/Looks/shelf_glass/NativeGlass.outputs:out>
+            token outputs:surface.connect = </Asset/Looks/shelf_glass/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.98, 1, 1)
+                float inputs:ior = 1.52
+                float inputs:metallic = 0
+                float inputs:opacity = 0.05
+                float inputs:roughness = 0.015
+                token outputs:surface
+            }
+
+            def Shader "NativeGlass"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @../../../shared/materials/OmniGlass.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniGlass"
+                float inputs:depth = 0.1
+                bool inputs:enable_opacity = 0
+                float inputs:frosting_roughness = 0.015
+                color3f inputs:glass_color = (0.98, 1, 1)
+                float inputs:glass_ior = 1.52
+                bool inputs:thin_walled = 0
+                token outputs:out
+            }
+        }
+
+        def Material "steel"
+        {
+            token outputs:surface.connect = </Asset/Looks/steel/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.6, 0.64, 0.65)
+                float inputs:ior = 1.5
+                float inputs:metallic = 0.95
+                float inputs:opacity = 1
+                float inputs:roughness = 0.21
+                token outputs:surface
+            }
+        }
+    }
+
+    def "Geometry"
+    {
+        def Mesh "cabinet_base" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.12
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/cabinet_base.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.15, -0.25, 0), (1.15, 0.25, 0.12)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_upright" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.06
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_upright.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.15, -0.25, 0.12), (-1.09, 0.25, 2.4)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_upright" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.06
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_upright.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.09, -0.25, 0.12), (1.15, 0.25, 2.4)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "cabinet_back" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.035
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/cabinet_back.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.09, 0.215, 0.12), (1.09, 0.25, 2.4)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/laminate_white>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "cabinet_top" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.08
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/cabinet_top.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.15, -0.25, 2.4), (1.15, 0.25, 2.48)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "glass_shelf_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.012
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/glass_shelf_0.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.09, -0.19, 0.58), (1.09, 0.215, 0.592)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_glass>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            bool primvars:doNotCastShadows = 1 (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_shelf_bracket_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_shelf_bracket_0.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.09, -0.17, 0.57), (-1.045, 0.2, 0.58)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_shelf_bracket_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_shelf_bracket_0.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.045, -0.17, 0.57), (1.09, 0.2, 0.58)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "rear_shelf_rail_0" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.015
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/rear_shelf_rail_0.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.045, 0.175, 0.565), (1.045, 0.215, 0.58)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "glass_shelf_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.012
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/glass_shelf_1.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.09, -0.19, 1.02), (1.09, 0.215, 1.032)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_glass>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            bool primvars:doNotCastShadows = 1 (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_shelf_bracket_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_shelf_bracket_1.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.09, -0.17, 1.01), (-1.045, 0.2, 1.02)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_shelf_bracket_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_shelf_bracket_1.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.045, -0.17, 1.01), (1.09, 0.2, 1.02)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "rear_shelf_rail_1" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.015
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/rear_shelf_rail_1.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.045, 0.175, 1.005), (1.045, 0.215, 1.02)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "glass_shelf_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.012
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/glass_shelf_2.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.09, -0.19, 1.46), (1.09, 0.215, 1.472)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_glass>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            bool primvars:doNotCastShadows = 1 (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_shelf_bracket_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_shelf_bracket_2.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.09, -0.17, 1.45), (-1.045, 0.2, 1.46)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_shelf_bracket_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_shelf_bracket_2.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.045, -0.17, 1.45), (1.09, 0.2, 1.46)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "rear_shelf_rail_2" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.015
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/rear_shelf_rail_2.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.045, 0.175, 1.445), (1.045, 0.215, 1.46)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "glass_shelf_3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.012
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/glass_shelf_3.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.09, -0.19, 1.9), (1.09, 0.215, 1.912)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_glass>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            bool primvars:doNotCastShadows = 1 (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_shelf_bracket_3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_shelf_bracket_3.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.09, -0.17, 1.89), (-1.045, 0.2, 1.9)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_shelf_bracket_3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.01
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_shelf_bracket_3.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.045, -0.17, 1.89), (1.09, 0.2, 1.9)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "rear_shelf_rail_3" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.015
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/rear_shelf_rail_3.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.045, 0.175, 1.885), (1.045, 0.215, 1.9)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_door_frame" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.0025
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_door_frame.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.148, -0.285, 0.12), (-0.001999986, -0.25, 2.4)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_door_glass" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.006
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_door_glass.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.063, -0.27, 0.205), (-0.087, -0.264, 2.315)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_glass>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            bool primvars:doNotCastShadows = 1 (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_door_edge_packer" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.005
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_door_edge_packer.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.068, -0.27, 0.2), (-0.082, -0.264, 2.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_door_front_glazing_bead" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_door_front_glazing_bead.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.068, -0.274, 0.2), (-0.082, -0.27, 2.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_door_rear_glazing_bead" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_door_rear_glazing_bead.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.068, -0.264, 0.2), (-0.082, -0.26, 2.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_door_pull" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.02
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_door_pull.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-0.065, -0.353, 1.14), (-0.045, -0.285, 1.56)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_hinge_0_door_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_hinge_0_door_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.166, -0.289, 0.29), (-1.104, -0.273, 0.43)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_hinge_0_carcass_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_hinge_0_carcass_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.166, -0.289, 0.29), (-1.15, -0.21, 0.43)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_hinge_0_axle" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.006
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_hinge_0_axle.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.161, -0.284, 0.288), (-1.155, -0.278, 0.432)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_hinge_1_door_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_hinge_1_door_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.166, -0.289, 1.19), (-1.104, -0.273, 1.33)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_hinge_1_carcass_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_hinge_1_carcass_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.166, -0.289, 1.19), (-1.15, -0.21, 1.33)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_hinge_1_axle" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.006
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_hinge_1_axle.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.161, -0.284, 1.188), (-1.155, -0.278, 1.332)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_hinge_2_door_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_hinge_2_door_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.166, -0.289, 2.09), (-1.104, -0.273, 2.23)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_hinge_2_carcass_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_hinge_2_carcass_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.166, -0.289, 2.09), (-1.15, -0.21, 2.23)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "left_hinge_2_axle" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.006
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/left_hinge_2_axle.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.161, -0.284, 2.088), (-1.155, -0.278, 2.232)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_door_frame" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.0025
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_door_frame.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.001999986, -0.285, 0.12), (1.148, -0.25, 2.4)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_door_glass" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.006
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_door_glass.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.087, -0.27, 0.205), (1.063, -0.264, 2.315)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_glass>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            bool primvars:doNotCastShadows = 1 (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_door_edge_packer" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.005
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_door_edge_packer.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.082, -0.27, 0.2), (1.068, -0.264, 2.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_door_front_glazing_bead" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_door_front_glazing_bead.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.082, -0.274, 0.2), (1.068, -0.27, 2.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_door_rear_glazing_bead" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_door_rear_glazing_bead.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.082, -0.264, 0.2), (1.068, -0.26, 2.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/black_gasket>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_door_pull" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.02
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_door_pull.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(0.045, -0.353, 1.14), (0.065, -0.285, 1.56)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_hinge_0_door_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_hinge_0_door_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.104, -0.289, 0.29), (1.166, -0.273, 0.43)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_hinge_0_carcass_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_hinge_0_carcass_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.15, -0.289, 0.29), (1.166, -0.21, 0.43)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_hinge_0_axle" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.006
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_hinge_0_axle.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.155, -0.284, 0.288), (1.161, -0.278, 0.432)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_hinge_1_door_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_hinge_1_door_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.104, -0.289, 1.19), (1.166, -0.273, 1.33)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_hinge_1_carcass_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_hinge_1_carcass_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.15, -0.289, 1.19), (1.166, -0.21, 1.33)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_hinge_1_axle" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.006
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_hinge_1_axle.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.155, -0.284, 1.188), (1.161, -0.278, 1.332)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_hinge_2_door_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_hinge_2_door_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.104, -0.289, 2.09), (1.166, -0.273, 2.23)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_hinge_2_carcass_leaf" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.004
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_hinge_2_carcass_leaf.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.15, -0.289, 2.09), (1.166, -0.21, 2.23)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "right_hinge_2_axle" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.006
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/right_hinge_2_axle.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(1.155, -0.284, 2.088), (1.161, -0.278, 2.232)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/steel>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "led_channel" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            customData = {
+                double min_thickness_m = 0.03
+                string source_obj = "assets/wall_glass_medicine_cabinet/meshes/led_channel.obj"
+            }
+        )
+        {
+            uniform bool doubleSided = 0
+            float3[] extent = [(-1.09, -0.22, 0.2), (-1.06, -0.19, 2.32)]
+            int[] faceVertexCounts
+            int[] faceVertexIndices
+            rel material:binding = </Asset/Looks/shelf_metal>
+            uniform token physics:approximation = "none"
+            bool physics:collisionEnabled = 1
+            point3f[] points
+            texCoord2f[] primvars:st (
+                interpolation = "faceVarying"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def "InventoryLights"
+    {
+        def Xform "Strip_0"
+        {
+            double3 xformOp:translate = (0, -0.19, 1.02)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Xform "Asset" (
+                references = @../../fixtures/cabinet_led_strip/asset.usda@
+            )
+            {
+            }
+        }
+
+        def Xform "Strip_1"
+        {
+            double3 xformOp:translate = (0, -0.19, 1.46)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Xform "Asset" (
+                references = @../../fixtures/cabinet_led_strip/asset.usda@
+            )
+            {
+            }
+        }
+
+        def Xform "Strip_2"
+        {
+            double3 xformOp:translate = (0, -0.19, 1.9)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Xform "Asset" (
+                references = @../../fixtures/cabinet_led_strip/asset.usda@
+            )
+            {
+            }
+        }
+
+        def Xform "Strip_3"
+        {
+            double3 xformOp:translate = (0, -0.19, 2.4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Xform "Asset" (
+                references = @../../fixtures/cabinet_led_strip/asset.usda@
+            )
+            {
+            }
+        }
+    }
+}
