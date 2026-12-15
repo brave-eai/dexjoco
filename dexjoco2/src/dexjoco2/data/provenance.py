@@ -1,4 +1,4 @@
-"""Read-only audit of exact glove sources; no SDK, Isaac or local clock required."""
+"""Audit raw glove packets with the local SDK schema, without Isaac or a live glove."""
 import numpy as np
 
 from dexjoco2.control.actions import SIDES

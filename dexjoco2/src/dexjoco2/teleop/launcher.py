@@ -81,14 +81,18 @@ def make_plan(args, collection_args):
             raise ValueError(f'{key} must be a filesystem path')
         selected[key] = resolve_path(value, Path.cwd() if override is not None else config_path.resolve().parent)
     isaac, retarget, sdk = (selected[k] for k in ('isaac_python', 'retarget_python', 'sdk_root'))
-    client = sdk / 'client/SharpaManusClient.out'
-    for path in (isaac, retarget, client):
+    client = sdk / 'client'
+    proto = client / 'third_party/protobuf/src'
+    include = validate_include(sdk / 'retargeting_alg_release_V5.0/include')
+    # The release ZIP ships the client sources. start_manus builds into outputs/.
+    for path in (isaac, retarget, client / 'SharpaManusClient.cpp',
+                 client / 'ManusSDK/lib/libManusSDK_Integrated.so', proto / '.libs/libprotobuf.a',
+                 proto / 'protoc', include / 'proto_hand/sharpa_hand.proto'):
         if not path.is_file():
             raise ValueError(f'Missing file: {path}; configure paths in {config_path}')
-    for path in (isaac, retarget, client):
+    for path in (isaac, retarget, proto / 'protoc'):
         if not os.access(path, os.X_OK):
             raise ValueError(f'Not executable: {path}')
-    include = validate_include(sdk / 'retargeting_alg_release_V5.0/include')
     if not math.isfinite(args.startup_timeout) or args.startup_timeout <= 0:
         raise ValueError('startup-timeout must be positive and finite')
     # The vendor client has a fixed local raw-mocap endpoint. Prevent forwarding
@@ -111,14 +115,14 @@ def make_plan(args, collection_args):
         if value:
             vive_command.extend((flag, value))
     return [Service('manus', [str(isaac), '-u', str(root / 'scripts/teleop/start_manus.py'),
-                             '--sdk-root', str(sdk)], client.parent, terminal=True, port=2044),
+                             '--sdk-root', str(sdk)], client, terminal=True, port=2044),
             Service('retarget', [str(retarget), '-B', '-u', '-m', 'dexjoco2.teleop.retarget_manus',
                                 '--include-dir', str(include),
                                 '-mocap_address', 'tcp://127.0.0.1:2044',
                                 '-hand_action_address', 'tcp://127.0.0.1:6668'], root, port=6668),
             Service('vive', vive_command, root, marker='Streaming Vive slots'),
             Service('collection', [str(isaac), '-u', str(root / 'scripts/collect_data.py'),
-                                   '--task', args.task, *collection_args], root)]
+                                   '--task', args.task, *collection_args], root, sdk_root=sdk)]
 
 
 def main(argv=None):

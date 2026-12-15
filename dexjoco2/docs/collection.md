@@ -126,7 +126,10 @@ tracker mounting or SteamVR origin. The UDP stream carries no origin reset event
 
 ### Manus and Sharpa
 
+Use the [official v1.2.0 setup](installation.md#teleoperation-hardware).
 Run the client in the simulation environment and the worker in its SDK environment.
+Standalone commands ignore `teleop.local.toml`. For a custom installation, export
+`DEXJOCO2_SDK_ROOT` in all three terminals, including the collector.
 
 ```bash
 # Terminal 1
@@ -136,7 +139,7 @@ python scripts/teleop/start_manus.py
 ```bash
 # Terminal 2
 conda run -n sharpa_retarget python -B -m dexjoco2.teleop.retarget_manus \
-  --include-dir third_party/sharpa-manus-sdk-1.2.0/retargeting_alg_release_V5.0/include
+  --include-dir "${DEXJOCO2_SDK_ROOT:-third_party/sharpa-manus-sdk-1.2.0}/retargeting_alg_release_V5.0/include"
 ```
 
 The client publishes skeletons on ZeroMQ port 2044. The worker publishes joint requests

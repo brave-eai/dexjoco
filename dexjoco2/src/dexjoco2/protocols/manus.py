@@ -1,4 +1,9 @@
-"""Pure Manus wire decoding; no SDK, transport, local clock or simulator."""
+"""Wire helpers shared with the worker. Only load_proto reads the local SDK."""
+from functools import lru_cache
+from pathlib import Path
+import subprocess
+from types import SimpleNamespace
+
 import numpy as np
 from .proto import raw_clock_pb2
 
@@ -6,9 +11,29 @@ MAX_RAW_BYTES = 16384
 UTC_ENCODING = 1  # Unix seconds + nanoseconds, millisecond source resolution.
 
 
-def load_proto():
-    from .proto import sharpa_hand_pb2
-    return sharpa_hand_pb2
+def load_proto(root=None):
+    """Build messages in memory without importing the SDK's Python 3.10 bindings."""
+    if root is None:
+        from dexjoco2.paths import sdk_root
+        root = sdk_root()
+    return _messages(Path(root).expanduser().resolve())
+
+
+@lru_cache(maxsize=1)
+def _messages(root):
+    from google.protobuf.descriptor_pb2 import FileDescriptorSet
+    from google.protobuf.message_factory import GetMessages
+    compiler = root / 'client/third_party/protobuf/src/protoc'
+    schema = root / 'retargeting_alg_release_V5.0/include/proto_hand/sharpa_hand.proto'
+    try:
+        descriptor = subprocess.check_output([
+            str(compiler), f'--proto_path={schema.parent}', '--descriptor_set_out=/dev/stdout', schema.name])
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ImportError(f'Cannot load the Sharpa v1.2.0 Haptics protocol from {root}. '
+                          'Check DEXJOCO2_SDK_ROOT and the bundled protoc executable.') from exc
+    messages = GetMessages(FileDescriptorSet.FromString(descriptor).file)
+    return SimpleNamespace(**{name: messages[f'proto.{name}']
+                             for name in ('MocapKeypoints', 'HandAction', 'HapticFeedback')})
 
 
 def raw_poses(message, side):

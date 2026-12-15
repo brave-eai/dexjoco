@@ -17,24 +17,24 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 from dexjoco2.paths import sdk_root, output_root
 FIX = ROOT / 'third_party/manus_timestamp_fix'
-OLD = '''\tManusTimestamp t_Timestamp = p_SkeletonStreamInfo->publishTime;
-\tconst uint64_t timestamp = t_Timestamp.time;
-\tconst uint64_t sec = timestamp / 1000000000;
-\tconst uint64_t nanosec = timestamp % 1000000000;'''
-NEW = '''\tif (!dexjoco2::set_mocap_timestamp(mocap_keypoints_msg, p_SkeletonStreamInfo->publishTime))
+CLIENT_SHA256 = '3a7ed1eb1405e2c92856f1085feb2dd59adc40be4b257f8551c731f8ca17faba'
+UTC_STAMP = '''\tif (!dexjoco2::set_mocap_timestamp(mocap_keypoints_msg, p_SkeletonStreamInfo->publishTime))
 \t{
 \t\tClientLog::error("Invalid Manus UTC timestamp; raw frame dropped");
 \t\treturn;
-\t}'''
-OLD_STAMP = '''\tproto::Stamp* stamp_msg = header_msg->mutable_stamp();
-\tstamp_msg->set_sec(static_cast<int32_t>(sec));
-\tstamp_msg->set_nanosec(static_cast<int32_t>(nanosec));'''
+\t}
+'''
 
 
 def patched_source(source):
-    if source.count(OLD) != 1 or source.count(OLD_STAMP) != 1:
-        raise ValueError('Unsupported SDK client source: expected the SDK 1.2.0 timestamp block')
-    return '#include "manus_utc.hpp"\n' + source.replace(OLD, NEW).replace(OLD_STAMP, '')
+    # These line ranges apply only to the verified v1.2.0 release asset.
+    # Replace the epoch conversion (503-506) and remove the old writes (512-514).
+    if hashlib.sha256(source).hexdigest() != CLIENT_SHA256:
+        raise ValueError('Expected the original SharpaManusClient.cpp from the v1.2.0 Haptics release ZIP')
+    lines = source.decode('utf-8').splitlines(keepends=True)
+    del lines[511:514]
+    lines[502:506] = [UTC_STAMP]
+    return '#include "manus_utc.hpp"\n' + ''.join(lines)
 
 
 def eigen_includes():
@@ -69,7 +69,7 @@ def build_client(sdk_root, cache_root=None):
     sdk_sources = [p for p in sources if p.name == 'SharpaManusClient.cpp']
     if len(sdk_sources) != 1:
         raise ValueError('Missing SharpaManusClient.cpp')
-    corrected = patched_source(sdk_sources[0].read_text())
+    corrected = patched_source(sdk_sources[0].read_bytes())
     headers = sorted({*client.glob('*.hpp'), *client.glob('*.h'),
                       *(client / 'include').glob('*.h'), *(client / 'ManusSDK/include').glob('*.h')})
     dependencies = [*sources, *headers, library, client / 'ManusSDK/lib/libManusSDK_Integrated.so',

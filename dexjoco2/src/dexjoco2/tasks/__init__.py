@@ -19,6 +19,8 @@ class TaskSpec:
     env_class: str
     mode: Literal['single_right', 'bimanual']
     posture: Literal['standing', 'seated']
+    # In-scene displays need Replicator at startup even without recording.
+    has_camera_display: bool = False
 
     def __post_init__(self):
         actions.active_sides_for_mode(self.mode)
@@ -45,7 +47,7 @@ TASK_MAPPING = {spec.name: spec for spec in (
     TaskSpec('hammer_nail', 'HammerNailEnv', 'single_right', 'seated'),
     TaskSpec('hanoi', 'HanoiEnv', 'bimanual', 'seated'),
     TaskSpec('microwave_cook', 'MicrowaveCookEnv', 'bimanual', 'seated'),
-    TaskSpec('photograph', 'PhotographEnv', 'bimanual', 'seated'),
+    TaskSpec('photograph', 'PhotographEnv', 'bimanual', 'seated', has_camera_display=True),
     TaskSpec('pick_bucket', 'PickBucketEnv', 'single_right', 'seated'),
     TaskSpec('weigh_boxes', 'WeighBoxesEnv', 'single_right', 'seated'),
     TaskSpec('unlock_phone', 'UnlockPhoneEnv', 'bimanual', 'seated'),

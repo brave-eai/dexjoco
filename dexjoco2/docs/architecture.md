@@ -50,4 +50,6 @@ Paths are relative to [src/dexjoco2](../src/dexjoco2/).
   Setting `task.tactile=None` leaves physics and success checks active.
 - Update field declarations, readers, writers and the [format guide](data-format.md)
   together. Keep view groups and calibration overrides in [cameras.toml](../src/dexjoco2/simulation/cameras.toml).
-  To rebuild Manus bindings, run `python tools/teleop/generate_manus_proto.py`.
+  The collector loads the hand schema from the local [Sharpa SDK](../third_party/README.md).
+  Run `python tools/teleop/generate_manus_proto.py` with system `protoc` only
+  when changing DexJoCo2's own wire extensions.

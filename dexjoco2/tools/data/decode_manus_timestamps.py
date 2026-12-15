@@ -42,7 +42,7 @@ def decode_episode(path, sdk_root=None):
     valid = root['data/teleop/glove_node_pose_valid'][:]
     stamps = np.full((*valid.shape, 2), -1, dtype=np.int64)
     packed = np.zeros(valid.shape, dtype=np.uint64)
-    decoder, pb = ManusTimestampDecoder(sdk_root), load_proto()
+    decoder, pb = ManusTimestampDecoder(sdk_root), load_proto(sdk_root)
     for start in range(0, len(valid), 32):
         packets = fields['hand_source_raw_bytes'][start:start + 32]
         sizes = fields['hand_source_raw_size'][start:start + 32]

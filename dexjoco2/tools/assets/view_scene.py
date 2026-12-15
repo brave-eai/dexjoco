@@ -7,6 +7,7 @@ from dexjoco2.paths import task_scene, output_root
 
 def main():
     from isaaclab.app import AppLauncher
+    from dexjoco2.tasks import task_spec_for_scene, scene_layout_factory
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group()
     source.add_argument('--task', help='Registered task name.')
@@ -27,14 +28,16 @@ def main():
         parser.error(f'Scene does not exist: {scene}')
     if args.steps < 0:
         parser.error('--steps must be nonnegative')
+    spec = task_spec_for_scene(scene)
+    if args.headless and spec and spec.has_camera_display:
+        args.enable_cameras = True
     app = AppLauncher(args).app
     recorder = None
     panel = None
     runtime = None
     try:
-        from dexjoco2.tasks import task_spec_for_scene, scene_layout_factory
         from dexjoco2.simulation.runtime import SceneRuntime
-        runtime = SceneRuntime(app, scene, task_spec=task_spec_for_scene(scene), layout_factory=scene_layout_factory(scene))
+        runtime = SceneRuntime(app, scene, task_spec=spec, layout_factory=scene_layout_factory(scene))
         if not args.headless:
             from dexjoco2.viewer.controls import ViewerControls
             from dexjoco2.viewer.recording import ViewportRecorder

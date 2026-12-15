@@ -99,6 +99,9 @@ def audit(task):
         assert stage.GetPrimAtPath(path), (task, 'Missing scene root', path)
     assert stage.GetPrimAtPath('/World/Cameras/ego').IsA(UsdGeom.Camera)
     assert stage.GetPrimAtPath('/World/PhysicsScene').IsA(UsdPhysics.Scene)
+    has_display = any(prim.GetRelationship('dexjoco2:displayMaterial').GetTargets()
+                      for prim in stage.Traverse() if prim.IsA(UsdGeom.Camera))
+    assert TASK_MAPPING[task].has_camera_display == has_display, (task, 'Camera display startup flag mismatch')
     bodies = 0
     for prim in stage.Traverse():
         # Editor render products point at cameras created only by Kit. Shared

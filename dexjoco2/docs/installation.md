@@ -3,7 +3,9 @@
 [Documentation](README.md) · [Collection](collection.md) · [Replay](replay.md)
 
 Run commands from the DexJoCo2 root. For offline reading, go to [offline data tools](#offline-data-tools).
-Simulation and replay need the asset files. Only live teleoperation needs the [vendor SDK](../third_party/README.md).
+Simulation and replay need the asset files. Install the [vendor SDK](../third_party/README.md)
+for live teleoperation or for decoding raw Manus packets from debug recordings.
+Reading the public dataset and replaying episodes work without it.
 
 ## Simulation environment
 
@@ -98,14 +100,41 @@ No simulator, GPU, trackers or SDK are required for this reader.
 
 ## Teleoperation hardware
 
-### Prepare the SDK and worker
+### Install the official SDK
 
-Provide the licensed SDK and calibrations as described in [vendor setup](../third_party/README.md).
-The default directory is `third_party/sharpa-manus-sdk-1.2.0`.
-The retargeting worker uses Python 3.10 in a separate environment.
+Only Manus Metaglove Pro Haptics is supported here. Read the
+[Sharpa v1.2.0 release notes](https://github.com/sharpa-robotics/sharpa-manus-sdk/releases/tag/v1.2.0)
+and the [vendor setup notes](../third_party/README.md). From `dexjoco2/`, install
+the release asset into a new directory. The ZIP includes the client sources,
+static protobuf library, compiler and Retargeting V5.0. Use Linux `unzip` to
+preserve executable permissions.
 
 ```bash
+sudo apt install curl unzip build-essential pkg-config libeigen3-dev libzmq3-dev libncurses-dev procps
 sdk=third_party/sharpa-manus-sdk-1.2.0
+(
+  set -e
+  if [ -e "$sdk" ] || [ -L "$sdk" ]; then echo "Already exists: $sdk"; exit 1; fi
+  tmp=$(mktemp -d)
+  curl -fL https://github.com/sharpa-robotics/sharpa-manus-sdk/releases/download/v1.2.0/sharpa-manus-sdk-manus-pro-haptics.zip -o "$tmp/sdk.zip"
+  echo "aac0503500dabf9513abe30172af2cc109d804eaab1f531e35ffb7a57c952543  $tmp/sdk.zip" | sha256sum -c -
+  unzip -q "$tmp/sdk.zip" -d "$tmp"
+  mv -T "$tmp/sharpa-manus-sdk" "$sdk"
+  rm "$tmp/sdk.zip"
+  rmdir "$tmp"
+)
+```
+
+For an external installation, set `sdk` to the absolute path of the extracted
+directory containing `client/` and `retargeting_alg_release_V5.0/`. Export
+`DEXJOCO2_SDK_ROOT="$sdk"` in each terminal that runs a standalone script.
+The collection launcher also accepts `--sdk-root` or a local TOML setting.
+
+### Prepare the worker
+
+Use the environment file from that SDK to create a separate Python 3.10 environment.
+
+```bash
 conda env create -f "$sdk/retargeting_alg_release_V5.0/environment.yml"
 conda run -n sharpa_retarget python -m pip install ./src
 conda run -n sharpa_retarget python -m dexjoco2.teleop.retarget_manus --help
@@ -118,16 +147,21 @@ Python 3.11 constraints out of this environment.
 
 ### Build the client and bind trackers
 
-Install missing build dependencies on Ubuntu, then compile in the simulation environment.
+Build the UTC-corrected client in the simulation environment. This check does
+not contact hardware or modify the SDK. You can skip the vendor's `make` step.
 
 ```bash
-sudo apt install build-essential pkg-config libeigen3-dev libzmq3-dev libncurses-dev procps
 conda activate dexjoco2
-python scripts/teleop/start_manus.py --build-only
+python scripts/teleop/start_manus.py --sdk-root "$sdk" --build-only
 ```
 
 For a custom Eigen installation set `EIGEN3_INCLUDE_DIR` to the directory containing
 `Eigen/Core`. The launcher also builds the client on first use.
+
+Before live use, follow **Calibration (Manus glove)** in the extracted SDK's
+`README.md`. Calibrate each operator and glove pair and place the resulting
+`Calibration_left.mcal` and `Calibration_right.mcal` in `$sdk/client/`.
+The supplied example calibrations are not personal calibrations.
 
 Pair the trackers with SteamVR and start SteamVR. List devices and create the local
 configuration once.
@@ -147,7 +181,9 @@ on the same Linux host so their input clocks can be checked.
 python scripts/start_collection.py --task insert_usb --dry-run
 ```
 
-Review the printed commands, then follow the [collection guide](collection.md).
+Check that the printed commands use the intended SDK and both Python environments.
+The dry run checks paths only. Follow the [collection guide](collection.md) for
+the live session.
 
 ## Resource paths
 

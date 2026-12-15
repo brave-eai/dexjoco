@@ -25,6 +25,7 @@ class Service:
     terminal: bool = False
     port: int | None = None
     marker: str | None = None
+    sdk_root: Path | None = None
 
     def working_directory(self, log_dir):
         # The vendor algorithm writes logs relative to its working directory.
@@ -42,6 +43,8 @@ class ManagedProcess:
         self.master = None
         slave = None
         env = dict(os.environ, PYTHONUNBUFFERED='1', PYTHONDONTWRITEBYTECODE='1')
+        if service.sdk_root is not None:
+            env['DEXJOCO2_SDK_ROOT'] = str(service.sdk_root)
         if service.name == 'retarget':
             env.update(MPLBACKEND='Agg', MPLCONFIGDIR=str(log_dir / 'matplotlib'))
         try:

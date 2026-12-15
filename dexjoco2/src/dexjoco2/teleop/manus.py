@@ -1,7 +1,6 @@
-"""Receive Manus/Sharpa messages without importing MuJoCo or the vendor SDK.
+"""Receive Manus/Sharpa messages without importing the native optimizer.
 
-The protocol and joint names match dexjoco2.teleop.manus. Python bindings are
-bundled in dexjoco2.protocols.proto, with a wire-compatible exact-source extension.
+The local SDK supplies the schema. DexJoCo2 adds the exact-source extension.
 Both ZMQ sockets belong to the receiving thread; the sim reads snapshots.
 """
 from dataclasses import dataclass

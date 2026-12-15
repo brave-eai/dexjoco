@@ -1,5 +1,6 @@
 """Check resource paths without opening a USD stage."""
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -45,3 +46,39 @@ def test_scene_references_resolve_inside_assets(task):
     for reference in references:
         asset = (scene.parent / reference).resolve()
         assert asset.is_relative_to(asset_root) and asset.is_file(), reference
+
+
+def test_collection_uses_one_sdk_without_a_prebuilt_client(tmp_path, monkeypatch):
+    from dexjoco2.teleop.launcher import build_parser, make_plan
+
+    sdk = tmp_path / 'sharpa-manus-sdk'
+    include = sdk / 'retargeting_alg_release_V5.0/include'
+    proto = sdk / 'client/third_party/protobuf/src'
+    for path in (sdk / 'client/SharpaManusClient.cpp',
+                 sdk / 'client/ManusSDK/lib/libManusSDK_Integrated.so',
+                 proto / '.libs/libprotobuf.a', proto / 'protoc',
+                 include / 'hand_retargeting_optimizer.so',
+                 include / 'proto_hand/sharpa_hand.proto', include / 'proto_hand/sharpa_hand_pb2.py'):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    (proto / 'protoc').chmod(0o755)
+    config = tmp_path / 'teleop.toml'
+    config.write_text('[paths]\nsdk_root = "sharpa-manus-sdk"\n')
+    monkeypatch.setenv('DEXJOCO2_SDK_ROOT', str(tmp_path / 'other'))
+    args = build_parser().parse_args(['--task', 'insert_usb', '--config', str(config),
+                                      '--retarget-python', sys.executable, '--dry-run'])
+    client, worker, _, collector = make_plan(args, [])
+    assert client.cwd == sdk / 'client'
+    assert client.command[-2:] == ['--sdk-root', str(sdk)]
+    assert worker.command[worker.command.index('--include-dir') + 1] == str(include)
+    assert collector.sdk_root == sdk
+    (proto / '.libs/libprotobuf.a').unlink()
+    with pytest.raises(ValueError, match='libprotobuf'):
+        make_plan(args, [])
+
+
+def test_unrecognized_manus_source_is_never_patched():
+    from scripts.teleop.start_manus import patched_source
+
+    with pytest.raises(ValueError, match='v1.2.0'):
+        patched_source(b'unknown client')

@@ -1,1 +1,1 @@
-"""Manus protocol bindings generated from the vendored Sharpa SDK schema."""
+"""DexJoCo2 wire extensions shared by collection and retargeting."""

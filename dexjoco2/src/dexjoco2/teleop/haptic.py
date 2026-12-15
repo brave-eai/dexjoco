@@ -1,6 +1,6 @@
 """Direct SDK HapticFeedback output, with a wall-clock stale-data watchdog.
 
-The unchanged SharpaManusClient.out subscribes on 2045 and maps Newtons to
+The UTC-corrected SharpaManusClient.out subscribes on 2045 and maps Newtons to
 vibration tiers. No SDK Python imports or retargeting haptic relay are needed.
 All ZeroMQ operations belong to the sender thread, including shutdown zeros.
 """

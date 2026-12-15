@@ -17,6 +17,8 @@ def run_application(args, *, vive=False, task_factory=None, task_label='Task', t
         app_options = dataset_app_options(args)
     else:
         app_options = dict(vars(args))
+        if args.headless and task_spec and task_spec.has_camera_display:
+            app_options['enable_cameras'] = True
     app = AppLauncher(app_options).app
     runtime = source = vive_source = viewer = panel = preview = wrist_preview = steady_gc = task = workflow = workspace = None
     workflow_resources = ExitStack()

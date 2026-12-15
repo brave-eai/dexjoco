@@ -60,6 +60,8 @@ def main():
     args = parser.parse_args()
     if args.steps < 1:
         parser.error('--steps must be positive')
+    if args.headless and TASK_MAPPING[args.task].has_camera_display:
+        args.enable_cameras = True
 
     with closing(AppLauncher(args).app) as app:
         from dexjoco2.simulation.runtime import SceneRuntime
