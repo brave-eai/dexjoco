@@ -79,6 +79,9 @@ For full USD scene checks and a simulation run, use the commands under
 
 ## Offline data tools
 
+For the public dataset, follow the [dataset guide](../tools/data/public_dataset/README.md)
+to install `.[dataset]` and download selected tasks or modalities.
+
 For a machine that only reads recordings, install the collection extra in a clean
 Python 3.11 environment. You can set `GIT_LFS_SKIP_SMUDGE=1` when cloning to skip
 the simulation assets. The bundled USB recording works without a dataset download.

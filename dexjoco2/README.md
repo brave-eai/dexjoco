@@ -71,7 +71,8 @@ Keep device identifiers in the untracked `teleop.local.toml` file.
 ## Replay an episode
 
 The [DexJoCo2 dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2) contains
-1,800 human demonstrations. The [quick start](#quick-start) uses a bundled sample.
+1,800 human demonstrations. [Download and read selected tasks and modalities](tools/data/public_dataset/README.md)
+or use the bundled [quick start](#quick-start) sample.
 
 Run either command on the latest complete USB demonstration. **Action replay**
 tests whether the recorded actions reproduce the outcome. **State replay**

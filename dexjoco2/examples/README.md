@@ -46,6 +46,16 @@ joint angles in radians. The observed `state.tcp_pose` describes Panda link 7.
 The executor advances the physics ticks for each control step and holds the
 inactive arm. See the [task guide](../src/dexjoco2/tasks/README.md) for other tasks.
 
+## Read a downloaded demonstration
+
+Follow the [dataset guide](../tools/data/public_dataset/README.md#start-with-one-task)
+to download one or more packages. [read_dataset.py](read_dataset.py) reads an
+aligned step from the available packages without starting the simulator.
+
+```bash
+python examples/read_dataset.py --root data/dexjoco2 --task insert_usb --step 0
+```
+
 ## Inspect an episode
 
 With the [offline tools](../docs/installation.md#offline-data-tools), unpack the
