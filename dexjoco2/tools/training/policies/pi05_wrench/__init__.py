@@ -8,7 +8,7 @@ def bind_tactile(policy, sides, *, fresh):
     if fresh and not policy.tactile_sides:
         policy.tactile_sides = sides
     if tuple(policy.tactile_sides) != sides:
-        raise ValueError(f"PI05 tactile checkpoint requires {policy.tactile_sides}, got {sides}")
+        raise ValueError(f"PI05 wrench checkpoint requires {policy.tactile_sides}, got {sides}")
     return ("finger_wrench",)
 
 

@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from tools.training.policies import LEGACY_POLICY_TYPES
+
 from .policy_contract import tactile_features
 
 
@@ -19,7 +21,10 @@ def validate_checkpoint_contract(checkpoint, contract, policy, modalities):
     path = Path(checkpoint) / "integration.json"
     if not path.is_file():
         raise FileNotFoundError(f"Missing DexJoCo training contract: {path}")
-    if json.loads(path.read_text()) != integration(contract, policy, modalities):
+    saved = json.loads(path.read_text())
+    if isinstance(saved, dict) and isinstance(saved.get("model"), str):
+        saved["model"] = LEGACY_POLICY_TYPES.get(saved["model"], saved["model"])
+    if saved != integration(contract, policy, modalities):
         raise ValueError("Checkpoint model, action/state layout, control mode or tactile inputs differ")
 
 

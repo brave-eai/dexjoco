@@ -161,7 +161,7 @@ def episode_stats(episode_data, features):
     """Keep exact fingertip wrench statistics and skip raw depth maps and teleop poses."""
     from lerobot.datasets.compute_stats import compute_episode_stats, DEFAULT_QUANTILES
 
-    # ACT-TAC scales depth by a fixed physical range. Missing teleop poses can contain NaNs.
+    # ACT-Deform scales depth by a fixed physical range. Missing teleop poses can contain NaNs.
     ordinary = {k: v for k, v in episode_data.items() if not k.startswith((*TACTILE_PREFIXES, TELEOP))}
     stats = compute_episode_stats(ordinary, {k: features[k] for k in ordinary})
     for key, source in episode_data.items():

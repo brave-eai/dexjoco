@@ -41,4 +41,4 @@ python -m tools.training.multi_task.evaluate \
   --eval.batch_size=6 --eval.n_episodes=50
 ```
 
-[`act_deform.json`](../policies/act_tac/SOURCE.md) uses deformation maps from both hands. Pass `--tactile-pretrained-checkpoint` to initialize the shared tactile encoder from a checkpoint. Both [π0.5 presets](../policies/pi05/README.md) use LoRA. Choose `pi05.json` for RGB and state alone or `pi05_wrench.json` to include fingertip forces and torques. To resume training, pass `--config_path=<pretrained_model>/train_config.json --resume=true`.
+[`act_deform.json`](../policies/act_deform/SOURCE.md) uses deformation maps from both hands. Pass `--tactile-pretrained-checkpoint` to initialize the shared tactile encoder from a checkpoint. Both [π0.5 presets](../policies/pi05/README.md) use LoRA. Choose `pi05.json` for RGB and state alone or `pi05_wrench.json` to include fingertip forces and torques. To resume training, pass `--config_path=<pretrained_model>/train_config.json --resume=true`.

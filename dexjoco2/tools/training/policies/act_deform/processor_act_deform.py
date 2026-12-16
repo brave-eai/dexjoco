@@ -5,11 +5,11 @@ import torch
 from lerobot.policies.act.processor_act import make_act_pre_post_processors
 from lerobot.processor import PolicyAction, PolicyProcessorPipeline
 
-from .configuration_act_tac import ACTTacConfig
+from .configuration_act_deform import ACTDeformConfig
 
 
-def make_act_tac_pre_post_processors(
-    config: ACTTacConfig,
+def make_act_deform_pre_post_processors(
+    config: ACTDeformConfig,
     dataset_stats: dict[str, dict[str, torch.Tensor]] | None = None,
 ) -> tuple[
     PolicyProcessorPipeline[dict[str, Any], dict[str, Any]],

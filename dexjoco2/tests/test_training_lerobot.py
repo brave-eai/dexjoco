@@ -1,4 +1,4 @@
-"""Exercise ACT-TAC, the training CLI and checkpoint reload in the separate LeRobot environment."""
+"""Exercise ACT-Deform, the training CLI and checkpoint reload in the separate LeRobot environment."""
 import json
 import os
 from pathlib import Path
@@ -12,18 +12,49 @@ pytest.importorskip('lerobot', minversion='0.7.1')
 
 import pyarrow.parquet as pq
 import torch
-from lerobot.configs import RGBEncoderConfig
+from lerobot.configs import PreTrainedConfig, RGBEncoderConfig
 from lerobot.configs.types import FeatureType, PolicyFeature
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
 from lerobot.utils.constants import ACTION, OBS_ENV_STATE, OBS_STATE
 
 from tools.training import dexjoco2lerobot as converter
 from tools.training.common import policy_contract as contract
+from tools.training.common.checkpoint import integration, validate_checkpoint_contract
 from tools.training.common.dataset import PolicyTrainingDataset
 from tools.training.common.lerobot_compat import conversion_writers
 from tools.training.multi_task.merge_dataset import merge
-from tools.training.policies.act_tac.configuration_act_tac import ACTTacConfig
-from tools.training.policies.act_tac.modeling_act_tac import ACTTacPolicy
+from tools.training.policies import register_policies
+from tools.training.policies.act_deform.configuration_act_deform import ACTDeformConfig
+from tools.training.policies.act_deform.modeling_act_deform import ACTDeformPolicy
+
+
+@pytest.mark.parametrize('legacy,current,modality', [
+    ('act_tac', 'act_deform', 'deform_map'),
+    ('act-tac', 'act_deform', 'deform_map'),
+    ('act_univtac', 'act_deform', 'deform_map'),
+    ('pi05_tactile', 'pi05_wrench', 'finger_wrench'),
+])
+def test_legacy_policy_checkpoint(tmp_path, legacy, current, modality):
+    register_policies()
+    control = dict(signature='test', control_mode='bimanual', sides=['right', 'left'])
+    config = dict(type=legacy, device='cpu')
+    if current == 'pi05_wrench':
+        config['tactile_sides'] = control['sides']
+    (tmp_path / 'config.json').write_text(json.dumps(config))
+    policy = PreTrainedConfig.from_pretrained(tmp_path)
+    assert policy.type == current
+    assert contract.policy_tactile(policy, control) == (modality,)
+
+    metadata = integration(control, policy, (modality,))
+    assert metadata['model'] == current
+    metadata['model'] = legacy
+    (tmp_path / 'integration.json').write_text(json.dumps(metadata))
+    validate_checkpoint_contract(tmp_path, control, policy, (modality,))
+    with pytest.raises(ValueError, match='Checkpoint model'):
+        validate_checkpoint_contract(tmp_path, control, policy, ())
+
+    policy.save_pretrained(tmp_path / 'new')
+    assert json.loads((tmp_path / 'new/config.json').read_text())['type'] == current
 
 
 def write_dataset(root, instruction):
@@ -105,9 +136,9 @@ def test_cpu_act_training_and_resume(tmp_path):
     assert (resumed / 'pretrained_model/integration.json').read_bytes() == (first / 'integration.json').read_bytes()
 
 
-def make_act_tac_policy(keys, **kwargs):
+def make_act_deform_policy(keys, **kwargs):
     # An environment state lets us exercise ACT without a camera or downloaded weights.
-    config = ACTTacConfig(
+    config = ACTDeformConfig(
         input_features={
             OBS_STATE: PolicyFeature(FeatureType.STATE, (62,)),
             OBS_ENV_STATE: PolicyFeature(FeatureType.ENV, (2,)),
@@ -117,7 +148,7 @@ def make_act_tac_policy(keys, **kwargs):
         chunk_size=2, n_action_steps=2, tactile_keys=keys,
         tactile_shape=(64, 64), tactile_image_size=(64, 64), **kwargs,
     )
-    return ACTTacPolicy(config)
+    return ACTDeformPolicy(config)
 
 
 @pytest.mark.parametrize('mode,dim', [('feat', 512), ('full', 32)])
@@ -126,7 +157,7 @@ def test_hand_and_finger_identity(mode, dim):
     keys = ['observation.tactile.left.index', 'observation.tactile.right.index', 'observation.tactile.right.thumb']
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(42)
-        policy = make_act_tac_policy(keys, tactile_type=mode, dim_model=dim, use_finger_embedding=True)
+        policy = make_act_deform_policy(keys, tactile_type=mode, dim_model=dim, use_finger_embedding=True)
     batch = {OBS_STATE: torch.zeros(3, 62), OBS_ENV_STATE: torch.zeros(3, 2)}
     for i, key in enumerate(keys):
         batch[key] = torch.zeros(3, 64, 64)
@@ -151,7 +182,7 @@ def test_hand_and_finger_identity(mode, dim):
 
 def test_legacy_config_preserves_sensor_symmetry():
     keys = ['observation.tactile.right.thumb', 'observation.tactile.right.index']
-    policy = make_act_tac_policy(keys)
+    policy = make_act_deform_policy(keys)
     assert not hasattr(policy.model, 'hand_embedding')
     assert not hasattr(policy.model, 'finger_embedding')
     depth = torch.zeros(2, 64, 64)

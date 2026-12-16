@@ -15,9 +15,9 @@ SENSOR_IDS = {
 }
 
 
-@PreTrainedConfig.register_subclass("act_tac")
+@PreTrainedConfig.register_subclass("act_deform")
 @dataclass
-class ACTTacConfig(ACTConfig):
+class ACTDeformConfig(ACTConfig):
     """Official ACT plus UniVTAC's shared tactile encoder and projection.
 
     Tactile keys have their own contract, outside input_features, so the official
@@ -73,9 +73,3 @@ class ACTTacConfig(ACTConfig):
             if not key.startswith(("observation.tactile.", "observation.finger_wrench."))
         }
         super().validate_features()
-
-
-# Draccus writes the first registered name (act_tac) when saving new configurations.
-PreTrainedConfig.register_subclass("act-tac", ACTTacConfig)
-if "act_univtac" not in PreTrainedConfig.get_known_choices():
-    PreTrainedConfig.register_subclass("act_univtac", ACTTacConfig)

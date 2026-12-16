@@ -5,7 +5,7 @@ Choose a configuration from the `configs/` directory under the single-task or mu
 | Configuration | Training method | Action layers on initial expansion from 32 to 62 dimensions | Checkpoint contents |
 | --- | --- | --- | --- |
 | `pi05.json` | DexJoCo1 LoRA | Reinitialize both input and output layers, including biases | Full model |
-| [`pi05_wrench.json`](../pi05_tactile/README.md) | DexJoCo1 LoRA with fingertip forces and torques from the current frame | Same as `pi05.json` | Full model and tactile processor |
+| [`pi05_wrench.json`](../pi05_wrench/README.md) | DexJoCo1 LoRA with fingertip forces and torques from the current frame | Same as `pi05.json` | Full model and tactile processor |
 
 Both configurations use the local `openpi_lora.py` implementation, which follows the DexJoCo1 patch for per-head computation and initialization. LoRA uses rank 16 for the PaliGemma language layers and rank 32 for the Gemma action expert. In each layer of both components, LoRA covers the attention projections (q, k, v, o) and MLP projections (gate, up, down). The original parameters of these components stay frozen.
 

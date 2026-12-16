@@ -3,10 +3,10 @@
 - UniVTAC: https://github.com/univtac/UniVTAC
 - Pinned revision: `0dafa10262e22f486f160a55d6f11aeab12d8e7b`
 - LeRobot 0.7.1 from PyPI, Apache-2.0. The policy constructor and forward pass in
-  `modeling_act_tac.py` adapt `lerobot/policies/act/modeling_act.py` from this release.
+  `modeling_act_deform.py` adapt `lerobot/policies/act/modeling_act.py` from this release.
 
 Install the training dependencies in [the training guide](../../README.md).
-The DexJoCo2 entry points register `act_tac` with the standard LeRobot policy factory.
+The DexJoCo2 entry points register `act_deform` with the standard LeRobot policy factory.
 
 Use `--tactile-pretrained-checkpoint` to initialize the encoder from UniVTAC's published `encoder.pth`.
 
@@ -52,8 +52,8 @@ to 256x256, and replicate channels. No RGB reconstruction, colormap, quantizatio
 normalization is performed on depth. This preserves the branch architecture and checkpoint shapes,
 not the upstream input distribution or pretrained representation quality. Native 240x240 is configurable.
 
-`ACTTacPolicy` inherits the ACT loss, optimizer groups, action queue and checkpoint handling.
-`ACTTac` reuses the upstream network layers. Its local forward pass appends tactile features
+`ACTDeformPolicy` inherits the ACT loss, optimizer groups, action queue and checkpoint handling.
+`ACTDeform` reuses the upstream network layers. Its local forward pass appends tactile features
 and their positions after the camera tokens, before the transformer encoder. The decoder
 receives the same extended positions. With `use_tactile=false`, the native ACT policy
 constructor builds an ordinary ACT with no tactile parameters, tokens or extra RNG draws.

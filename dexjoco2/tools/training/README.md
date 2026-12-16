@@ -6,7 +6,7 @@ Run the commands below from the DexJoCo2 repository root. Single-task training a
 | --- | --- |
 | `single_task/` | Entry points for single-task training and standalone evaluation |
 | `multi_task/` | Dataset merging, balanced sampling, multi-task training, and evaluation |
-| `policies/` | Dependencies, weights, and adapters for ACT, ACT-TAC, Diffusion, π0.5, and GR00T |
+| `policies/` | Dependencies, weights, and adapters for ACT, ACT-Deform, Diffusion, π0.5, and GR00T |
 | `common/` | LeRobot dataset views, coordinate transforms, training, checkpoints, and evaluation |
 | `common/sim/` | Simulation configuration, EnvHub connections, and Isaac Sim worker startup |
 
@@ -20,7 +20,7 @@ If both environments are installed, run `conda activate lerobot` and go to [data
 
 **Create the training environment and install LeRobot 0.7.1**
 
-Run these commands from the DexJoCo2 repository root. DexJoCo2 registers ACT-TAC directly with the official PyPI release, so you can use it without downloading or modifying the LeRobot source.
+Run these commands from the DexJoCo2 repository root. DexJoCo2 registers ACT-Deform directly with the official PyPI release, so you can use it without downloading or modifying the LeRobot source.
 
 ```bash
 conda create -n lerobot python=3.12 -y
@@ -75,11 +75,15 @@ The [single-task](single_task/configs/) and [multi-task](multi_task/configs/) pr
 | Policy | Preset | LeRobot `policy.type` | Installation |
 | --- | --- | --- | --- |
 | ACT | `act.json` | `act` | No extra package required |
-| [ACT with deformation maps](policies/act_tac/SOURCE.md) | `act_deform.json` | `act_tac` | No extra package required |
+| [ACT with deformation maps](policies/act_deform/SOURCE.md) | `act_deform.json` | `act_deform` | No extra package required |
 | Diffusion Policy / DP | `diffusion.json` | `diffusion` | `python -m pip install "lerobot[diffusion]==0.7.1"` |
 | GR00T N1.7 | `gr00t.json` | `groot` | `python -m pip install "lerobot[groot]==0.7.1"` |
 | π0.5 DexJoCo1 LoRA | `pi05.json` | `pi05_dex` | `python -m pip install "lerobot[pi]==0.7.1"` |
-| [π0.5 with fingertip forces and torques](policies/pi05_tactile/README.md) | `pi05_wrench.json` | `pi05_tactile` | Same as π0.5 DexJoCo1 LoRA |
+| [π0.5 with fingertip forces and torques](policies/pi05_wrench/README.md) | `pi05_wrench.json` | `pi05_wrench` | Same as π0.5 DexJoCo1 LoRA |
+
+Each preset uses the name of its directory under `policies/`. Two LeRobot types differ from the directory name. LeRobot registers GR00T as `groot` and reserves `pi05` for its native model, so DexJoCo1 LoRA uses `pi05_dex`.
+
+Training and evaluation accept older checkpoints with `act_tac`, `act-tac`, `act_univtac` or `pi05_tactile`. New checkpoints use `act_deform` or `pi05_wrench` for these policies.
 
 To install all policy extras together, run the following command.
 
@@ -87,7 +91,7 @@ To install all policy extras together, run the following command.
 python -m pip install "lerobot[training,remote,av-dep,scipy-dep,diffusion,groot,pi]==0.7.1" 'zarr>=3,<4'
 ```
 
-See the [ACT-TAC](policies/act_tac/SOURCE.md) and [π0.5](policies/pi05/README.md) guides for setup and weight options.
+See the [ACT-Deform](policies/act_deform/SOURCE.md) and [π0.5](policies/pi05/README.md) guides for setup and weight options.
 
 ### Select the simulation interpreter
 
@@ -157,14 +161,14 @@ For older datasets with complete episodes, pass the task directory containing th
 
 ### Prepare data for training
 
-The training scripts require RGB views even though conversion can run without video. For standard-view training, include `rgb_standard`. ACT-TAC also needs `tactile` for deformation maps. The fingertip wrenches used by tactile π0.5 come from `core`.
+The training scripts require RGB views even though conversion can run without video. For standard-view training, include `rgb_standard`. The `act_deform` policy reads deformation maps from `tactile`. The `pi05_wrench` policy reads fingertip forces and torques from `core`.
 
 - **Merging tasks locally.** Include `tactile` and use matching feature sets across tasks. Download all video streams declared in each input dataset, including any randomized views.
 - **Training on an already converted or merged dataset.** If both RGB sets were stored, you can skip `videos/observation.images.randomized_*/`. Keep `meta/`, `data/`, the standard video directories, and either `provenance/` for a single task or `sources.json` for a merged dataset. State, actions, and sensor readings share the same Parquet files.
 
 Each `observation.finger_wrench.<side>` field stores a 5 × 6 array. Each row contains `Fx, Fy, Fz, Tx, Ty, Tz` for one finger, expressed in the local axes of the elastomer rigid body about its origin. Forces are in N and torques in N·m. When `tactile` is present, each `observation.tactile.<side>.<finger>` field stores a 240 × 240 deformation map in millimeters.
 
-The converter preserves the original float32 depth values and omits per-pixel normalization statistics. ACT-TAC scales depth by a fixed physical range. Fingertip force and torque statistics are still recorded for each component.
+The converter preserves the original float32 depth values and omits per-pixel normalization statistics. ACT-Deform scales depth by a fixed physical range. Fingertip force and torque statistics are still recorded for each component.
 
 Each policy declares the tactile inputs it needs. `act_deform.json` uses `deform_map` and `pi05_wrench.json` uses `finger_wrench`. To add a tactile policy, declare `tactile_modalities` in its configuration class and implement the input processing. Training and evaluation select fields by control mode and modality. Checkpoints include the resolved configuration.
 
@@ -207,7 +211,7 @@ Once the service is running, append the following options to the training comman
 
 ## 4. Resume training and run standalone evaluation
 
-To resume, run the training entry point with `--config_path=<pretrained_model>/train_config.json --resume=true --steps=100000`. The `steps` value specifies the total number of training steps. For a single task, keep the same `--task` and `--control-mode`. ACT-TAC checkpoints that include a tactile encoder restore its trained weights.
+To resume, run the training entry point with `--config_path=<pretrained_model>/train_config.json --resume=true --steps=100000`. The `steps` value specifies the total number of training steps. For a single task, keep the same `--task` and `--control-mode`. ACT-Deform checkpoints that include a tactile encoder restore its trained weights.
 
 To evaluate a saved checkpoint, run the following command.
 

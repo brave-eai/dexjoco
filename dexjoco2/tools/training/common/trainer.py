@@ -20,14 +20,14 @@ def resolve_training(cfg, contract, weights):
     if cfg.policy is None or not cfg.dataset.root:
         raise ValueError("Select a policy and a local --dataset.root")
     fresh = not (cfg.resume or cfg.policy.pretrained_path)
-    if cfg.policy.type == "pi05_tactile":
+    if cfg.policy.type == "pi05_wrench":
         fresh = not cfg.resume and not policy_path
     modalities = policy_tactile(cfg.policy, contract, fresh=fresh)
     if cfg.resume:
         validate_checkpoint_contract(cfg.checkpoint_path / PRETRAINED_MODEL_DIR, contract, cfg.policy, modalities)
     if weights is not None:
-        if cfg.policy.type not in ("act_tac", "act-tac", "act_univtac") or not modalities or cfg.resume or cfg.policy.pretrained_path:
-            raise ValueError("Tactile encoder initialization requires a fresh ACT-TAC policy with depth maps")
+        if cfg.policy.type != "act_deform" or not modalities or cfg.resume or cfg.policy.pretrained_path:
+            raise ValueError("Tactile encoder initialization requires a fresh ACT-Deform policy with depth maps")
         if not weights.is_file():
             raise FileNotFoundError(weights)
     return modalities
@@ -42,7 +42,7 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
 
     policy_type = cfg.policy.type
     initial_pi05 = False
-    if policy_type in ("pi05_dex", "pi05_tactile"):
+    if policy_type in ("pi05_dex", "pi05_wrench"):
         from tools.training.policies.pi05 import adapter as pi05
 
         if cfg.peft is not None:
@@ -75,11 +75,11 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
         if initial_pi05:
             return pi05.initialize(original_make_policy, **kwargs)
         model = original_make_policy(**kwargs)
-        if policy_type in ("act_tac", "act-tac", "act_univtac") and modalities:
+        if policy_type == "act_deform" and modalities:
             if not hasattr(model.model, "tactile_backbone"):
-                raise RuntimeError("ACT-TAC requires a tactile encoder when deform maps are enabled")
+                raise RuntimeError("ACT-Deform requires a tactile encoder when deform maps are enabled")
             if weights is not None:
-                from tools.training.policies.act_tac import initialize_encoder
+                from tools.training.policies.act_deform import initialize_encoder
 
                 initialize_encoder(model, weights)
         return model

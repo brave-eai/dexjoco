@@ -3,12 +3,12 @@
 from dataclasses import dataclass
 
 from lerobot.configs import PreTrainedConfig
-from lerobot.policies.pi05.configuration_pi05 import PI05Config
+from lerobot.policies.pi05.configuration_pi05 import PI05Config as LeRobotPI05Config
 
 
 @PreTrainedConfig.register_subclass("pi05_dex")
 @dataclass
-class PI05DexConfig(PI05Config):
+class PI05Config(LeRobotPI05Config):
     tokenizer_max_length: int = 512
     expand_action: bool = False
     dexjoco1_lora: bool = True

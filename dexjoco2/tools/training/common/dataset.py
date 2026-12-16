@@ -296,8 +296,8 @@ def validate_policy_features(policy, contract, modalities, rename_map):
     if policy.input_features:
         actual = {key: tuple(value.shape) for key, value in policy.input_features.items()}
         actual_sensors = {key: shape for key, shape in actual.items() if key.startswith(TACTILE_PREFIXES)}
-        if policy.type == "pi05_tactile" and actual_sensors != sensors:
-            raise ValueError("PI05 tactile inputs must match all selected finger wrench fields")
+        if policy.type == "pi05_wrench" and actual_sensors != sensors:
+            raise ValueError("PI05 wrench inputs must match all selected finger wrench fields")
         if {key: shape for key, shape in actual.items() if key not in actual_sensors} != available or any(
             sensors.get(key) != shape for key, shape in actual_sensors.items()
         ):
@@ -363,8 +363,8 @@ def make_datasets(cfg, *, contract, modalities):
     transforms = ImageTransforms(images) if images.enable and images.backend == "dataloader" else None
     train = view(training, transforms)
     validation = view(held_out) if held_out is not None else None
-    if cfg.policy.type == "pi05_tactile":
-        from tools.training.policies.pi05_tactile import set_training_stats
+    if cfg.policy.type == "pi05_wrench":
+        from tools.training.policies.pi05_wrench import set_training_stats
 
         set_training_stats(train, validation, contract["sides"])
     return train, validation

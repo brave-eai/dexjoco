@@ -26,11 +26,12 @@ def main():
 
     from tools.training.common.evaluation import env_config, native_evaluation, validate_env, validate_env_tactile
     from tools.training.common.trainer import resolve_training, train
-    from tools.training.policies import register_policies
+    from tools.training.policies import LEGACY_POLICY_TYPES, register_policies
 
     register_policies()
     if args.list_models:
-        print("\n".join(sorted(set(PreTrainedConfig.get_known_choices()) - {"pi05"})))
+        choices = set(PreTrainedConfig.get_known_choices()).difference(LEGACY_POLICY_TYPES, {"pi05"})
+        print("\n".join(sorted(choices)))
         return
     if any(arg in ("-h", "--help") for arg in remaining):
         parser.print_help()

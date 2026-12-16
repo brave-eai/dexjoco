@@ -1,11 +1,11 @@
-from lerobot.policies.pi05.modeling_pi05 import PI05Policy
+from lerobot.policies.pi05.modeling_pi05 import PI05Policy as LeRobotPI05Policy
 
-from .configuration_pi05_dex import PI05DexConfig
+from .configuration_pi05 import PI05Config
 from .openpi_lora import configure_openpi_lora
 
 
-class PI05DexPolicy(PI05Policy):
-    config_class = PI05DexConfig
+class PI05Policy(LeRobotPI05Policy):
+    config_class = PI05Config
     name = "pi05_dex"
     use_native_pretrained_loader = True
 

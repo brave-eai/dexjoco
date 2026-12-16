@@ -82,13 +82,13 @@ def validate_tactile_features(features, expected):
 
 def policy_tactile(policy, contract, *, fresh=False):
     if policy.type == "pi05":
-        raise ValueError("Select pi05_dex or pi05_tactile. Stock PI05 checkpoints are unsupported.")
-    if policy.type == "pi05_tactile":
-        from tools.training.policies.pi05_tactile import bind_tactile
+        raise ValueError("Select pi05_dex or pi05_wrench. Stock PI05 checkpoints are unsupported.")
+    if policy.type == "pi05_wrench":
+        from tools.training.policies.pi05_wrench import bind_tactile
 
         return bind_tactile(policy, contract["sides"], fresh=fresh)
-    if policy.type in ("act_tac", "act-tac", "act_univtac"):
-        from tools.training.policies.act_tac import bind_tactile
+    if policy.type == "act_deform":
+        from tools.training.policies.act_deform import bind_tactile
 
         return bind_tactile(policy, contract["sides"], fresh=fresh)
     modalities = tuple(getattr(policy, "tactile_modalities", ()))

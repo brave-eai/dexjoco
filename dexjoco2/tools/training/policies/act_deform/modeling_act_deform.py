@@ -23,17 +23,17 @@ from lerobot.policies.act.modeling_act import ACT, ACTPolicy, ACTTemporalEnsembl
 from lerobot.policies.pretrained import PreTrainedPolicy
 from lerobot.utils.constants import ACTION, OBS_ENV_STATE, OBS_IMAGES, OBS_STATE
 
-from .configuration_act_tac import ACTTacConfig, FINGERS, HANDS, SENSOR_IDS
+from .configuration_act_deform import ACTDeformConfig, FINGERS, HANDS, SENSOR_IDS
 from .tactile_backbone import TactileBackbone
 
 
-class ACTTacPolicy(ACTPolicy):
+class ACTDeformPolicy(ACTPolicy):
     """Inherits official ACT loss, optimizer groups, action queue, and persistence."""
 
-    config_class = ACTTacConfig
-    name = "act_tac"
+    config_class = ACTDeformConfig
+    name = "act_deform"
 
-    def __init__(self, config: ACTTacConfig, **kwargs):
+    def __init__(self, config: ACTDeformConfig, **kwargs):
         if not config.use_tactile:
             super().__init__(config, **kwargs)
             return
@@ -41,14 +41,14 @@ class ACTTacPolicy(ACTPolicy):
         # ACTPolicy constructs a plain ACT unconditionally. Build just one network.
         PreTrainedPolicy.__init__(self, config)
         config.validate_features()
-        self.model = ACTTac(config)
+        self.model = ACTDeform(config)
         if config.temporal_ensemble_coeff is not None:
             self.temporal_ensembler = ACTTemporalEnsembler(config.temporal_ensemble_coeff, config.chunk_size)
         self.reset()
 
 
-class ACTTac(ACT):
-    def __init__(self, config: ACTTacConfig):
+class ACTDeform(ACT):
+    def __init__(self, config: ACTDeformConfig):
         super().__init__(config)
         self.tactile_backbone = TactileBackbone(config.tactile_type, config.dim_model)
         self.tactile_input_proj = nn.Conv2d(512, config.dim_model, kernel_size=1)
@@ -60,7 +60,7 @@ class ACTTac(ACT):
         if not (self.config.use_vae and self.training):
             return self.encoder_latent_input_proj.weight.new_zeros(batch_size, self.config.latent_dim), (None, None)
         if ACTION not in batch:
-            raise ValueError("ACT-TAC training with the VAE requires actions")
+            raise ValueError("ACT-Deform training with the VAE requires actions")
 
         prefix = [self.vae_encoder_cls_embed.weight.expand(batch_size, 1, -1)]
         if self.config.robot_state_feature:
