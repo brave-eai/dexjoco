@@ -10,7 +10,7 @@ import yaml
 from tools.training.common.policy_contract import MODES, TACTILE_MODALITIES, read_contract, validate_tactile_metadata
 
 
-# envhub.py launches sim_worker.py, which owns one DexIsaac scene.
+# envhub.py launches sim_worker.py, which owns one DexJoCo2 scene.
 
 
 def main():
@@ -31,7 +31,7 @@ def main():
     )
 
     parser.add_argument("--sim-python", required=True)
-    parser.add_argument("--container", help="Existing running DexIsaac Docker container name")
+    parser.add_argument("--container", help="Name of a running DexJoCo2 simulation container")
     parser.add_argument("--code-root", type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument("--dexjoco-root", type=Path, required=True)
 

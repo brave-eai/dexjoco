@@ -14,7 +14,9 @@ Both `configs/` directories contain LeRobot training configurations in JSON. The
 
 ## 1. Set up the environments and policies
 
-Use separate environments for training and simulation. Install the policy, conversion, and training dependencies in `lerobot` and run Isaac Sim in `dexisaac`. Skip the setup steps below if you already have a working `lerobot` environment.
+Use two Conda environments. Run data conversion, training, policy inference, and the LeRobot environment server in `lerobot` (Python 3.12). The server launches Isaac Sim workers with the [`dexjoco2` environment](../../docs/installation.md#conda) (Python 3.11). Offline training only needs `lerobot`.
+
+If both environments are installed, run `conda activate lerobot` and go to [dataset conversion](#2-convert-the-dataset) or [select the simulation interpreter](#select-the-simulation-interpreter) for evaluation.
 
 **Create the training environment and install LeRobot 0.7.1**
 
@@ -29,7 +31,7 @@ export DEXJOCO_ROOT="$PWD"
 nvidia-smi
 ```
 
-Choose the PyTorch build that matches your server's NVIDIA driver.
+Choose one PyTorch build that matches your server's NVIDIA driver. Keep `PIP_CONSTRAINT` set while installing the dependencies and policy extras below.
 
 **CUDA 13.2 build for driver 580.178.04**
 
@@ -37,6 +39,13 @@ Choose the PyTorch build that matches your server's NVIDIA driver.
 export PIP_CONSTRAINT="$DEXJOCO_ROOT/tools/training/constraints-cu132.txt"
 python -m pip install torch==2.15.0 torchvision==0.29.2 \
   --index-url https://download.pytorch.org/whl/cu132
+```
+
+**CUDA 13.0 build tested on the RTX 5080**
+
+```bash
+export PIP_CONSTRAINT="$DEXJOCO_ROOT/tools/training/constraints-cu130.txt"
+python -m pip install torch==2.11.0 torchvision==0.26.0
 ```
 
 **CUDA 12.6 build**
@@ -51,11 +60,13 @@ python -m pip install torch==2.14.1+cu126 torchvision==0.29.1+cu126 \
 **Install the dependencies for training, conversion, and remote evaluation**
 
 ```bash
-python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torchcodec>=0.12,<0.18'
+python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torchcodec>=0.11.1,<0.18'
 python -m pip install -r tools/training/requirements.txt
 ```
 
 Use `--dataset.video_backend=pyav` to select PyAV explicitly. LeRobot also depends on TorchCodec. The CPU build above avoids installing a second CUDA runtime.
+
+On Linux, TorchVision 0.26 can load its bundled JPEG library before FFmpeg. If TorchCodec reports `jpeg12_write_raw_data`, use PyAV or prefix the training command with `LD_PRELOAD="$CONDA_PREFIX/lib/libjpeg.so.8"` in the active `lerobot` environment. This selects Conda's JPEG library for that command.
 
 **Install the extras for your policy**
 
@@ -74,7 +85,18 @@ To install all policy extras together, run the following command.
 python -m pip install "lerobot[training,remote,av-dep,scipy-dep,diffusion,groot,pi]==0.7.1" 'zarr>=3,<4'
 ```
 
-See the [ACT-TAC](policies/act_tac/SOURCE.md) and [π0.5](policies/pi05/README.md) guides for setup and weight options. Run Isaac Sim with a separate Python interpreter that supports DexJoCo2 replay. If you use Docker, mount the project, replay data, and IPC directory at the same absolute paths inside and outside the container.
+See the [ACT-TAC](policies/act_tac/SOURCE.md) and [π0.5](policies/pi05/README.md) guides for setup and weight options.
+
+### Select the simulation interpreter
+
+For local single-task or multi-task evaluation, run these commands in each new shell that prepares or launches simulation workers.
+
+```bash
+conda activate lerobot
+ISAAC_PYTHON="$(conda run -n dexjoco2 python -c 'import sys; print(sys.executable)')"
+```
+
+Pass `--sim-python "$ISAAC_PYTHON"` as shown below. For Docker, set `ISAAC_PYTHON` to the interpreter path inside the container and mount the project, replay data, and IPC directory at the same absolute paths inside and outside the container.
 
 ## 2. Convert the dataset
 

@@ -20,7 +20,9 @@ To train on four GPUs, start the training command with `torchrun --standalone --
 
 ## Evaluation
 
-Add the following options to evaluate during training. Set `--sim-python` to the Isaac Sim Python interpreter. For Docker, you can also pass `--container`. The main process runs inference on its own device. In this example, three simulation GPUs run six environments in total. Tasks are evaluated one at a time.
+Keep `lerobot` active and [set `ISAAC_PYTHON`](../README.md#select-the-simulation-interpreter) to the Python interpreter in `dexjoco2`. For Docker, pass `--container` and use the interpreter path inside the container.
+
+Add the following options to evaluate during training. The main process runs inference on its own device. In this example, three simulation GPUs run six environments in total. Tasks are evaluated one at a time.
 
 ```bash
 --env_eval_freq=20000 --sim-python "$ISAAC_PYTHON" \
