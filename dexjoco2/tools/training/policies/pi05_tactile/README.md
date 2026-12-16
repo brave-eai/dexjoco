@@ -15,14 +15,14 @@ Run these two-GPU examples from the repository root using the dataset paths in t
 
 ```bash
 torchrun --standalone --nproc_per_node=2 -m tools.training.single_task.train \
-  --config_path=tools/training/single_task/configs/pi05_tactile.json \
+  --config_path=tools/training/single_task/configs/pi05_wrench.json \
   --task childproof_bottle --control-mode single_right --policy.device=cuda \
-  --dataset.video_backend=pyav --batch_size=1 --output_dir=outputs/bottle-pi05-tactile
+  --dataset.video_backend=pyav --batch_size=1 --output_dir=outputs/bottle-pi05-wrench
 
 torchrun --standalone --nproc_per_node=2 -m tools.training.multi_task.train \
-  --config_path=tools/training/multi_task/configs/pi05_tactile.json \
+  --config_path=tools/training/multi_task/configs/pi05_wrench.json \
   --policy.device=cuda --dataset.video_backend=pyav --batch_size=1 \
-  --output_dir=outputs/joint-pi05-tactile
+  --output_dir=outputs/joint-pi05-wrench
 ```
 
 For single-task evaluation, pass `--tactile-modalities finger_wrench` when preparing the simulation service. Multi-task evaluation selects this modality automatically from the policy. By default, the policy predicts and executes 50 steps per call. Reduce `--policy.n_action_steps` to replan more frequently using tactile feedback.

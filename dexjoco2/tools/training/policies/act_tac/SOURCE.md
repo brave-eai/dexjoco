@@ -31,7 +31,7 @@ encoder and one `Conv2d(512, dim_model, 1)` projection across all fingers.
 
 ## Hand and finger identity
 
-The single-task and multi-task `act_tac.json` presets enable `use_finger_embedding`.
+The single-task and multi-task `act_deform.json` presets enable `use_finger_embedding`.
 DexJoCo2 adds two learned vectors to each tactile position before the ACT encoder and decoder
 use it. One identifies the hand (right or left), and one identifies the finger (thumb, index,
 middle, ring or pinky) across both hands. The observation key selects the vectors, so changing

@@ -70,14 +70,16 @@ On Linux, TorchVision 0.26 can load its bundled JPEG library before FFmpeg. If T
 
 **Install the extras for your policy**
 
-| Policy | Installation | Training option or configuration |
-| --- | --- | --- |
-| ACT | No extra package required | `--policy.type=act` |
-| Diffusion Policy / DP | `python -m pip install "lerobot[diffusion]==0.7.1"` | `--policy.type=diffusion` |
-| GR00T N1.7 | `python -m pip install "lerobot[groot]==0.7.1"` | `--policy.type=groot` |
-| π0.5 DexJoCo1 LoRA | `python -m pip install "lerobot[pi]==0.7.1"` | `pi05_dex.json` |
-| [π0.5 with fingertip forces and torques](policies/pi05_tactile/README.md) | Same as π0.5 DexJoCo1 LoRA | `pi05_tactile.json` |
-| ACT-TAC (tactile depth) | Uses the built-in tactile encoder. No extra package required. | `--policy.type=act_tac` |
+The [single-task](single_task/configs/) and [multi-task](multi_task/configs/) presets share the same filenames. A suffix identifies the tactile input. Presets without a suffix use RGB and robot state only. Use the filename with `--config_path`. LeRobot uses the registered `policy.type` to load checkpoints.
+
+| Policy | Preset | LeRobot `policy.type` | Installation |
+| --- | --- | --- | --- |
+| ACT | `act.json` | `act` | No extra package required |
+| [ACT with deformation maps](policies/act_tac/SOURCE.md) | `act_deform.json` | `act_tac` | No extra package required |
+| Diffusion Policy / DP | `diffusion.json` | `diffusion` | `python -m pip install "lerobot[diffusion]==0.7.1"` |
+| GR00T N1.7 | `gr00t.json` | `groot` | `python -m pip install "lerobot[groot]==0.7.1"` |
+| π0.5 DexJoCo1 LoRA | `pi05.json` | `pi05_dex` | `python -m pip install "lerobot[pi]==0.7.1"` |
+| [π0.5 with fingertip forces and torques](policies/pi05_tactile/README.md) | `pi05_wrench.json` | `pi05_tactile` | Same as π0.5 DexJoCo1 LoRA |
 
 To install all policy extras together, run the following command.
 
@@ -164,7 +166,7 @@ Each `observation.finger_wrench.<side>` field stores a 5 × 6 array. Each row co
 
 The converter preserves the original float32 depth values and omits per-pixel normalization statistics. ACT-TAC scales depth by a fixed physical range. Fingertip force and torque statistics are still recorded for each component.
 
-Each policy declares the tactile inputs it needs. ACT-TAC uses `deform_map` and tactile π0.5 uses `finger_wrench`. To add a tactile policy, declare `tactile_modalities` in its configuration class and implement the input processing. Training and evaluation select fields by control mode and modality. Checkpoints include the resolved configuration.
+Each policy declares the tactile inputs it needs. `act_deform.json` uses `deform_map` and `pi05_wrench.json` uses `finger_wrench`. To add a tactile policy, declare `tactile_modalities` in its configuration class and implement the input processing. Training and evaluation select fields by control mode and modality. Checkpoints include the resolved configuration.
 
 Vision policies read state, actions, and RGB. Policies that use fingertip wrenches read the corresponding LeRobot Parquet columns directly. Deformation maps use a frame cache keyed by the source dataset. [Multi-task training](multi_task/README.md) reads all inputs from the merged LeRobot dataset.
 
@@ -194,7 +196,7 @@ python -m tools.training.common.sim.prepare \
 python -m tools.training.common.sim.serve --config_path="outputs/env/$task.yaml"
 ```
 
-If you move the original replay data, pass `--source-root` to `prepare` with the path to the task's replay directory. Use `--tactile-modalities deform_map` for ACT-TAC or `--tactile-modalities finger_wrench` for a policy that uses wrenches. Pass both values if the policy uses both signals. The service and policy must declare the same modalities.
+If you move the original replay data, pass `--source-root` to `prepare` with the path to the task's replay directory. Use `--tactile-modalities deform_map` for `act_deform.json` or `--tactile-modalities finger_wrench` for `pi05_wrench.json`. Pass both values if the policy uses both signals. The service and policy must declare the same modalities.
 
 Once the service is running, append the following options to the training command. Set `env_eval_freq=0` to disable simulation evaluation.
 
