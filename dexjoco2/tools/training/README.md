@@ -84,21 +84,43 @@ python -m tools.training.dexjoco2lerobot \
   --output datasets/lerobot/childproof_bottle
 ```
 
-For the public release, set `--input-root` to the top-level directory of the extracted dataset and select one task per run with `--task`. The converter matches `core`, `tactile`, and the selected RGB packages by task name and demonstration UUID. You can skip `assemble_tactile.py`. For older datasets with complete episodes, pass the task directory containing the episode folders and omit `--rgb-source`. Choose an output directory that does not yet exist.
+For the public release, point `--input-root` at the extracted dataset root and select one task with `--task`. Choose a new output directory. The converter reads the packages directly, so you can skip `assemble_tactile.py`.
 
-| `--rgb-source` | Required RGB packages | Videos stored per episode | Views used by this project's training scripts |
-| --- | --- | --- | --- |
-| `rgb_standard` (default) | `rgb_standard` | 3 | Standard |
-| `rgb_randomized` | `rgb_randomized` | 3 | Randomized |
-| `both` | `rgb_standard` and `rgb_randomized` | 6 | Standard |
+**Only `core` is required for conversion.** The command above detects the other packages for the selected task. It matches episodes by task name and demonstration UUID. A package with no episodes for that task is skipped. If a selected package is missing any demonstration listed in `core`, conversion stops and reports the missing data. Check `source_packages` in `provenance/conversion_report.json` to see which packages were included.
 
-Add `--rgb-source both` to the conversion command to keep both video sets in each episode. For example, 100 demonstrations still produce 100 episodes with the same frame counts. Each frame has one set of states, actions, and tactile readings. Standard videos keep the keys `observation.images.ego`, `observation.images.wrist_right`, and `observation.images.wrist_left`. The extra keys are `observation.images.randomized_ego`, `observation.images.randomized_wrist_right`, and `observation.images.randomized_wrist_left`.
+| Extracted package | Data stored in LeRobot |
+| --- | --- |
+| `core` (required) | Bilateral state and action vectors (62 dimensions each) and fingertip forces and torques for both hands |
+| `tactile` | Ten deformation maps per frame, one per finger |
+| `teleop` | Glove poses, glove validity flags, and Vive poses under `observation.teleop.*`. Missing poses retain their NaN values. |
+| `rgb_standard` | Standard ego and wrist videos |
+| `rgb_randomized` | Randomized ego and wrist videos |
 
-With `both`, the single-task and multi-task training scripts select the standard views for the active control mode. A generic LeRobot reader can see all six views. Use the same RGB mode for all tasks you plan to merge.
+### Select RGB videos
 
-For training on an already converted or merged dataset, you can skip `videos/observation.images.randomized_*/` when downloading files. Keep `meta/`, `data/`, the standard video directories, and either `provenance/` for a single task or `sources.json` for a merged dataset. State, actions, and tactile readings share the same Parquet files. To merge datasets locally, download all video streams declared in each input dataset, including the randomized views in `both` mode.
+Omit `--rgb-source` for automatic detection. Set it explicitly to require the selected package or packages. This option only affects video selection.
 
-The converter preserves RGB from the ego camera and both wrist cameras, state and action vectors for both hands, floating-point tactile data, and statistics. Each `observation.tactile.<side>.<finger>` field stores a 240 × 240 deformation map in millimeters. Each `observation.finger_wrench.<side>` field stores a 5 × 6 array. Each row contains `Fx, Fy, Fz, Tx, Ty, Tz` for one finger, expressed in the local axes of the elastomer rigid body about its origin. Forces are in N and torques in N·m.
+| `--rgb-source` | RGB packages included | Videos per episode |
+| --- | --- | --- |
+| Omitted (default) | All available for the task | 0, 3, or 6 |
+| `rgb_standard` | Standard only | 3 |
+| `rgb_randomized` | Randomized only | 3 |
+| `both` | Standard and randomized | 6 |
+
+When both packages are present, the default command keeps both sets in the same episode. For example, 100 demonstrations still produce 100 episodes with unchanged frame counts. Each frame has one set of states, actions, and sensor readings.
+
+A single RGB package uses `observation.images.ego`, `observation.images.wrist_right`, and `observation.images.wrist_left`. With both packages, these keys hold the standard views. The randomized views use `observation.images.randomized_ego`, `observation.images.randomized_wrist_right`, and `observation.images.randomized_wrist_left`. The training scripts select the standard views for the active control mode. A generic LeRobot reader can see all six views.
+
+For older datasets with complete episodes, pass the task directory containing the episode folders and omit `--rgb-source`.
+
+### Prepare data for training
+
+The training scripts require RGB views even though conversion can run without video. For standard-view training, include `rgb_standard`. ACT-TAC also needs `tactile` for deformation maps. The fingertip wrenches used by tactile π0.5 come from `core`.
+
+- **Merging tasks locally.** Include `tactile` and use matching feature sets across tasks. Download all video streams declared in each input dataset, including any randomized views.
+- **Training on an already converted or merged dataset.** If both RGB sets were stored, you can skip `videos/observation.images.randomized_*/`. Keep `meta/`, `data/`, the standard video directories, and either `provenance/` for a single task or `sources.json` for a merged dataset. State, actions, and sensor readings share the same Parquet files.
+
+Each `observation.finger_wrench.<side>` field stores a 5 × 6 array. Each row contains `Fx, Fy, Fz, Tx, Ty, Tz` for one finger, expressed in the local axes of the elastomer rigid body about its origin. Forces are in N and torques in N·m. When `tactile` is present, each `observation.tactile.<side>.<finger>` field stores a 240 × 240 deformation map in millimeters.
 
 Each policy declares the tactile inputs it needs. ACT-TAC uses `deform_map` and tactile π0.5 uses `finger_wrench`. To add a tactile policy, declare `tactile_modalities` in its configuration class and implement the input processing. Training and evaluation select fields by control mode and modality. Checkpoints include the resolved configuration.
 
