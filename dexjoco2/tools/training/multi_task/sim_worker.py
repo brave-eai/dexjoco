@@ -1,8 +1,7 @@
 """Use the recorded task schema for the fixture."""
 import json
-from unittest.mock import patch
 
-from tools.training.common.sim import dexjoco_env, sim_worker
+from tools.training.common.sim import sim_worker
 from dexjoco2.data.episode_reader import ReplayEpisode, episode_paths
 from dexjoco2.data.schema import task_field
 
@@ -16,5 +15,4 @@ def read_fixture(name, directory):
 
 
 if __name__ == "__main__":
-    with patch.object(dexjoco_env, "read_episode", read_fixture):
-        sim_worker.main()
+    sim_worker.main(episode_reader=read_fixture)

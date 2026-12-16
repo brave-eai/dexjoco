@@ -10,7 +10,8 @@ from fractions import Fraction
 from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
-from unittest.mock import patch
+
+from .lerobot_compat import evaluate_tasks
 
 
 def nonnegative(value):
@@ -30,7 +31,6 @@ def recording_args(parser):
 def recorded_evaluation(evaluate, kwargs, *, ipc_dir, output, seed, limit):
     """RemoteVectorEnv transmits seeds only. Use its shared IPC mount for the recording plan."""
     from lerobot.utils.random_utils import seeded_context
-    from lerobot.scripts import lerobot_eval
 
     ipc = Path(ipc_dir)
     ipc.mkdir(parents=True, exist_ok=True)
@@ -58,8 +58,8 @@ def recorded_evaluation(evaluate, kwargs, *, ipc_dir, output, seed, limit):
         temporary.write_text(json.dumps(plan))
         temporary.replace(plan_path)
         try:
-            with patch.object(lerobot_eval, "eval_one", partial(evaluate_seeds, plan)), seeded_context(seed):
-                result = evaluate(**dict(kwargs, start_seed=seed))
+            with seeded_context(seed):
+                result = evaluate_tasks(evaluate, partial(evaluate_seeds, plan), **dict(kwargs, start_seed=seed))
         finally:
             plan_path.unlink(missing_ok=True)
     for task in tasks:
@@ -127,6 +127,20 @@ def completed_metrics(trace_root, task, seed):
     return None
 
 
+class SeededVectorEnv:
+    """One rollout's seed vector, including disabled slots for padding/retries."""
+
+    def __init__(self, env, seeds):
+        self.env = env
+        self.seeds = seeds
+
+    def reset(self, *, seed=None, **kwargs):
+        return self.env.reset(seed=self.seeds, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self.env, name)
+
+
 def evaluate_seeds(plan, env, **kwargs):
     from lerobot.env_server.client import RemoteVectorEnv
     from lerobot.scripts import lerobot_eval
@@ -164,11 +178,11 @@ def evaluate_seeds(plan, env, **kwargs):
         remaining = kwargs.get("max_episodes_rendered", 0) - (batch[0] - first)
         # LeRobot renders a prefix of slots. Keep only the actual seed's video on retry.
         options["max_episodes_rendered"] = slot + min(len(batch), remaining) if remaining > 0 else 0
-        reset = env.reset
         try:
-            with patch.object(env, "reset", lambda *, seed: reset(seed=seeds)):
-                result = lerobot_eval.eval_policy(env, start_seed=batch[0] - slot,
-                                                  n_episodes=slot + len(batch), **options)
+            result = lerobot_eval.eval_policy(
+                SeededVectorEnv(env, seeds), start_seed=batch[0] - slot,
+                n_episodes=slot + len(batch), **options,
+            )
         except (RuntimeError, ProtocolError, OSError) as exc:
             # A dead vector process loses the batch. Reopen only for known simulator failures.
             message = str(exc)

@@ -1,30 +1,11 @@
 """Shared hooks around the native LeRobot training lifecycle."""
 
 import json
-from contextlib import ExitStack
-from pathlib import Path
-from unittest.mock import patch
+from functools import partial
 
-from .dataset import make_datasets
-from .policy_contract import policy_tactile, tactile_features
-
-
-def integration(contract, policy, modalities):
-    return {
-        "contract_signature": contract["signature"],
-        "control_mode": contract["control_mode"],
-        "model": policy.type,
-        "tactile_modalities": list(modalities),
-        "tactile_features": {key: list(shape) for key, shape in tactile_features(contract["sides"], modalities).items()},
-    }
-
-
-def validate_checkpoint_contract(checkpoint, contract, policy, modalities):
-    path = Path(checkpoint) / "integration.json"
-    if not path.is_file():
-        raise FileNotFoundError(f"Missing DexJoCo training contract: {path}")
-    if json.loads(path.read_text()) != integration(contract, policy, modalities):
-        raise ValueError("Checkpoint model, action/state layout, control mode or tactile inputs differ")
+from .checkpoint import save_checkpoint, validate_checkpoint_contract
+from .lerobot_compat import training_hooks
+from .policy_contract import policy_tactile
 
 
 def resolve_training(cfg, contract, weights):
@@ -54,8 +35,10 @@ def resolve_training(cfg, contract, weights):
 
 def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=None, dry_run=False):
     from lerobot.configs import parser as native_parser
+    from lerobot.policies import make_policy as original_make_policy
     from lerobot.scripts import lerobot_train
-    from lerobot.utils.constants import PRETRAINED_MODEL_DIR, PRETRAINED_MODEL_EMA_DIR
+
+    from .dataset import make_datasets
 
     policy_type = cfg.policy.type
     initial_pi05 = False
@@ -88,9 +71,6 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
         }, indent=2))
         return
 
-    original_make_policy = lerobot_train.make_policy
-    original_save_checkpoint = lerobot_train.save_checkpoint
-
     def make_policy(**kwargs):
         if initial_pi05:
             return pi05.initialize(original_make_policy, **kwargs)
@@ -104,45 +84,18 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
                 initialize_encoder(model, weights)
         return model
 
-    def save_checkpoint(**kwargs):
-        original_save_checkpoint(**kwargs)
-        if lerobot_train.is_main_process():
-            metadata = json.dumps(integration(contract, cfg.policy, modalities), indent=2) + "\n"
-            for folder in (PRETRAINED_MODEL_DIR, PRETRAINED_MODEL_EMA_DIR):
-                directory = kwargs["checkpoint_dir"] / folder
-                if directory.is_dir():
-                    (directory / "integration.json").write_text(metadata)
+    def processors(policy_cfg, dataset_stats, **_):
+        return pi05.base_processors(policy_cfg, dataset_stats, cfg.rename_map or {})
 
-    with ExitStack() as stack:
-        stack.enter_context(patch.object(lerobot_train, "make_train_eval_datasets", datasets))
-        stack.enter_context(patch.object(lerobot_train, "make_policy", make_policy))
-        stack.enter_context(patch.object(lerobot_train, "save_checkpoint", save_checkpoint))
-        if initial_pi05:
-            def processors(policy_cfg, dataset_stats, **_):
-                return pi05.base_processors(policy_cfg, dataset_stats, cfg.rename_map or {})
+    sampler = None
+    if sampling == "balanced":
+        from tools.training.multi_task.task_sampler import balanced_sampler_factory
 
-            stack.enter_context(patch.object(lerobot_train, "make_pre_post_processors", processors))
-        if sampling is not None:
-            stack.enter_context(sampling)
-        if evaluation is not None:
-            stack.enter_context(evaluation)
-            if cfg.trackio.enable and cfg.trackio.project:
-                from lerobot.common.trackio_utils import TrackioLogger
-
-                evaluate = lerobot_train.eval_policy_all
-                log_video = TrackioLogger.log_video
-
-                def tracked_eval(**kwargs):
-                    result = evaluate(**kwargs)
-                    # LeRobot 0.7.1 indexes video_paths[0] even when no episode has a video.
-                    if not result["overall"]["video_paths"]:
-                        result["overall"]["video_paths"] = [None]
-                    return result
-
-                def log_if_present(logger, path, *args, **kwargs):
-                    if path is not None:
-                        return log_video(logger, path, *args, **kwargs)
-
-                stack.enter_context(patch.object(lerobot_train, "eval_policy_all", tracked_eval))
-                stack.enter_context(patch.object(TrackioLogger, "log_video", log_if_present))
+        sampler = balanced_sampler_factory
+    save = partial(save_checkpoint, contract=contract, modalities=modalities, sampling=sampling)
+    with training_hooks(
+        datasets=datasets, make_policy=make_policy, save_checkpoint=save,
+        processors=processors if initial_pi05 else None, sampler=sampler,
+        evaluation=evaluation, trackio=cfg.trackio.enable and cfg.trackio.project,
+    ):
         lerobot_train.train(cfg)

@@ -11,6 +11,9 @@ import zarr
 from tools.data.public_dataset.archives import FILES, INDEX, MANIFEST, PACKAGES, archive, digest, extract
 from tools.data.public_dataset.assemble_tactile import assemble
 from tools.data.public_dataset.download import download
+from tools.training import dexjoco2lerobot as converter
+from tools.training.common.policy_contract import HAND_FIRST, WRENCH_CONVENTION, decode_policy_action
+from .helpers import action, write_episode
 
 
 def write_tar(path, member):
@@ -95,3 +98,27 @@ def test_assemble_preserves_recorded_arrays_and_rejects_missing_chunks(tmp_path)
     with pytest.raises(ValueError, match='Missing'):
         assemble(core, tactile, tmp_path / 'incomplete')
     assert not (tmp_path / 'incomplete').exists()
+
+
+def test_conversion_round_trip_and_missing_joint_chunk(tmp_path):
+    frames = {side: dict(world_from_base=np.eye(4), link7_to_canonical_wrist=np.eye(4))
+              for side in ('right', 'left')}
+    frames['left']['world_from_base'][1, 3] = 1.
+    path = write_episode(tmp_path / 'core/insert_usb', robot_frames=dict(sides=frames))
+    meta = json.loads((path / 'metadata.json').read_text())
+    path = path.rename(path.parent / meta['episode_id'])
+    contacts = {k: meta[k] for k in ('task_name', 'episode_id', 'frames', 'data_fps')}
+    contacts.update(conventions=dict(WRENCH_CONVENTION, sides=meta['hands'], fingers=meta['fingers']),
+                    features={'finger_wrench': dict(shape=[2, 5, 6], dtype='float32')})
+    (path / 'contacts.json').write_text(json.dumps(contacts))
+    zarr.save_array(str(path / 'contacts.zarr/finger_wrench'), np.zeros((3, 2, 5, 6), np.float32))
+
+    _, _, actions, states, *_ = converter.load_episode(path, 'insert_usb', ['core'])
+    np.testing.assert_allclose(states[:, 0], [0., .04, .08])
+    contract = dict(sides=meta['hands'], state_layout=HAND_FIRST)
+    decoded = decode_policy_action(actions[0], contract, converter.episode_midpoint(meta))
+    np.testing.assert_allclose(decoded.ravel(), action(0), atol=1e-6)
+
+    (path / 'episode.zarr/data/observation/robot_joint_position/0.0.0').unlink()
+    with pytest.raises(ValueError, match='Missing.*chunk.*robot_joint_position'):
+        converter.load_episode(path, 'insert_usb', ['core'])

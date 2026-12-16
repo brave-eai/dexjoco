@@ -44,7 +44,7 @@ def is_simulator_fault(exc, env):
     return isinstance(exc, (SimulatorFault, InvalidMeasuredPose))
 
 
-def run(connection):
+def run(connection, *, episode_reader=None):
     """Handle parsed configuration or worker requests within this module."""
     env = writer = trace = None
     try:
@@ -58,10 +58,10 @@ def run(connection):
             available = os.sched_getaffinity(0)
             selected = set(cpus) & available
             os.sched_setaffinity(0, selected or set(sorted(available)[:12]))
-        from tools.training.common.sim.dexjoco_env import UnifiedEnv
+        from tools.training.common.sim.dexjoco_env import UnifiedEnv, read_episode
 
         with diagnose_wait("build_environment"):
-            env = UnifiedEnv(**options)
+            env = UnifiedEnv(episode_reader=episode_reader or read_episode, **options)
         stage("ready")
         features = {"agent_pos": [env.observation_space["agent_pos"].shape, "float32"]}
         features.update(
@@ -206,14 +206,14 @@ def run(connection):
             _close_app()
 
 
-def main():
+def main(*, episode_reader=None):
     """Parse this entry point and delegate execution to the shared native integration."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--socket", required=True)
     parser.add_argument("--auth", required=True)
     args = parser.parse_args()
     with Client(args.socket, family="AF_UNIX", authkey=bytes.fromhex(args.auth)) as connection:
-        run(connection)
+        run(connection, episode_reader=episode_reader)
 
 
 if __name__ == "__main__":

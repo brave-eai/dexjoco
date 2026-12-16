@@ -1,11 +1,10 @@
 """Train a DexJoCo policy on a single-task control view."""
 
 import argparse
-import sys
 from pathlib import Path
-from unittest.mock import patch
 
 from tools.training.common.eval_recording import recording_args
+from tools.training.common.lerobot_compat import run_cli
 from tools.training.common.policy_contract import MODES, read_contract
 
 
@@ -67,8 +66,7 @@ def main():
         train(cfg, contract, modalities, weights=args.tactile_pretrained_checkpoint,
               evaluation=evaluation, dry_run=args.dry_run)
 
-    with patch.object(sys, "argv", [sys.argv[0], *remaining]):
-        run()
+    run_cli(run, remaining)
 
 
 if __name__ == "__main__":

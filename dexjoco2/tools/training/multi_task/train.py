@@ -1,14 +1,13 @@
 """Train a DexJoCo policy on a merged LeRobot dataset."""
 
 import argparse
-import sys
 from pathlib import Path
-from unittest.mock import patch
 
 from tools.training.common.eval_recording import recording_args
+from tools.training.common.lerobot_compat import run_cli
 from tools.training.common.policy_contract import merged_sources, read_contract
 from tools.training.multi_task.suite import evaluation_args, evaluation_env
-from tools.training.multi_task.task_sampler import task_sampling
+from tools.training.multi_task.task_sampler import resolve_sampling
 
 
 def main():
@@ -55,10 +54,9 @@ def main():
                 raise ValueError("Nonzero env_eval_freq requires --sim-python")
             cfg.env_eval_freq = 0
         train(cfg, contract, modalities, weights=args.tactile_pretrained_checkpoint,
-              evaluation=evaluation, sampling=task_sampling(args.task_sampling), dry_run=args.dry_run)
+              evaluation=evaluation, sampling=resolve_sampling(cfg, args.task_sampling), dry_run=args.dry_run)
 
-    with patch.object(sys, "argv", [sys.argv[0], *remaining]):
-        run()
+    run_cli(run, remaining)
 
 
 if __name__ == "__main__":

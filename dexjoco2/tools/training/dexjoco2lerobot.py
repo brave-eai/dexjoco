@@ -1,19 +1,18 @@
 """Convert DexJoco2 episodes to LeRobot with lossless Zstd Parquet by default."""
 import argparse
 from contextlib import ExitStack
-from functools import partial
 import gc
 import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
 
 import numpy as np
 import zarr
 
 from tools.data.public_dataset.assemble_tactile import check_dense_array
+from tools.training.common.lerobot_compat import conversion_writers
 from tools.training.common.policy_contract import (
     HAND_FIRST, MIDPOINT_FRAME, TACTILE_MODALITIES, TACTILE_SHAPE, WRENCH_SHAPE,
     tactile_metadata, validate_tactile_metadata, wrist_names,
@@ -131,11 +130,12 @@ def raw_frame(node, index, cache=None):
     return value
 
 
-def tactile_arrow_from_dict(dataset_cls, mapping, features=None, *, from_dict, **kwargs):
+def tactile_arrow_from_dict(mapping, features=None, **kwargs):
     """Write numeric Array2D sensor columns without Python scalar-list expansion."""
     import datasets
     import pyarrow as pa
 
+    from_dict = datasets.Dataset.from_dict
     keys = [key for key in mapping if key.startswith(("observation.tactile.", "observation.finger_wrench."))]
     if not keys or features is None:
         return from_dict(mapping, features=features, **kwargs)
@@ -429,27 +429,10 @@ def main():
     parser.add_argument("--parquet-compression", choices=("zstd", "snappy"), default="zstd",
                         help="Lossless Parquet codec; defaults to Zstd level 3")
     args = parser.parse_args()
-    import pyarrow.parquet as parquet
     import torch
 
     torch.set_num_threads(2)
-    original_writer = parquet.ParquetWriter
-    original_write_table = parquet.write_table
-    compression = {"compression": args.parquet_compression,
-                   "compression_level": 3 if args.parquet_compression == "zstd" else None}
-
-    def writer(*pos, **kwargs):
-        kwargs.update(compression)
-        return original_writer(*pos, **kwargs)
-
-    def write_table(*pos, **kwargs):
-        kwargs.update(compression)
-        return original_write_table(*pos, **kwargs)
-
-    # LeRobot hardcodes Snappy for streaming writers; pandas writes task metadata
-    # through write_table. Apply the same codec to both, only during conversion.
-    with (patch.object(parquet, "ParquetWriter", writer), patch.object(parquet, "write_table", write_table)):
-        convert(args)
+    convert(args)
 
 
 def convert(args):
@@ -497,7 +480,6 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
 
     repo_id = args.repo_id or f"local/{args.task}"
     task_text = args.instruction or args.task
-    from_dict = partial(tactile_arrow_from_dict, from_dict=datasets.Dataset.from_dict)
     first = load_episode(candidates[0], args.task, packages)
     m0, _, _, _, _, _, features, _, first_videos = first
     fps = int(m0["data_fps"])
@@ -557,9 +539,8 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
                 raise ValueError(f"{path}: source video contains extra frames")
         if tactile_audit is not None:
             tactile_audit.update(min_mm=tactile_min, max_mm=tactile_max)
-        with patch.object(datasets.Dataset, "from_dict", classmethod(from_dict)):
-            with patch("lerobot.datasets.dataset_writer.compute_episode_stats", bounded_episode_stats):
-                dataset.save_episode()
+        with conversion_writers(args.parquet_compression, tactile_arrow_from_dict, bounded_episode_stats):
+            dataset.save_episode()
         snapshot = provenance / "source_metadata" / f"episode_{episode_index:06d}.json"
         if packages:
             snapshot.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
@@ -591,18 +572,19 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
             "frames": total_frames,
         }, indent=2) + "\n")
         print(json.dumps({"converted": str(path), "frames": metadata["frames"]}), flush=True)
-    dataset.finalize()
+    with conversion_writers(args.parquet_compression, tactile_arrow_from_dict, bounded_episode_stats):
+        dataset.finalize()
     del dataset
     gc.collect()
     pa.default_memory_pool().release_unused()
 
-    from tools.training.common.dataset import read_metadata
+    from tools.training.common.dataset import ProjectedMetadata
     from lerobot.datasets.dataset_reader import DatasetReader
     from lerobot.datasets.feature_utils import get_hf_features_from_features
     from lerobot.datasets.io_utils import hf_transform_to_torch
     import pyarrow.dataset as arrow_dataset
 
-    meta = read_metadata(repo_id, root=output)
+    meta = ProjectedMetadata(repo_id, root=output)
     if meta.total_frames != total_frames or meta.total_episodes != len(records):
         raise AssertionError("Official reader totals mismatch")
     for record in records:

@@ -5,9 +5,9 @@ import json
 import re
 from contextlib import contextmanager
 from pathlib import Path
-from unittest.mock import patch
 
 from .eval_recording import recorded_evaluation, recording_args
+from .lerobot_compat import run_cli, served_environment
 from .policy_contract import tactile_features
 
 
@@ -47,7 +47,6 @@ def checkpoint_args(parser):
 
 
 def evaluate_checkpoint(args, remaining, configure_env, *, control_mode, task=None):
-    import sys
     from tempfile import mkdtemp
 
     import torch
@@ -61,9 +60,9 @@ def evaluate_checkpoint(args, remaining, configure_env, *, control_mode, task=No
     from lerobot.utils.utils import init_logging
 
     from tools.training.policies import register_policies
+    from .checkpoint import validate_checkpoint_contract
     from .dataset import validate_policy_features
     from .policy_contract import policy_tactile, read_contract
-    from .trainer import validate_checkpoint_contract
 
     checkpoint = args.checkpoint.expanduser().resolve()
     if not (checkpoint / "train_config.json").is_file():
@@ -97,7 +96,7 @@ def evaluate_checkpoint(args, remaining, configure_env, *, control_mode, task=No
                               eval_seed=args.eval_seed, save_episodes=args.save_episodes, modalities=modalities,
                               timeout=options.get("timeout", 600),
                               initialization=options.get("initialization", "task-default"),
-                              capped=options.get("max_steps") is not None or cfg.eval.max_episode_steps is not None),
+                              capped=options.get("max_steps") is not None or cfg.eval.max_episode_steps is not None) as evaluate,
             lerobot_train._make_eval_envs(env, cfg.eval) as envs,
         ):
             first = next(vector for tasks in envs.values() for vector in tasks.values())
@@ -126,7 +125,7 @@ def evaluate_checkpoint(args, remaining, configure_env, *, control_mode, task=No
             with torch.inference_mode(), torch.autocast(
                 device_type=torch.device(policy_cfg.device).type, enabled=policy_cfg.use_amp,
             ):
-                info = lerobot_train.eval_policy_all(
+                info = evaluate(
                     envs=envs, policy=model, env_preprocessor=env_pre, env_postprocessor=env_post,
                     preprocessor=pre, postprocessor=post, n_episodes=cfg.eval.n_episodes,
                     max_parallel_tasks=env.max_parallel_tasks, max_episode_steps=cfg.eval.max_episode_steps,
@@ -136,8 +135,7 @@ def evaluate_checkpoint(args, remaining, configure_env, *, control_mode, task=No
         results.write_text(json.dumps(info, indent=2) + "\n")
         print(results, flush=True)
 
-    with patch.object(sys, "argv", [sys.argv[0], f"--config_path={checkpoint / 'train_config.json'}", *remaining]):
-        run()
+    run_cli(run, [f"--config_path={checkpoint / 'train_config.json'}", *remaining])
 
 
 @contextmanager
@@ -152,15 +150,10 @@ def native_evaluation(
     ipc_dir=None, eval_seed=2741, save_episodes=None,
 ):
     """Keep native evaluation while storing complete reports and controlling optional video."""
-    from lerobot.envs import factory
-    from lerobot.scripts import lerobot_eval, lerobot_train
+    from lerobot.scripts import lerobot_eval
 
-    original = lerobot_eval.eval_policy_all
-    original_check_served = factory.check_served
-
-    def check_contract(served, expected, endpoint):
+    def check_contract(served):
         """Reject a live server with another control layout even when native shapes match."""
-        original_check_served(served, expected, endpoint)
         options = (served.get("kwargs") or {}).get("make_env_kwargs", {})
         live = options.get("contract", {})
         if set(options.get("tactile_modalities", [])) != set(modalities):
@@ -170,7 +163,7 @@ def native_evaluation(
                 "Live env server contract differs from training/checkpoint; restart the matching deployment"
             )
 
-    def evaluate(*args, **kwargs):
+    def evaluate(**kwargs):
         """Save native metrics together with the checkpoint execution settings."""
         video_path = str(kwargs.get("videos_dir") or "")
         step_match = re.search(r"videos_step_(\d+)", video_path)
@@ -208,7 +201,7 @@ def native_evaluation(
                 except FileExistsError:
                     pass
             number += 1
-        result = recorded_evaluation(original, kwargs, ipc_dir=ipc_dir, output=run_dir,
+        result = recorded_evaluation(lerobot_eval.eval_policy_all, kwargs, ipc_dir=ipc_dir, output=run_dir,
                                      seed=eval_seed, limit=save_episodes)
         report = copy.deepcopy(result)
         report["integration"] = {
@@ -239,10 +232,5 @@ def native_evaluation(
         report_path.write_text(json.dumps(report, indent=2) + "\n")
         return result
 
-    with (
-        patch.object(factory, "SERVED_TIMEOUT_S", timeout),
-        patch.object(factory, "check_served", check_contract),
-        patch.object(lerobot_eval, "eval_policy_all", evaluate),
-        patch.object(lerobot_train, "eval_policy_all", evaluate),
-    ):
-        yield
+    with served_environment(timeout, check_contract):
+        yield evaluate

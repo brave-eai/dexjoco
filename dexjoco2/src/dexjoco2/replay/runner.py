@@ -54,8 +54,8 @@ def observation_errors(episode, row, observation, *, comparison_fields=()):
 
 class ReplaySession(ActionExecutor):
     """Executor with task-specific episode-start reconstruction."""
-    def restore_start(self, episode, task):
-        """Reconstruct frame zero by executing requests from the task reset."""
+    def restore_start(self, episode, task, *, on_prelude_step=None):
+        """Reconstruct frame zero, optionally reporting sim time before each prelude request."""
         self.active_sides = active_sides_for_mode(episode.metadata.get('operation_mode'))
         # The saved action numbers refer to the recorded wrist, not a newly
         # estimated or redefined tool frame. Include that mount in the IK model.
@@ -87,6 +87,8 @@ class ReplaySession(ActionExecutor):
         self.prelude_joint_action = []
 
         def apply_prelude(_, request):
+            if on_prelude_step is not None:
+                on_prelude_step(float(self.runtime.world.current_time))
             self.apply_request(request)
             if self.debug:
                 self.prelude_joint_action.append(joint_command(self).tolist())

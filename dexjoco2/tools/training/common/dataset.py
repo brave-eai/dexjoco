@@ -1,9 +1,8 @@
 """Read a policy-specific view of a complete bilateral LeRobot dataset."""
 
 import copy
-from functools import partial
+import math
 from pathlib import Path
-from unittest.mock import patch
 
 import datasets
 import numpy as np
@@ -12,6 +11,7 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 import torch
 
+from lerobot.datasets import dataset_metadata
 from lerobot.datasets.dataset_reader import DatasetReader
 from lerobot.datasets.feature_utils import check_delta_timestamps, get_delta_indices, get_hf_features_from_features
 from lerobot.datasets.io_utils import hf_transform_to_torch
@@ -37,12 +37,15 @@ def load_episode_index(root):
     return datasets.Dataset(pa.concat_tables(tables))
 
 
-def read_metadata(repo_id, root, revision=None):
-    """Retain official info/tasks/global statistics while skipping per-episode stats."""
-    from lerobot.datasets import dataset_metadata
+class ProjectedMetadata(dataset_metadata.LeRobotDatasetMetadata):
+    """Load native metadata without decompressing per-episode tactile statistics."""
 
-    with patch.object(dataset_metadata, "load_episodes", load_episode_index):
-        return dataset_metadata.LeRobotDatasetMetadata(repo_id, root=root, revision=revision)
+    def _load_metadata(self):
+        self.info = dataset_metadata.load_info(self.root)
+        dataset_metadata.check_version_compatibility(self.repo_id, self._version, dataset_metadata.CODEBASE_VERSION)
+        self.tasks = dataset_metadata.load_tasks(self.root) if self.total_tasks else None
+        self.episodes = load_episode_index(self.root) if self.total_episodes else None
+        self.stats = dataset_metadata.load_stats(self.root)
 
 
 class PolicyTrainingDataset(torch.utils.data.Dataset):
@@ -76,7 +79,7 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         if repo_type != "dataset" or video_decoder_cache_size is not None or storage_options:
             raise ValueError("This adapter reads a local parquet/mp4 dataset only")
         contract = read_contract(self.root, control_mode)
-        self.meta = read_metadata(repo_id, root=self.root, revision=revision)
+        self.meta = ProjectedMetadata(repo_id, root=self.root, revision=revision)
         indices = contract["indices"]
         sensors = tactile_features(contract["sides"], tactile_modalities)
         validate_tactile_metadata(contract["tactile"], tactile_modalities)
@@ -294,19 +297,61 @@ def validate_policy_features(policy, contract, modalities, rename_map):
         raise ValueError(f"Policy must output {contract['dim']}D actions")
 
 
-def make_datasets(cfg, *, contract, modalities):
-    """Retain native splitting, time windows and augmentation over projected Parquet data."""
-    from lerobot.datasets import dataset_metadata, factory
+def split_episodes(meta, selected, fraction):
+    """Hold out the last ceil(n * fraction) episodes per task, as in LeRobot 0.7.1."""
+    if not fraction:
+        return selected, None
+    tasks = meta.episodes["tasks"]
+    groups = {}
+    candidates = range(meta.total_episodes) if selected is None else selected
+    for index in candidates:
+        task = tasks[index][0] if tasks[index] else ""
+        groups.setdefault(task, []).append(index)
+    train, validation = [], []
+    for indices in groups.values():
+        end = len(indices) - math.ceil(len(indices) * fraction)
+        train.extend(indices[:end])
+        validation.extend(indices[end:])
+    if not train:
+        raise ValueError(f"eval_split={fraction} leaves 0 training episodes")
+    return train, validation
 
-    if cfg.dataset.streaming or not cfg.dataset.root or not isinstance(cfg.dataset.repo_id, str):
+
+def make_datasets(cfg, *, contract, modalities):
+    """Build projected views after splitting the episode index, before reading frames."""
+    from lerobot.datasets.factory import resolve_delta_timestamps
+    from lerobot.datasets.utils import resolve_episode_indices
+    from lerobot.transforms import ImageTransforms
+    from lerobot.utils.constants import IMAGENET_STATS
+
+    data = cfg.dataset
+    if data.streaming or not data.root or not isinstance(data.repo_id, str):
         raise ValueError("Training requires one local dataset.root and streaming=false")
     validate_policy_features(cfg.policy, contract, modalities, cfg.rename_map or {})
-    dataset = partial(PolicyTrainingDataset, control_mode=contract["control_mode"], tactile_modalities=modalities)
-    with (
-        patch.object(factory, "LeRobotDataset", dataset),
-        patch.object(dataset_metadata, "load_episodes", load_episode_index),
-    ):
-        train, validation = factory.make_train_eval_datasets(cfg)
+    meta = ProjectedMetadata(data.repo_id, root=data.root, revision=data.revision)
+    selected = resolve_episode_indices(data.episodes, meta.total_episodes, data.exclude_episodes)
+    training, held_out = split_episodes(meta, selected, data.eval_split)
+    deltas = resolve_delta_timestamps(cfg.trainable_config, meta, cfg.rename_map)
+    images = data.image_transforms
+
+    def view(episodes, transforms=None):
+        dataset = PolicyTrainingDataset(
+            data.repo_id, data.root, control_mode=contract["control_mode"], tactile_modalities=modalities,
+            episodes=episodes, delta_timestamps=deltas, image_transforms=transforms, revision=data.revision,
+            video_backend=data.video_backend, depth_output_unit=data.depth_output_unit, tolerance_s=cfg.tolerance_s,
+            repo_type=data.repo_type, video_decoder_cache_size=data.video_decoder_cache_size,
+            storage_options=data.storage_options, subfolder=data.subfolder,
+        )
+        if data.use_imagenet_stats:
+            for key in dataset.meta.camera_keys:
+                if key not in dataset.meta.depth_keys:
+                    stats = dataset.meta.stats.setdefault(key, {})
+                    stats.update({k: torch.tensor(v, dtype=torch.float32) for k, v in IMAGENET_STATS.items()})
+        return dataset
+
+    transforms = ImageTransforms(images) if images.enable and images.backend == "dataloader" else None
+    train = view(training, transforms)
+    validation = view(held_out) if held_out is not None else None
     if cfg.policy.type == "pi05_tactile":
         from tools.training.policies.pi05_tactile import set_training_stats
 

@@ -4,9 +4,9 @@ import argparse
 import json
 import tempfile
 from pathlib import Path
-from unittest.mock import patch
 
 import numpy as np
+import pandas as pd
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
@@ -14,7 +14,7 @@ import pyarrow.parquet as pq
 from lerobot.datasets import aggregate, dataset_metadata
 from lerobot.datasets.utils import update_chunk_file_indices
 
-from tools.training.common.dataset import load_episode_index
+from tools.training.common.dataset import ProjectedMetadata
 from tools.training.common.policy_contract import (
     TACTILE_MODALITIES, read_contract, tactile_features, validate_tactile_features, validate_tactile_metadata,
 )
@@ -32,9 +32,9 @@ def next_shard(root, path_template, indices, chunk_size):
     return path, (chunk, file)
 
 
-def merge_data(src, dst, indices, _max_mb, chunk_size, concatenate):
-    if concatenate:
-        raise ValueError("Tactile data merge requires separate output shards")
+def merge_data(src, dst, indices):
+    """Keep each source shard separate while updating global row and task indices."""
+    chunk_size = dst.info.chunks_size
     mapping = {}
     sensors = tactile_features(("right", "left"), TACTILE_MODALITIES)
     episodes = src.episodes
@@ -108,6 +108,30 @@ def merge_episode_metadata(src, dst, indices, data_idx, videos_idx):
     return indices
 
 
+def merge_shards(sources, repo_id, output):
+    """Use native video handling and final statistics with streaming tactile copies."""
+    fps, robot, _ = aggregate.validate_all_metadata(sources)
+    features = aggregate.merge_video_feature_info_for_aggregate(sources)
+    cameras = [key for key, feature in features.items() if feature["dtype"] == "video"]
+    dst = dataset_metadata.LeRobotDatasetMetadata.create(
+        repo_id=repo_id, root=output, fps=fps, robot_type=robot, features=features, use_videos=bool(cameras),
+    )
+    tasks = pd.concat([source.tasks for source in sources]).index.unique()
+    dst.tasks = pd.DataFrame({"task_index": range(len(tasks))}, index=pd.Index(tasks, name="task"))
+    dst.episodes = {}
+    data, episodes = dict(chunk=0, file=0), dict(chunk=0, file=0)
+    videos = {key: dict(chunk=0, file=0, latest_duration=0, episode_duration=0) for key in cameras}
+    for source in sources:
+        videos = aggregate.aggregate_videos(
+            source, dst, videos, dst.info.video_files_size_in_mb, dst.info.chunks_size, concatenate_videos=False,
+        )
+        merge_data(source, dst, data)
+        merge_episode_metadata(source, dst, episodes, data, videos)
+        dst.info.total_episodes += source.total_episodes
+        dst.info.total_frames += source.total_frames
+    aggregate.finalize_aggregation(dst, sources)
+
+
 def merge(datasets, output):
     out = Path(output).resolve()
     if out.exists():
@@ -136,15 +160,8 @@ def merge(datasets, output):
 
     with tempfile.TemporaryDirectory(prefix=".merge-", dir=out.parent) as tmp:
         merged = Path(tmp) / "dataset"
-        # Keep LeRobot's task/video mapping and global statistics. Stream the wide columns in Arrow.
-        with (
-            patch.object(dataset_metadata, "load_episodes", load_episode_index),
-            patch.object(aggregate, "aggregate_data", merge_data),
-            patch.object(aggregate, "aggregate_metadata", merge_episode_metadata),
-        ):
-            aggregate.aggregate_datasets(
-                list(sources), out.name, roots, merged, concatenate_videos=False, concatenate_data=False,
-            )
+        metadata = [ProjectedMetadata(name, root=root) for name, root in zip(sources, roots, strict=True)]
+        merge_shards(metadata, out.name, merged)
         (merged / "sources.json").write_text(json.dumps(sources, indent=2) + "\n")
         merged.rename(out)
 

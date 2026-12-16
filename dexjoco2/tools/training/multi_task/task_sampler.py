@@ -1,9 +1,6 @@
 """Balance task exposure while retaining LeRobot's episode and resume semantics."""
 import logging
 import math
-from contextlib import contextmanager
-from pathlib import Path
-from unittest.mock import patch
 
 import numpy as np
 import torch
@@ -42,49 +39,33 @@ class TaskBalancedSampler(EpisodeAwareSampler):
         return iter(rounds.gather(1, task_order).flatten()[start:].tolist())
 
 
-@contextmanager
-def task_sampling(requested):
-    """Preserve the task quota and native resume offsets."""
-    from lerobot.scripts import lerobot_train
+def resolve_sampling(cfg, requested):
+    """Resume with the checkpoint mode, or default to balanced on fresh runs."""
     from lerobot.utils.constants import TRAINING_STATE_DIR
 
-    make_dataloaders = lerobot_train.make_dataloaders
-    native_sampler = lerobot_train.EpisodeAwareSampler
-    save_checkpoint = lerobot_train.save_checkpoint
-    sampling_file = Path(TRAINING_STATE_DIR) / "task_sampling.txt"
-    sampling = requested or "balanced"
+    if not cfg.resume:
+        return requested or "balanced"
+    saved = (cfg.checkpoint_path / TRAINING_STATE_DIR / "task_sampling.txt").read_text().strip()
+    if saved not in ("frame", "balanced") or (requested and requested != saved):
+        raise ValueError(f"Cannot change the checkpoint task sampling mode {saved!r}")
+    return saved
 
-    def dataloaders(cfg, dataset, eval_dataset, step, parallel_dims):
-        nonlocal sampling
-        if cfg.resume:
-            sampling = (cfg.checkpoint_path / sampling_file).read_text().strip()
-            if sampling not in ("frame", "balanced") or (requested and requested != sampling):
-                raise ValueError(f"Cannot change the checkpoint task sampling mode {sampling!r}")
-        if sampling == "frame":
-            return make_dataloaders(cfg, dataset, eval_dataset, step, parallel_dims)
-        tasks = dataset.hf_dataset.data.column("task_index").to_numpy()
-        global_batch = cfg.batch_size * parallel_dims.dp_world_size
-        if cfg.resume and step:
-            metadata = lerobot_train.load_training_metadata(cfg.checkpoint_path / TRAINING_STATE_DIR)
-            saved_global_batch = metadata["batch_size"] * metadata["dp_world_size"]
-            if saved_global_batch != global_batch:
-                raise ValueError("Task-balanced resume requires the original global batch size")
 
-        def sampler(*args, **kwargs):
-            if kwargs.get("shuffle"):
-                return TaskBalancedSampler(*args, task_indices=tasks, global_batch_size=global_batch, **kwargs)
-            return native_sampler(*args, **kwargs)
+def balanced_sampler_factory(cfg, dataset, step, parallel_dims):
+    """Balance training only. The validation loader keeps its native sampler."""
+    from lerobot.common.train_utils import load_training_metadata
+    from lerobot.utils.constants import TRAINING_STATE_DIR
 
-        with patch.object(lerobot_train, "EpisodeAwareSampler", sampler):
-            return make_dataloaders(cfg, dataset, eval_dataset, step, parallel_dims)
+    tasks = dataset.hf_dataset.data.column("task_index").to_numpy()
+    global_batch = cfg.batch_size * parallel_dims.dp_world_size
+    if cfg.resume and step:
+        metadata = load_training_metadata(cfg.checkpoint_path / TRAINING_STATE_DIR)
+        if metadata["batch_size"] * metadata["dp_world_size"] != global_batch:
+            raise ValueError("Task-balanced resume requires the original global batch size")
 
-    def save(**kwargs):
-        save_checkpoint(**kwargs)
-        if lerobot_train.is_main_process():
-            (kwargs["checkpoint_dir"] / sampling_file).write_text(sampling + "\n")
+    def sampler(*args, **kwargs):
+        if kwargs.get("shuffle"):
+            return TaskBalancedSampler(*args, task_indices=tasks, global_batch_size=global_batch, **kwargs)
+        return EpisodeAwareSampler(*args, **kwargs)
 
-    with (
-        patch.object(lerobot_train, "make_dataloaders", dataloaders),
-        patch.object(lerobot_train, "save_checkpoint", save),
-    ):
-        yield
+    return sampler

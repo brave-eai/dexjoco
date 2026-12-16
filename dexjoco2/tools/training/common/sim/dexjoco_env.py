@@ -126,7 +126,8 @@ class UnifiedEnv(gym.Env):
     metadata = {"render_modes": ["rgb_array"]}
     render_mode = "rgb_array"
 
-    def __init__(self, *, contract, reset_episode, initialization="task-default", max_steps=None, tactile_modalities=()):
+    def __init__(self, *, contract, reset_episode, initialization="task-default", max_steps=None,
+                 tactile_modalities=(), episode_reader=read_episode):
         global _SCENE_ACTIVE
         from dexjoco2.tasks import TASK_MAPPING
 
@@ -140,7 +141,7 @@ class UnifiedEnv(gym.Env):
         self.contract = contract
         self.task_name = self.task = contract["task"]
         self.task_description = contract["instruction"]
-        self.episode = read_episode(self.task_name, reset_episode)
+        self.episode = episode_reader(self.task_name, reset_episode)
         if tuple(self.episode.active_sides) != tuple(TASK_MAPPING[self.task_name].active_sides):
             raise ValueError("Episode active sides differ from task registration")
         self.active_sides = tuple(s for s in contract["sides"] if s in self.episode.active_sides)
@@ -287,17 +288,8 @@ class UnifiedEnv(gym.Env):
         self.runtime.world.play()
 
     def _restore(self):
-        from unittest.mock import patch
-
         times = []
-        apply_request = self.session.apply_request
-
-        def apply_prelude(request):
-            times.append(float(self.runtime.world.current_time))
-            apply_request(request)
-
-        with patch.object(self.session, "apply_request", apply_prelude):
-            self.session.restore_start(self.episode, self.native_task)
+        self.session.restore_start(self.episode, self.native_task, on_prelude_step=times.append)
         self.session.initialization["request_sim_time"] = np.asarray(times)
         self.reset_recipe = self.episode.reset_recipe
         self.session.initialize_inactive_arms()

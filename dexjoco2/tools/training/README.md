@@ -177,3 +177,21 @@ python -m tools.training.single_task.evaluate \
 ```
 
 The file `pretrained_model/integration.json` records the control mode, dataset conventions, and tactile features. Evaluation writes `eval_info.json` and a separate file for each round, such as `remote_eval/eval_0001.json`. Use `--save-episodes N` to set the number of episodes recorded per task. For short runs, use `--eval.max_episode_steps` to cap episode length. Reports for capped runs carry the `smoke_test` label.
+
+## 5. Regression tests and LeRobot upgrades
+
+Run the offline suite from the DexJoCo2 root in the Python 3.11 DexJoCo2 test environment.
+
+```bash
+PYTHONPATH=src python -m pytest -q
+```
+
+The training smoke test is skipped when LeRobot is absent. Run it separately in the Python 3.12 training environment with LeRobot 0.7.1 and pytest installed.
+
+```bash
+python -m pytest -q tests/test_training_lerobot.py
+```
+
+The smoke test merges two temporary datasets with video and tactile data, trains ACT on CPU and resumes from the saved checkpoint. It runs offline without Isaac Sim.
+
+Keep process-wide overrides in `common/lerobot_compat.py`. LeRobot 0.7.1 reads CLI options from `sys.argv` and looks up training, evaluation and writer functions on its own modules. Run each training job in its own process. When changing LeRobot versions, check these bindings, the projected metadata loader, the per-task split and the merge helpers against the new version. Run both suites and a live evaluation before deploying.
