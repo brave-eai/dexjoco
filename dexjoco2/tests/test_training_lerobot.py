@@ -1,4 +1,4 @@
-"""Exercise the training CLI and checkpoint reload in the separate LeRobot environment."""
+"""Exercise ACT-TAC, the training CLI and checkpoint reload in the separate LeRobot environment."""
 import json
 import os
 from pathlib import Path
@@ -11,14 +11,19 @@ import pytest
 pytest.importorskip('lerobot', minversion='0.7.1')
 
 import pyarrow.parquet as pq
+import torch
 from lerobot.configs import RGBEncoderConfig
+from lerobot.configs.types import FeatureType, PolicyFeature
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
+from lerobot.utils.constants import ACTION, OBS_ENV_STATE, OBS_STATE
 
 from tools.training import dexjoco2lerobot as converter
 from tools.training.common import policy_contract as contract
 from tools.training.common.dataset import PolicyTrainingDataset
 from tools.training.common.lerobot_compat import conversion_writers
 from tools.training.multi_task.merge_dataset import merge
+from tools.training.policies.act_tac.configuration_act_tac import ACTTacConfig
+from tools.training.policies.act_tac.modeling_act_tac import ACTTacPolicy
 
 
 def write_dataset(root, instruction):
@@ -98,3 +103,60 @@ def test_cpu_act_training_and_resume(tmp_path):
     assert (resumed / 'training_state/task_sampling.txt').read_text().strip() == 'balanced'
     assert (resumed / 'pretrained_model/model.safetensors').stat().st_size > 0
     assert (resumed / 'pretrained_model/integration.json').read_bytes() == (first / 'integration.json').read_bytes()
+
+
+def make_act_tac_policy(keys, **kwargs):
+    # An environment state lets us exercise ACT without a camera or downloaded weights.
+    config = ACTTacConfig(
+        input_features={
+            OBS_STATE: PolicyFeature(FeatureType.STATE, (62,)),
+            OBS_ENV_STATE: PolicyFeature(FeatureType.ENV, (2,)),
+        },
+        output_features={ACTION: PolicyFeature(FeatureType.ACTION, (62,))},
+        device='cpu', use_vae=False, n_encoder_layers=1, dim_feedforward=64,
+        chunk_size=2, n_action_steps=2, tactile_keys=keys,
+        tactile_shape=(64, 64), tactile_image_size=(64, 64), **kwargs,
+    )
+    return ACTTacPolicy(config)
+
+
+@pytest.mark.parametrize('mode,dim', [('feat', 512), ('full', 32)])
+def test_hand_and_finger_identity(mode, dim):
+    # Only the sensor receiving contact changes between the three batch elements.
+    keys = ['observation.tactile.left.index', 'observation.tactile.right.index', 'observation.tactile.right.thumb']
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(42)
+        policy = make_act_tac_policy(keys, tactile_type=mode, dim_model=dim, use_finger_embedding=True)
+    batch = {OBS_STATE: torch.zeros(3, 62), OBS_ENV_STATE: torch.zeros(3, 2)}
+    for i, key in enumerate(keys):
+        batch[key] = torch.zeros(3, 64, 64)
+        batch[key][i] = 15
+
+    actions = policy.predict_action_chunk(batch)
+    assert not torch.allclose(actions[0], actions[1])  # Same finger, different hand.
+    assert not torch.allclose(actions[1], actions[2])  # Same hand, different finger.
+    policy.config.tactile_keys = keys[::-1]
+    torch.testing.assert_close(policy.predict_action_chunk(batch), actions, atol=1e-5, rtol=1e-5)
+
+    policy.train()
+    batch[ACTION] = torch.zeros_like(actions)
+    batch['action_is_pad'] = torch.zeros(3, 2, dtype=torch.bool)
+    loss, _ = policy(batch)
+    loss.backward()
+    for embedding in (policy.model.hand_embedding, policy.model.finger_embedding):
+        grad = embedding.weight.grad
+        assert torch.isfinite(grad).all() and grad[:2].abs().sum(dim=1).gt(0).all()
+    assert not policy.model.finger_embedding.weight.grad[2:].any()
+
+
+def test_legacy_config_preserves_sensor_symmetry():
+    keys = ['observation.tactile.right.thumb', 'observation.tactile.right.index']
+    policy = make_act_tac_policy(keys)
+    assert not hasattr(policy.model, 'hand_embedding')
+    assert not hasattr(policy.model, 'finger_embedding')
+    depth = torch.zeros(2, 64, 64)
+    depth[0] = 15
+    batch = {OBS_STATE: torch.zeros(2, 62), OBS_ENV_STATE: torch.zeros(2, 2),
+             keys[0]: depth, keys[1]: depth.flip(0)}
+    actions = policy.predict_action_chunk(batch)
+    torch.testing.assert_close(actions[0], actions[1], atol=1e-5, rtol=1e-5)

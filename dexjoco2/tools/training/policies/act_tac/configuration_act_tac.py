@@ -3,6 +3,17 @@ from dataclasses import dataclass, field
 from lerobot.configs import PreTrainedConfig
 from lerobot.policies.act.configuration_act import ACTConfig
 
+from tools.training.common.policy_contract import FINGERS, MODES
+
+
+# Checkpoint row assignments are independent of the active hands and token order.
+HANDS = MODES["bimanual"]
+SENSOR_IDS = {
+    f"observation.tactile.{side}.{finger}": (hand_id, finger_id)
+    for hand_id, side in enumerate(HANDS)
+    for finger_id, finger in enumerate(FINGERS)
+}
+
 
 @PreTrainedConfig.register_subclass("act_tac")
 @dataclass
@@ -15,13 +26,8 @@ class ACTTacConfig(ACTConfig):
     """
 
     use_tactile: bool = True
-    tactile_keys: list[str] = field(
-        default_factory=lambda: [
-            f"observation.tactile.{side}.{finger}"
-            for side in ("right", "left")
-            for finger in ("thumb", "index", "middle", "ring", "pinky")
-        ]
-    )
+    use_finger_embedding: bool = False  # Preserve checkpoints saved before sensor IDs were added.
+    tactile_keys: list[str] = field(default_factory=lambda: list(SENSOR_IDS))
     tactile_shape: tuple[int, int] = (240, 240)
     tactile_type: str = "feat"
     tactile_image_size: tuple[int, int] = (256, 256)
@@ -41,6 +47,10 @@ class ACTTacConfig(ACTConfig):
             raise ValueError("tactile_keys must be nonempty and unique")
         if any(not key.startswith("observation.tactile.") for key in self.tactile_keys):
             raise ValueError("tactile_keys must start with observation.tactile.")
+        if self.use_tactile and self.use_finger_embedding:
+            for key in self.tactile_keys:
+                if key not in SENSOR_IDS:
+                    raise ValueError(f"Unknown tactile key for hand and finger embeddings: {key}")
         if any(len(shape) != 2 or min(shape) <= 0 for shape in (self.tactile_shape, self.tactile_image_size)):
             raise ValueError("Tactile shapes must have two positive dimensions")
 

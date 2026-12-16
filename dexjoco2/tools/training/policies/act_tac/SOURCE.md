@@ -27,8 +27,24 @@ produces identical features and positional embeddings. Both `feat` and `full` mo
 In `feat`, the full ResNet including average pooling and `fc:512->512` produces one token per sensor,
 with `nn.Embedding(1,512)` shared across sensors. In `full`, the layer4 8x8 map at 256x256 input produces
 64 tokens per sensor, using the upstream normalized 2D sine position encoding. Both modes share one
-encoder and one `Conv2d(512, dim_model, 1)` projection across all fingers. There is no finger/hand ID embedding.
-The models consequently cannot distinguish pure permutations of tactile sensors, up to numerical error.
+encoder and one `Conv2d(512, dim_model, 1)` projection across all fingers.
+
+## Hand and finger identity
+
+The single-task and multi-task `act_tac.json` presets enable `use_finger_embedding`.
+DexJoCo2 adds two learned vectors to each tactile position before the ACT encoder and decoder
+use it. One identifies the hand (right or left), and one identifies the finger (thumb, index,
+middle, ring or pinky) across both hands. The observation key selects the vectors, so changing
+the active hands or the order of the keys preserves sensor identity. All spatial tokens from
+one sensor share the same offset in `full` mode. This adds `7 * dim_model` parameters and no tokens.
+
+Use `--policy.use_finger_embedding=false` for the original UniVTAC baseline, where swapping
+two tactile maps leaves the action prediction unchanged up to numerical error at inference.
+When training without a preset, use `--policy.use_finger_embedding=true` to enable the extension.
+Configs without this field default to false so older checkpoints load with their original
+parameters. Resume with the setting saved in the checkpoint.
+
+## Input and policy integration
 
 Input adaptation is necessary: the upstream policy consumes three-channel tactile RGB. This dataset has
 single-channel continuous depth in millimetres. We divide by the declared 15 mm range, resize float tensors

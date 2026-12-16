@@ -23,7 +23,7 @@ from lerobot.policies.act.modeling_act import ACT, ACTPolicy, ACTTemporalEnsembl
 from lerobot.policies.pretrained import PreTrainedPolicy
 from lerobot.utils.constants import ACTION, OBS_ENV_STATE, OBS_IMAGES, OBS_STATE
 
-from .configuration_act_tac import ACTTacConfig
+from .configuration_act_tac import ACTTacConfig, FINGERS, HANDS, SENSOR_IDS
 from .tactile_backbone import TactileBackbone
 
 
@@ -52,6 +52,9 @@ class ACTTac(ACT):
         super().__init__(config)
         self.tactile_backbone = TactileBackbone(config.tactile_type, config.dim_model)
         self.tactile_input_proj = nn.Conv2d(512, config.dim_model, kernel_size=1)
+        if config.use_finger_embedding:
+            self.hand_embedding = nn.Embedding(len(HANDS), config.dim_model)
+            self.finger_embedding = nn.Embedding(len(FINGERS), config.dim_model)
 
     def _latent(self, batch, batch_size):
         if not (self.config.use_vae and self.training):
@@ -121,8 +124,6 @@ class ACTTac(ACT):
     def _append_tactile(
         self, batch: dict[str, Tensor], tokens: list[Tensor], positions: list[Tensor]
     ) -> None:
-        # Same per-sensor loop, shared backbone, projection, and flattening as
-        # UniVTAC DETRVAE.forward. No finger-ID embeddings are added.
         for key in self.config.tactile_keys:
             if key not in batch:
                 raise KeyError(f"Missing tactile observation: {key}")
@@ -132,6 +133,11 @@ class ACTTac(ACT):
             features, pos = self.tactile_backbone(image)
             feature = self.tactile_input_proj(features[0]).flatten(2).permute(2, 0, 1)
             position = pos[0].flatten(2).permute(2, 0, 1)
+            if self.config.use_finger_embedding:
+                hand, finger = SENSOR_IDS[key]
+                # Broadcast the same sensor identity across every spatial token in full mode.
+                identity = self.hand_embedding.weight[hand] + self.finger_embedding.weight[finger]
+                position = position + identity.to(position.dtype)
             tokens.extend(feature.unbind(0))
             positions.extend(position.unbind(0))
 
