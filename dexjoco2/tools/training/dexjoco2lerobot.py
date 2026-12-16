@@ -477,7 +477,7 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
         repo_id=repo_id, root=output, fps=fps, features=features,
         robot_type="panda_sharpa", use_videos=bool(first_videos), video_backend="pyav",
         rgb_encoder=RGBEncoderConfig(vcodec="libsvtav1", crf=30),
-        streaming_encoding=bool(first_videos), encoder_threads=2,
+        streaming_encoding=bool(first_videos), encoder_threads=2, encoder_drop_on_full=False,
     )
     provenance = output / "provenance"
     (provenance / "source_metadata").mkdir(parents=True)
