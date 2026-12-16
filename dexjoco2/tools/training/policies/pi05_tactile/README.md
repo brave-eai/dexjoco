@@ -4,7 +4,7 @@ This policy uses the [DexJoCo1 training method for π0.5](../pi05/README.md). Tr
 
 | Control mode | State components in input order | State dimensions | Action dimensions used |
 | --- | --- | --- | --- |
-| `single_right` or `single_left` | Robot state, then the selected hand's forces and torques | 61 | 31 |
+| `single_right` | Robot state, then right-hand forces and torques | 61 | 31 |
 | `bimanual` | Robot state for both hands, then right-hand and left-hand forces and torques | 122 | 62 |
 
 The dataset and checkpoint input schemas retain the original 31- or 62-dimensional robot state and a separate 5 × 6 sensor field for each hand. The processor normalizes each dimension using quantiles from the training rows, concatenates the inputs, and passes the result to π0.5 for state discretization and tokenization.

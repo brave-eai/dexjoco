@@ -20,8 +20,8 @@ from gymnasium import spaces
 
 from tools.training.common.sim.seed_trace import SimulatorFault, stage
 from tools.training.common.policy_contract import (
-    FINGERS, MODES, TACTILE_SHAPE, WRENCH_SHAPE, encode_state, signature,
-    tactile_features, tactile_metadata, validate_tactile_metadata,
+    FINGERS, MODES, TACTILE_SHAPE, WRENCH_SHAPE, encode_state,
+    tactile_features, tactile_metadata, validate_contract, validate_tactile_metadata,
 )
 
 
@@ -136,8 +136,7 @@ class UnifiedEnv(gym.Env):
             raise ValueError("initialization must be demo or task-default")
         if max_steps is not None and max_steps < 1:
             raise ValueError("max_steps must be positive")
-        if contract["signature"] != signature(contract):
-            raise ValueError("Corrupt control contract")
+        validate_contract(contract)
         self.contract = contract
         self.task_name = self.task = contract["task"]
         self.task_description = contract["instruction"]

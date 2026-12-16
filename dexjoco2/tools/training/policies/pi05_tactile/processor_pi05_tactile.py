@@ -8,7 +8,7 @@ from lerobot.policies.pi05.processor_pi05 import Pi05PrepareStateTokenizerProces
 from lerobot.processor import ProcessorStepRegistry
 from lerobot.utils.constants import OBS_STATE
 
-from tools.training.common.policy_contract import WRENCH_SHAPE
+from tools.training.common.policy_contract import MODES, WRENCH_SHAPE
 from ..pi05.processor_pi05_dex import make_pi05_dex_pre_post_processors
 
 
@@ -23,7 +23,7 @@ class WrenchPrompt(Pi05PrepareStateTokenizerProcessorStep):
     def __call__(self, transition):
         obs = dict(transition[TransitionKey.OBSERVATION])
         robot = obs[OBS_STATE]
-        if tuple(self.sides) not in (("right",), ("left",), ("right", "left")):
+        if tuple(self.sides) not in MODES.values():
             raise ValueError("Missing or unordered PI05 tactile sides")
         if robot.ndim != 2 or robot.shape[1] != 31 * len(self.sides):
             raise ValueError(f"Invalid robot state shape {robot.shape}")

@@ -12,7 +12,6 @@ from .transforms import action_from_rotation6d, pose_to_rotation6d, transform_wr
 
 MODES = {
     "single_right": ("right",),
-    "single_left": ("left",),
     "bimanual": ("right", "left"),
 }
 ROTATION = "first two columns of the rotation matrix concatenated: [R00,R10,R20,R01,R11,R21]"
@@ -95,21 +94,36 @@ def policy_tactile(policy, contract, *, fresh=False):
     return modalities
 
 
+def control_sides(mode):
+    if mode not in MODES:
+        raise ValueError(f"Unsupported control mode {mode!r}. Choose from {', '.join(MODES)}")
+    return MODES[mode]
+
+
+def validate_contract(contract):
+    """Check saved contracts against the currently supported control modes."""
+    if tuple(contract["sides"]) != control_sides(contract["control_mode"]):
+        raise ValueError("Control sides do not match the control mode")
+    if contract["signature"] != signature(contract):
+        raise ValueError("Corrupt control contract")
+
+
 def merged_sources(root):
     path = Path(root) / "sources.json"
     sources = json.loads(path.read_text())
     if not sources or any(not isinstance(value, dict) for value in sources.values()):
         raise ValueError(f"{path}: run multi_task.merge_dataset to create a merged dataset with tactile columns")
     for name, contract in sources.items():
-        if contract["task"] != name or contract["signature"] != signature(contract):
+        if contract["task"] != name:
             raise ValueError(f"{path}: invalid control contract for {name}")
+        validate_contract(contract)
     return sources
 
 
 def read_contract(root, mode, task=None):
     """Read and validate the dataset representation and selected policy view."""
     root = Path(root).expanduser().resolve()
-    sides = MODES[mode]
+    sides = control_sides(mode)
     info = json.loads((root / "meta/info.json").read_text())
     if (root / "sources.json").is_file():
         if mode != "bimanual" or task is not None:
@@ -159,13 +173,7 @@ def read_contract(root, mode, task=None):
         if list(features[key]["shape"]) != [source_dim]:
             raise ValueError(f"Unexpected {key} shape; expected {source_dim}D")
         if layout == "wrists_then_hands" and key == "observation.state":
-            idx = (
-                [*range(9), *range(18, 40)]
-                if sides == ("right",)
-                else [*range(9, 18), *range(40, 62)]
-                if sides == ("left",)
-                else list(range(62))
-            )
+            idx = [*range(9), *range(18, 40)] if sides == ("right",) else list(range(62))
         else:
             idx = [
                 i for s in sides for i in range(31 * source_sides.index(s), 31 * (source_sides.index(s) + 1))

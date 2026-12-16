@@ -1,6 +1,6 @@
 # LeRobot data conversion, training, and evaluation in Isaac Sim
 
-Run the commands below from the DexJoCo2 repository root. For single-task training, use `--control-mode` to select the right hand, the left hand, or both hands. State and action vectors each have 31 dimensions for one hand and 62 for both. Multi-task training always uses the 62-dimensional representation. During evaluation of a single-hand task, the simulator holds the other hand at its initial target.
+Run the commands below from the DexJoCo2 repository root. Single-task training and evaluation support `--control-mode single_right` (31 dimensions each for state and action) and `--control-mode bimanual` (62 dimensions each). Multi-task training always uses the 62-dimensional representation. During evaluation of a right-hand task, the simulator holds the left hand at its initial target.
 
 | Directory | Purpose |
 | --- | --- |
