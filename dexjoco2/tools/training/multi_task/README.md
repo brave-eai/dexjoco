@@ -1,0 +1,42 @@
+# Multi-task training and evaluation
+
+Use the same LeRobot environment and `dexjoco2lerobot` command as in the [single-task setup guide](../README.md). Each input dataset must contain deformation maps and fingertip wrenches for both hands. The merge creates a new LeRobot directory and preserves the tactile columns and their statistics. The `sources.json` file records each task, its control conventions, and the original replay paths used to initialize the simulator.
+
+```bash
+python -m tools.training.multi_task.merge_dataset \
+  datasets/lerobot/childproof_bottle datasets/lerobot/power_screwdriving \
+  --output datasets/lerobot/joint
+
+python -m tools.training.multi_task.train \
+  --config_path=tools/training/multi_task/configs/diffusion.json \
+  --dataset.root=datasets/lerobot/joint --output_dir=outputs/joint-diffusion
+```
+
+If an older merged dataset lacks tactile columns, rebuild it from the converted single-task LeRobot datasets. The merge processes Parquet files in batches. Training reads the tactile inputs declared by the policy. LeRobot provides the samples, sampling logic, and time windows.
+
+The default `--task-sampling=balanced` gives each task the same number of samples per epoch. Select `--task-sampling=frame` to use LeRobot's frame-based sampling. When resuming with balanced sampling, keep the original global batch size.
+
+To train on four GPUs, start the training command with `torchrun --standalone --nproc_per_node=4 -m tools.training.multi_task.train`. The `--batch_size` option sets the batch size per GPU.
+
+## Evaluation
+
+Add the following options to evaluate during training. Set `--sim-python` to the Isaac Sim Python interpreter. For Docker, you can also pass `--container`. The main process runs inference on its own device. In this example, three simulation GPUs run six environments in total. Tasks are evaluated one at a time.
+
+```bash
+--env_eval_freq=20000 --sim-python "$ISAAC_PYTHON" \
+--sim-devices cuda:1,cuda:2,cuda:3 --ipc-dir /tmp/dexjoco-multi \
+--policy.device=cuda:0 --eval.batch_size=6 --eval.n_episodes=50
+```
+
+For standalone evaluation, you can select a subset of tasks. Set `--replay-root` to the directory containing the original replay data in one subdirectory per task. Standalone evaluation defaults to the simulation options saved during training.
+
+```bash
+python -m tools.training.multi_task.evaluate \
+  --checkpoint outputs/joint-diffusion/checkpoints/last/pretrained_model \
+  --eval-tasks childproof_bottle,power_screwdriving \
+  --sim-python "$ISAAC_PYTHON" --sim-devices cuda:1,cuda:2,cuda:3 \
+  --ipc-dir /tmp/dexjoco-multi --policy.device=cuda:0 \
+  --eval.batch_size=6 --eval.n_episodes=50
+```
+
+[ACT-TAC](../policies/act_tac/SOURCE.md) uses deformation maps from both hands. Pass `--tactile-pretrained-checkpoint` to initialize the shared tactile encoder from a checkpoint. The [π0.5](../policies/pi05/README.md) configurations use LoRA to fine-tune pretrained weights. To resume training, pass `--config_path=<pretrained_model>/train_config.json --resume=true`.

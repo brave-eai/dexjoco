@@ -1,0 +1,314 @@
+"""Read a policy-specific view of a complete bilateral LeRobot dataset."""
+
+import copy
+from functools import partial
+from pathlib import Path
+from unittest.mock import patch
+
+import datasets
+import numpy as np
+import pyarrow as pa
+import pyarrow.compute as pc
+import pyarrow.parquet as pq
+import torch
+
+from lerobot.datasets.dataset_reader import DatasetReader
+from lerobot.datasets.feature_utils import check_delta_timestamps, get_delta_indices, get_hf_features_from_features
+from lerobot.datasets.io_utils import hf_transform_to_torch
+from lerobot.datasets.utils import delta_window
+
+from .policy_contract import (
+    TACTILE_PREFIXES, read_contract, tactile_features, validate_tactile_features, validate_tactile_metadata,
+)
+from .tactile_frames import FLAT, HandFrames, sensor_values
+
+
+def load_episode_index(root):
+    """Project boundaries/video references at Parquet read time, before decompression."""
+    paths = sorted((Path(root) / "meta/episodes").glob("*/*.parquet"))
+    if not paths:
+        raise FileNotFoundError(f"No episode metadata under {root}")
+    tables = []
+    for path in paths:
+        parquet = pq.ParquetFile(path)
+        columns = [name for name in parquet.schema_arrow.names if not name.startswith("stats/")]
+        tables.append(parquet.read(columns=columns).replace_schema_metadata(None))
+    # Construct an in-memory HF table; Dataset.from_parquet would write an Arrow cache.
+    return datasets.Dataset(pa.concat_tables(tables))
+
+
+def read_metadata(repo_id, root, revision=None):
+    """Retain official info/tasks/global statistics while skipping per-episode stats."""
+    from lerobot.datasets import dataset_metadata
+
+    with patch.object(dataset_metadata, "load_episodes", load_episode_index):
+        return dataset_metadata.LeRobotDatasetMetadata(repo_id, root=root, revision=revision)
+
+
+class PolicyTrainingDataset(torch.utils.data.Dataset):
+    """A process-local view; the on-disk metadata and float32 tactile stay intact."""
+
+    def __init__(
+        self,
+        repo_id,
+        root,
+        *,
+        control_mode="bimanual",
+        tactile_modalities=(),
+        episodes=None,
+        delta_timestamps=None,
+        image_transforms=None,
+        revision=None,
+        video_backend=None,
+        return_uint8=True,
+        depth_output_unit="mm",
+        tolerance_s=1e-4,
+        repo_type="dataset",
+        subfolder=None,
+        video_decoder_cache_size=None,
+        storage_options=None,
+    ):
+        """Initialize the view or worker resources, releasing partial resources on failure."""
+        if subfolder is not None:
+            raise ValueError("Set dataset.root to the local dataset directory and omit dataset.subfolder")
+        self.root = Path(root).resolve()
+        self.repo_id = repo_id
+        if repo_type != "dataset" or video_decoder_cache_size is not None or storage_options:
+            raise ValueError("This adapter reads a local parquet/mp4 dataset only")
+        contract = read_contract(self.root, control_mode)
+        self.meta = read_metadata(repo_id, root=self.root, revision=revision)
+        indices = contract["indices"]
+        sensors = tactile_features(contract["sides"], tactile_modalities)
+        validate_tactile_metadata(contract["tactile"], tactile_modalities)
+        depth_keys = [key for key in sensors if key.startswith(TACTILE_PREFIXES[0])]
+        wrench = {key: shape for key, shape in sensors.items() if key.startswith(TACTILE_PREFIXES[1])}
+        validate_tactile_features(self.meta.features, wrench)
+        if FLAT not in self.meta.features:
+            validate_tactile_features(self.meta.features, {key: sensors[key] for key in depth_keys})
+        columns = [
+            "observation.state",
+            "action",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index",
+        ]
+        columns.extend(wrench)
+        cameras = [f"observation.images.{c}" for c in contract["cameras"]]
+        keep = set(columns + cameras)
+        features = {k: copy.deepcopy(v) for k, v in self.meta.features.items() if k in keep}
+        stats = {k: v for k, v in self.meta.stats.items() if k in keep or k in sensors}
+        depth_features = {key: copy.deepcopy(self.meta.features.get(
+            key, {"dtype": "float32", "shape": sensors[key], "names": None}
+        )) for key in depth_keys}
+        for key, idx in indices.items():
+            source_dim = features[key]["shape"][0]
+            features[key]["shape"] = (len(idx),)
+            if features[key].get("names"):
+                features[key]["names"] = [features[key]["names"][i] for i in idx]
+            selected_stats = {}
+            for stat, value in stats[key].items():
+                array = np.asarray(value)
+                if stat != "count" and array.shape != (source_dim,):
+                    raise ValueError(f"Invalid normalization shape: {key}/{stat}")
+                selected_stats[stat] = array.copy() if stat == "count" else array[idx].copy()
+            stats[key] = selected_stats
+        self.meta.info.features = features
+        self.meta.stats = stats
+        # Reader and samplers only need episode boundaries and selected video offsets.
+        # Drop unused per-episode tactile statistics from this in-memory view.
+        episode_columns = [
+            k
+            for k in self.meta.episodes.column_names
+            if not k.startswith("stats/") and (not k.startswith("videos/") or k.split("/")[1] in cameras)
+        ]
+        self.meta.episodes = self.meta.episodes.select_columns(episode_columns)
+        self.image_transforms = image_transforms
+        depth_times = {key: delta_timestamps[key] for key in depth_keys if key in (delta_timestamps or {})}
+        if delta_timestamps is not None:
+            delta_timestamps = {k: v for k, v in delta_timestamps.items() if k in keep}
+        self.reader = DatasetReader(
+            meta=self.meta,
+            root=self.root,
+            episodes=episodes,
+            tolerance_s=tolerance_s,
+            video_backend=video_backend or "pyav",
+            delta_timestamps=delta_timestamps,
+            image_transforms=image_transforms,
+            return_uint8=return_uint8,
+            depth_output_unit=depth_output_unit,
+        )
+        self.episodes = self.reader.episodes
+        selected_episodes = (
+            self.episodes if self.episodes is not None else list(range(self.meta.total_episodes))
+        )
+        if not selected_episodes:
+            raise ValueError("No episodes selected")
+        paths = sorted({self.root / self.meta.get_data_file_path(i) for i in selected_episodes})
+        tables = []
+        for path in paths:
+            # Read only the small columns; depth maps use their process-shared frame cache.
+            table = pq.ParquetFile(path).read(columns=columns)
+            if self.episodes is not None:
+                table = table.filter(pc.is_in(table["episode_index"], value_set=pa.array(selected_episodes)))
+            for key, shape in wrench.items():
+                if any(not np.isfinite(sensor_values(chunk, shape)).all() for chunk in table[key].chunks):
+                    raise ValueError(f"Non-finite finger wrench in {path}: {key}")
+            tables.append(project_table(table, indices))
+        table = pa.concat_tables(tables)
+        validate_rows(table, self.meta.episodes, selected_episodes)
+        self.reader.hf_dataset = datasets.Dataset(
+            table,
+            info=datasets.DatasetInfo(features=get_hf_features_from_features(features)),
+        )
+        self.reader.hf_dataset.set_transform(hf_transform_to_torch)
+        self.reader._build_index_mapping()
+        if not self.reader._check_cached_episodes_sufficient():
+            raise ValueError("Missing selected episode rows or video files")
+        self.tactile_frames = [HandFrames(self.root, side) for side in contract["sides"]] if depth_keys else []
+        check_delta_timestamps(depth_times, self.meta.fps, tolerance_s)
+        self.depth_indices = get_delta_indices(depth_times, self.meta.fps)
+        self.meta.info.features.update(depth_features)
+        dim = contract["dim"]
+        print(
+            f"POLICY_DATA control_mode={control_mode} selected_sides={','.join(contract['sides'])} "
+            f"state_dim={dim} action_dim={dim} cameras={cameras} "
+            f"frames={len(self)} source={self.root} storage=in_memory_view",
+            flush=True,
+        )
+
+    @property
+    def hf_dataset(self):
+        """Expose the projected Hugging Face table for official samplers."""
+        return self.reader.hf_dataset
+
+    @property
+    def num_frames(self):
+        """Return the selected frame count from the official reader."""
+        return self.reader.num_frames
+
+    @property
+    def num_episodes(self):
+        """Return the selected episode count."""
+        return self.reader.num_episodes
+
+    @property
+    def features(self):
+        """Expose the projected feature metadata."""
+        return self.meta.features
+
+    @property
+    def fps(self):
+        """Return the dataset control frequency."""
+        return self.meta.fps
+
+    @property
+    def absolute_to_relative_idx(self):
+        """Expose the episode-aware row mapping used by native samplers."""
+        return self.reader.absolute_to_relative_idx
+
+    def __len__(self):
+        """Return the number of selected frames."""
+        return self.num_frames
+
+    def _attach_depth(self, item):
+        if not self.tactile_frames:
+            return item
+        absolute = int(item["index"])
+        episode = self.meta.episodes[int(item["episode_index"])]
+        start, end = episode["dataset_from_index"], episode["dataset_to_index"]
+        for frames in self.tactile_frames:
+            loaded = {}
+            for finger, key in enumerate(frames.keys):
+                deltas = self.depth_indices.get(key)
+                if deltas is None:
+                    positions = [absolute]
+                else:
+                    positions, item[f"{key}_is_pad"] = delta_window(absolute, deltas, start, end)
+                for position in positions:
+                    if position not in loaded:
+                        loaded[position] = frames.read(position)
+                values = [torch.from_numpy(loaded[position][finger]) for position in positions]
+                item[key] = values[0] if deltas is None else torch.stack(values)
+        return item
+
+    def __getitem__(self, index):
+        """Read one sample through the official reader and its configured time windows."""
+        return self._attach_depth(self.reader.get_item(index))
+
+    def __getitems__(self, indices):
+        """Read a batch through the official reader."""
+        return [self._attach_depth(item) for item in self.reader.get_items(indices)]
+
+
+def project_table(table, indices):
+    """Project low-dimensional Arrow columns while preserving float32 values."""
+    for key, idx in indices.items():
+        values = np.asarray(table[key].to_pylist(), dtype=np.float32)
+        if values.ndim != 2 or not np.isfinite(values).all():
+            raise ValueError(f"Invalid numerical data: {key}")
+        selected = np.ascontiguousarray(values[:, idx])
+        array = pa.FixedSizeListArray.from_arrays(pa.array(selected.reshape(-1)), len(idx))
+        table = table.set_column(table.schema.get_field_index(key), key, array)
+    return table.replace_schema_metadata(None)
+
+
+def validate_rows(table, episodes, selected):
+    cursor = 0
+    for episode_index in sorted(selected):
+        episode = episodes[episode_index]
+        start, end = episode["dataset_from_index"], episode["dataset_to_index"]
+        count = end - start
+        rows = table.slice(cursor, count)
+        if (count < 1 or not np.array_equal(rows["index"].to_numpy(), np.arange(start, end))
+                or not np.array_equal(rows["frame_index"].to_numpy(), np.arange(count))
+                or not np.all(rows["episode_index"].to_numpy() == episode_index)):
+            raise ValueError(f"Frame alignment differs from metadata for episode {episode_index}")
+        cursor += count
+    if cursor != len(table):
+        raise ValueError("Unexpected rows outside the selected episodes")
+
+
+def validate_policy_features(policy, contract, modalities, rename_map):
+    cameras = {f"observation.images.{name}": tuple(shape) for name, shape in contract["image_shapes"].items()}
+    if set(rename_map).difference(cameras):
+        raise ValueError("Only selected camera keys may be renamed")
+    available = {"observation.state": (contract["dim"],)}
+    available.update({rename_map.get(key, key): shape for key, shape in cameras.items()})
+    if len(available) != 1 + len(cameras) or any(key.startswith(TACTILE_PREFIXES) for key in available):
+        raise ValueError("rename_map collides with another observation field")
+    sensors = tactile_features(contract["sides"], modalities)
+    if policy.input_features:
+        actual = {key: tuple(value.shape) for key, value in policy.input_features.items()}
+        actual_sensors = {key: shape for key, shape in actual.items() if key.startswith(TACTILE_PREFIXES)}
+        if policy.type == "pi05_tactile" and actual_sensors != sensors:
+            raise ValueError("PI05 tactile inputs must match all selected finger wrench fields")
+        if {key: shape for key, shape in actual.items() if key not in actual_sensors} != available or any(
+            sensors.get(key) != shape for key, shape in actual_sensors.items()
+        ):
+            raise ValueError(f"Policy inputs mismatch: expected {available} and declared sensors {sensors}, got {actual}")
+    if policy.output_features and {key: tuple(value.shape) for key, value in policy.output_features.items()} != {
+        "action": (contract["dim"],)
+    }:
+        raise ValueError(f"Policy must output {contract['dim']}D actions")
+
+
+def make_datasets(cfg, *, contract, modalities):
+    """Retain native splitting, time windows and augmentation over projected Parquet data."""
+    from lerobot.datasets import dataset_metadata, factory
+
+    if cfg.dataset.streaming or not cfg.dataset.root or not isinstance(cfg.dataset.repo_id, str):
+        raise ValueError("Training requires one local dataset.root and streaming=false")
+    validate_policy_features(cfg.policy, contract, modalities, cfg.rename_map or {})
+    dataset = partial(PolicyTrainingDataset, control_mode=contract["control_mode"], tactile_modalities=modalities)
+    with (
+        patch.object(factory, "LeRobotDataset", dataset),
+        patch.object(dataset_metadata, "load_episodes", load_episode_index),
+    ):
+        train, validation = factory.make_train_eval_datasets(cfg)
+    if cfg.policy.type == "pi05_tactile":
+        from tools.training.policies.pi05_tactile import set_training_stats
+
+        set_training_stats(train, validation, contract["sides"])
+    return train, validation
