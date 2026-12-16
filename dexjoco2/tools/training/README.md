@@ -86,6 +86,8 @@ python -m tools.training.dexjoco2lerobot \
 
 For the public release, point `--input-root` at the extracted dataset root and select one task with `--task`. Choose a new output directory. The converter reads the packages directly, so you can skip `assemble_tactile.py`.
 
+The converter checks the [dense Zarr v2 storage](../../docs/data-format.md#integrity-checks) of each array it uses before reading it. A missing or empty chunk stops conversion and reports the chunk path and affected rows for frame data. Stored zeros are valid. Restore the affected episode from the original recording or verified archive before retrying. The converter writes to a temporary directory alongside the requested output and publishes the dataset only after validation succeeds.
+
 **Only `core` is required for conversion.** The command above detects the other packages for the selected task. It matches episodes by task name and demonstration UUID. A package with no episodes for that task is skipped. If a selected package is missing any demonstration listed in `core`, conversion stops and reports the missing data. Check `source_packages` in `provenance/conversion_report.json` to see which packages were included.
 
 | Extracted package | Data stored in LeRobot |

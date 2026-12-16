@@ -1,29 +1,25 @@
 """Convert DexJoco2 episodes to LeRobot with lossless Zstd Parquet by default."""
 import argparse
 from contextlib import ExitStack
+from functools import partial
 import gc
 import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-import av
-import datasets
 import numpy as np
-import pyarrow as pa
-import pyarrow.parquet as parquet
-import torch
 import zarr
+
+from tools.data.public_dataset.assemble_tactile import check_dense_array
 from tools.training.common.policy_contract import (
-    HAND_FIRST, MIDPOINT_FRAME, TACTILE_MODALITIES, tactile_metadata, validate_tactile_metadata, wrist_names,
+    HAND_FIRST, MIDPOINT_FRAME, TACTILE_MODALITIES, TACTILE_SHAPE, WRENCH_SHAPE,
+    tactile_metadata, validate_tactile_metadata, wrist_names,
 )
 from tools.training.common.transforms import pose_to_rotation6d, transform_wrist6d, world_from_midpoint
-from lerobot.configs import RGBEncoderConfig
-from lerobot.datasets.lerobot_dataset import LeRobotDataset
-from lerobot.datasets.compute_stats import compute_episode_stats, DEFAULT_QUANTILES
 
-DATASET_FROM_DICT = datasets.Dataset.from_dict
 CAMERAS = ("ego", "wrist_right", "wrist_left")
 SIDES = ("right", "left")
 RGB_PACKAGES = ("rgb_standard", "rgb_randomized")
@@ -135,14 +131,17 @@ def raw_frame(node, index, cache=None):
     return value
 
 
-def tactile_arrow_from_dict(dataset_cls, mapping, features=None, **kwargs):
+def tactile_arrow_from_dict(dataset_cls, mapping, features=None, *, from_dict, **kwargs):
     """Write numeric Array2D sensor columns without Python scalar-list expansion."""
+    import datasets
+    import pyarrow as pa
+
     keys = [key for key in mapping if key.startswith(("observation.tactile.", "observation.finger_wrench."))]
     if not keys or features is None:
-        return DATASET_FROM_DICT(mapping, features=features, **kwargs)
+        return from_dict(mapping, features=features, **kwargs)
     other_features = datasets.Features({name: feature for name, feature in features.items() if name not in keys})
-    dataset = DATASET_FROM_DICT({name: value for name, value in mapping.items() if name not in keys},
-                                features=other_features, **kwargs)
+    dataset = from_dict({name: value for name, value in mapping.items() if name not in keys},
+                        features=other_features, **kwargs)
     for key in keys:
         data = np.asarray(mapping[key])
         arrow_type = features.arrow_schema.field(key).type
@@ -160,6 +159,8 @@ def tactile_arrow_from_dict(dataset_cls, mapping, features=None, **kwargs):
 
 def bounded_episode_stats(episode_data, features):
     """Compute sensor statistics in blocks, retaining each feature's 2D shape."""
+    from lerobot.datasets.compute_stats import compute_episode_stats, DEFAULT_QUANTILES
+
     keys = [key for key in episode_data if key.startswith(("observation.tactile.", "observation.finger_wrench."))]
     # Raw teleoperation poses can be entirely absent for one hand. Never normalize their NaNs.
     ordinary = {k: v for k, v in episode_data.items() if k not in keys and not k.startswith(TELEOP)}
@@ -208,16 +209,22 @@ def list_candidates(input_root, task_name):
     return candidates, skipped
 
 
+def dense_array(path, shape, dtype):
+    check_dense_array(path, shape, dtype)
+    return zarr.open_array(str(path), mode="r")
+
+
+def read_dense(path, shape, dtype):
+    """Read a low-dimensional array, retaining its path on codec failures."""
+    node = dense_array(path, shape, dtype)
+    try:
+        return node[:] if shape else node[()]
+    except Exception as exc:
+        raise ValueError(f"Unreadable Zarr array: {path}: {exc}") from exc
+
+
 def public_sensor(path, feature, frames):
-    node = zarr.open_array(str(path), mode="r")
-    if node.shape != (frames, *feature["shape"]) or node.dtype != np.dtype(feature["dtype"]):
-        raise ValueError(f"{path}: array disagrees with feature metadata")
-    # The public archive uses dense Zarr v2 arrays. Missing chunks otherwise read as zeros.
-    for index in np.ndindex(node.cdata_shape):
-        chunk = path / ".".join(map(str, index))
-        if not chunk.is_file() or not chunk.stat().st_size:
-            raise ValueError(f"Missing or empty sensor chunk: {chunk}")
-    return node
+    return dense_array(path, (frames, *feature["shape"]), feature["dtype"])
 
 
 def read_capture(rgb, metadata):
@@ -362,28 +369,27 @@ def load_episode(path, task_name, packages=None):
     zarr_path = path / "episode.zarr"
     if not zarr_path.is_dir():
         raise ValueError(f"{path}: episode.zarr missing")
-    z = zarr.open_group(str(zarr_path), mode="r")
-    raw_action = np.asarray(z["data/action"][:])
-    raw_state = np.asarray(z["data/observation/robot_joint_position"][:])
-    wrist_pose = np.asarray(z["data/observation/wrist_pose"][:])
-    if len(raw_action) != n:
-        raise ValueError(f"{path}: frame count does not match metadata")
+    raw_action = read_dense(zarr_path / "data/action", (n, 58), "float64")
+    observations = zarr_path / "data/observation"
+    raw_state = read_dense(observations / "robot_joint_position", (n, 2, 29), "float32")
+    wrist_pose = read_dense(observations / "wrist_pose", (n, 2, 7), "float32")
     action, state, features = policy_arrays(raw_action, raw_state, wrist_pose, metadata)
     if packages:
         arrays, videos = public_inputs(path, metadata, packages)
     else:
         if not metadata.get("tactile"):
             raise ValueError(f"{path}: missing tactile metadata")
-        touch = z["data/observation/tactile"]
-        wrench = z["data/observation/finger_wrench"]
+        touch = dense_array(observations / "tactile", (n, 2, 5, *TACTILE_SHAPE), "float32")
+        wrench = dense_array(observations / "finger_wrench", (n, 2, *WRENCH_SHAPE), "float32")
         videos = {camera: path / "videos" / f"{camera}.mp4" for camera in CAMERAS}
         arrays = source_arrays(touch, wrench, metadata)
     features.update({key: raw_feature(node) for key, node in arrays.items()})
 
-    timestamps = np.asarray(z["data/timestamp"][:])
+    timestamps = read_dense(zarr_path / "data/timestamp", (n,), "float64")
     if timestamps.shape != (n,) or not np.allclose(timestamps, np.arange(n) / fps, atol=1e-8, rtol=0):
         raise ValueError(f"{path}: timestamp grid does not match declared fps")
-    durations = np.diff(np.r_[timestamps, z["final_observation/timestamp"][()]])
+    final_timestamp = read_dense(zarr_path / "final_observation/timestamp", (), "float64")
+    durations = np.diff(np.r_[timestamps, final_timestamp])
     counts = np.rint(durations * physics_hz)
     if (not np.isfinite(durations).all() or np.any(durations <= 0)
             or not np.allclose(durations * physics_hz, counts, atol=1e-6, rtol=0)
@@ -409,7 +415,6 @@ def load_episode(path, task_name, packages=None):
 
 
 def main():
-    torch.set_num_threads(2)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-root", type=Path, required=True,
                         help="Public root: core is required, tactile, teleop and RGB are detected per task. "
@@ -424,6 +429,10 @@ def main():
     parser.add_argument("--parquet-compression", choices=("zstd", "snappy"), default="zstd",
                         help="Lossless Parquet codec; defaults to Zstd level 3")
     args = parser.parse_args()
+    import pyarrow.parquet as parquet
+    import torch
+
+    torch.set_num_threads(2)
     original_writer = parquet.ParquetWriter
     original_write_table = parquet.write_table
     compression = {"compression": args.parquet_compression,
@@ -445,13 +454,11 @@ def main():
 
 def convert(args):
     """Write and validate one dataset using the scoped Parquet codec."""
-    source, output = args.input_root.resolve(), args.output.resolve()
+    source, output = args.input_root.resolve(), args.output.absolute()
     if not source.is_dir():
         raise NotADirectoryError(source)
-    if output.exists():
+    if output.exists() or output.is_symlink():
         raise FileExistsError(output)
-    repo_id = args.repo_id or f"local/{args.task}"
-    task_text = args.instruction or args.task
     packages = None
     if (source / "core").is_dir():
         if args.task != Path(args.task).name or args.task in ("", ".."):
@@ -468,7 +475,29 @@ def convert(args):
     if not candidates:
         raise ValueError(f"No episode folders for task {args.task!r}; skipped {len(skipped)} folders")
 
-    # Validate the first episode before creating the destination, then require one shared schema.
+    # Keep incomplete conversions out of the requested dataset path, even on a late failure.
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".conversion-", dir=output.parent) as tmp:
+        staged = Path(tmp) / "dataset"
+        total_frames = write_and_validate(args, source, staged, candidates, packages, skipped)
+        if output.exists() or output.is_symlink():
+            raise FileExistsError(output)
+        staged.rename(output)
+    print(json.dumps({"passed": True, "output": str(output), "episodes": len(candidates),
+                      "frames": total_frames, "skipped": len(skipped)}, ensure_ascii=False), flush=True)
+
+
+def write_and_validate(args, source, output, candidates, packages, skipped):
+    """Write to a staging directory and verify the result through the LeRobot reader."""
+    import av
+    import datasets
+    import pyarrow as pa
+    from lerobot.configs import RGBEncoderConfig
+    from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
+    repo_id = args.repo_id or f"local/{args.task}"
+    task_text = args.instruction or args.task
+    from_dict = partial(tactile_arrow_from_dict, from_dict=datasets.Dataset.from_dict)
     first = load_episode(candidates[0], args.task, packages)
     m0, _, _, _, _, _, features, _, first_videos = first
     fps = int(m0["data_fps"])
@@ -528,7 +557,7 @@ def convert(args):
                 raise ValueError(f"{path}: source video contains extra frames")
         if tactile_audit is not None:
             tactile_audit.update(min_mm=tactile_min, max_mm=tactile_max)
-        with patch.object(datasets.Dataset, "from_dict", classmethod(tactile_arrow_from_dict)):
+        with patch.object(datasets.Dataset, "from_dict", classmethod(from_dict)):
             with patch("lerobot.datasets.dataset_writer.compute_episode_stats", bounded_episode_stats):
                 dataset.save_episode()
         snapshot = provenance / "source_metadata" / f"episode_{episode_index:06d}.json"
@@ -634,7 +663,7 @@ def convert(args):
         "task_text": task_text, "source_action_pose_frame": action_pose_frame,
         "action_pose_frame": MIDPOINT_FRAME, "state_pose_frame": MIDPOINT_FRAME, "state_layout": HAND_FIRST,
         "frame_definition": "Midpoint of bilateral panda_link0 origins; +Y horizontal right-to-left, +Z world up, +X = Y cross Z",
-        "source_root": str(source), "output": str(output),
+        "source_root": str(source), "output": str(args.output.absolute()),
         "episodes": len(records), "frames": total_frames, "fps": fps,
         "converted": records, "skipped": skipped, "source_packages": packages,
         "operation_mode": m0["operation_mode"], "selected_sides": list(SIDES),
@@ -666,8 +695,7 @@ def convert(args):
     else:
         report["excluded"].append("teleop")
     (provenance / "conversion_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
-    print(json.dumps({"passed": True, "output": str(output), "episodes": len(records),
-                      "frames": total_frames, "skipped": len(skipped)}, ensure_ascii=False), flush=True)
+    return total_frames
 
 
 if __name__ == "__main__":
