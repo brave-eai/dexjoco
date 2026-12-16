@@ -98,6 +98,18 @@ The converter checks the [dense Zarr v2 storage](../../docs/data-format.md#integ
 | `rgb_standard` | Standard ego and wrist videos |
 | `rgb_randomized` | Randomized ego and wrist videos |
 
+### Convert multiple tasks
+
+Run the batch converter on an extracted public dataset. It runs one task at a time by default. Use `--jobs` to limit how many converter processes run at once. Each process needs memory for a full episode, so start with one and increase the limit if your machine has capacity.
+
+```bash
+python -m tools.training.batch_convert \
+  --input-root datasets/dexjoco2-public-1800 --output datasets/lerobot \
+  --tasks insert_usb cabinet_retrieval --rgb-source both --jobs 2
+```
+
+Omit `--tasks` or pass `--tasks all` to select all tasks present under `core/`. Each task writes to `<output>/<task>` and logs to `<output>/.logs/<task>.log`. The batch checks for existing output directories before starting. Select only missing tasks when rerunning. If a conversion fails, the other tasks continue and the batch exits with a nonzero status.
+
 ### Select RGB videos
 
 Omit `--rgb-source` for automatic detection. Set it explicitly to require the selected package or packages. This option only affects video selection.
