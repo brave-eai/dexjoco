@@ -381,7 +381,11 @@ class UnifiedEnv(gym.Env):
             fields.update(timestamp=np.float64(self.session.tick / self.session.physics_hz),
                           sim_time=np.float64(self.runtime.world.current_time))
             self.recorded_sample = freeze_sample(fields, images)
-        self._last_images = {c: images[c].copy() for c in self.contract["cameras"]}
+        masked = self.contract.get("masked_cameras", ())
+        self._last_images = {
+            c: np.zeros_like(images[c]) if c in masked else images[c].copy()
+            for c in self.contract["cameras"]
+        }
         return {
             **tactile_observation(fields, self.contract["sides"], self.tactile_modalities),
             "agent_pos": encode_state(fields["wrist_pose"], fields["robot_joint_position"], self.contract, self._policy_frame()),

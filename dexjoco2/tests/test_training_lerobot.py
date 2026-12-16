@@ -20,7 +20,7 @@ from tools.training.common.lerobot_compat import conversion_writers
 from tools.training.multi_task.merge_dataset import merge
 
 
-def write_dataset(root):
+def write_dataset(root, instruction):
     """Two episodes with different joint values, bilateral sensors and three real videos."""
     task = root.name
     sides = ['right', 'left']
@@ -42,10 +42,10 @@ def write_dataset(root):
                 frame = {key: np.full(shape, value, np.float32) for key, shape in sensors.items()}
                 frame.update({key: np.full((64, 64, 3), 30 * value, np.uint8) for key in cameras})
                 frame['action'] = frame['observation.state'] = np.arange(62, dtype=np.float32) + value
-                dataset.add_frame(dict(frame, task=task))
+                dataset.add_frame(dict(frame, task=instruction))
             dataset.save_episode()
         dataset.finalize()
-    report = dict(task=task, instruction=task, active_sides=sides, action='rotation6d (matrix columns)',
+    report = dict(task=task, instruction=instruction, active_sides=sides, action='rotation6d (matrix columns)',
                   tactile_units='mm', finger_order=contract.FINGERS, finger_wrench=contract.WRENCH_CONVENTION,
                   episodes=[dict(episode_index=i, source=str(root / str(i))) for i in range(2)])
     (root / 'provenance.json').write_text(json.dumps(report))
@@ -55,14 +55,23 @@ def test_cpu_act_training_and_resume(tmp_path, monkeypatch):
     """Use a fresh process per run to exercise native CLI parsing and checkpoint reload."""
     # Avoid megabytes of per-pixel statistics in this two-task fixture.
     monkeypatch.setattr(contract, 'TACTILE_SHAPE', (3, 4))
-    sources = [tmp_path / 'insert_usb', tmp_path / 'assembly']
-    for source in sources:
-        write_dataset(source)
+    cabinet, assembly = tmp_path / 'cabinet_retrieval', tmp_path / 'assembly'
+    write_dataset(cabinet, 'Retrieve by touch')
+    write_dataset(assembly, 'assembly')
+    single = PolicyTrainingDataset(cabinet.name, cabinet)
+    assert single.meta.camera_keys == ['observation.images.ego']
     merged_dataset = tmp_path / 'joint'
-    merge(sources, merged_dataset)
+    merge([cabinet, assembly], merged_dataset)
+    evaluation = contract.merged_sources(merged_dataset)
+    assert evaluation[cabinet.name]['masked_cameras'] == ['wrist_right', 'wrist_left']
+    assert 'masked_cameras' not in evaluation[assembly.name]
     data = PolicyTrainingDataset('joint', merged_dataset, tactile_modalities=('finger_wrench',))
-    assert data[6]['task'] == 'assembly'
-    np.testing.assert_array_equal(data[7]['observation.finger_wrench.left'], np.ones((5, 6)))
+    restricted, normal = data.__getitems__([1, 7])
+    assert restricted['observation.images.ego'].any() and normal['task'] == 'assembly'
+    np.testing.assert_array_equal(restricted['observation.finger_wrench.left'], np.ones((5, 6)))
+    for side in ('right', 'left'):
+        key = f'observation.images.wrist_{side}'
+        assert not data[1][key].any() and not restricted[key].any() and normal[key].any()
 
     root = Path(__file__).resolve().parents[1]
     output = tmp_path / 'train'

@@ -80,6 +80,13 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
             raise ValueError("This adapter reads a local parquet/mp4 dataset only")
         contract = read_contract(self.root, control_mode)
         self.meta = ProjectedMetadata(repo_id, root=self.root, revision=revision)
+        self.masked_images = {}
+        for start, end, instruction, masked in contract.get("camera_mask_ranges", ()):
+            tasks = self.meta.episodes[start:end]["tasks"]
+            if len(tasks) != end - start or any(task != [instruction] for task in tasks):
+                raise ValueError("Camera mask provenance differs from merged episode metadata")
+            keys = tuple(f"observation.images.{camera}" for camera in masked)
+            self.masked_images.update(dict.fromkeys(range(start, end), keys))
         indices = contract["indices"]
         sensors = tactile_features(contract["sides"], tactile_modalities)
         validate_tactile_metadata(contract["tactile"], tactile_modalities)
@@ -215,7 +222,11 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         """Return the number of selected frames."""
         return self.num_frames
 
-    def _attach_depth(self, item):
+    def _policy_sample(self, item):
+        # Replace the full temporal window without modifying shared decoded frames.
+        if self.masked_images:
+            for key in self.masked_images.get(int(item["episode_index"]), ()):
+                item[key] = torch.zeros_like(item[key])
         if not self.tactile_frames:
             return item
         absolute = int(item["index"])
@@ -238,11 +249,11 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
 
     def __getitem__(self, index):
         """Read one sample through the official reader and its configured time windows."""
-        return self._attach_depth(self.reader.get_item(index))
+        return self._policy_sample(self.reader.get_item(index))
 
     def __getitems__(self, indices):
         """Read a batch through the official reader."""
-        return [self._attach_depth(item) for item in self.reader.get_items(indices)]
+        return [self._policy_sample(item) for item in self.reader.get_items(indices)]
 
 
 def project_table(table, indices):

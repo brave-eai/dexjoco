@@ -14,6 +14,8 @@ MODES = {
     "single_right": ("right",),
     "bimanual": ("right", "left"),
 }
+# The cabinet object must be identified by touch, even when both wrists were recorded.
+TASK_CAMERA_EXCLUSIONS = {"cabinet_retrieval": ("wrist_right", "wrist_left")}
 ROTATION = "first two columns of the rotation matrix concatenated: [R00,R10,R20,R01,R11,R21]"
 
 
@@ -100,12 +102,38 @@ def control_sides(mode):
     return MODES[mode]
 
 
-def validate_contract(contract):
-    """Check saved contracts against the currently supported control modes."""
+def _verify_contract(contract):
     if tuple(contract["sides"]) != control_sides(contract["control_mode"]):
         raise ValueError("Control sides do not match the control mode")
     if contract["signature"] != signature(contract):
         raise ValueError("Corrupt control contract")
+
+
+def validate_contract(contract):
+    """Reject stale simulator configurations that would expose restricted pixels."""
+    _verify_contract(contract)
+    excluded = TASK_CAMERA_EXCLUSIONS.get(contract["task"], ())
+    required = [camera for camera in contract["cameras"] if camera in excluded]
+    if contract.get("masked_cameras", []) != required:
+        raise ValueError("Camera restrictions have changed. Regenerate the evaluation configuration.")
+
+
+def camera_view(features, sides, task, *, merged=False):
+    """Omit restricted cameras for one policy or keep black slots in a shared layout."""
+    excluded = TASK_CAMERA_EXCLUSIONS.get(task, ())
+    cameras = ["ego", *(f"wrist_{s}" for s in sides)]
+    shapes = {}
+    for camera in cameras:
+        if not merged and camera in excluded:
+            continue
+        f = features[f"observation.images.{camera}"]
+        if f["dtype"] != "video" or len(f["shape"]) != 3 or f["shape"][0] != 3:
+            raise ValueError(f"Expected CHW RGB video: {camera}")
+        shapes[camera] = f["shape"]
+    view = {"cameras": list(shapes), "image_shapes": shapes}
+    if merged and excluded:
+        view["masked_cameras"] = [camera for camera in cameras if camera in excluded]
+    return view
 
 
 def merged_sources(root):
@@ -116,7 +144,13 @@ def merged_sources(root):
     for name, contract in sources.items():
         if contract["task"] != name:
             raise ValueError(f"{path}: invalid control contract for {name}")
-        validate_contract(contract)
+        # Verify the original manifest before deriving the multi-task policy view.
+        # Older datasets contain real wrist streams without any masking declaration.
+        _verify_contract(contract)
+        if name in TASK_CAMERA_EXCLUSIONS:
+            features = json.loads((Path(root) / "meta/info.json").read_text())["features"]
+            contract.update(camera_view(features, contract["sides"], name, merged=True))
+            contract["signature"] = signature(contract)
     return sources
 
 
@@ -131,6 +165,21 @@ def read_contract(root, mode, task=None):
         sources = merged_sources(root)
         result = dict(next(iter(sources.values())), task=None, root=str(root), source_episodes=[],
                       task_signatures={name: contract["signature"] for name, contract in sources.items()})
+        result.pop("masked_cameras", None)
+        # merge_shards appends whole sources in manifest order. Episode indices
+        # remain absolute in subsets, even when tasks share a language instruction.
+        offset = 0
+        for source in sources.values():
+            end = offset + len(source["source_episodes"])
+            if source.get("masked_cameras"):
+                if end == offset:
+                    raise ValueError("Missing episode provenance for camera masking")
+                result.setdefault("camera_mask_ranges", []).append(
+                    [offset, end, source["instruction"], source["masked_cameras"]]
+                )
+            offset = end
+        if "camera_mask_ranges" in result and offset != info["total_episodes"]:
+            raise ValueError("Merged episode count differs from camera mask provenance")
         if any(tuple(info["features"][key]["shape"]) != (62,) for key in result["indices"]):
             raise ValueError("Merged state and action must be 62D")
         result["signature"] = signature(result)
@@ -209,11 +258,6 @@ def read_contract(root, mode, task=None):
             if (len(set(hand)) != 22 or not all(n.startswith(side + ".") for n in hand)
                     or wrist != wrist_names(side)):
                 raise ValueError(f"Invalid hand/wrist feature order for {side}")
-    cameras = ["ego", *(f"wrist_{s}" for s in sides)]
-    for camera in cameras:
-        f = features[f"observation.images.{camera}"]
-        if f["dtype"] != "video" or len(f["shape"]) != 3 or f["shape"][0] != 3:
-            raise ValueError(f"Expected CHW RGB video: {camera}")
     result = {
         "task": task_name,
         "instruction": text,
@@ -223,8 +267,7 @@ def read_contract(root, mode, task=None):
         "indices": indices,
         "dim": 31 * len(sides),
         "fps": info["fps"],
-        "cameras": cameras,
-        "image_shapes": {c: features[f"observation.images.{c}"]["shape"] for c in cameras},
+        **camera_view(features, sides, task_name),
         "rotation": ROTATION,
         "action_frame": MIDPOINT_FRAME if layout == HAND_FIRST else "absolute_world",
         "root": str(root),
@@ -249,6 +292,8 @@ def signature(contract):
         "fps",
         "cameras",
         "image_shapes",
+        "masked_cameras",
+        "camera_mask_ranges",
         "rotation",
         "action_frame",
         "feature_names",

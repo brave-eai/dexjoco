@@ -113,6 +113,10 @@ When both packages are present, the default command keeps both sets in the same 
 
 A single RGB package uses `observation.images.ego`, `observation.images.wrist_right`, and `observation.images.wrist_left`. With both packages, these keys hold the standard views. The randomized views use `observation.images.randomized_ego`, `observation.images.randomized_wrist_right`, and `observation.images.randomized_wrist_left`. The training scripts select the standard views for the active control mode. A generic LeRobot reader can see all six views.
 
+**Cabinet retrieval relies on touch to identify objects.** For `cabinet_retrieval`, single-task training and evaluation expose only the ego image. Multi-task policies keep the shared camera layout and receive black frames for both wrists on cabinet episodes. The recordings and converted videos retain the original views. Use the DexJoCo2 entry points to enforce these restrictions.
+
+Existing converted datasets and merged datasets with intact source manifests can be reused. Regenerate single-task cabinet evaluation configs and retrain policies that previously had access to cabinet wrist images. The changed camera contract prevents resuming or evaluating those checkpoints.
+
 For older datasets with complete episodes, pass the task directory containing the episode folders and omit `--rgb-source`.
 
 ### Prepare data for training
