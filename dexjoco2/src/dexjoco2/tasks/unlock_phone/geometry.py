@@ -1,12 +1,8 @@
 """Task geometry in object-relative coordinates."""
 import numpy as np
 
+from dexjoco2.simulation.poses import checked_pose as checked_pose
 
-def checked_pose(value):
-    value = np.asarray(value, dtype=float)
-    if value.shape != (7,) or not np.isfinite(value).all() or (not np.isclose(np.linalg.norm(value[3:]), 1.0, atol=1e-05, rtol=0)):
-        raise ValueError('Expected a finite pose with a normalized wxyz quaternion')
-    return value.copy()
 
 def rotation_wxyz(q):
     q = np.asarray(q, dtype=float)

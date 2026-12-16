@@ -10,6 +10,7 @@ from copy import deepcopy
 from dexjoco2.tasks.common.lifecycle import close_task, reset_task
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe, configure_layout, layout_for
 from dexjoco2.control.actions import SIDES
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from dexjoco2.data.differences import report_difference, report_replay_fields
 from .config import REPLAY_DIFFERENCE_FIELDS
@@ -148,8 +149,7 @@ class CabinetRetrievalEnv:
         self.reset_index += 1
 
     def _pose(self, path):
-        positions, quaternions = self.objects[path].get_world_poses()
-        return np.r_[positions[0], quaternions[0]]
+        return read_object_pose(self.objects[path], path)
 
     def sync(self):
         if self._closed:

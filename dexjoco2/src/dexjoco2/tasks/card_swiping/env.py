@@ -7,6 +7,7 @@ import time
 from dexjoco2.tasks.common.lifecycle import close_task, configure_task_layout, reset_task
 from dexjoco2.control.actions import SIDES
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from dexjoco2.data.differences import report_replay_fields
 from .config import REPLAY_DIFFERENCE_FIELDS, FAILURE_REASONS, WORKTOP_PATH
@@ -148,8 +149,7 @@ class CardSwipingEnv:
             self.tactile.sync()
 
     def _pose(self, path):
-        p, q = self.objects[path].get_world_poses()
-        return np.r_[p[0], q[0]]
+        return read_object_pose(self.objects[path], path)
 
     def update(self, *, render=False, before_step=None, timings=None):
         self.sync()

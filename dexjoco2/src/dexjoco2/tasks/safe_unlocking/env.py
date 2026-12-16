@@ -8,6 +8,7 @@ import time
 from dexjoco2.tasks.common.lifecycle import configure_task_layout
 from dexjoco2.control.actions import SIDES
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from dexjoco2.data.differences import report_replay_fields
 from .config import (REPLAY_DIFFERENCE_FIELDS, CONSTRAINT_LIMITS, FAILURE_REASONS,
@@ -158,8 +159,7 @@ class SafeUnlockingEnv:
         self._set_door_unlocked(False)
 
     def _pose(self, path):
-        positions, quaternions = self.objects[path].get_world_poses()
-        return checked_pose(np.concatenate((positions[0], quaternions[0])))
+        return read_object_pose(self.objects[path], path, dtype=np.float64)
 
     def _rebuild(self):
         from pxr import Usd

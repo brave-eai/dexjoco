@@ -7,6 +7,7 @@ import numpy as np
 from dexjoco2.control.actions import (
     SIDES, validate_action
 )
+from dexjoco2.simulation.poses import normalize_object_poses
 from .schema import COMMON_FIELDS
 
 if TYPE_CHECKING:
@@ -38,22 +39,10 @@ def transition(sample, executor):
 
 
 def normalize_observed_object_pose(value):
-    """Remove small PhysX quaternion norm drift at the observation boundary.
-
-    Already valid float32 values stay unchanged. This is not a reader repair:
-    malformed simulator poses still fail, and requested actions are untouched.
-    """
-    poses = np.asarray(value, dtype=np.float32).copy()
-    if poses.shape[-1:] != (7,):
-        raise ValueError('Invalid measured object pose shape')
+    """Apply the task pose rule before rounding to the recording precision."""
+    poses = normalize_object_poses(value).astype(np.float32)
     if not np.isfinite(poses).all():
-        raise ValueError('Nonfinite measured object pose')
-    quaternion = poses[..., 3:7].astype(np.float64)
-    norm = np.linalg.norm(quaternion, axis=-1)
-    if np.any(np.abs(norm - 1.) > 1e-5):
-        raise ValueError('Invalid measured object orientation')
-    drifted = np.abs(norm - 1.) > 8e-7
-    poses[..., 3:7][drifted] = quaternion[drifted] / norm[drifted, None]
+        raise ValueError('Measured object pose overflows float32')
     return poses
 
 
@@ -83,10 +72,10 @@ def observation_fields(observation, session):
     # using their declared precision. Requests and controller targets are untouched.
     for name in fields:
         spec = COMMON_FIELDS.get(name)
-        if spec is not None and spec.group == 'observation' and spec.dtype == 'float32':
+        if name == 'object_pose':
+            fields[name] = normalize_observed_object_pose(fields[name])
+        elif spec is not None and spec.group == 'observation' and spec.dtype == 'float32':
             fields[name] = np.asarray(fields[name], dtype=np.float32)
-    if 'object_pose' in fields:
-        fields['object_pose'] = normalize_observed_object_pose(fields['object_pose'])
     return fields
 
 

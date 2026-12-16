@@ -11,6 +11,7 @@ from .geometry import checked_pose, evaluate_framing, rotation_wxyz
 from .state import PhotographTaskState
 from .mechanism import external_shutter_contact
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe, layout_for
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from dexjoco2.data.differences import report_replay_fields
 from .config import REPLAY_DIFFERENCE_FIELDS
@@ -132,8 +133,7 @@ class PhotographEnv:
         self.runtime.sync_render_pose()
 
     def _pose(self, path=BODY):
-        p, q = self.objects[path].get_world_poses()
-        return np.r_[p[0], q[0]]
+        return read_object_pose(self.objects[path], path)
 
     def _joints(self):
         return (float(self.camera.get_joint_positions()[self._joint_index]), float(self.camera.get_joint_velocities()[self._joint_index]))

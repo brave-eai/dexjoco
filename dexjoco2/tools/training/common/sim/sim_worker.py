@@ -34,6 +34,16 @@ def send_observation(connection, observation, **result):
         connection.send_bytes(buffer.getbuffer())
 
 
+def is_simulator_fault(exc, env):
+    """Retry bad live measurements, including tasks that pause on a physics error."""
+    from dexjoco2.control.executor import ExecutionInterrupted
+    from dexjoco2.simulation.poses import InvalidMeasuredPose
+
+    if isinstance(exc, ExecutionInterrupted) and env is not None:
+        return bool(getattr(env.native_task.state, "physics_error", False))
+    return isinstance(exc, (SimulatorFault, InvalidMeasuredPose))
+
+
 def run(connection):
     """Handle parsed configuration or worker requests within this module."""
     env = writer = trace = None
@@ -179,7 +189,8 @@ def run(connection):
                 failure += f"\nSeed trace: {trace.path}, control step {trace.step}"
             except Exception:
                 traceback.print_exc()
-        connection.send_bytes(json.dumps({"error": failure, "simulator_fault": isinstance(exc, SimulatorFault)}).encode())
+        recoverable = is_simulator_fault(exc, env)
+        connection.send_bytes(json.dumps({"error": failure, "simulator_fault": recoverable}).encode())
         raise
     finally:
         try:

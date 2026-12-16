@@ -69,33 +69,6 @@ def read_episode(task_name: str, reset_episode: str):
     )
 
 
-# These nine tasks read a single live object through _pose(path), including
-# inside their success criteria. Adapt just the evaluation instance.
-POSE_TASKS = {
-    "hammer_nail", "click_mouse", "pick_bucket", "weigh_boxes", "power_screwdriving",
-    "childproof_bottle", "unlock_phone", "safe_unlocking", "fold_glasses",
-}
-
-
-def evaluation_task_type(name, task_type):
-    if name not in POSE_TASKS:
-        return task_type
-
-    class EvaluationTask(task_type):
-        def _pose(self, path):
-            position, orientation = self.objects[path].get_world_poses()
-            q = np.asarray(orientation[0], dtype=np.float64)
-            pose = np.r_[position[0], q]
-            norm = np.linalg.norm(q)
-            if pose.shape != (7,) or not np.isfinite(pose).all() or abs(norm - 1.) > 1e-4:
-                raise SimulatorFault(f"{path}: invalid measured pose {pose}, quaternion norm {norm}")
-            if abs(norm - 1.) > 8e-7:
-                pose[3:] /= norm
-            return pose.astype(np.float32)
-
-    return EvaluationTask
-
-
 def execution_fixture(episode, sides):
     """Describe preparation and rollout with the same active arms for native replay."""
     if tuple(sides) == tuple(episode.active_sides):
@@ -287,7 +260,7 @@ class UnifiedEnv(gym.Env):
             tactile_method=method,
         )
         stage("task_constructor")
-        self.native_task = evaluation_task_type(self.task_name, task_type)(self.runtime, config=config)
+        self.native_task = task_type(self.runtime, config=config)
         if hasattr(self.native_task, "restore_replay_camera"):
             self.native_task.restore_replay_camera(self.episode.metadata)
         self.episode.check_configuration(self.runtime, self.native_task)

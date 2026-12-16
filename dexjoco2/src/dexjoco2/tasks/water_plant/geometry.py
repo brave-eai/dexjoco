@@ -4,12 +4,8 @@ import math
 
 import numpy as np
 
+from dexjoco2.simulation.poses import checked_pose
 
-def checked_pose(value):
-    a = np.asarray(value, dtype=float)
-    if a.shape != (7,) or not np.isfinite(a).all() or (not np.isclose(np.linalg.norm(a[3:]), 1, rtol=0, atol=1e-05)):
-        raise ValueError('Expected finite xyz + normalized wxyz pose')
-    return a.copy()
 
 def rotation_wxyz(q):
     w, x, y, z = q

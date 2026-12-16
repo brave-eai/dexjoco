@@ -9,6 +9,7 @@ from dataclasses import replace
 from dexjoco2.tasks.common.lifecycle import close_task
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe, configure_layout, layout_for
 from dexjoco2.control.actions import SIDES
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from scipy.spatial.transform import Rotation
 from dexjoco2.data.differences import report_replay_fields
@@ -93,8 +94,7 @@ class ChildproofBottleEnv:
         release_guide(self.runtime.stage, self._guide)
 
     def _pose(self, path):
-        p, q = self.objects[path].get_world_poses()
-        return np.concatenate((p[0], q[0]))
+        return read_object_pose(self.objects[path], path)
 
     def _rebuild(self):
         self.reset_index += 1

@@ -8,6 +8,7 @@ from dataclasses import replace
 from dexjoco2.tasks.common.lifecycle import close_task
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe, configure_layout, layout_for
 from dexjoco2.control.actions import SIDES, pose_matrix
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from dexjoco2.data.differences import report_replay_fields
 from .config import REPLAY_DIFFERENCE_FIELDS, REPLAY_TOLERANCES
@@ -170,8 +171,7 @@ class InsertUSBEnv:
                 self._usb_contacts[pair] = int(header.num_contact_data)
 
     def _pose(self, path):
-        positions, orientations = self.objects[path].get_world_poses()
-        return np.r_[positions[0], orientations[0]]
+        return read_object_pose(self.objects[path], path)
 
     def _sample_insertion(self):
         usb = self._pose(self.config.usb_path)

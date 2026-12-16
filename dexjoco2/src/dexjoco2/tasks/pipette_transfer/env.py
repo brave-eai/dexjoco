@@ -9,6 +9,7 @@ from dataclasses import asdict
 from types import SimpleNamespace
 from dexjoco2.tasks.common.lifecycle import configure_task_layout, reset_task
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe
+from dexjoco2.simulation.poses import OBJECT_QUATERNION_TOLERANCE, InvalidMeasuredPose, measured_pose, read_object_pose
 from dexjoco2.tasks.common.robots import read_robot_observation
 from dexjoco2.data.differences import report_replay_fields
 from .config import REPLAY_DIFFERENCE_FIELDS
@@ -112,9 +113,10 @@ class PipetteTransferEnv:
         obj,articulated=self._objects[path]
         if path==self.config.pipettor_path:
             p=np.asarray(obj._articulation_view._physics_view.get_link_transforms()[0][self._body_index])
-            return p[[0,1,2,6,3,4,5]].copy()
-        pos,quat=obj.get_world_pose() if articulated else (a[0] for a in obj.get_world_poses())
-        return np.r_[pos,quat]
+            return measured_pose(p[[0,1,2,6,3,4,5]], path)
+        if articulated:
+            return measured_pose(np.concatenate(obj.get_world_pose()), path)
+        return read_object_pose(obj, path)
 
     def _set_drive(self, q):
         set_button_drive(self.pipettor, self._button_index, self.config, q)
@@ -173,17 +175,11 @@ class PipetteTransferEnv:
         self.runtime.world.pause()
         print('PIPETTE_PHYSICS_ERROR '+reason+'; Reset required',flush=True)
 
-    def _physics_sample_error(self, poses, q, dt):
+    def _physics_sample_error(self, q, dt):
         if not math.isfinite(dt) or dt<=0:return 'invalid physics timestep'
         if not math.isfinite(q):return 'non-finite ButtonJoint position'
         if not -self.config.second_stop_m-.002<=q<=.002:
             return 'ButtonJoint exceeded its travel limits'
-        for path,pose in zip(self.object_paths,poses):
-            pose=np.asarray(pose)
-            if pose.shape!=(7,) or not np.isfinite(pose).all():
-                return 'non-finite pose: '+path
-            if not np.isclose(np.linalg.norm(pose[3:]),1.,atol=1e-3,rtol=0):
-                return 'invalid orientation: '+path
         # Check both links, including the cap, before task visuals and queries.
         view=self.pipettor._articulation_view._physics_view
         links=np.asarray(view.get_link_transforms())[0]
@@ -192,7 +188,8 @@ class PipetteTransferEnv:
                 self.pipettor.get_joint_velocities())):
             return 'non-finite pipettor link or joint state'
         body,cap=links[self._body_index],links[self._button_body_index]
-        if not all(np.isclose(np.linalg.norm(link[3:]),1.,atol=1e-3,rtol=0) for link in (body,cap)):
+        if not all(np.isclose(np.linalg.norm(link[3:].astype(float)), 1.,
+                              atol=OBJECT_QUATERNION_TOLERANCE, rtol=0) for link in (body, cap)):
             return 'invalid pipettor link orientation'
         expected=body[:3]+rotation(body[[6,3,4,5]])@(self._button_rest_offset+np.array([0.,0.,q]))
         offset=float(np.linalg.norm(cap[:3]-expected))
@@ -219,9 +216,13 @@ class PipetteTransferEnv:
             self.sync()
             dt=self.runtime.world.current_time-started
             if dt>0 or not math.isfinite(dt):
-                poses=[self._pose(p) for p in self.object_paths]
+                try:
+                    poses = [self._pose(p) for p in self.object_paths]
+                except InvalidMeasuredPose as exc:
+                    self._physics_failure(str(exc))
+                    return
                 q=float(self.pipettor.get_joint_positions()[self._button_index])
-                error=self._physics_sample_error(poses,q,dt)
+                error=self._physics_sample_error(q,dt)
                 if error:
                     self._physics_failure(error)
                     return

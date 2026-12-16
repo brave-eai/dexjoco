@@ -2,13 +2,7 @@
 
 import numpy as np
 
-
-def checked_pose(value):
-    value = np.asarray(value, dtype=float)
-    if (value.shape != (7,) or not np.isfinite(value).all()
-            or not np.isclose(np.linalg.norm(value[3:]), 1, atol=1e-5, rtol=0)):
-        raise ValueError('Expected a finite pose with a normalized wxyz quaternion')
-    return value.copy()
+from dexjoco2.simulation.poses import checked_pose as checked_pose
 
 
 def visibility_samples(vertices, count=128):

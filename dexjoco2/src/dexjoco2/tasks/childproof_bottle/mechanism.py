@@ -3,6 +3,7 @@
 import numpy as np
 from itertools import product
 from scipy.spatial.transform import Rotation
+from dexjoco2.simulation.poses import read_object_pose
 from .geometry import relative_twist, rotation
 
 
@@ -116,13 +117,10 @@ class GuideProjection:
         self.cap_com = np.asarray(cap.get_coms()[0][0, 0], dtype=float)
 
     def apply(self, unlocked):
-        def pose(view):
-            p, q = view.get_world_poses()
-            return np.r_[p[0], q[0]]
-
-        previous = pose(self.cap)
+        previous = read_object_pose(self.cap, self.cap.prim_paths[0])
+        body = read_object_pose(self.body, self.body.prim_paths[0])
         corrected, velocity = project_guided_cap(
-            pose(self.body), previous, self.body.get_velocities()[0], self.cap.get_velocities()[0],
+            body, previous, self.body.get_velocities()[0], self.cap.get_velocities()[0],
             self.body_com, self.cap_com, self.cap_anchor, self.closed_offset, self.reference, unlocked)
         self.cap.set_world_poses(corrected[None, :3], corrected[None, 3:])
         self.cap.set_velocities(velocity[None])

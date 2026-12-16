@@ -10,6 +10,7 @@ from .geometry import InsertionGeometry, checked_pose, rotation_wxyz
 from .state import AssemblyTaskState
 from .randomization import WORK_SURFACE
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from dexjoco2.data.differences import report_difference, report_replay_fields
 
@@ -140,8 +141,7 @@ class AssemblyEnv:
             self.tactile.sync()
 
     def _pose(self, path):
-        p, q = self.objects[path].get_world_poses()
-        return np.r_[p[0], q[0]]
+        return read_object_pose(self.objects[path], path)
 
     def _measure(self):
         poses = {path: self._pose(path) for path in self.paths}

@@ -8,6 +8,7 @@ import time
 from dataclasses import asdict
 from dexjoco2.tasks.common.lifecycle import configure_task_layout
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe, layout_for
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import read_robot_observation
 from dexjoco2.data.differences import report_replay_fields
 from .config import REPLAY_DIFFERENCE_FIELDS
@@ -74,8 +75,7 @@ class PowerScrewdrivingEnv:
             self.visuals.update(self.objects)
 
     def _pose(self, path):
-        pos, quat = self.objects[path].get_world_poses()
-        return np.r_[pos[0], quat[0]]
+        return read_object_pose(self.objects[path], path)
 
     def _clear(self):
         self.state = PowerScrewdrivingState()
