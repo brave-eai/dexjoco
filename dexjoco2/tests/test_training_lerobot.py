@@ -10,6 +10,7 @@ import pytest
 
 pytest.importorskip('lerobot', minversion='0.7.1')
 
+import pyarrow.parquet as pq
 from lerobot.configs import RGBEncoderConfig
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
@@ -35,7 +36,7 @@ def write_dataset(root, instruction):
         video_backend='pyav', streaming_encoding=True, encoder_threads=1,
         rgb_encoder=RGBEncoderConfig(vcodec='h264', crf=25),
     )
-    with conversion_writers('zstd', converter.tactile_arrow_from_dict, converter.bounded_episode_stats):
+    with conversion_writers('zstd', converter.tactile_arrow_from_dict, converter.episode_stats):
         for episode in range(2):
             for row in range(3):
                 value = episode * 3 + row
@@ -45,16 +46,17 @@ def write_dataset(root, instruction):
                 dataset.add_frame(dict(frame, task=instruction))
             dataset.save_episode()
         dataset.finalize()
+    assert not any(k.startswith('observation.tactile.') for k in dataset.meta.stats)
+    columns = pq.ParquetFile(next((root / 'meta/episodes').rglob('*.parquet'))).schema_arrow.names
+    assert not any(k.startswith('stats/observation.tactile.') for k in columns)
     report = dict(task=task, instruction=instruction, active_sides=sides, action='rotation6d (matrix columns)',
                   tactile_units='mm', finger_order=contract.FINGERS, finger_wrench=contract.WRENCH_CONVENTION,
                   episodes=[dict(episode_index=i, source=str(root / str(i))) for i in range(2)])
     (root / 'provenance.json').write_text(json.dumps(report))
 
 
-def test_cpu_act_training_and_resume(tmp_path, monkeypatch):
+def test_cpu_act_training_and_resume(tmp_path):
     """Use a fresh process per run to exercise native CLI parsing and checkpoint reload."""
-    # Avoid megabytes of per-pixel statistics in this two-task fixture.
-    monkeypatch.setattr(contract, 'TACTILE_SHAPE', (3, 4))
     cabinet, assembly = tmp_path / 'cabinet_retrieval', tmp_path / 'assembly'
     write_dataset(cabinet, 'Retrieve by touch')
     write_dataset(assembly, 'assembly')
@@ -65,10 +67,11 @@ def test_cpu_act_training_and_resume(tmp_path, monkeypatch):
     evaluation = contract.merged_sources(merged_dataset)
     assert evaluation[cabinet.name]['masked_cameras'] == ['wrist_right', 'wrist_left']
     assert 'masked_cameras' not in evaluation[assembly.name]
-    data = PolicyTrainingDataset('joint', merged_dataset, tactile_modalities=('finger_wrench',))
+    data = PolicyTrainingDataset('joint', merged_dataset, tactile_modalities=contract.TACTILE_MODALITIES)
     restricted, normal = data.__getitems__([1, 7])
     assert restricted['observation.images.ego'].any() and normal['task'] == 'assembly'
     np.testing.assert_array_equal(restricted['observation.finger_wrench.left'], np.ones((5, 6)))
+    np.testing.assert_array_equal(restricted['observation.tactile.left.thumb'], np.ones(contract.TACTILE_SHAPE))
     for side in ('right', 'left'):
         key = f'observation.images.wrist_{side}'
         assert not data[1][key].any() and not restricted[key].any() and normal[key].any()

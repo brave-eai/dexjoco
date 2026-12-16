@@ -1,6 +1,6 @@
 # Multi-task training and evaluation
 
-Use the same LeRobot environment and `dexjoco2lerobot` command as in the [single-task setup guide](../README.md). Each input dataset must contain deformation maps and fingertip wrenches for both hands. The merge creates a new LeRobot directory and preserves the tactile columns and their statistics. The `sources.json` file records each task, its control conventions, and the original replay paths used to initialize the simulator.
+Use the same LeRobot environment and `dexjoco2lerobot` command as in the [single-task setup guide](../README.md). Each input dataset must contain deformation maps and fingertip wrenches for both hands. The merge preserves both signals and the wrench statistics. It omits per-pixel depth statistics even when older inputs include them. The `sources.json` file records each task, its control conventions, and the original replay paths used to initialize the simulator.
 
 ```bash
 python -m tools.training.multi_task.merge_dataset \

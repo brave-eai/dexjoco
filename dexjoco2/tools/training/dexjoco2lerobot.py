@@ -14,7 +14,7 @@ import zarr
 from tools.data.public_dataset.assemble_tactile import check_dense_array
 from tools.training.common.lerobot_compat import conversion_writers
 from tools.training.common.policy_contract import (
-    HAND_FIRST, MIDPOINT_FRAME, TACTILE_MODALITIES, TACTILE_SHAPE, WRENCH_SHAPE,
+    HAND_FIRST, MIDPOINT_FRAME, TACTILE_MODALITIES, TACTILE_PREFIXES, TACTILE_SHAPE, WRENCH_SHAPE,
     tactile_metadata, validate_tactile_metadata, wrist_names,
 )
 from tools.training.common.transforms import pose_to_rotation6d, transform_wrist6d, world_from_midpoint
@@ -157,32 +157,21 @@ def tactile_arrow_from_dict(mapping, features=None, **kwargs):
     return dataset.select_columns(list(features))
 
 
-def bounded_episode_stats(episode_data, features):
-    """Compute sensor statistics in blocks, retaining each feature's 2D shape."""
+def episode_stats(episode_data, features):
+    """Keep exact fingertip wrench statistics and skip raw depth maps and teleop poses."""
     from lerobot.datasets.compute_stats import compute_episode_stats, DEFAULT_QUANTILES
 
-    keys = [key for key in episode_data if key.startswith(("observation.tactile.", "observation.finger_wrench."))]
-    # Raw teleoperation poses can be entirely absent for one hand. Never normalize their NaNs.
-    ordinary = {k: v for k, v in episode_data.items() if k not in keys and not k.startswith(TELEOP)}
+    # ACT-TAC scales depth by a fixed physical range. Missing teleop poses can contain NaNs.
+    ordinary = {k: v for k, v in episode_data.items() if not k.startswith((*TACTILE_PREFIXES, TELEOP))}
     stats = compute_episode_stats(ordinary, {k: features[k] for k in ordinary})
-    for key in keys:
-        source = episode_data[key]
-        data = source.reshape(len(source), -1)
-        width = data.shape[1]
-        quantile_keys = [f"q{int(q * 100):02d}" for q in DEFAULT_QUANTILES]
-        values = {name: np.empty(width, dtype=np.float64)
-                  for name in ["min", "max", "mean", "std", *quantile_keys]}
-        for start in range(0, width, 1024):
-            end = min(start + 1024, width)
-            block = data[:, start:end].astype(np.float64)
-            values["min"][start:end] = block.min(axis=0)
-            values["max"][start:end] = block.max(axis=0)
-            values["mean"][start:end] = block.mean(axis=0)
-            values["std"][start:end] = block.std(axis=0)
-            for name, result in zip(quantile_keys, np.quantile(block, DEFAULT_QUANTILES, axis=0)):
-                values[name][start:end] = result
-        stats[key] = {name: value.reshape(source.shape[1:]) for name, value in values.items()}
-        stats[key]["count"] = np.array([len(data)])
+    for key, source in episode_data.items():
+        if not key.startswith("observation.finger_wrench."):
+            continue
+        data = np.asarray(source, dtype=np.float64)
+        stats[key] = dict(min=data.min(0), max=data.max(0), mean=data.mean(0),
+                          std=data.std(0), count=np.array([len(data)]))
+        for q, value in zip(DEFAULT_QUANTILES, np.quantile(data, DEFAULT_QUANTILES, axis=0)):
+            stats[key][f"q{int(q * 100):02d}"] = value
     return stats
 
 
@@ -539,7 +528,7 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
                 raise ValueError(f"{path}: source video contains extra frames")
         if tactile_audit is not None:
             tactile_audit.update(min_mm=tactile_min, max_mm=tactile_max)
-        with conversion_writers(args.parquet_compression, tactile_arrow_from_dict, bounded_episode_stats):
+        with conversion_writers(args.parquet_compression, tactile_arrow_from_dict, episode_stats):
             dataset.save_episode()
         snapshot = provenance / "source_metadata" / f"episode_{episode_index:06d}.json"
         if packages:
@@ -572,7 +561,7 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
             "frames": total_frames,
         }, indent=2) + "\n")
         print(json.dumps({"converted": str(path), "frames": metadata["frames"]}), flush=True)
-    with conversion_writers(args.parquet_compression, tactile_arrow_from_dict, bounded_episode_stats):
+    with conversion_writers(args.parquet_compression, tactile_arrow_from_dict, episode_stats):
         dataset.finalize()
     del dataset
     gc.collect()
@@ -663,8 +652,7 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
         "finger_order": sensor["fingers"],
         "finger_wrench": {key: sensor[key] for key in
                           ("wrench_components", "wrench_units", "wrench_frame", "wrench_origin")},
-        "tactile_statistics": "exact per-pixel episode statistics, computed in blocks of 1024"
-                              if m0.get("tactile") else None,
+        "tactile_statistics": None,
         "numeric_storage": "action and state float32; tactile and wrench preserve source dtype",
         "excluded": ["arm joint angles", "velocities", "object truth", "task internal state",
                      "depth", "contact flags and clocks",

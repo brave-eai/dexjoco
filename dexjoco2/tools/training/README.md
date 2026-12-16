@@ -128,6 +128,8 @@ The training scripts require RGB views even though conversion can run without vi
 
 Each `observation.finger_wrench.<side>` field stores a 5 × 6 array. Each row contains `Fx, Fy, Fz, Tx, Ty, Tz` for one finger, expressed in the local axes of the elastomer rigid body about its origin. Forces are in N and torques in N·m. When `tactile` is present, each `observation.tactile.<side>.<finger>` field stores a 240 × 240 deformation map in millimeters.
 
+The converter preserves the original float32 depth values and omits per-pixel normalization statistics. ACT-TAC scales depth by a fixed physical range. Fingertip force and torque statistics are still recorded for each component.
+
 Each policy declares the tactile inputs it needs. ACT-TAC uses `deform_map` and tactile π0.5 uses `finger_wrench`. To add a tactile policy, declare `tactile_modalities` in its configuration class and implement the input processing. Training and evaluation select fields by control mode and modality. Checkpoints include the resolved configuration.
 
 Vision policies read state, actions, and RGB. Policies that use fingertip wrenches read the corresponding LeRobot Parquet columns directly. Deformation maps use a frame cache keyed by the source dataset. [Multi-task training](multi_task/README.md) reads all inputs from the merged LeRobot dataset.

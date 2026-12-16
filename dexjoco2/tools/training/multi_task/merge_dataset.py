@@ -1,4 +1,4 @@
-"""Merge LeRobot datasets while preserving bilateral tactile columns and statistics."""
+"""Merge LeRobot datasets while preserving bilateral depth maps and fingertip wrenches."""
 
 import argparse
 import json
@@ -92,8 +92,10 @@ def merge_episode_metadata(src, dst, indices, data_idx, videos_idx):
                                "stats/episode_index/", "stats/task_index/"))
             or key in ("tasks", "episode_index", "dataset_from_index", "dataset_to_index")
         ]
-        with pq.ParquetWriter(target, parquet.schema_arrow, compression="zstd", compression_level=3) as writer:
-            for batch in parquet.iter_batches(batch_size=16, use_threads=False):
+        # Older conversions included per-pixel statistics. Keep the same schema for every shard.
+        schema = pa.schema([f for f in parquet.schema_arrow if not f.name.startswith("stats/observation.tactile.")])
+        with pq.ParquetWriter(target, schema, compression="zstd", compression_level=3) as writer:
+            for batch in parquet.iter_batches(batch_size=16, columns=schema.names, use_threads=False):
                 small = batch.select(columns).to_pandas(ignore_metadata=True)
                 updated = aggregate.update_meta_data(small, dst, indices, data_idx, videos_idx)
                 updated["meta/episodes/chunk_index"] = new_chunk
@@ -138,8 +140,10 @@ def merge(datasets, output):
         raise FileExistsError(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     sources = {}
+    metadata = []
     roots = [Path(root).resolve() for root in datasets]
     sensors = tactile_features(("right", "left"), TACTILE_MODALITIES)
+    wrenches = tactile_features(("right", "left"), ("finger_wrench",))
     for root in roots:
         contract = read_contract(root, "bimanual")
         name = contract["task"]
@@ -150,17 +154,19 @@ def merge(datasets, output):
         validate_tactile_metadata(contract["tactile"], TACTILE_MODALITIES)
         info = json.loads((root / "meta/info.json").read_text())
         validate_tactile_features(info["features"], sensors)
-        stats = json.loads((root / "meta/stats.json").read_text())
-        for key, shape in sensors.items():
-            values = stats.get(key, {})
+        meta = ProjectedMetadata(name, root=root)
+        # Mixing old and new datasets must not yield depth statistics for only some tasks.
+        meta.stats = {k: v for k, v in (meta.stats or {}).items() if not k.startswith("observation.tactile.")}
+        for key, shape in wrenches.items():
+            values = meta.stats.get(key, {})
             if (not {"mean", "std", "min", "max", "count"} <= values.keys()
                     or any(np.shape(value) != ((1,) if stat == "count" else shape) for stat, value in values.items())):
                 raise ValueError(f"{root}: missing or invalid statistics for {key}")
         sources[name] = contract
+        metadata.append(meta)
 
     with tempfile.TemporaryDirectory(prefix=".merge-", dir=out.parent) as tmp:
         merged = Path(tmp) / "dataset"
-        metadata = [ProjectedMetadata(name, root=root) for name, root in zip(sources, roots, strict=True)]
         merge_shards(metadata, out.name, merged)
         (merged / "sources.json").write_text(json.dumps(sources, indent=2) + "\n")
         merged.rename(out)
