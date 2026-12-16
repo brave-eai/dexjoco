@@ -84,7 +84,19 @@ python -m tools.training.dexjoco2lerobot \
   --output datasets/lerobot/childproof_bottle
 ```
 
-For the public release, set `--input-root` to the top-level directory of the extracted dataset and select one task per run with `--task`. The converter matches `core`, `tactile`, and `rgb_standard` by task name and demonstration UUID. You can skip `assemble_tactile.py`. To use randomized videos, pass `--rgb-source rgb_randomized`. You only need to extract the RGB package you select. For older datasets with complete episodes, pass the task directory containing the episode folders. Choose an output directory that does not yet exist.
+For the public release, set `--input-root` to the top-level directory of the extracted dataset and select one task per run with `--task`. The converter matches `core`, `tactile`, and the selected RGB packages by task name and demonstration UUID. You can skip `assemble_tactile.py`. For older datasets with complete episodes, pass the task directory containing the episode folders and omit `--rgb-source`. Choose an output directory that does not yet exist.
+
+| `--rgb-source` | Required RGB packages | Videos stored per episode | Views used by this project's training scripts |
+| --- | --- | --- | --- |
+| `rgb_standard` (default) | `rgb_standard` | 3 | Standard |
+| `rgb_randomized` | `rgb_randomized` | 3 | Randomized |
+| `both` | `rgb_standard` and `rgb_randomized` | 6 | Standard |
+
+Add `--rgb-source both` to the conversion command to keep both video sets in each episode. For example, 100 demonstrations still produce 100 episodes with the same frame counts. Each frame has one set of states, actions, and tactile readings. Standard videos keep the keys `observation.images.ego`, `observation.images.wrist_right`, and `observation.images.wrist_left`. The extra keys are `observation.images.randomized_ego`, `observation.images.randomized_wrist_right`, and `observation.images.randomized_wrist_left`.
+
+With `both`, the single-task and multi-task training scripts select the standard views for the active control mode. A generic LeRobot reader can see all six views. Use the same RGB mode for all tasks you plan to merge.
+
+For training on an already converted or merged dataset, you can skip `videos/observation.images.randomized_*/` when downloading files. Keep `meta/`, `data/`, the standard video directories, and either `provenance/` for a single task or `sources.json` for a merged dataset. State, actions, and tactile readings share the same Parquet files. To merge datasets locally, download all video streams declared in each input dataset, including the randomized views in `both` mode.
 
 The converter preserves RGB from the ego camera and both wrist cameras, state and action vectors for both hands, floating-point tactile data, and statistics. Each `observation.tactile.<side>.<finger>` field stores a 240 × 240 deformation map in millimeters. Each `observation.finger_wrench.<side>` field stores a 5 × 6 array. Each row contains `Fx, Fy, Fz, Tx, Ty, Tz` for one finger, expressed in the local axes of the elastomer rigid body about its origin. Forces are in N and torques in N·m.
 
