@@ -18,7 +18,7 @@ from lerobot.datasets.io_utils import hf_transform_to_torch
 from lerobot.datasets.utils import delta_window
 
 from .policy_contract import (
-    TACMAP_ENCODING, TACTILE_PREFIXES, TACTILE_SHAPE, read_contract, tactile_features, tactile_video_key,
+    TACMAP_ENCODING, TACTILE_PREFIXES, TACTILE_SHAPE, read_contract, select_rgb, tactile_features, tactile_video_key,
     validate_gray_features, validate_tactile_features, validate_tactile_metadata,
 )
 from .tactile_frames import FLAT, HandFrames, sensor_values
@@ -42,26 +42,37 @@ class ProjectedMetadata(dataset_metadata.LeRobotDatasetMetadata):
     """Load native metadata without decompressing per-episode tactile statistics."""
 
     def _load_metadata(self):
+        self.video_aliases = {}
         self.info = dataset_metadata.load_info(self.root)
         dataset_metadata.check_version_compatibility(self.repo_id, self._version, dataset_metadata.CODEBASE_VERSION)
         self.tasks = dataset_metadata.load_tasks(self.root) if self.total_tasks else None
         self.episodes = load_episode_index(self.root) if self.total_episodes else None
         self.stats = dataset_metadata.load_stats(self.root)
 
+    def get_video_file_path(self, ep_index, vid_key):
+        return super().get_video_file_path(ep_index, self.video_aliases.get(vid_key, vid_key))
+
+
+def rgb_keys(contract, source):
+    prefix = contract["rgb_streams"][source]
+    return {f"observation.images.{name}": f"observation.images.{prefix}{name}" for name in contract["cameras"]}
+
 
 class PolicyReader(DatasetReader):
     """Keep the shared RGB layout without decoding restricted wrist videos."""
 
-    def __init__(self, *, masked_images, **kwargs):
+    def __init__(self, *, masked_images, rgb_views, **kwargs):
         super().__init__(**kwargs)
         self.masked_images = masked_images
+        self.rgb_views = rgb_views
 
     def _query_videos(self, query_timestamps, ep_idx):
-        masked = self.masked_images.get(ep_idx)
-        if not masked:
-            return super()._query_videos(query_timestamps, ep_idx)
-        visible = {k: times for k, times in query_timestamps.items() if k not in masked}
-        frames = super()._query_videos(visible, ep_idx)
+        # Choose once per sample, before dispatching all cameras and their temporal windows.
+        view = self.rgb_views[torch.randint(2, ()).item()] if len(self.rgb_views) == 2 else self.rgb_views[0]
+        masked = self.masked_images.get(ep_idx, ())
+        visible = {view[k]: times for k, times in query_timestamps.items() if k not in masked}
+        decoded = super()._query_videos(visible, ep_idx)
+        frames = {key: decoded[video] for key, video in view.items() if key not in masked}
         for key in masked:
             shape = self._meta.features[key]["shape"]
             dtype = torch.uint8 if self._return_uint8 else torch.float32
@@ -78,6 +89,7 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         root,
         *,
         control_mode="bimanual",
+        rgb_source=None,
         tactile_modalities=(),
         episodes=None,
         delta_timestamps=None,
@@ -100,6 +112,9 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         if repo_type != "dataset" or video_decoder_cache_size is not None or storage_options:
             raise ValueError("This adapter reads a local parquet/mp4 dataset only")
         contract = read_contract(self.root, control_mode)
+        self.rgb_source = select_rgb(contract["rgb_streams"], rgb_source)
+        sources = ("standard", "randomized") if self.rgb_source == "both" else (self.rgb_source,)
+        views = [rgb_keys(contract, source) for source in sources]
         self.meta = ProjectedMetadata(repo_id, root=self.root, revision=revision)
         self.masked_images = {}
         self.inactive_left = set()
@@ -139,10 +154,21 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
             "task_index",
         ]
         columns.extend(wrench)
-        cameras = [f"observation.images.{c}" for c in contract["cameras"]]
+        cameras = list(views[0])
+        video_keys = {key for view in views for key in view.values()}
         keep = set(columns + cameras)
-        features = {k: copy.deepcopy(v) for k, v in self.meta.features.items() if k in keep}
-        stats = {k: v for k, v in self.meta.stats.items() if k in keep or k in sensors}
+        features = {k: copy.deepcopy(v) for k, v in self.meta.features.items() if k in columns}
+        stats = {k: v for k, v in self.meta.stats.items() if k in columns or k in sensors}
+        self.meta.video_aliases = views[0]
+        for key in cameras:
+            features[key] = copy.deepcopy(self.meta.features[views[0][key]])
+            available = [self.meta.stats[v[key]] for v in views if v[key] in self.meta.stats]
+            if len(available) == 2:
+                from lerobot.datasets.compute_stats import aggregate_feature_stats
+
+                stats[key] = aggregate_feature_stats(available)
+            elif available:
+                stats[key] = available[0]
         depth_features = {key: copy.deepcopy(self.meta.features.get(
             key, {"dtype": "float32", "shape": sensors[key], "names": None}
         )) for key in depth_keys}
@@ -165,15 +191,18 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         episode_columns = [
             k
             for k in self.meta.episodes.column_names
-            if not k.startswith("stats/") and (not k.startswith("videos/") or k.split("/")[1] in cameras)
+            if not k.startswith("stats/") and (not k.startswith("videos/") or k.split("/")[1] in video_keys)
         ]
         self.meta.episodes = self.meta.episodes.select_columns(episode_columns)
         self.image_transforms = image_transforms
         depth_times = {key: delta_timestamps[key] for key in depth_keys if key in (delta_timestamps or {})}
         if delta_timestamps is not None:
+            delta_timestamps = {k.replace("observation.images.randomized_", "observation.images."): v
+                                for k, v in delta_timestamps.items()}
             delta_timestamps = {k: v for k, v in delta_timestamps.items() if k in keep}
         self.reader = PolicyReader(
             masked_images=self.masked_images,
+            rgb_views=views,
             meta=self.meta,
             root=self.root,
             episodes=episodes,
@@ -211,6 +240,12 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         self.reader._build_index_mapping()
         if not self.reader._check_cached_episodes_sufficient():
             raise ValueError("Missing selected episode rows or video files")
+        if len(views) == 2:
+            for i in selected_episodes:
+                for key in views[1].values():
+                    path = self.root / self.meta.get_video_file_path(i, key)
+                    if not path.is_file():
+                        raise FileNotFoundError(path)
         if not gray:
             self.tactile_frames = [HandFrames(self.root, side) for side in contract["sides"]] if depth_keys else []
         check_delta_timestamps(depth_times, self.meta.fps, tolerance_s)
@@ -219,7 +254,7 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         dim = contract["dim"]
         print(
             f"POLICY_DATA control_mode={control_mode} selected_sides={','.join(contract['sides'])} "
-            f"state_dim={dim} action_dim={dim} cameras={cameras} "
+            f"state_dim={dim} action_dim={dim} rgb_source={self.rgb_source} cameras={cameras} "
             f"frames={len(self)} source={self.root} storage=in_memory_view",
             flush=True,
         )
@@ -373,7 +408,7 @@ def split_episodes(meta, selected, fraction):
     return train, validation
 
 
-def make_datasets(cfg, *, contract, modalities):
+def make_datasets(cfg, *, contract, modalities, rgb_source=None):
     """Build projected views after splitting the episode index, before reading frames."""
     from lerobot.datasets.factory import resolve_delta_timestamps
     from lerobot.datasets.utils import resolve_episode_indices
@@ -394,9 +429,9 @@ def make_datasets(cfg, *, contract, modalities):
                 deltas[key] = deltas.pop(tactile_video_key(key))
     images = data.image_transforms
 
-    def view(episodes, transforms=None):
+    def view(episodes, transforms=None, source=rgb_source):
         dataset = PolicyTrainingDataset(
-            data.repo_id, data.root, control_mode=contract["control_mode"], tactile_modalities=modalities,
+            data.repo_id, data.root, control_mode=contract["control_mode"], tactile_modalities=modalities, rgb_source=source,
             episodes=episodes, delta_timestamps=deltas, image_transforms=transforms, revision=data.revision,
             video_backend=data.video_backend, depth_output_unit=data.depth_output_unit, tolerance_s=cfg.tolerance_s,
             repo_type=data.repo_type, video_decoder_cache_size=data.video_decoder_cache_size,
@@ -411,7 +446,9 @@ def make_datasets(cfg, *, contract, modalities):
 
     transforms = ImageTransforms(images) if images.enable and images.backend == "dataloader" else None
     train = view(training, transforms)
-    validation = view(held_out) if held_out is not None else None
+    # Keep held-out metrics repeatable when training with stochastic RGB selection.
+    validation_source = "standard" if rgb_source == "both" else rgb_source
+    validation = view(held_out, source=validation_source) if held_out is not None else None
     if cfg.policy.type == "pi05_wrench":
         from tools.training.policies.pi05_wrench import set_training_stats
 

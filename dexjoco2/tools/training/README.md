@@ -118,7 +118,7 @@ The converter checks the [dense Zarr v2 storage](../../docs/data-format.md#integ
 
 ### Lite and Raw
 
-The existing [Raw dataset](../data/public_dataset/README.md) retains the original float32 deformation maps in millimetres, teleoperation inputs and replay data. Lite is a per-task LeRobot v3 training export. The converter defaults to `--format lite`. It reads `core`, `tactile` and `rgb_standard` by demonstration UUID and skips `teleop`. Pass `--rgb-source both` to include randomized RGB as a second set of views. Use `--max-episodes 2` for a quick check of each task.
+The existing [Raw dataset](../data/public_dataset/README.md) retains the original float32 deformation maps in millimetres, teleoperation inputs and replay data. Lite is a per-task LeRobot v3 training export. The converter defaults to `--format lite`. It reads `core`, `tactile` and the selected RGB packages by demonstration UUID and skips `teleop`. Use `--max-episodes 2` for a quick check of each task.
 
 | Lite field | Storage |
 | --- | --- |
@@ -150,18 +150,19 @@ Omit `--tasks` or pass `--tasks all` to select all tasks present under `core/`. 
 
 ### Select RGB videos
 
-Set `--rgb-source` to require the selected package or packages. The counts below exclude tactile streams.
+Choose the RGB source independently at conversion, download and training time. Each step can select a subset of the available sources. The converter also accepts the original package names `rgb_standard` and `rgb_randomized`.
 
-| `--rgb-source` | RGB packages included | Videos per episode |
-| --- | --- | --- |
-| Omitted (default) | Standard in Lite, automatic detection in legacy | 3 in Lite |
-| `rgb_standard` | Standard only | 3 |
-| `rgb_randomized` | Randomized only | 3 |
-| `both` | Standard and randomized | 6 |
+| RGB selection | Convert with `--rgb-source` | Download with `--modalities` | Train with `--rgb-source` |
+| --- | --- | --- | --- |
+| Standard only | `standard` | `rgb` | `standard` |
+| Randomized only | `randomized` | `randomized` | `randomized` |
+| Both | `both` | `rgb randomized` | `both` |
 
-With `--rgb-source both`, both sets share the same episode. For example, 100 demonstrations still produce 100 episodes with unchanged frame counts. Each frame has one set of states, actions, and sensor readings.
+Lite conversion defaults to standard RGB. Legacy conversion detects the available packages. Both training entry points default to standard RGB when available and automatically use randomized RGB if it is the only installed source. Explicitly requesting an unavailable source raises an error.
 
-A single RGB package uses `observation.images.ego`, `observation.images.wrist_right`, and `observation.images.wrist_left`. With both packages, these keys hold the standard views. The randomized views use `observation.images.randomized_ego`, `observation.images.randomized_wrist_right`, and `observation.images.randomized_wrist_left`. The training scripts select the standard views for the active control mode. A generic LeRobot reader can see all six views.
+Training with `--rgb-source both` chooses either source with equal probability per sample. All cameras and history frames in that sample use the same source. Both sets share states, actions and sensor readings, so the episode and frame counts stay unchanged. Held-out validation uses standard RGB in mixed mode and the selected source otherwise. Resume restores `training_state/rgb_source.txt` when present. Simulator evaluation continues to use live cameras.
+
+A single-package conversion stores `observation.images.ego`, `observation.images.wrist_right` and `observation.images.wrist_left`. A dual-package conversion also stores the randomized views with a `randomized_` prefix. Selective downloads preserve these keys. The training reader maps the selected videos to the policy's usual camera names in either layout.
 
 Lite stores black frames in restricted wrist streams, including their randomized counterparts. The camera keys, resolution, frame rate and timestamps stay aligned across tasks. The task's `provenance/conversion_report.json` lists replaced views in `black_cameras` when present. Source video hashes identify the original recordings. Use `checksums.json` to verify the exported files. Raw recordings and `--format legacy` keep the original views.
 
@@ -193,7 +194,19 @@ For a Lite repository on Hugging Face, replace `--local datasets/lerobot` with `
 
 - `--modalities rgb tactile` is the default for ACT-Deform.
 - `--modalities rgb` suffices for RGB policies and π0.5-Wrench. State, actions, wrenches, clocks, provenance and reset data accompany every selection.
-- Add `randomized` to include the additional RGB streams from a `both` export. A tactile-only selection works for inspection. The training entry points require the primary RGB streams.
+- `--modalities randomized` downloads only randomized RGB and the shared data. Add `tactile` for ACT-Deform. Use `--modalities rgb randomized tactile` to install all streams. A tactile-only selection works for inspection.
+
+For example, train ACT on randomized RGB alone from a local Lite release.
+
+```bash
+python -m tools.data.download_lite --local datasets/lerobot-lite \
+  --tasks insert_usb --modalities randomized --output datasets/selected
+
+python -m tools.training.single_task.train \
+  --config_path=tools/training/single_task/configs/act.json \
+  --task insert_usb --control-mode single_right --rgb-source randomized \
+  --dataset.root=datasets/selected/insert_usb --output_dir=outputs/act-usb-randomized
+```
 
 ### Prepare data for training
 

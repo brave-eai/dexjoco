@@ -154,6 +154,8 @@ def merge(datasets, output):
             raise ValueError(f"{root}: expected a distinct single-task dataset")
         if sources and contract["state_layout"] != next(iter(sources.values()))["state_layout"]:
             raise ValueError("Source state layouts differ")
+        if sources and contract["rgb_streams"] != next(iter(sources.values()))["rgb_streams"]:
+            raise ValueError("Install matching standard and/or randomized RGB streams for every task before merging")
         touch = contract["tactile"]
         if sources and touch != next(iter(sources.values()))["tactile"]:
             raise ValueError("Cannot merge different tactile representations")

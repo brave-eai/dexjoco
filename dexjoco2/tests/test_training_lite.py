@@ -151,8 +151,15 @@ def test_lite_roundtrip(tmp_path, monkeypatch):
 def test_lite_camera_views(tmp_path, monkeypatch, task, mode, black):
     def both(path, metadata, packages):
         arrays, videos = _fake_inputs(path, metadata, packages)
+        with av.open(str(path / "randomized.mp4"), "w") as out:
+            stream = out.add_stream("libx264", rate=30)
+            stream.height = stream.width = 64
+            for i in range(3):
+                frame = av.VideoFrame.from_ndarray(np.full((64, 64, 3), 200 + i, np.uint8), format="rgb24")
+                out.mux(stream.encode(frame))
+            out.mux(stream.encode())
         for name in converter.CAMERAS:
-            videos["randomized_" + name] = videos[name]
+            videos["randomized_" + name] = path / "randomized.mp4"
             metadata["image_shapes"]["randomized_" + name] = metadata["image_shapes"][name]
         return arrays, videos
 
@@ -181,6 +188,36 @@ def test_lite_camera_views(tmp_path, monkeypatch, task, mode, black):
     view = contract.read_contract(root, "bimanual")
     contract.validate_contract(view)
     assert bool(view.get("inactive_left")) == (mode == "single_right")
+    install(source, tmp_path / "random", task, ["randomized"])
+    random_root = tmp_path / "random" / task
+    assert all("randomized_" in path.name for path in (random_root / "videos").iterdir())
+    rgb_only = contract.read_contract(tmp_path / "rgb" / task, "bimanual")
+    assert contract.read_contract(random_root, "bimanual")["signature"] == rgb_only["signature"]
+    with pytest.raises(ValueError, match="unavailable"):
+        PolicyTrainingDataset(task, random_root, rgb_source="standard")
+    with pytest.raises(ValueError, match="unavailable"):
+        PolicyTrainingDataset(task, tmp_path / "rgb" / task, rgb_source="both")
+    cameras = [f"observation.images.{c}" for c in view["cameras"]]
+    windows = {key: [-1 / 30, 0] for key in cameras}
+    standard = PolicyTrainingDataset(task, root, delta_timestamps=windows)
+    random = PolicyTrainingDataset(task, random_root, delta_timestamps=windows)
+    mixed = PolicyTrainingDataset(task, root, rgb_source="both", delta_timestamps=windows)
+    assert standard.rgb_source == "standard" and random.rgb_source == "randomized"
+    assert random.meta.camera_keys == standard.meta.camera_keys == cameras
+    assert random.meta.stats[cameras[0]]["mean"].mean() > standard.meta.stats[cameras[0]]["mean"].mean()
+    expected = [standard[1], random[1]]
+    assert expected[0][cameras[0]].max() < 100 and expected[1][cameras[0]].min() > 150
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(42)
+        batch = mixed.__getitems__([1] * 8)
+    seen = set()
+    for item in batch:
+        choice = int(item[cameras[0]].float().mean() > 128)
+        seen.add(choice)
+        for key in cameras:
+            assert item[key].shape == (2, 3, 64, 64)
+            torch.testing.assert_close(item[key], expected[choice][key])
+    assert seen == {0, 1}
     if mode == "single_right":
         from lerobot.datasets import dataset_reader
 
@@ -216,7 +253,8 @@ def test_checkpoint_requires_matching_units():
         contract.policy_tactile(policy, control)
 
 
-def test_hub_download_filters_before_fetch(tmp_path, monkeypatch):
+@pytest.mark.parametrize("modality", ["rgb", "randomized"])
+def test_hub_download_filters_before_fetch(tmp_path, monkeypatch, modality):
     import hashlib
     import huggingface_hub
 
@@ -240,15 +278,42 @@ def test_hub_download_filters_before_fetch(tmp_path, monkeypatch):
         assert kwargs["revision"] == "commit"
         assert len(allow_patterns) == 4
         for name in allow_patterns:
-            assert "randomized" not in name and "tactile" not in name
+            if name.endswith(".mp4"):
+                assert files[name.removeprefix("assembly/")] == modality.encode()
             path = local_dir / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(files[name.removeprefix("assembly/")])
 
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", manifest)
     monkeypatch.setattr(huggingface_hub, "snapshot_download", snapshot)
-    install("owner/lite", tmp_path, "assembly", ["rgb"], revision="commit")
-    assert [p.read_bytes() for p in tmp_path.rglob("*.mp4")] == [b"rgb"]
+    install("owner/lite", tmp_path, "assembly", [modality], revision="commit")
+    assert [p.read_bytes() for p in tmp_path.rglob("*.mp4")] == [modality.encode()]
+
+
+def test_standalone_randomized_rgb():
+    from tools.data.download_lite import primary_group
+
+    packages = ["core", "rgb_randomized", "tactile"]
+    primary = primary_group({"source_packages": packages})
+    manifest = {"videos/observation.images.ego/chunk-000/file-000.mp4": "checksum"}
+    assert select_files(manifest, ["randomized"], primary=primary) == manifest
+    features = {"observation.images.ego": {"dtype": "video", "shape": [3, 64, 64]}}
+    view = contract.camera_view(features, ["right"], "cabinet_retrieval", packages=packages)
+    assert view["rgb_streams"] == {"randomized": ""}
+
+
+def test_resume_rgb_source(tmp_path):
+    from tools.training.common.trainer import training_rgb
+
+    cfg = SimpleNamespace(resume=True, checkpoint_path=tmp_path)
+    data = {"rgb_streams": {"standard": "", "randomized": "randomized_"}}
+    assert training_rgb(cfg, data, None) == "standard"
+    state = tmp_path / "training_state"
+    state.mkdir()
+    (state / "rgb_source.txt").write_text("both\n")
+    assert training_rgb(cfg, data, None) == "both"
+    with pytest.raises(ValueError, match="Cannot change"):
+        training_rgb(cfg, data, "standard")
 
 
 def test_inactive_arm_mask_and_gradient():

@@ -30,7 +30,7 @@ def validate_checkpoint_contract(checkpoint, contract, policy, modalities):
         raise ValueError("Checkpoint model, action/state layout, control mode or tactile inputs differ")
 
 
-def save_checkpoint(*, contract, modalities, sampling, **kwargs):
+def save_checkpoint(*, contract, modalities, sampling, rgb_source, **kwargs):
     """All ranks save model state. Only the main rank writes the extra files."""
     from lerobot.common import train_utils
     from lerobot.distributed import is_main_process
@@ -45,5 +45,6 @@ def save_checkpoint(*, contract, modalities, sampling, **kwargs):
         directory = root / folder
         if directory.is_dir():
             (directory / "integration.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    (root / TRAINING_STATE_DIR / "rgb_source.txt").write_text(rgb_source + "\n")
     if sampling is not None:
         (root / TRAINING_STATE_DIR / "task_sampling.txt").write_text(sampling + "\n")

@@ -12,6 +12,8 @@ python -m tools.training.multi_task.train \
   --dataset.root=datasets/lerobot/joint --output_dir=outputs/joint-diffusion
 ```
 
+Use the same [RGB selection](../README.md#select-rgb-videos) and camera keys for every task before merging. Randomized-only downloads work directly. If both sets are installed, pass `--rgb-source randomized` to train on randomized RGB alone or `--rgb-source both` to sample either source with equal probability per example. This leaves the task sampling weights unchanged.
+
 For older datasets missing required tactile inputs, rebuild from the corresponding single-task datasets. The merge processes Parquet files in batches. Training reads the tactile inputs declared by the policy. LeRobot provides the samples, sampling logic, and time windows.
 
 The [camera and arm rules](../README.md#lite-and-raw) apply per episode. Training uses the source episode ranges in `sources.json`. Evaluation uses the task ID. Single-right episodes keep the shared 62D shape and skip left tactile frame reads. ACT, ACT-Deform, Diffusion and π0.5 average action losses over valid time steps and active dimensions per sample. GR00T uses its native action mask with the left dimensions disabled. The saved preprocessor applies the state mask before π0.5 tokenization.

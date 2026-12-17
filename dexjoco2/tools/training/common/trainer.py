@@ -5,7 +5,26 @@ from functools import partial
 
 from .checkpoint import save_checkpoint, validate_checkpoint_contract
 from .lerobot_compat import training_hooks
-from .policy_contract import policy_tactile
+from .policy_contract import RGB_SOURCES, policy_tactile, select_rgb
+
+
+def rgb_argument(parser):
+    parser.add_argument("--rgb-source", choices=RGB_SOURCES,
+                        help="Use standard RGB, randomized RGB or sample either per training example. "
+                             "Defaults to standard when available, otherwise randomized.")
+
+
+def training_rgb(cfg, contract, requested):
+    from lerobot.utils.constants import TRAINING_STATE_DIR
+
+    if cfg.resume:
+        path = cfg.checkpoint_path / TRAINING_STATE_DIR / "rgb_source.txt"
+        if path.is_file():
+            saved = path.read_text().strip()
+            if requested and requested != saved:
+                raise ValueError(f"Cannot change the checkpoint RGB source {saved!r} on resume")
+            requested = saved
+    return select_rgb(contract["rgb_streams"], requested)
 
 
 def resolve_training(cfg, contract, weights):
@@ -33,7 +52,7 @@ def resolve_training(cfg, contract, weights):
     return modalities
 
 
-def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=None, dry_run=False):
+def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=None, dry_run=False, rgb_source=None):
     from lerobot.configs import parser as native_parser
     from lerobot.policies import make_policy as original_make_policy
     from lerobot.scripts import lerobot_train
@@ -41,6 +60,7 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
     from . import arm_mask
     from .dataset import make_datasets
 
+    rgb_source = training_rgb(cfg, contract, rgb_source)
     policy_type = cfg.policy.type
     initial_pi05 = False
     if policy_type in ("pi05_dex", "pi05_wrench"):
@@ -57,12 +77,13 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
     def datasets(config):
         if initial_pi05:
             pi05.prepare_base_config(config.policy, contract["dim"])
-        return make_datasets(config, contract=contract, modalities=modalities)
+        return make_datasets(config, contract=contract, modalities=modalities, rgb_source=rgb_source)
 
     if dry_run:
         training, validation = datasets(cfg)
         print(json.dumps({
             "model": policy_type,
+            "rgb_source": rgb_source,
             "contract": contract,
             "tactile_modalities": modalities,
             "train_frames": len(training),
@@ -101,7 +122,7 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
         from tools.training.multi_task.task_sampler import balanced_sampler_factory
 
         sampler = balanced_sampler_factory
-    save = partial(save_checkpoint, contract=contract, modalities=modalities, sampling=sampling)
+    save = partial(save_checkpoint, contract=contract, modalities=modalities, sampling=sampling, rgb_source=rgb_source)
     with training_hooks(
         datasets=datasets, make_policy=make_policy, save_checkpoint=save,
         processors=processors, sampler=sampler,

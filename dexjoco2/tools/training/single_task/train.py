@@ -6,12 +6,14 @@ from pathlib import Path
 from tools.training.common.eval_recording import recording_args
 from tools.training.common.lerobot_compat import run_cli
 from tools.training.common.policy_contract import MODES, read_contract
+from tools.training.common.trainer import rgb_argument
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, add_help=False, allow_abbrev=False)
     parser.add_argument("--task")
     parser.add_argument("--control-mode", choices=MODES)
+    rgb_argument(parser)
     parser.add_argument("--env-config", type=Path, help="Client JSON from common.sim.prepare")
     parser.add_argument("--tactile-pretrained-checkpoint", type=Path)
     parser.add_argument("--render-videos", action="store_true")
@@ -65,7 +67,7 @@ def main():
                 raise ValueError("Nonzero env_eval_freq requires --env-config")
             cfg.env_eval_freq = 0
         train(cfg, contract, modalities, weights=args.tactile_pretrained_checkpoint,
-              evaluation=evaluation, dry_run=args.dry_run)
+              evaluation=evaluation, dry_run=args.dry_run, rgb_source=args.rgb_source)
 
     run_cli(run, remaining)
 

@@ -16,6 +16,7 @@ MODES = {
     "single_right": ("right",),
     "bimanual": ("right", "left"),
 }
+RGB_SOURCES = ("standard", "randomized", "both")
 # The cabinet object must be identified by touch, even when both wrists were recorded.
 TASK_CAMERA_EXCLUSIONS = {"cabinet_retrieval": ("wrist_right", "wrist_left")}
 ROTATION = "first two columns of the rotation matrix concatenated: [R00,R10,R20,R01,R11,R21]"
@@ -157,19 +158,38 @@ def validate_contract(contract):
         raise ValueError("Camera restrictions have changed. Regenerate the evaluation configuration.")
 
 
-def camera_view(features, sides, task, *, merged=False):
+def select_rgb(streams, requested=None):
+    """Resolve an offline source independently of the simulator camera names."""
+    source = requested or ("standard" if "standard" in streams else "randomized")
+    required = ("standard", "randomized") if source == "both" else (source,)
+    if not all(name in streams for name in required):
+        raise ValueError(f"RGB source {source!r} unavailable. Installed sources: {', '.join(streams) or 'none'}")
+    return source
+
+
+def camera_view(features, sides, task, *, merged=False, packages=None):
     """Omit restricted cameras for one policy or keep black slots in a shared layout."""
     excluded = TASK_CAMERA_EXCLUSIONS.get(task, ())
     cameras = ["ego", *(f"wrist_{s}" for s in sides)]
-    shapes = {}
-    for camera in cameras:
-        if not merged and camera in excluded:
+    cameras = [c for c in cameras if merged or c not in excluded]
+    # Older single-package randomized exports used the same keys as standard RGB.
+    packages = packages or ()
+    primary = "randomized" if "rgb_randomized" in packages and "rgb_standard" not in packages else "standard"
+    streams, shapes = {}, {}
+    for source, prefix in ((primary, ""), ("randomized", "randomized_")):
+        keys = [f"observation.images.{prefix}{c}" for c in cameras]
+        if not any(key in features for key in keys):
             continue
-        f = features[f"observation.images.{camera}"]
-        if f["dtype"] != "video" or len(f["shape"]) != 3 or f["shape"][0] != 3:
-            raise ValueError(f"Expected CHW RGB video: {camera}")
-        shapes[camera] = f["shape"]
-    view = {"cameras": list(shapes), "image_shapes": shapes}
+        for camera, key in zip(cameras, keys, strict=True):
+            f = features.get(key, {})
+            if f.get("dtype") != "video" or len(f["shape"]) != 3 or f["shape"][0] != 3:
+                raise ValueError(f"Missing or invalid CHW RGB video: {key}")
+            if shapes.setdefault(camera, f["shape"]) != f["shape"]:
+                raise ValueError(f"Standard and randomized resolutions differ for {camera}")
+        streams[source] = prefix
+    if not streams:
+        raise ValueError("Training requires RGB videos. Install --modalities rgb or --modalities randomized.")
+    view = {"cameras": cameras, "image_shapes": shapes, "rgb_streams": streams}
     if merged and excluded:
         view["masked_cameras"] = [camera for camera in cameras if camera in excluded]
     return view
@@ -197,9 +217,12 @@ def merged_sources(root):
                     contract["inactive_left"] = True
                     contract["masked_cameras"] = ["wrist_left"]
                     contract["signature"] = signature(contract)
-        if name in TASK_CAMERA_EXCLUSIONS:
+        if name in TASK_CAMERA_EXCLUSIONS or "rgb_streams" not in contract:
             features = json.loads((Path(root) / "meta/info.json").read_text())["features"]
-            contract.update(camera_view(features, contract["sides"], name, merged=True))
+            view = camera_view(features, contract["sides"], name, merged=True)
+            if "rgb_streams" in contract:
+                del view["rgb_streams"]
+            contract.update(view)
             contract["signature"] = signature(contract)
     return sources
 
@@ -320,7 +343,7 @@ def read_contract(root, mode, task=None):
         "indices": indices,
         "dim": 31 * len(sides),
         "fps": info["fps"],
-        **camera_view(features, sides, task_name),
+        **camera_view(features, sides, task_name, packages=p.get("source_packages")),
         "rotation": ROTATION,
         "action_frame": MIDPOINT_FRAME if layout == HAND_FIRST else "absolute_world",
         "root": str(root),

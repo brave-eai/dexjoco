@@ -132,6 +132,7 @@ def test_cpu_act_training_and_resume(tmp_path):
     train(f'--config_path={first / "train_config.json"}', '--resume=true', '--steps=2')
     resumed = output / 'checkpoints/000002'
     assert (resumed / 'training_state/task_sampling.txt').read_text().strip() == 'balanced'
+    assert (resumed / 'training_state/rgb_source.txt').read_text().strip() == 'standard'
     assert (resumed / 'pretrained_model/model.safetensors').stat().st_size > 0
     assert (resumed / 'pretrained_model/integration.json').read_bytes() == (first / 'integration.json').read_bytes()
 

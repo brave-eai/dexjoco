@@ -6,6 +6,7 @@ from pathlib import Path
 from tools.training.common.eval_recording import recording_args
 from tools.training.common.lerobot_compat import run_cli
 from tools.training.common.policy_contract import merged_sources, read_contract
+from tools.training.common.trainer import rgb_argument
 from tools.training.multi_task.suite import evaluation_args, evaluation_env
 from tools.training.multi_task.task_sampler import resolve_sampling
 
@@ -13,6 +14,7 @@ from tools.training.multi_task.task_sampler import resolve_sampling
 def main():
     parser = argparse.ArgumentParser(description=__doc__, add_help=False, allow_abbrev=False)
     evaluation_args(parser)
+    rgb_argument(parser)
     parser.add_argument("--task-sampling", choices=("balanced", "frame"))
     parser.add_argument("--tactile-pretrained-checkpoint", type=Path)
     parser.add_argument("--render-videos", action="store_true")
@@ -54,7 +56,8 @@ def main():
                 raise ValueError("Nonzero env_eval_freq requires --sim-python")
             cfg.env_eval_freq = 0
         train(cfg, contract, modalities, weights=args.tactile_pretrained_checkpoint,
-              evaluation=evaluation, sampling=resolve_sampling(cfg, args.task_sampling), dry_run=args.dry_run)
+              evaluation=evaluation, sampling=resolve_sampling(cfg, args.task_sampling), dry_run=args.dry_run,
+              rgb_source=args.rgb_source)
 
     run_cli(run, remaining)
 

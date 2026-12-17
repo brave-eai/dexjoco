@@ -427,6 +427,8 @@ def add_conversion_options(parser):
     parser.add_argument("--format", choices=("lite", "legacy"), default="lite",
                         help="Lite uses full-range TacMap videos and excludes teleop. Legacy keeps float32 maps.")
     parser.add_argument("--max-episodes", type=int, help="Convert only the first N episodes per task for validation")
+    parser.add_argument("--rgb-source", choices=("standard", "randomized", "both", *RGB_PACKAGES),
+                        help="Choose standard, randomized or both RGB packages. Lite defaults to standard.")
 
 
 def main():
@@ -435,8 +437,6 @@ def main():
     parser.add_argument("--input-root", type=Path, required=True,
                         help="Lite requires core, tactile and RGB in an extracted public dataset. "
                              "Also accepts a legacy directory of complete episodes.")
-    parser.add_argument("--rgb-source", choices=("rgb_standard", "rgb_randomized", "both"),
-                        help="Lite defaults to standard RGB. Use both to include optional randomized views.")
     parser.add_argument("--output", type=Path, required=True, help="New LeRobot dataset directory")
     parser.add_argument("--task", required=True, help="Task name matched against metadata.json task_name")
     parser.add_argument("--instruction", help="Task text, defaults to the Lite task instruction if available, otherwise --task")
@@ -467,6 +467,8 @@ def convert(args):
         task_dir = source / "core" / args.task
         candidates = sorted(p for p in task_dir.iterdir() if p.is_dir())[:args.max_episodes]
         rgb = args.rgb_source or ("rgb_standard" if lite else None)
+        if rgb in ("standard", "randomized"):
+            rgb = f"rgb_{rgb}"
         packages = public_packages(source, args.task, candidates, rgb, lite=lite)
         if lite and "tactile" not in packages:
             raise ValueError("Lite requires the tactile package. Use --format legacy for core-only conversion.")

@@ -22,15 +22,21 @@ def write_manifest(root):
     write_json(root / MANIFEST, files)
 
 
-def group(key):
+def primary_group(report):
+    """Single-package exports use canonical camera names even for randomized RGB."""
+    packages = report.get("source_packages") or ()
+    return "randomized" if "rgb_randomized" in packages and "rgb_standard" not in packages else "rgb"
+
+
+def group(key, primary="rgb"):
     if key.startswith("observation.images.tactile_"):
         return "tactile"
     if key.startswith("observation.images.randomized_"):
         return "randomized"
-    return "rgb"
+    return primary
 
 
-def select_files(manifest, modalities):
+def select_files(manifest, modalities, *, primary="rgb"):
     available = set()
     files = {}
     for name, checksum in manifest.items():
@@ -42,7 +48,7 @@ def select_files(manifest, modalities):
         if path.parts[0] == "videos":
             if len(path.parts) < 3 or path.suffix != ".mp4":
                 raise ValueError(f"Invalid video path {name!r}")
-            modality = group(path.parts[1])
+            modality = group(path.parts[1], primary)
             available.add(modality)
             if modality not in modalities:
                 continue
@@ -63,7 +69,8 @@ def project_metadata(root, task, modalities):
             or report.get("task_name") != task):
         raise ValueError(f"Expected validated Lite data for {task}")
     features = info["features"]
-    omitted = {k for k, v in features.items() if v["dtype"] == "video" and group(k) not in modalities}
+    primary = primary_group(report)
+    omitted = {k for k, v in features.items() if v["dtype"] == "video" and group(k, primary) not in modalities}
     if not omitted:
         return set()
     for key in omitted:
@@ -112,7 +119,17 @@ def install(source, output, task, modalities, *, revision=None):
             options = dict(repo_id=source, repo_type="dataset", revision=revision, local_dir=Path(tmp) / "download")
             src = options["local_dir"] / task
             hf_hub_download(filename=f"{task}/{MANIFEST}", **options)
-        files = select_files(json.loads((src / MANIFEST).read_text()), modalities)
+        manifest = json.loads((src / MANIFEST).read_text())
+        primary = "rgb"
+        report = "provenance/conversion_report.json"
+        # A single unprefixed camera set is ambiguous. Fetch its small report before any videos.
+        if (report in manifest and any(k.startswith("videos/observation.images.ego/") for k in manifest)
+                and not any(k.startswith("videos/observation.images.randomized_") for k in manifest)):
+            if revision is not None:
+                hf_hub_download(filename=f"{task}/{report}", **options)
+            verify(src / report, manifest[report])
+            primary = primary_group(json.loads((src / report).read_text()))
+        files = select_files(manifest, modalities, primary=primary)
         if revision is not None:
             snapshot_download(allow_patterns=[f"{task}/{name}" for name in files], **options)
         for name, checksum in files.items():
@@ -138,7 +155,8 @@ def main():
     parser.add_argument("--revision")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--tasks", nargs="+", type=task_name, required=True)
-    parser.add_argument("--modalities", nargs="+", choices=GROUPS, default=["rgb", "tactile"])
+    parser.add_argument("--modalities", nargs="+", choices=GROUPS, default=["rgb", "tactile"],
+                        help="Choose any combination of standard RGB (rgb), randomized RGB (randomized) and tactile.")
     args = parser.parse_args()
     if args.local and args.revision:
         parser.error("--revision requires --repo-id")

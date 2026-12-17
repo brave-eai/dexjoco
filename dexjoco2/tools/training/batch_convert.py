@@ -17,7 +17,6 @@ def main():
     parser.add_argument("--tasks", nargs="+", type=task_name, default=["all"],
                         help="Task names, or all to convert every extracted task (default)")
     parser.add_argument("--jobs", type=int, default=1, help="Maximum concurrent conversions (default: 1)")
-    parser.add_argument("--rgb-source", choices=("rgb_standard", "rgb_randomized", "both"))
     parser.add_argument("--parquet-compression", choices=("zstd", "snappy"), default="zstd")
     args = parser.parse_args()
     if args.jobs < 1:
