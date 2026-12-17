@@ -81,6 +81,7 @@ The [single-task](single_task/configs/) and [multi-task](multi_task/configs/) pr
 | Diffusion Policy / DP | `diffusion.json` | `diffusion` | `python -m pip install "lerobot[diffusion]==0.7.1"` |
 | GR00T N1.7 | `gr00t.json` | `groot` | `python -m pip install "lerobot[groot]==0.7.1"` |
 | π0.5 DexJoCo1 LoRA | `pi05.json` | `pi05_dex` | `python -m pip install "lerobot[pi]==0.7.1"` |
+| [π0.5 with fingertip deformation maps](policies/pi05_deform/README.md) | `pi05_deform.json` | `pi05_deform` | Same as π0.5 DexJoCo1 LoRA |
 | [π0.5 with fingertip forces and torques](policies/pi05_wrench/README.md) | `pi05_wrench.json` | `pi05_wrench` | Same as π0.5 DexJoCo1 LoRA |
 
 Each preset uses the name of its directory under `policies/`. Two LeRobot types differ from the directory name. LeRobot registers GR00T as `groot` and reserves `pi05` for its native model, so DexJoCo1 LoRA uses `pi05_dex`.
@@ -231,11 +232,11 @@ Pass the selected task directory as `--dataset.root`. Use the same modalities ac
 
 Each `observation.finger_wrench.<side>` field stores a 5 × 6 array. Each row contains `Fx, Fy, Fz, Tx, Ty, Tz` for one finger, expressed in the local axes of the elastomer rigid body about its origin. Forces are in N and torques in N·m.
 
-The ACT-Deform adapter presents each finger as `observation.tactile.<side>.<finger>`. New training infers the tactile encoding from the dataset. For Lite, it scales gray levels by 255. For legacy data, it scales millimetres by the configured physical range (15 mm by default). Isaac Sim applies the same transform as offline conversion for Lite policies. Resume and evaluation check the saved encoding. Keep the original dataset representation when reusing a checkpoint.
+The ACT-Deform and π0.5-Deform adapters present each finger as `observation.tactile.<side>.<finger>`. New training infers the tactile encoding from the dataset. For Lite, both divide gray levels by 255. For legacy data, both scale millimetres by the configured physical range (15 mm by default). Isaac Sim applies the same transform as offline conversion for Lite policies. Resume and evaluation check the saved encoding. Keep the original dataset representation when reusing a checkpoint.
 
-Each policy declares the tactile inputs it needs. `act_deform.json` uses `deform_map` and `pi05_wrench.json` uses `finger_wrench`. To add a tactile policy, declare `tactile_modalities` in its configuration class and implement the input processing. Training and evaluation select fields by control mode and modality. Checkpoints include the resolved configuration.
+Each policy declares the tactile inputs it needs. `act_deform.json` and `pi05_deform.json` use `deform_map` and `pi05_wrench.json` uses `finger_wrench`. To add a tactile policy, declare `tactile_modalities` in its configuration class and implement the input processing. Training and evaluation select fields by control mode and modality. Checkpoints include the resolved configuration.
 
-Vision policies read state, actions, and RGB. Policies that use fingertip wrenches read the corresponding LeRobot Parquet columns directly. Deformation maps use a frame cache keyed by the source dataset. [Multi-task training](multi_task/README.md) reads all inputs from the merged LeRobot dataset.
+Vision policies read state, actions, and RGB. Policies that use fingertip wrenches read the corresponding LeRobot Parquet columns directly. Legacy deformation maps use a frame cache keyed by the source dataset. Lite readers decode the requested tactile video frames directly. [Multi-task training](multi_task/README.md) reads all inputs from the merged LeRobot dataset.
 
 ## 3. Train on a single task
 
@@ -263,7 +264,7 @@ python -m tools.training.common.sim.prepare \
 python -m tools.training.common.sim.serve --config_path="outputs/env/$task.yaml"
 ```
 
-If you move the original replay data, pass `--source-root` to `prepare` with the path to the task's replay directory. Use `--tactile-modalities deform_map` for `act_deform.json` or `--tactile-modalities finger_wrench` for `pi05_wrench.json`. Pass both values if the policy uses both signals. The service and policy must declare the same modalities.
+If you move the original replay data, pass `--source-root` to `prepare` with the path to the task's replay directory. Use `--tactile-modalities deform_map` for `act_deform.json` and `pi05_deform.json`. Use `--tactile-modalities finger_wrench` for `pi05_wrench.json`. Pass both values if the policy uses both signals. The service and policy must declare the same modalities.
 
 Once the service is running, append the following options to the training command. Set `env_eval_freq=0` to disable simulation evaluation.
 

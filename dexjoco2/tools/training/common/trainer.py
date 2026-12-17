@@ -39,7 +39,7 @@ def resolve_training(cfg, contract, weights):
     if cfg.policy is None or not cfg.dataset.root:
         raise ValueError("Select a policy and a local --dataset.root")
     fresh = not (cfg.resume or cfg.policy.pretrained_path)
-    if cfg.policy.type == "pi05_wrench":
+    if cfg.policy.type in ("pi05_wrench", "pi05_deform"):
         fresh = not cfg.resume and not policy_path
     modalities = policy_tactile(cfg.policy, contract, fresh=fresh)
     if cfg.resume:
@@ -63,7 +63,7 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
     rgb_source = training_rgb(cfg, contract, rgb_source)
     policy_type = cfg.policy.type
     initial_pi05 = False
-    if policy_type in ("pi05_dex", "pi05_wrench"):
+    if policy_type in ("pi05_dex", "pi05_wrench", "pi05_deform"):
         from tools.training.policies.pi05 import adapter as pi05
 
         if cfg.peft is not None:

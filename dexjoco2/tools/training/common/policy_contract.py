@@ -105,13 +105,16 @@ def validate_tactile_features(features, expected):
 
 def policy_tactile(policy, contract, *, fresh=False):
     if policy.type == "pi05":
-        raise ValueError("Select pi05_dex or pi05_wrench. Stock PI05 checkpoints are unsupported.")
+        raise ValueError("Select pi05_dex, pi05_deform or pi05_wrench. Stock PI05 checkpoints are unsupported.")
     if policy.type == "pi05_wrench":
         from tools.training.policies.pi05_wrench import bind_tactile
 
         return bind_tactile(policy, contract["sides"], fresh=fresh)
-    if policy.type == "act_deform":
-        from tools.training.policies.act_deform import bind_tactile
+    if policy.type in ("act_deform", "pi05_deform"):
+        if policy.type == "pi05_deform":
+            from tools.training.policies.pi05_deform import bind_tactile
+        else:
+            from tools.training.policies.act_deform import bind_tactile
 
         modalities = bind_tactile(policy, contract["sides"], fresh=fresh)
         if modalities:
@@ -195,6 +198,21 @@ def camera_view(features, sides, task, *, merged=False, packages=None):
     return view
 
 
+def _legacy_right_only(contract):
+    """Recover missing arm metadata from a matching legacy single-task export."""
+    if "rgb_streams" in contract or not contract.get("root"):
+        return False
+    path = Path(contract["root"]) / "provenance/conversion_report.json"
+    if not path.is_file():
+        return False
+    report = json.loads(path.read_text())
+    episodes = sorted(report["converted"], key=lambda row: row["episode_index"])
+    if (not report.get("passed") or report["task_name"] != contract["task"]
+            or [row["source"] for row in episodes] != contract["source_episodes"]):
+        raise ValueError(f"Legacy source report does not match merged episodes: {path}")
+    return report.get("operation_mode") == "single_right"
+
+
 def merged_sources(root):
     path = Path(root) / "sources.json"
     sources = json.loads(path.read_text())
@@ -213,10 +231,13 @@ def merged_sources(root):
         if "inactive_left" not in contract and contract.get("source_episodes"):
             fixture = Path(contract["source_episodes"][0])
             if fixture.is_relative_to(Path(root).resolve() / "reset") and (fixture / "metadata.json").is_file():
-                if json.loads((fixture / "metadata.json").read_text())["operation_mode"] == "single_right":
-                    contract["inactive_left"] = True
-                    contract["masked_cameras"] = ["wrist_left"]
-                    contract["signature"] = signature(contract)
+                right_only = json.loads((fixture / "metadata.json").read_text())["operation_mode"] == "single_right"
+            else:
+                right_only = _legacy_right_only(contract)
+            if right_only:
+                contract["inactive_left"] = True
+                contract["masked_cameras"] = black_cameras(name, "single_right", contract["cameras"])
+                contract["signature"] = signature(contract)
         if name in TASK_CAMERA_EXCLUSIONS or "rgb_streams" not in contract:
             features = json.loads((Path(root) / "meta/info.json").read_text())["features"]
             view = camera_view(features, contract["sides"], name, merged=True)

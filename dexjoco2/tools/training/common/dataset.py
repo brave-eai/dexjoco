@@ -376,6 +376,8 @@ def validate_policy_features(policy, contract, modalities, rename_map):
     if policy.input_features:
         actual = {key: tuple(value.shape) for key, value in policy.input_features.items()}
         actual_sensors = {key: shape for key, shape in actual.items() if key.startswith(TACTILE_PREFIXES)}
+        if policy.type == "pi05_deform" and actual_sensors != sensors:
+            raise ValueError("PI05 deform inputs must match all selected finger maps")
         if policy.type == "pi05_wrench" and actual_sensors != sensors:
             raise ValueError("PI05 wrench inputs must match all selected finger wrench fields")
         if {key: shape for key, shape in actual.items() if key not in actual_sensors} != available or any(

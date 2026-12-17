@@ -16,6 +16,7 @@ def register_policies():
     from tools.training.common import arm_mask  # noqa: F401 - register checkpoint processor
     from .act_deform import configuration_act_deform  # noqa: F401
     from .pi05 import configuration_pi05  # noqa: F401
+    from .pi05_deform import configuration_pi05_deform  # noqa: F401
     from .pi05_wrench import configuration_pi05_wrench  # noqa: F401
 
     # Draccus serializes the first registered name. Add read aliases last.

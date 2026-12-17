@@ -122,3 +122,13 @@ def test_conversion_round_trip_and_missing_joint_chunk(tmp_path):
     (path / 'episode.zarr/data/observation/robot_joint_position/0.0.0').unlink()
     with pytest.raises(ValueError, match='Missing.*chunk.*robot_joint_position'):
         converter.load_episode(path, 'insert_usb', ['core'])
+
+
+def test_multitask_fixture_without_comparison_list(tmp_path):
+    from tools.training.multi_task.sim_worker import read_fixture
+
+    directory = write_episode(tmp_path / 'core/insert_usb')
+    metadata = json.loads((directory / 'metadata.json').read_text())
+    assert 'replay_comparison_fields' not in metadata
+    episode = read_fixture('insert_usb', directory)
+    assert episode.frames == metadata['frames']

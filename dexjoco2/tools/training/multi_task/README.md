@@ -1,6 +1,6 @@
 # Multi-task training and evaluation
 
-Use the [LeRobot environment](../README.md#1-set-up-the-environments-and-policies) and [download the tasks](../README.md#download-lerobot-data) before merging. Skip the download command if the task directories already exist. Select matching RGB and tactile streams across tasks. Include deformation maps for ACT-Deform. RGB-only LeRobot downloads retain both hands' wrench fields and their statistics.
+Use the [LeRobot environment](../README.md#1-set-up-the-environments-and-policies) and [download the tasks](../README.md#download-lerobot-data) before merging. Skip the download command if the task directories already exist. Select matching RGB and tactile streams across tasks. Include deformation maps for ACT-Deform and π0.5-Deform. RGB-only LeRobot downloads retain both hands' wrench fields and their statistics.
 
 The merge copies video shards unchanged and rejects mixed tactile encodings. `sources.json` records task conventions and points to the copied Lite reset fixtures or the original legacy replay paths.
 
@@ -23,6 +23,8 @@ Use the same [RGB selection](../README.md#select-rgb-videos) and camera keys for
 For older datasets missing required tactile inputs, rebuild from the corresponding single-task datasets. The merge processes Parquet files in batches. Training reads the tactile inputs declared by the policy. LeRobot provides the samples, sampling logic, and time windows.
 
 The [camera and arm rules](../README.md#lite-and-raw) apply per episode. Training uses the source episode ranges in `sources.json`. Evaluation uses the task ID. Single-right episodes keep the shared 62D shape and skip left tactile frame reads. ACT, ACT-Deform, Diffusion and π0.5 average action losses over valid time steps and active dimensions per sample. GR00T uses its native action mask with the left dimensions disabled. The saved preprocessor applies the state mask before π0.5 tokenization.
+
+For legacy merges that predate arm masking and RGB source selection, keep the original single-task `provenance/conversion_report.json` files at the locations recorded in `sources.json`. The reader checks the task and episode order before recovering the operation mode. If moving the datasets, merge again with the current tool to record the restrictions in the new manifest.
 
 The default `--task-sampling=balanced` gives each task the same number of samples per epoch. Select `--task-sampling=frame` to use LeRobot's frame-based sampling. When resuming with balanced sampling, keep the original global batch size.
 
@@ -51,4 +53,4 @@ python -m tools.training.multi_task.evaluate \
   --eval.batch_size=6 --eval.n_episodes=50
 ```
 
-[`act_deform.json`](../policies/act_deform/SOURCE.md) uses deformation maps from both hands. Pass `--tactile-pretrained-checkpoint` to initialize the shared tactile encoder from a checkpoint. Both [π0.5 presets](../policies/pi05/README.md) use LoRA. Choose `pi05.json` for RGB and state alone or `pi05_wrench.json` to include fingertip forces and torques. To resume training, pass `--config_path=<pretrained_model>/train_config.json --resume=true`.
+[`act_deform.json`](../policies/act_deform/SOURCE.md) uses deformation maps from both hands. Pass `--tactile-pretrained-checkpoint` to initialize the shared tactile encoder from a checkpoint. All three [π0.5 presets](../policies/pi05/README.md) use LoRA. Choose `pi05.json` for RGB and state alone, [`pi05_deform.json`](../policies/pi05_deform/README.md) to include all ten fingertip deformation maps, or `pi05_wrench.json` to include fingertip forces and torques. To resume training, pass `--config_path=<pretrained_model>/train_config.json --resume=true`.

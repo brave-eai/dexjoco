@@ -157,7 +157,7 @@ def install_loss(model, policy_type):
         model.forward = MethodType(act_forward, model)
     elif policy_type == "diffusion":
         model.diffusion.compute_loss = MethodType(diffusion_loss, model.diffusion)
-    elif policy_type in ("pi05_dex", "pi05_wrench"):
+    elif policy_type in ("pi05_dex", "pi05_wrench", "pi05_deform"):
         model.forward = MethodType(pi05_forward, model)
     elif policy_type != "groot":
         raise ValueError(f"No inactive-arm loss adapter for {policy_type}")

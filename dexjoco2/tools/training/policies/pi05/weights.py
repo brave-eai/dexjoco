@@ -32,6 +32,15 @@ def load_pretrained(policy):
         if source_config.exists() and json.loads(source_config.read_text()).get("dexjoco1_lora"):
             raise ValueError("DexJoCo1 LoRA checkpoint is missing its adapter tensors")
         weights.update({k: v for k, v in target.items() if k.endswith((".lora_a", ".lora_b"))})
+    if policy.config.type == "pi05_deform":
+        # Only a fresh base import may lack the entire tactile branch. Partial
+        # imports and trained deform checkpoints must still load strictly.
+        prefix = "model.deform_encoder."
+        if not any(key.startswith(prefix) for key in weights):
+            config_file = Path(path).with_name("config.json")
+            if config_file.exists() and json.loads(config_file.read_text()).get("type") == "pi05_deform":
+                raise ValueError("PI05 deform checkpoint is missing its trained encoder")
+            weights.update({k: v for k, v in target.items() if k.startswith(prefix)})
     if width != new_width:
         if not policy.config.expand_action:
             raise ValueError(f"Set policy.expand_action=true to reset action projections {width} -> {new_width}")
