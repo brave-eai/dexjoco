@@ -1,6 +1,6 @@
 # Native episode format
 
-[Collection](collection.md) · [Replay](replay.md) · [Dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2) · [Reader example](#read-an-episode)
+[Collection](collection.md) · [Replay](replay.md) · [Raw dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw) · [Reader example](#read-an-episode)
 
 An episode stores **T pre-action observations and T requests**, followed by one
 low-dimensional observation after the last request. Use the metadata alongside the

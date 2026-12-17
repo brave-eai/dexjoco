@@ -9,7 +9,8 @@
 | Explore a scene | [Install the simulator](installation.md) → [Check the assets](../examples/README.md#check-assets) → [Open the viewer](../README.md#open-a-scene) |
 | Record demonstrations | [Set up the SDK](../third_party/README.md) → [Bind trackers](installation.md#build-the-client-and-bind-trackers) → [Collect](collection.md) |
 | Reproduce a result | [Choose a replay mode](replay.md#choose-a-mode) → [Read the report](replay.md#read-the-report) → [Diagnose divergence](replay.md#diagnose-divergence) |
-| Use the public dataset | [Download by task and modality](../tools/data/public_dataset/README.md) → [Read a step](../examples/read_dataset.py) → [Assemble recorded touch](../tools/data/public_dataset/README.md#assemble-and-replay) |
+| Train and evaluate a policy | [Download LeRobot by task and modality](../tools/training/README.md#download-lerobot-data) → [Train on one task](../tools/training/README.md#3-train-on-a-single-task) or [merge tasks](../tools/training/multi_task/README.md) |
+| Use Raw recordings | [Download by task and package](../tools/data/public_dataset/README.md) → [Read a step](../examples/read_dataset.py) → [Assemble recorded touch](../tools/data/public_dataset/README.md#assemble-and-replay) |
 | Work offline | [Install data tools](installation.md#offline-data-tools) → [Read arrays](data-format.md) → [Inspect an episode](../examples/README.md#inspect-an-episode) |
 
 ## Command reference

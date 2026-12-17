@@ -1,8 +1,14 @@
 # Multi-task training and evaluation
 
-Use the same LeRobot environment and `dexjoco2lerobot` command as in the [single-task setup guide](../README.md). Select matching RGB and tactile streams across tasks. Include deformation maps for ACT-Deform. RGB-only Lite downloads retain both hands' wrench fields and their statistics. The merge copies video shards unchanged and rejects mixed tactile encodings. `sources.json` records task conventions and points to the copied Lite reset fixtures or the original legacy replay paths.
+Use the [LeRobot environment](../README.md#1-set-up-the-environments-and-policies) and [download the tasks](../README.md#download-lerobot-data) before merging. Skip the download command if the task directories already exist. Select matching RGB and tactile streams across tasks. Include deformation maps for ACT-Deform. RGB-only LeRobot downloads retain both hands' wrench fields and their statistics.
+
+The merge copies video shards unchanged and rejects mixed tactile encodings. `sources.json` records task conventions and points to the copied Lite reset fixtures or the original legacy replay paths.
 
 ```bash
+python -m tools.data.download_lite --repo-id DexJoCo/DexJoCo2-LeRobot \
+  --tasks childproof_bottle power_screwdriving --modalities rgb tactile \
+  --output datasets/lerobot
+
 python -m tools.training.multi_task.merge_dataset \
   datasets/lerobot/childproof_bottle datasets/lerobot/power_screwdriving \
   --output datasets/lerobot/joint

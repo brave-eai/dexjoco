@@ -1,4 +1,6 @@
-# LeRobot data conversion, training, and evaluation in Isaac Sim
+# Train and evaluate policies with DexJoCo2 LeRobot
+
+[Download the training data](#download-lerobot-data) · [DexJoCo2 LeRobot](https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot) · [DexJoCo2 Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw)
 
 Run the commands below from the DexJoCo2 repository root. Single-task training and evaluation support `--control-mode single_right` (31 dimensions each for state and action) and `--control-mode bimanual` (62 dimensions each). Multi-task training always uses the 62-dimensional representation. During evaluation of a right-hand task, the simulator holds the left hand at its initial target.
 
@@ -16,7 +18,7 @@ Both `configs/` directories contain LeRobot training configurations in JSON. The
 
 Use two Conda environments. Run data conversion, training, policy inference, and the LeRobot environment server in `lerobot` (Python 3.12). The server launches Isaac Sim workers with the [`dexjoco2` environment](../../docs/installation.md#conda) (Python 3.11). Offline training only needs `lerobot`.
 
-If both environments are installed, run `conda activate lerobot` and go to [dataset conversion](#2-convert-the-dataset) or [select the simulation interpreter](#select-the-simulation-interpreter) for evaluation.
+If both environments are installed, run `conda activate lerobot` and go to [the LeRobot download](#download-lerobot-data) or [select the simulation interpreter](#select-the-simulation-interpreter) for evaluation.
 
 **Create the training environment and install LeRobot 0.7.1**
 
@@ -104,12 +106,55 @@ ISAAC_PYTHON="$(conda run -n dexjoco2 python -c 'import sys; print(sys.executabl
 
 Pass `--sim-python "$ISAAC_PYTHON"` as shown below. For Docker, set `ISAAC_PYTHON` to the interpreter path inside the container and mount the project, replay data, and IPC directory at the same absolute paths inside and outside the container.
 
-## 2. Convert the dataset
+## 2. Get the dataset
+
+<a id="download-selected-lite-tasks-and-modalities"></a>
+
+### Download LeRobot data
+
+Start with [DexJoCo2 LeRobot](https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot) for training and evaluation. Each task is a LeRobot v3 dataset with 100 demonstrations and a portable simulation reset fixture. Run this from `dexjoco2/` in the `lerobot` environment to download the task used in the [single-task example](#3-train-on-a-single-task).
+
+```bash
+python -m tools.data.download_lite --repo-id DexJoCo/DexJoCo2-LeRobot \
+  --tasks insert_usb --modalities rgb tactile --output datasets/lerobot
+```
+
+Pass one or more [task IDs](../../src/dexjoco2/tasks/README.md) after `--tasks`. Every selection includes state, actions, fingertip wrenches, sensor timing, provenance and reset data. The sizes below cover **all 18 tasks**.
+
+| Videos | Download option | Approximate size |
+| --- | --- | ---: |
+| Standard RGB | `--modalities rgb` | 8.49 GB |
+| Randomized RGB | `--modalities randomized` | 8.53 GB |
+| Standard RGB and touch (default) | `--modalities rgb tactile` | 11.53 GB |
+| Randomized RGB and touch | `--modalities randomized tactile` | 11.57 GB |
+| Both RGB sets and touch | `--modalities rgb randomized tactile` | 19.32 GB |
+
+ACT-Deform needs `tactile`. Either RGB set alone works for vision policies and π0.5-Wrench. Use `--modalities rgb randomized` for both RGB sets without tactile videos. A tactile-only selection works for inspection.
+
+The downloader pins one Hub commit, verifies SHA-256 checksums and adjusts the local feature list, statistics and episode video references. Pass `--revision` with the printed commit to reproduce a selection. Each output task directory must be new. To select from a local batch conversion, replace `--repo-id DexJoCo/DexJoCo2-LeRobot` with `--local datasets/lerobot-lite`.
+
+For example, train ACT on randomized RGB alone in a separate directory.
+
+```bash
+python -m tools.data.download_lite --repo-id DexJoCo/DexJoCo2-LeRobot \
+  --tasks insert_usb --modalities randomized --output datasets/selected
+
+python -m tools.training.single_task.train \
+  --config_path=tools/training/single_task/configs/act.json \
+  --task insert_usb --control-mode single_right --rgb-source randomized \
+  --dataset.root=datasets/selected/insert_usb --output_dir=outputs/act-usb-randomized
+```
+
+<a id="2-convert-the-dataset"></a>
+
+### Optional conversion from Raw
+
+Skip conversion if you downloaded LeRobot above. To customize the export, [download Raw archives](../data/public_dataset/README.md) and extract them under `datasets/dexjoco2-public-1800`. The example uses `core`, `tactile` and `rgb_standard`.
 
 ```bash
 python -m tools.training.dexjoco2lerobot \
-  --task childproof_bottle --input-root datasets/dexjoco2-public-1800 \
-  --output datasets/lerobot/childproof_bottle
+  --task insert_usb --input-root datasets/dexjoco2-public-1800 \
+  --output datasets/lerobot/insert_usb
 ```
 
 For the public release, point `--input-root` at the extracted dataset root and select one task with `--task`. Choose a new output directory. The converter reads the packages directly, so you can skip `assemble_tactile.py`.
@@ -118,7 +163,7 @@ The converter checks the [dense Zarr v2 storage](../../docs/data-format.md#integ
 
 ### Lite and Raw
 
-The existing [Raw dataset](../data/public_dataset/README.md) retains the original float32 deformation maps in millimetres, teleoperation inputs and replay data. Lite is a per-task LeRobot v3 training export. The converter defaults to `--format lite`. It reads `core`, `tactile` and the selected RGB packages by demonstration UUID and skips `teleop`. Use `--max-episodes 2` for a quick check of each task.
+The published LeRobot dataset uses the Lite format with both RGB sets. The [Raw dataset](../data/public_dataset/README.md) retains the original float32 deformation maps in millimetres, teleoperation inputs and replay data. The converter defaults to `--format lite`. It reads `core`, `tactile` and the selected RGB packages by demonstration UUID and skips `teleop`. Use `--max-episodes 2` for a quick check of each task.
 
 | Lite field | Storage |
 | --- | --- |
@@ -126,7 +171,7 @@ The existing [Raw dataset](../data/public_dataset/README.md) retains the origina
 | Fingertip wrench | One 5 × 6 float32 array per hand, with component statistics |
 | Sensor timing | Float64 contact and tactile simulation times, frame-zero simulation time in the episode metadata, and 10 boolean freshness flags in right then left finger order |
 | Deformation | Ten 240 × 240 grayscale MP4 streams, one per finger |
-| RGB | Three standard views by default, AV1 (SVT-AV1), CRF 30, GOP 16 |
+| RGB | Three views per RGB set, AV1 (SVT-AV1), CRF 30, GOP 16 |
 | Task and provenance | Language instruction from `metadata/tasks.json` when present, source IDs, calibration, episode outcomes, checksums and conversion report |
 | Evaluation | One Core episode under `reset/<uuid>/` for each task exported from public packages |
 
@@ -180,34 +225,6 @@ Rebuild existing merged datasets to distribute the new MP4 files. Regenerate eva
 
 For complete local recordings, pass the directory containing the episode folders and omit `--rgb-source`. Keep the recordings accessible for evaluation. The portable reset fixture is generated for public-package inputs.
 
-### Download selected Lite tasks and modalities
-
-Run the following against a batch conversion directory to install a smaller local view.
-
-```bash
-python -m tools.data.download_lite --local datasets/lerobot \
-  --tasks insert_usb cabinet_retrieval --modalities rgb tactile \
-  --output datasets/selected
-```
-
-For a Lite repository on Hugging Face, replace `--local datasets/lerobot` with `--repo-id OWNER/LITE_REPO` and optionally `--revision REVISION`. The downloader pins one commit, reads each task's `checksums.json`, fetches only selected files, verifies SHA-256 and adjusts the LeRobot feature list, statistics and episode video references. Choose a new output task directory for each selection. The Raw dataset ID is for the [archive downloader](../data/public_dataset/README.md).
-
-- `--modalities rgb tactile` is the default for ACT-Deform.
-- `--modalities rgb` suffices for RGB policies and π0.5-Wrench. State, actions, wrenches, clocks, provenance and reset data accompany every selection.
-- `--modalities randomized` downloads only randomized RGB and the shared data. Add `tactile` for ACT-Deform. Use `--modalities rgb randomized tactile` to install all streams. A tactile-only selection works for inspection.
-
-For example, train ACT on randomized RGB alone from a local Lite release.
-
-```bash
-python -m tools.data.download_lite --local datasets/lerobot-lite \
-  --tasks insert_usb --modalities randomized --output datasets/selected
-
-python -m tools.training.single_task.train \
-  --config_path=tools/training/single_task/configs/act.json \
-  --task insert_usb --control-mode single_right --rgb-source randomized \
-  --dataset.root=datasets/selected/insert_usb --output_dir=outputs/act-usb-randomized
-```
-
 ### Prepare data for training
 
 Pass the selected task directory as `--dataset.root`. Use the same modalities across all tasks before [merging](multi_task/README.md). The merger retains local reset fixtures and copies video shards without re-encoding. It rejects mixtures of legacy depth and Lite grayscale datasets.
@@ -223,7 +240,7 @@ Vision policies read state, actions, and RGB. Policies that use fingertip wrench
 ## 3. Train on a single task
 
 ```bash
-task=childproof_bottle
+task=insert_usb
 dataset="datasets/lerobot/$task"
 python -m tools.training.single_task.train \
   --config_path=tools/training/single_task/configs/diffusion.json \

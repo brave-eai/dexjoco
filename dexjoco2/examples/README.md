@@ -5,7 +5,7 @@ Run commands from the DexJoCo2 directory after [installation](../docs/installati
 ## Watch a USB insertion
 
 The [replay example](replay_demo.py) uses one [bundled recording](data/insert_usb.zip)
-from the [DexJoCo2 dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2). It contains
+from [DexJoCo2 Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw). It contains
 220 actions at 30 Hz (7.33 seconds), the initialization sequence, observations
 and final state. It retains tactile data and omits raw tracking inputs, device
 diagnostics and local file paths. The simulator renders RGB during replay.

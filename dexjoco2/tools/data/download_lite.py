@@ -1,4 +1,4 @@
-"""Install selected Lite tasks and video modalities as self-contained LeRobot datasets."""
+"""Download DexJoCo2 LeRobot by task and video modality, or select tasks from a local Lite export."""
 import argparse
 import json
 from pathlib import Path
@@ -150,7 +150,7 @@ def install(source, output, task, modalities, *, revision=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--repo-id")
+    source.add_argument("--repo-id", help="Hugging Face dataset ID, e.g. DexJoCo/DexJoCo2-LeRobot")
     source.add_argument("--local", type=Path)
     parser.add_argument("--revision")
     parser.add_argument("--output", type=Path, required=True)

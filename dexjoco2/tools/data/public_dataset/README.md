@@ -1,12 +1,12 @@
-# Use the DexJoCo2 dataset
+# Download and read DexJoCo2 Raw
 
-Run these commands from the `dexjoco2/` checkout with Python 3.11. Downloading and
-reading the [public dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2)
+[DexJoCo2 Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw) provides the original
+float32 deformation maps in millimetres, teleoperation inputs and native replay data.
+For policy training and evaluation, [download DexJoCo2 LeRobot](../../training/README.md#download-lerobot-data)
+directly. Both releases cover the same 1,800 demonstrations.
+
+Run these commands from `dexjoco2/` with Python 3.11. Downloading and reading Raw
 works on CPU without Isaac Sim, tracking hardware or simulation assets.
-
-This guide covers Raw archives with full-precision deformation maps. For training, see the
-[Lite LeRobot export](../../training/README.md#lite-and-raw) and
-[selective Lite download](../../training/README.md#download-selected-lite-tasks-and-modalities).
 
 ## Start with one task
 
@@ -16,7 +16,7 @@ read the first action, wrist poses and fingertip forces and torques.
 
 ```bash
 python -m pip install -c constraints.txt -e '.[dataset]'
-python -m tools.data.public_dataset download --repo-id DexJoCo/DexJoCo2 \
+python -m tools.data.public_dataset download --repo-id DexJoCo/DexJoCo2-Raw \
   --tasks insert_usb --packages core --output data/dexjoco2
 python examples/read_dataset.py --root data/dexjoco2 --task insert_usb --step 0
 ```
@@ -40,7 +40,7 @@ checks the release manifest before adding data, verifies SHA-256 checksums and
 compares episode IDs across packages extracted together.
 
 ```bash
-python -m tools.data.public_dataset download --repo-id DexJoCo/DexJoCo2 \
+python -m tools.data.public_dataset download --repo-id DexJoCo/DexJoCo2-Raw \
   --tasks insert_usb --packages tactile rgb_standard --output data/dexjoco2
 ```
 
@@ -48,13 +48,13 @@ For all 18 tasks and five packages, choose a fresh directory. Allow space for
 about 47 GB of archives in the Hub cache **plus** the extracted data.
 
 ```bash
-python -m tools.data.public_dataset download --repo-id DexJoCo/DexJoCo2 \
+python -m tools.data.public_dataset download --repo-id DexJoCo/DexJoCo2-Raw \
   --packages core tactile teleop rgb_standard rgb_randomized --output data/full
 ```
 
 The downloader prints the exact Hub commit it uses. Pass that hash to
 `--revision` to use the same release later. For local archives, replace
-`--repo-id DexJoCo/DexJoCo2` with `--local /path/to/release`. This directory
+`--repo-id DexJoCo/DexJoCo2-Raw` with `--local /path/to/release`. This directory
 must contain `metadata/` and the selected archives. Keep the output outside it.
 
 ## Read an aligned step
@@ -74,7 +74,7 @@ installed arrays and prints their shapes, dtypes and corresponding video paths.
 Frame `i` shows the observation before action `i`. Check `glove_node_pose_valid`
 before using hand inputs. For `cabinet_retrieval` evaluation use only the standard
 Ego image and mask both wrist views. For `single_right` tasks, mask the left
-wrist view and use right-hand supervision and control. Lite exports replace
+wrist view and use right-hand supervision and control. LeRobot exports replace
 restricted standard and randomized wrist streams with black frames.
 
 ## Assemble and replay
