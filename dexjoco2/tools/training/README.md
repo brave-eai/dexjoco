@@ -163,9 +163,19 @@ With `--rgb-source both`, both sets share the same episode. For example, 100 dem
 
 A single RGB package uses `observation.images.ego`, `observation.images.wrist_right`, and `observation.images.wrist_left`. With both packages, these keys hold the standard views. The randomized views use `observation.images.randomized_ego`, `observation.images.randomized_wrist_right`, and `observation.images.randomized_wrist_left`. The training scripts select the standard views for the active control mode. A generic LeRobot reader can see all six views.
 
-**Cabinet retrieval relies on touch to identify objects.** For `cabinet_retrieval`, single-task training and evaluation expose only the ego image. Multi-task policies keep the shared camera layout and receive black frames for both wrists on cabinet episodes. The recordings and converted videos retain the original views. Use the DexJoCo2 entry points to enforce these restrictions.
+Lite stores black frames in restricted wrist streams, including their randomized counterparts. The camera keys, resolution, frame rate and timestamps stay aligned across tasks. The task's `provenance/conversion_report.json` lists replaced views in `black_cameras` when present. Source video hashes identify the original recordings. Use `checksums.json` to verify the exported files. Raw recordings and `--format legacy` keep the original views.
 
-Existing converted datasets and merged datasets with intact source manifests can be reused. Regenerate single-task cabinet evaluation configs and retrain policies that previously had access to cabinet wrist images. The changed camera contract prevents resuming or evaluating those checkpoints.
+| Task | Ego | Right wrist | Left wrist | Supervised and executed hands |
+|---|---|---|---|---|
+| `single_right` | Recorded | Recorded | Black | Right |
+| `cabinet_retrieval` | Recorded | Black | Black | Both |
+| Other bimanual tasks | Recorded | Recorded | Recorded | Both |
+
+Cabinet retrieval relies on touch to identify objects. Single-task policies use only ego RGB for Cabinet. Multi-task policies retain both black camera slots. The training reader also masks restricted views in older exports.
+
+For right-hand tasks, use `--control-mode single_right` for a 31D policy. With a shared 62D policy the DexJoCo2 entry points zero the normalized left state, left tactile inputs and normalized left demonstration actions, and exclude left targets from the action loss. The simulator holds the initial left target. Stored states, actions and tactile measurements retain their bilateral layout. Other trainers must implement these masks using the task's `operation_mode`.
+
+Rebuild existing merged datasets to distribute the new MP4 files. Regenerate evaluation configs for changed observation contracts. Checkpoint signatures prevent resuming or evaluating incompatible 62D policies trained before inactive-arm masking.
 
 For complete local recordings, pass the directory containing the episode folders and omit `--rgb-source`. Keep the recordings accessible for evaluation. The portable reset fixture is generated for public-package inputs.
 

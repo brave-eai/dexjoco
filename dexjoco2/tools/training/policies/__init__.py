@@ -13,6 +13,7 @@ def register_policies():
     from lerobot.configs.policies import PreTrainedConfig
     from lerobot.utils.import_utils import register_third_party_plugins
 
+    from tools.training.common import arm_mask  # noqa: F401 - register checkpoint processor
     from .act_deform import configuration_act_deform  # noqa: F401
     from .pi05 import configuration_pi05  # noqa: F401
     from .pi05_wrench import configuration_pi05_wrench  # noqa: F401

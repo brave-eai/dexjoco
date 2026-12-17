@@ -73,7 +73,9 @@ Add `--episode-id UUID` to select another demonstration. The example reads the
 installed arrays and prints their shapes, dtypes and corresponding video paths.
 Frame `i` shows the observation before action `i`. Check `glove_node_pose_valid`
 before using hand inputs. For `cabinet_retrieval` evaluation use only the standard
-Ego image and mask both wrist views.
+Ego image and mask both wrist views. For `single_right` tasks, mask the left
+wrist view and use right-hand supervision and control. Lite exports replace
+restricted standard and randomized wrist streams with black frames.
 
 ## Assemble and replay
 

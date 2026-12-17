@@ -121,6 +121,9 @@ def evaluate_checkpoint(args, remaining, configure_env, *, control_mode, task=No
                 preprocessor_overrides={"device_processor": {"device": str(policy_cfg.device)},
                                         "rename_observations_processor": {"rename_map": cfg.rename_map or {}}},
             )
+            from . import arm_mask
+            if arm_mask.enabled(contract):
+                arm_mask.install_processor(pre, contract)
             model.eval()
             with torch.inference_mode(), torch.autocast(
                 device_type=torch.device(policy_cfg.device).type, enabled=policy_cfg.use_amp,

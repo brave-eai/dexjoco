@@ -18,7 +18,7 @@ from lerobot.datasets.io_utils import hf_transform_to_torch
 from lerobot.datasets.utils import delta_window
 
 from .policy_contract import (
-    TACMAP_ENCODING, TACTILE_PREFIXES, read_contract, tactile_features, tactile_video_key,
+    TACMAP_ENCODING, TACTILE_PREFIXES, TACTILE_SHAPE, read_contract, tactile_features, tactile_video_key,
     validate_gray_features, validate_tactile_features, validate_tactile_metadata,
 )
 from .tactile_frames import FLAT, HandFrames, sensor_values
@@ -47,6 +47,26 @@ class ProjectedMetadata(dataset_metadata.LeRobotDatasetMetadata):
         self.tasks = dataset_metadata.load_tasks(self.root) if self.total_tasks else None
         self.episodes = load_episode_index(self.root) if self.total_episodes else None
         self.stats = dataset_metadata.load_stats(self.root)
+
+
+class PolicyReader(DatasetReader):
+    """Keep the shared RGB layout without decoding restricted wrist videos."""
+
+    def __init__(self, *, masked_images, **kwargs):
+        super().__init__(**kwargs)
+        self.masked_images = masked_images
+
+    def _query_videos(self, query_timestamps, ep_idx):
+        masked = self.masked_images.get(ep_idx)
+        if not masked:
+            return super()._query_videos(query_timestamps, ep_idx)
+        visible = {k: times for k, times in query_timestamps.items() if k not in masked}
+        frames = super()._query_videos(visible, ep_idx)
+        for key in masked:
+            shape = self._meta.features[key]["shape"]
+            dtype = torch.uint8 if self._return_uint8 else torch.float32
+            frames[key] = torch.zeros((len(query_timestamps[key]), *shape), dtype=dtype).squeeze(0)
+        return frames
 
 
 class PolicyTrainingDataset(torch.utils.data.Dataset):
@@ -82,6 +102,13 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         contract = read_contract(self.root, control_mode)
         self.meta = ProjectedMetadata(repo_id, root=self.root, revision=revision)
         self.masked_images = {}
+        self.inactive_left = set()
+        if contract.get("inactive_left"):
+            self.inactive_left.update(range(self.meta.total_episodes))
+            keys = tuple(f"observation.images.{camera}" for camera in contract["masked_cameras"])
+            self.masked_images = dict.fromkeys(self.inactive_left, keys)
+        for start, end, _ in contract.get("inactive_left_ranges", ()):
+            self.inactive_left.update(range(start, end))
         for start, end, instruction, masked in contract.get("camera_mask_ranges", ()):
             tasks = self.meta.episodes[start:end]["tasks"]
             if len(tasks) != end - start or any(task != [instruction] for task in tasks):
@@ -145,7 +172,8 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         depth_times = {key: delta_timestamps[key] for key in depth_keys if key in (delta_timestamps or {})}
         if delta_timestamps is not None:
             delta_timestamps = {k: v for k, v in delta_timestamps.items() if k in keep}
-        self.reader = DatasetReader(
+        self.reader = PolicyReader(
+            masked_images=self.masked_images,
             meta=self.meta,
             root=self.root,
             episodes=episodes,
@@ -231,23 +259,32 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         return self.num_frames
 
     def _policy_sample(self, item):
-        # Replace the full temporal window without modifying shared decoded frames.
-        if self.masked_images:
-            for key in self.masked_images.get(int(item["episode_index"]), ()):
+        episode_index = int(item["episode_index"])
+        inactive = episode_index in self.inactive_left
+        if self.inactive_left:
+            item["left_arm_is_pad"] = torch.tensor(inactive)
+        # Augmentation can turn a black placeholder into a nonzero image.
+        if self.image_transforms is not None:
+            for key in self.masked_images.get(episode_index, ()):
                 item[key] = torch.zeros_like(item[key])
         if not self.tactile_frames:
             return item
         absolute = int(item["index"])
-        episode = self.meta.episodes[int(item["episode_index"])]
+        episode = self.meta.episodes[episode_index]
         start, end = episode["dataset_from_index"], episode["dataset_to_index"]
         for frames in self.tactile_frames:
             loaded = {}
+            skip = inactive and frames.keys[0].startswith("observation.tactile.left.")
             for finger, key in enumerate(frames.keys):
                 deltas = self.depth_indices.get(key)
                 if deltas is None:
                     positions = [absolute]
                 else:
                     positions, item[f"{key}_is_pad"] = delta_window(absolute, deltas, start, end)
+                if skip:
+                    shape = TACTILE_SHAPE if deltas is None else (len(positions), *TACTILE_SHAPE)
+                    item[key] = torch.zeros(shape, dtype=torch.float32)
+                    continue
                 for position in positions:
                     if position not in loaded:
                         loaded[position] = frames.read(position)

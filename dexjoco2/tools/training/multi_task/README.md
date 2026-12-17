@@ -14,6 +14,8 @@ python -m tools.training.multi_task.train \
 
 For older datasets missing required tactile inputs, rebuild from the corresponding single-task datasets. The merge processes Parquet files in batches. Training reads the tactile inputs declared by the policy. LeRobot provides the samples, sampling logic, and time windows.
 
+The [camera and arm rules](../README.md#lite-and-raw) apply per episode. Training uses the source episode ranges in `sources.json`. Evaluation uses the task ID. Single-right episodes keep the shared 62D shape and skip left tactile frame reads. ACT, ACT-Deform, Diffusion and π0.5 average action losses over valid time steps and active dimensions per sample. GR00T uses its native action mask with the left dimensions disabled. The saved preprocessor applies the state mask before π0.5 tokenization.
+
 The default `--task-sampling=balanced` gives each task the same number of samples per epoch. Select `--task-sampling=frame` to use LeRobot's frame-based sampling. When resuming with balanced sampling, keep the original global batch size.
 
 To train on four GPUs, start the training command with `torchrun --standalone --nproc_per_node=4 -m tools.training.multi_task.train`. The `--batch_size` option sets the batch size per GPU.

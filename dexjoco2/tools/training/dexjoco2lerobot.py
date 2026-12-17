@@ -18,7 +18,7 @@ from tools.data.public_dataset.assemble_tactile import check_dense_array
 from tools.training.common.lerobot_compat import conversion_writers
 from tools.training.common.policy_contract import (
     HAND_FIRST, MIDPOINT_FRAME, TACTILE_MODALITIES, TACTILE_PREFIXES, TACTILE_SHAPE, WRENCH_SHAPE,
-    tactile_metadata, tactile_video_key, validate_tactile_metadata, wrist_names,
+    black_cameras, tactile_metadata, tactile_video_key, validate_tactile_metadata, wrist_names,
 )
 from tools.training.common.transforms import pose_to_rotation6d, transform_wrist6d, world_from_midpoint
 
@@ -510,6 +510,7 @@ def write_and_validate(args, source, output, candidates, packages, skipped, clea
         task_text = next(row["instruction"] for row in tasks if row["task"] == args.task)
     first = load_episode(candidates[0], args.task, packages, lite=lite)
     m0, _, _, _, _, _, features, _, first_videos = first
+    masked = black_cameras(args.task, m0["operation_mode"], first_videos) if lite else []
     fps = int(m0["data_fps"])
     action_pose_frame = m0["action_pose_frame"]
     dataset = LeRobotDataset.create(
@@ -530,6 +531,8 @@ def write_and_validate(args, source, output, candidates, packages, skipped, clea
     for episode_index, path in enumerate(candidates):
         loaded = first if episode_index == 0 else load_episode(path, args.task, packages, lite=lite)
         metadata, arrays, action, state, timestamps, durations, episode_features, tactile_audit, videos = loaded
+        if lite and metadata["operation_mode"] != m0["operation_mode"]:
+            raise ValueError(f"{path}: operation mode differs from the first episode")
         if (metadata["data_fps"] != fps or episode_features != features
                 or metadata["action_pose_frame"] != action_pose_frame):
             raise ValueError(f"{path}: feature schema, fps, or action pose frame differs from the first episode")
@@ -575,7 +578,8 @@ def write_and_validate(args, source, output, candidates, packages, skipped, clea
                     pixels = video_frame.to_ndarray(format="rgb24")
                     if pixels.shape != tuple(metadata["image_shapes"][camera]):
                         raise ValueError(f"{path}: invalid image shape for {camera}:{i}")
-                    frame[f"observation.images.{camera}"] = pixels
+                    # Validate the original stream, then redact before encoding and computing statistics.
+                    frame[f"observation.images.{camera}"] = np.zeros_like(pixels) if camera in masked else pixels
                 if i >= source_start:
                     dataset.add_frame(frame)
             if any(next(stream, None) is not None for stream in streams.values()):
@@ -701,6 +705,8 @@ def write_and_validate(args, source, output, candidates, packages, skipped, clea
                 image = item[f"observation.images.{camera}"]
                 if tuple(image.shape) != features[f"observation.images.{camera}"]["shape"]:
                     raise AssertionError(f"Official reader image shape mismatch: {camera}")
+                if camera in masked and image.any():
+                    raise AssertionError(f"Restricted camera contains non-black pixels: {camera}")
         if reader.get_item(end - 1)["action_is_pad"].tolist() != [False] + [True] * 7:
             raise AssertionError("Incorrect action padding at episode boundary")
         del expected_arrays, table, block, reader, item, stored, sensor_cache
@@ -744,6 +750,8 @@ def write_and_validate(args, source, output, candidates, packages, skipped, clea
         "validation_loading": "One episode at a time in Arrow RAM; official DatasetReader; no full tactile HF data cache",
     }
     if lite:
+        if masked:
+            report["black_cameras"] = masked
         report.update(dataset_variant="lite-v1", tactile_units="gray_level", tactile_encoding=TACMAP_ENCODING,
                       array_storage="TacMap Y plane in H.264 per finger; float32 wrench per side",
                       numeric_storage="float32 state, action and wrench; float64 sensor clocks; boolean freshness",

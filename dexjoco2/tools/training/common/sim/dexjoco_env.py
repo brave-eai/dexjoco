@@ -152,6 +152,9 @@ class UnifiedEnv(gym.Env):
         if tuple(self.episode.active_sides) != tuple(TASK_MAPPING[self.task_name].active_sides):
             raise ValueError("Episode active sides differ from task registration")
         self.active_sides = tuple(s for s in contract["sides"] if s in self.episode.active_sides)
+        if (contract["control_mode"] == "bimanual"
+                and bool(contract.get("inactive_left")) != ("left" not in self.active_sides)):
+            raise ValueError("Inactive arm mismatch. Regenerate the dataset contract and evaluation config.")
         if not self.active_sides:
             raise ValueError("Policy and demonstration have no active side in common")
         self.episode = execution_fixture(self.episode, self.active_sides)
@@ -410,9 +413,12 @@ class UnifiedEnv(gym.Env):
         if values.shape != (self.contract["dim"],) or not np.isfinite(values).all():
             raise ValueError("Expected finite, denormalized physical action matching selected sides")
         full = self._held_action.copy()
-        rows = decode_policy_action(values, self.contract, self._policy_frame())
-        for side in self.active_sides:
-            full[("right", "left").index(side)] = rows[self.contract["sides"].index(side)]
+        # An unsupervised wrist need not be a valid rotation. Decode only commanded sides.
+        active = [self.contract["sides"].index(side) for side in self.active_sides]
+        rows = decode_policy_action(values.reshape(-1, 31)[active],
+                                    dict(self.contract, sides=self.active_sides), self._policy_frame())
+        for side, row in zip(self.active_sides, rows, strict=True):
+            full[("right", "left").index(side)] = row
         return validate_action(full.reshape(58))
 
     def _info(self) -> dict[str, Any]:

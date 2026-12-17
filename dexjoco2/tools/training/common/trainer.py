@@ -38,6 +38,7 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
     from lerobot.policies import make_policy as original_make_policy
     from lerobot.scripts import lerobot_train
 
+    from . import arm_mask
     from .dataset import make_datasets
 
     policy_type = cfg.policy.type
@@ -72,9 +73,9 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
         return
 
     def make_policy(**kwargs):
-        if initial_pi05:
-            return pi05.initialize(original_make_policy, **kwargs)
-        model = original_make_policy(**kwargs)
+        model = pi05.initialize(original_make_policy, **kwargs) if initial_pi05 else original_make_policy(**kwargs)
+        if arm_mask.enabled(contract):
+            arm_mask.install_loss(model, policy_type)
         if policy_type == "act_deform" and modalities:
             if not hasattr(model.model, "tactile_backbone"):
                 raise RuntimeError("ACT-Deform requires a tactile encoder when deform maps are enabled")
@@ -84,8 +85,16 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
                 initialize_encoder(model, weights)
         return model
 
-    def processors(policy_cfg, dataset_stats, **_):
-        return pi05.base_processors(policy_cfg, dataset_stats, cfg.rename_map or {})
+    native_processors = lerobot_train.make_pre_post_processors
+
+    def processors(policy_cfg, **kwargs):
+        if initial_pi05:
+            pre, post = pi05.base_processors(policy_cfg, kwargs["dataset_stats"], cfg.rename_map or {})
+        else:
+            pre, post = native_processors(policy_cfg=policy_cfg, **kwargs)
+        if arm_mask.enabled(contract):
+            arm_mask.install_processor(pre, contract)
+        return pre, post
 
     sampler = None
     if sampling == "balanced":
@@ -95,7 +104,7 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
     save = partial(save_checkpoint, contract=contract, modalities=modalities, sampling=sampling)
     with training_hooks(
         datasets=datasets, make_policy=make_policy, save_checkpoint=save,
-        processors=processors if initial_pi05 else None, sampler=sampler,
+        processors=processors, sampler=sampler,
         evaluation=evaluation, trackio=cfg.trackio.enable and cfg.trackio.project,
     ):
         lerobot_train.train(cfg)

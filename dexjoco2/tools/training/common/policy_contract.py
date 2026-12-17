@@ -133,6 +133,14 @@ def control_sides(mode):
     return MODES[mode]
 
 
+def black_cameras(task, operation_mode, cameras):
+    """Keep RGB slots aligned across tasks, including randomized replay views."""
+    active = control_sides(operation_mode)
+    excluded = set(TASK_CAMERA_EXCLUSIONS.get(task, ()))
+    excluded.update(f"wrist_{side}" for side in MODES["bimanual"] if side not in active)
+    return [name for name in cameras if name.removeprefix("randomized_") in excluded]
+
+
 def _verify_contract(contract):
     if tuple(contract["sides"]) != control_sides(contract["control_mode"]):
         raise ValueError("Control sides do not match the control mode")
@@ -143,8 +151,8 @@ def _verify_contract(contract):
 def validate_contract(contract):
     """Reject stale simulator configurations that would expose restricted pixels."""
     _verify_contract(contract)
-    excluded = TASK_CAMERA_EXCLUSIONS.get(contract["task"], ())
-    required = [camera for camera in contract["cameras"] if camera in excluded]
+    mode = "single_right" if contract.get("inactive_left") else contract["control_mode"]
+    required = black_cameras(contract["task"], mode, contract["cameras"])
     if contract.get("masked_cameras", []) != required:
         raise ValueError("Camera restrictions have changed. Regenerate the evaluation configuration.")
 
@@ -181,6 +189,14 @@ def merged_sources(root):
         if contract.get("root") == ".":
             contract["root"] = str(Path(root).resolve())
             contract["source_episodes"][0] = str(Path(contract["root"]) / contract["source_episodes"][0])
+        # Portable Lite merges made before inactive_left was recorded still have a reset fixture.
+        if "inactive_left" not in contract and contract.get("source_episodes"):
+            fixture = Path(contract["source_episodes"][0])
+            if fixture.is_relative_to(Path(root).resolve() / "reset") and (fixture / "metadata.json").is_file():
+                if json.loads((fixture / "metadata.json").read_text())["operation_mode"] == "single_right":
+                    contract["inactive_left"] = True
+                    contract["masked_cameras"] = ["wrist_left"]
+                    contract["signature"] = signature(contract)
         if name in TASK_CAMERA_EXCLUSIONS:
             features = json.loads((Path(root) / "meta/info.json").read_text())["features"]
             contract.update(camera_view(features, contract["sides"], name, merged=True))
@@ -200,11 +216,14 @@ def read_contract(root, mode, task=None):
         result = dict(next(iter(sources.values())), task=None, root=str(root), source_episodes=[],
                       task_signatures={name: contract["signature"] for name, contract in sources.items()})
         result.pop("masked_cameras", None)
+        result.pop("inactive_left", None)
         # merge_shards appends whole sources in manifest order. Episode indices
         # remain absolute in subsets, even when tasks share a language instruction.
         offset = 0
         for source in sources.values():
             end = offset + len(source["source_episodes"])
+            if source.get("inactive_left"):
+                result.setdefault("inactive_left_ranges", []).append([offset, end, source["task"]])
             if source.get("masked_cameras"):
                 if end == offset:
                     raise ValueError("Missing episode provenance for camera masking")
@@ -310,6 +329,9 @@ def read_contract(root, mode, task=None):
                     "finger_wrench": p.get("finger_wrench")},
         "source_episodes": [e["source"] for e in sorted(episodes, key=lambda e: e["episode_index"])],
     }
+    if mode == "bimanual" and p.get("operation_mode") == "single_right":
+        result["inactive_left"] = True
+        result["masked_cameras"] = black_cameras(task_name, p["operation_mode"], result["cameras"])
     if p.get("tactile_encoding"):
         result["tactile"]["encoding"] = p["tactile_encoding"]
     if p.get("reset_episode"):
@@ -335,6 +357,8 @@ def signature(contract):
         "image_shapes",
         "masked_cameras",
         "camera_mask_ranges",
+        "inactive_left",
+        "inactive_left_ranges",
         "rotation",
         "action_frame",
         "feature_names",

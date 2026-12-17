@@ -142,12 +142,14 @@ class SeededVectorEnv:
 
 
 def evaluate_seeds(plan, env, **kwargs):
+    from .arm_mask import for_task
     from lerobot.env_server.client import RemoteVectorEnv
     from lerobot.scripts import lerobot_eval
     from lerobot.sim.local_vector_env import LocalVectorEnv
     from lerobot.transport import ErrorCode, ProtocolError
 
     task = env.task_group
+    kwargs["preprocessor"] = for_task(kwargs["preprocessor"], task)
     first = kwargs.pop("start_seed")
     count = kwargs.pop("n_episodes")
     directory = Path(plan["directory"])

@@ -75,10 +75,10 @@ def _fake_inputs(path, metadata, packages):
     return converter.source_arrays(touch, wrench, metadata), {k: path / "rgb.mp4" for k in converter.CAMERAS}
 
 
-def _record(root, number):
+def _record(root, number, task="assembly", mode="bimanual"):
     for package in ("core", "tactile", "rgb_standard", "teleop"):
-        (root / package / "assembly" / str(number)).mkdir(parents=True)
-    path = root / "core/assembly" / str(number)
+        (root / package / task / str(number)).mkdir(parents=True)
+    path = root / "core" / task / str(number)
     (path / "episode.zarr").mkdir()
     sides = {}
     for i, side in enumerate(converter.SIDES):
@@ -87,8 +87,8 @@ def _record(root, number):
         sides[side] = {"world_from_base": base.tolist()}
     pose = "canonical Sharpa wrist, world coordinates"
     names = [f"joint{j}" for j in range(29)]
-    metadata = dict(task_name="assembly", episode_id=str(number), frames=3, data_fps=30, physics_hz=120,
-                    hands=converter.SIDES, quaternion_order="wxyz", fingers=contract.FINGERS, operation_mode="bimanual",
+    metadata = dict(task_name=task, episode_id=str(number), frames=3, data_fps=30, physics_hz=120,
+                    hands=converter.SIDES, quaternion_order="wxyz", fingers=contract.FINGERS, operation_mode=mode,
                     action_pose_frame=pose, wrist_frame=pose, robot_frames={"sides": sides},
                     robot_joint_names=dict.fromkeys(sides, names), hand_joint_names=dict.fromkeys(sides, names[:22]),
                     image_shapes=dict.fromkeys(converter.CAMERAS, [64, 64, 3]),
@@ -99,7 +99,7 @@ def _record(root, number):
         stream = out.add_stream("libx264", rate=30)
         stream.height = stream.width = 64
         for i in range(3):
-            frame = av.VideoFrame.from_ndarray(np.full((64, 64, 3), i, np.uint8), format="rgb24")
+            frame = av.VideoFrame.from_ndarray(np.full((64, 64, 3), 60 + i, np.uint8), format="rgb24")
             out.mux(stream.encode(frame))
         out.mux(stream.encode())
 
@@ -141,6 +141,64 @@ def test_lite_roundtrip(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="SHA-256"):
         install(source, tmp_path / "bad", "assembly", ["rgb"])
     assert not (tmp_path / "bad/assembly").exists()
+
+
+@pytest.mark.parametrize("task,mode,black", [
+    ("insert_usb", "single_right", ["wrist_left"]),
+    ("cabinet_retrieval", "bimanual", ["wrist_right", "wrist_left"]),
+    ("assembly", "bimanual", []),
+])
+def test_lite_camera_views(tmp_path, monkeypatch, task, mode, black):
+    def both(path, metadata, packages):
+        arrays, videos = _fake_inputs(path, metadata, packages)
+        for name in converter.CAMERAS:
+            videos["randomized_" + name] = videos[name]
+            metadata["image_shapes"]["randomized_" + name] = metadata["image_shapes"][name]
+        return arrays, videos
+
+    monkeypatch.setattr(converter, "read_dense", _fake_dense)
+    monkeypatch.setattr(converter, "public_inputs", both)
+    raw, source = tmp_path / "raw", tmp_path / "release"
+    _record(raw, 1, task, mode)
+    root = source / task
+    converter.convert(SimpleNamespace(format="lite", task=task, input_root=raw, output=root, rgb_source=None,
+                                      instruction=None, max_episodes=None, repo_id=None, parquet_compression="zstd"))
+    report = json.loads((root / "provenance/conversion_report.json").read_text())
+    assert report.get("black_cameras", []) == black + ["randomized_" + c for c in black]
+    stats = json.loads((root / "meta/stats.json").read_text())
+    for camera in report["camera_map"]:
+        key = f"observation.images.{camera}"
+        restricted = camera.removeprefix("randomized_") in black
+        assert (np.max(stats[key]["max"]) == 0) == restricted
+        with av.open(str(next((root / "videos" / key).rglob("*.mp4")))) as video:
+            frames = list(video.decode(video=0))
+            assert len(frames) == 3
+            for frame in frames:
+                assert (frame.to_ndarray(format="rgb24").max() == 0) == restricted
+    install(source, tmp_path / "rgb", task, ["rgb"])
+    subset = json.loads((tmp_path / "rgb" / task / "provenance/conversion_report.json").read_text())
+    assert subset.get("black_cameras", []) == black
+    view = contract.read_contract(root, "bimanual")
+    contract.validate_contract(view)
+    assert bool(view.get("inactive_left")) == (mode == "single_right")
+    if mode == "single_right":
+        from lerobot.datasets import dataset_reader
+
+        decode = dataset_reader.decode_video_frames
+
+        def visible_only(path, *args, **kwargs):
+            assert "wrist_left" not in str(path)
+            return decode(path, *args, **kwargs)
+
+        monkeypatch.setattr(dataset_reader, "decode_video_frames", visible_only)
+        left = "observation.images.wrist_left"
+        finger = "observation.tactile.left.thumb"
+        data = PolicyTrainingDataset(task, root, control_mode="bimanual", tactile_modalities=("deform_map",),
+                                     delta_timestamps={left: [-1 / 30, 0], finger: [-1 / 30, 0]})
+        sample = data[0]
+        assert sample["left_arm_is_pad"] and not sample[left].any() and not sample[finger].any()
+        assert sample[left].shape == (2, 3, 64, 64) and sample[finger].shape == (2, 240, 240)
+        assert not data.tactile_frames[1]._opened
 
 
 def test_checkpoint_requires_matching_units():
@@ -191,3 +249,56 @@ def test_hub_download_filters_before_fetch(tmp_path, monkeypatch):
     monkeypatch.setattr(huggingface_hub, "snapshot_download", snapshot)
     install("owner/lite", tmp_path, "assembly", ["rgb"], revision="commit")
     assert [p.read_bytes() for p in tmp_path.rglob("*.mp4")] == [b"rgb"]
+
+
+def test_inactive_arm_mask_and_gradient():
+    from lerobot.lerobot_types import TransitionKey as K
+    from tools.training.common.arm_mask import ArmMask, for_task, per_sample
+
+    state = torch.ones(2, 2, 62)
+    touch = torch.ones(2, 240, 240)
+    obs = {"observation.state": state, "observation.tactile.left.index": touch,
+           "observation.finger_wrench.left": torch.ones(2, 5, 6)}
+    comp = {"left_arm_is_pad": torch.tensor([True, False]),
+            "action_is_pad": torch.tensor([[False, True], [False, False]])}
+    mask = ArmMask(None, ["insert_usb"], False)
+    result = mask({K.OBSERVATION: obs, K.ACTION: torch.ones(2, 2, 62), K.COMPLEMENTARY_DATA: comp})
+    active = result[K.OBSERVATION]
+    assert active["observation.state"][0, :, :31].all() and not active["observation.state"][0, :, 31:].any()
+    assert active["observation.state"][1].all() and state.all()
+    assert not active["observation.tactile.left.index"][0].any() and touch.all()
+    assert not active["observation.finger_wrench.left"][0].any()
+    assert not result[K.ACTION][0, :, 31:].any() and result[K.ACTION][1].all()
+    error = torch.ones(2, 2, 62, requires_grad=True)
+    loss = per_sample(error, result[K.COMPLEMENTARY_DATA])
+    torch.testing.assert_close(loss, torch.ones(2))
+    loss.sum().backward()
+    assert not error.grad[0, :, 31:].any() and not error.grad[0, 1].any()
+    assert error.grad[0, 0, :31].all() and error.grad[1].all()
+    torch.testing.assert_close(error.grad.sum((1, 2)), torch.ones(2))
+
+    # Evaluation binds by task ID even if two tasks share the same instruction.
+    pre = SimpleNamespace(steps=[mask])
+    for task in ("insert_usb", "assembly", "cabinet_retrieval"):
+        step = for_task(pre, task).steps[0]
+        live = step({K.OBSERVATION: obs, K.COMPLEMENTARY_DATA: {"task": ["same", "same"]}})
+        assert live[K.OBSERVATION]["observation.state"][:, :, 31:].any().item() == (task != "insert_usb")
+    assert mask.right_only is None
+
+
+def test_groot_padded_action_mask():
+    from lerobot.lerobot_types import TransitionKey as K
+    from tools.training.common.arm_mask import ArmMask
+
+    valid = torch.zeros(2, 4, 132)
+    valid[:, :3, :62] = 1
+    result = ArmMask(None, ["insert_usb"], False)({
+        K.OBSERVATION: {"state": torch.ones(2, 1, 132)},
+        K.ACTION: valid.clone(),
+        K.COMPLEMENTARY_DATA: {"action_mask": valid, "left_arm_is_pad": [True, False]},
+    })
+    mask = result[K.COMPLEMENTARY_DATA]["action_mask"]
+    assert mask[0].sum() == 3 * 31 and mask[1].sum() == 3 * 62
+    assert not result[K.OBSERVATION]["state"][0, :, 31:].any()
+    assert not mask[:, 3:].any()
+    torch.testing.assert_close(result[K.ACTION], mask)

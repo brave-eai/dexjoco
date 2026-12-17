@@ -82,6 +82,8 @@ def project_metadata(root, task, modalities):
     for camera in list(report["camera_map"]):
         if f"observation.images.{camera}" in omitted:
             del report["camera_map"][camera]
+    if "black_cameras" in report:
+        report["black_cameras"] = [c for c in report["black_cameras"] if c in report["camera_map"]]
     # source_packages and source_* hashes still describe the original conversion.
     if "tactile" not in modalities:
         report.update(tactile_units=None, tactile_encoding=None, array_storage="float32 wrench per side")
