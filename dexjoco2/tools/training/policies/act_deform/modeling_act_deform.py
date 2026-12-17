@@ -103,11 +103,7 @@ class ACTDeform(ACT):
         return self.action_head(decoded.transpose(0, 1)), stats
 
     def prepare_tactile(self, depth: Tensor, key: str) -> Tensor:
-        """Input adapter only: continuous millimetres -> three identical channels.
-
-        No uint8 conversion, clipping, colormap, or ImageNet normalization. Resize
-        matches the upstream 256x256 tactile input size, with float precision.
-        """
+        """Normalize physical mm or decoded gray levels once before the shared encoder."""
         if depth.ndim == 2:
             depth = depth.unsqueeze(0)
         if depth.ndim != 3 or tuple(depth.shape[-2:]) != tuple(self.config.tactile_shape):
@@ -117,7 +113,8 @@ class ACTDeform(ACT):
         # These checks intentionally fail loudly on corrupt raw sensor input.
         if not torch.isfinite(depth).all():
             raise ValueError(f"{key}: depth contains NaN or infinity")
-        image = depth.float().unsqueeze(1) / self.config.tactile_depth_scale_mm
+        scale = self.config.tactile_depth_scale_mm if self.config.tactile_encoding == "mm" else 255.0
+        image = depth.float().unsqueeze(1) / scale
         image = resize(image, list(self.config.tactile_image_size), antialias=True)
         return image.repeat(1, 3, 1, 1)
 

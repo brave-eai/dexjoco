@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from lerobot.configs import PreTrainedConfig
 from lerobot.policies.act.configuration_act import ACTConfig
 
-from tools.training.common.policy_contract import FINGERS, MODES
+from tools.training.common.policy_contract import FINGERS, MODES, TACMAP_ENCODING
 
 
 # Checkpoint row assignments are independent of the active hands and token order.
@@ -32,6 +32,7 @@ class ACTDeformConfig(ACTConfig):
     tactile_type: str = "feat"
     tactile_image_size: tuple[int, int] = (256, 256)
     tactile_depth_scale_mm: float = 15.0
+    tactile_encoding: str = "mm"  # Existing configs and checkpoints use continuous depth.
 
     def __post_init__(self):
         super().__post_init__()
@@ -41,6 +42,8 @@ class ACTDeformConfig(ACTConfig):
             raise ValueError("UniVTAC feat uses nn.Embedding(1, 512); dim_model must be 512")
         if self.use_tactile and self.tactile_type == "full" and self.dim_model % 4:
             raise ValueError("UniVTAC sine position encoding requires dim_model divisible by 4")
+        if self.tactile_encoding not in ("mm", TACMAP_ENCODING):
+            raise ValueError("Unknown tactile encoding")
         if self.tactile_depth_scale_mm <= 0:
             raise ValueError("tactile_depth_scale_mm must be positive")
         if not self.tactile_keys or len(set(self.tactile_keys)) != len(self.tactile_keys):

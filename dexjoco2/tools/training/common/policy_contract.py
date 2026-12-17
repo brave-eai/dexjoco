@@ -8,6 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
+from src.dexjoco2.sensors.tacmap_image import TACMAP_ENCODING
+
 from .transforms import action_from_rotation6d, pose_to_rotation6d, transform_wrist6d
 
 MODES = {
@@ -29,6 +31,23 @@ TACTILE_SHAPE = (240, 240)
 
 def tactile_keys(sides):
     return [f"observation.tactile.{side}.{finger}" for side in sides for finger in FINGERS]
+
+
+def tactile_video_key(sensor_key):
+    _, _, side, finger = sensor_key.split(".")
+    return f"observation.images.tactile_{side}_deform_{finger}"
+
+
+def validate_gray_features(features, keys, fps):
+    for key in keys:
+        video = tactile_video_key(key)
+        feature = features.get(video, {})
+        info = feature.get("info", {})
+        if (feature.get("dtype") != "video" or tuple(feature.get("shape", ())) != (3, *TACTILE_SHAPE)
+                or info.get("video.codec") != "h264" or info.get("video.color_range") != "pc"
+                or info.get("video.pix_fmt") != "yuv420p" or info.get("video.fps") != fps
+                or (info.get("video.extra_options") or {}).get("qp") != "0"):
+            raise ValueError(f"Missing or invalid lossless TacMap video {video}")
 
 
 WRENCH_SHAPE = (len(FINGERS), 6)
@@ -67,8 +86,11 @@ def tactile_metadata(sensor):
 def validate_tactile_metadata(metadata, modalities):
     if modalities and metadata.get("fingers") != list(FINGERS):
         raise ValueError("Tactile metadata must specify the canonical finger order")
-    if "deform_map" in modalities and metadata.get("depth_unit") != "mm":
-        raise ValueError("Deform maps must be in mm")
+    if "deform_map" in modalities:
+        if (metadata.get("encoding"), metadata.get("depth_unit")) not in (
+            (None, "mm"), (TACMAP_ENCODING, "gray_level")
+        ):
+            raise ValueError("Expected millimetres or versioned TacMap gray levels")
     if "finger_wrench" in modalities and metadata.get("finger_wrench") != WRENCH_CONVENTION:
         raise ValueError("Finger wrench must use the elastomer axes/origin, N and N*m, and Fx/Fy/Fz/Tx/Ty/Tz")
 
@@ -90,7 +112,16 @@ def policy_tactile(policy, contract, *, fresh=False):
     if policy.type == "act_deform":
         from tools.training.policies.act_deform import bind_tactile
 
-        return bind_tactile(policy, contract["sides"], fresh=fresh)
+        modalities = bind_tactile(policy, contract["sides"], fresh=fresh)
+        if modalities:
+            encoding = contract.get("tactile", {}).get("encoding", "mm")
+            if "tactile" in contract:
+                validate_tactile_metadata(contract["tactile"], modalities)
+            if fresh:
+                policy.tactile_encoding = encoding
+            elif policy.tactile_encoding != encoding:
+                raise ValueError("Checkpoint tactile encoding differs from the dataset")
+        return modalities
     modalities = tuple(getattr(policy, "tactile_modalities", ()))
     tactile_features(contract["sides"], modalities)
     return modalities
@@ -147,6 +178,9 @@ def merged_sources(root):
         # Verify the original manifest before deriving the multi-task policy view.
         # Older datasets contain real wrist streams without any masking declaration.
         _verify_contract(contract)
+        if contract.get("root") == ".":
+            contract["root"] = str(Path(root).resolve())
+            contract["source_episodes"][0] = str(Path(contract["root"]) / contract["source_episodes"][0])
         if name in TASK_CAMERA_EXCLUSIONS:
             features = json.loads((Path(root) / "meta/info.json").read_text())["features"]
             contract.update(camera_view(features, contract["sides"], name, merged=True))
@@ -190,7 +224,7 @@ def read_contract(root, mode, task=None):
         if p.get("passed") is not True or p.get("rotation_6d_convention") != ROTATION:
             raise ValueError("Conversion must pass and declare the matrix-column rotation6d convention")
         if p.get("selected_sides") != ["right", "left"]:
-            raise ValueError("Legacy dataset must be the complete bilateral source")
+            raise ValueError("Expected a complete bilateral source")
         layout = p.get("state_layout", "wrists_then_hands")
         source_sides = ("right", "left")
         task_name, text = p["task_name"], p.get("task_text", p["task_name"])
@@ -276,6 +310,13 @@ def read_contract(root, mode, task=None):
                     "finger_wrench": p.get("finger_wrench")},
         "source_episodes": [e["source"] for e in sorted(episodes, key=lambda e: e["episode_index"])],
     }
+    if p.get("tactile_encoding"):
+        result["tactile"]["encoding"] = p["tactile_encoding"]
+    if p.get("reset_episode"):
+        fixture = Path(p["reset_episode"])
+        if fixture.parent != Path("reset") or fixture.name == "..":
+            raise ValueError("Invalid reset episode path")
+        result["source_episodes"][0] = str(root / fixture)
     result["signature"] = signature(result)
     return result
 

@@ -116,15 +116,25 @@ For the public release, point `--input-root` at the extracted dataset root and s
 
 The converter checks the [dense Zarr v2 storage](../../docs/data-format.md#integrity-checks) of each array it uses before reading it. A missing or empty chunk stops conversion and reports the chunk path and affected rows for frame data. Stored zeros are valid. Restore the affected episode from the original recording or verified archive before retrying. The converter writes to a temporary directory alongside the requested output and publishes the dataset only after validation succeeds.
 
-**Only `core` is required for conversion.** The command above detects the other packages for the selected task. It matches episodes by task name and demonstration UUID. A package with no episodes for that task is skipped. If a selected package is missing any demonstration listed in `core`, conversion stops and reports the missing data. Check `source_packages` in `provenance/conversion_report.json` to see which packages were included.
+### Lite and Raw
 
-| Extracted package | Data stored in LeRobot |
+The existing [Raw dataset](../data/public_dataset/README.md) retains the original float32 deformation maps in millimetres, teleoperation inputs and replay data. Lite is a per-task LeRobot v3 training export. The converter defaults to `--format lite`. It reads `core`, `tactile` and `rgb_standard` by demonstration UUID and skips `teleop`. Pass `--rgb-source both` to include randomized RGB as a second set of views. Use `--max-episodes 2` for a quick check of each task.
+
+| Lite field | Storage |
 | --- | --- |
-| `core` (required) | Bilateral state and action vectors (62 dimensions each) and fingertip forces and torques for both hands |
-| `tactile` | Ten deformation maps per frame, one per finger |
-| `teleop` | Glove poses, glove validity flags, and Vive poses under `observation.teleop.*`. Missing poses retain their NaN values. |
-| `rgb_standard` | Standard ego and wrist videos |
-| `rgb_randomized` | Randomized ego and wrist videos |
+| State and action | Bilateral 62D float32 vectors in Parquet |
+| Fingertip wrench | One 5 × 6 float32 array per hand, with component statistics |
+| Sensor timing | Float64 contact and tactile simulation times, frame-zero simulation time in the episode metadata, and 10 boolean freshness flags in right then left finger order |
+| Deformation | Ten 240 × 240 grayscale MP4 streams, one per finger |
+| RGB | Three standard views by default, AV1 (SVT-AV1), CRF 30, GOP 16 |
+| Task and provenance | Language instruction from `metadata/tasks.json` when present, source IDs, calibration, episode outcomes, checksums and conversion report |
+| Evaluation | One Core episode under `reset/<uuid>/` for each task exported from public packages |
+
+Lite stores `observation.images.tactile_{side}_deform_{finger}`. The shared [TacMap transform](../../src/dexjoco2/sensors/tacmap_image.py) converts depth `d` in mm to `d / 0.005` below 0.5 mm and `100 + (d - 0.5) / 0.03` otherwise. It clamps to [0, 255], truncates to uint8 and applies a per-finger 9 × 9 Gaussian blur with σ = 1.5. Depths at and above 5.15 mm saturate before filtering. Use Raw for quantitative depth analysis.
+
+The H.264 step preserves every filtered gray level. The writer uses libx264, QP 0, GOP 4, `veryfast`, `yuv420p` and explicit full range (`color_range=pc`). Y stores the original uint8 values and both chroma planes are 128. Some decoders label full-range output `yuvj420p`. The converter checks every final tactile frame's timestamp and Y bytes against the input gray levels, including across episode joins. The standard LeRobot video reader exposes three identical channels. Our training reader takes Y directly and keeps tactile data out of RGB augmentation.
+
+To reproduce the older conversion, pass `--format legacy`. It keeps float32 maps in Parquet, detects available packages including teleop, permits Core-only exports and uses the previous RGB settings. The Raw recording format stays unchanged.
 
 ### Convert multiple tasks
 
@@ -140,16 +150,16 @@ Omit `--tasks` or pass `--tasks all` to select all tasks present under `core/`. 
 
 ### Select RGB videos
 
-Omit `--rgb-source` for automatic detection. Set it explicitly to require the selected package or packages. This option only affects video selection.
+Set `--rgb-source` to require the selected package or packages. The counts below exclude tactile streams.
 
 | `--rgb-source` | RGB packages included | Videos per episode |
 | --- | --- | --- |
-| Omitted (default) | All available for the task | 0, 3, or 6 |
+| Omitted (default) | Standard in Lite, automatic detection in legacy | 3 in Lite |
 | `rgb_standard` | Standard only | 3 |
 | `rgb_randomized` | Randomized only | 3 |
 | `both` | Standard and randomized | 6 |
 
-When both packages are present, the default command keeps both sets in the same episode. For example, 100 demonstrations still produce 100 episodes with unchanged frame counts. Each frame has one set of states, actions, and sensor readings.
+With `--rgb-source both`, both sets share the same episode. For example, 100 demonstrations still produce 100 episodes with unchanged frame counts. Each frame has one set of states, actions, and sensor readings.
 
 A single RGB package uses `observation.images.ego`, `observation.images.wrist_right`, and `observation.images.wrist_left`. With both packages, these keys hold the standard views. The randomized views use `observation.images.randomized_ego`, `observation.images.randomized_wrist_right`, and `observation.images.randomized_wrist_left`. The training scripts select the standard views for the active control mode. A generic LeRobot reader can see all six views.
 
@@ -157,18 +167,31 @@ A single RGB package uses `observation.images.ego`, `observation.images.wrist_ri
 
 Existing converted datasets and merged datasets with intact source manifests can be reused. Regenerate single-task cabinet evaluation configs and retrain policies that previously had access to cabinet wrist images. The changed camera contract prevents resuming or evaluating those checkpoints.
 
-For older datasets with complete episodes, pass the task directory containing the episode folders and omit `--rgb-source`.
+For complete local recordings, pass the directory containing the episode folders and omit `--rgb-source`. Keep the recordings accessible for evaluation. The portable reset fixture is generated for public-package inputs.
+
+### Download selected Lite tasks and modalities
+
+Run the following against a batch conversion directory to install a smaller local view.
+
+```bash
+python -m tools.data.download_lite --local datasets/lerobot \
+  --tasks insert_usb cabinet_retrieval --modalities rgb tactile \
+  --output datasets/selected
+```
+
+For a Lite repository on Hugging Face, replace `--local datasets/lerobot` with `--repo-id OWNER/LITE_REPO` and optionally `--revision REVISION`. The downloader pins one commit, reads each task's `checksums.json`, fetches only selected files, verifies SHA-256 and adjusts the LeRobot feature list, statistics and episode video references. Choose a new output task directory for each selection. The Raw dataset ID is for the [archive downloader](../data/public_dataset/README.md).
+
+- `--modalities rgb tactile` is the default for ACT-Deform.
+- `--modalities rgb` suffices for RGB policies and π0.5-Wrench. State, actions, wrenches, clocks, provenance and reset data accompany every selection.
+- Add `randomized` to include the additional RGB streams from a `both` export. A tactile-only selection works for inspection. The training entry points require the primary RGB streams.
 
 ### Prepare data for training
 
-The training scripts require RGB views even though conversion can run without video. For standard-view training, include `rgb_standard`. The `act_deform` policy reads deformation maps from `tactile`. The `pi05_wrench` policy reads fingertip forces and torques from `core`.
+Pass the selected task directory as `--dataset.root`. Use the same modalities across all tasks before [merging](multi_task/README.md). The merger retains local reset fixtures and copies video shards without re-encoding. It rejects mixtures of legacy depth and Lite grayscale datasets.
 
-- **Merging tasks locally.** Include `tactile` and use matching feature sets across tasks. Download all video streams declared in each input dataset, including any randomized views.
-- **Training on an already converted or merged dataset.** If both RGB sets were stored, you can skip `videos/observation.images.randomized_*/`. Keep `meta/`, `data/`, the standard video directories, and either `provenance/` for a single task or `sources.json` for a merged dataset. State, actions, and sensor readings share the same Parquet files.
+Each `observation.finger_wrench.<side>` field stores a 5 × 6 array. Each row contains `Fx, Fy, Fz, Tx, Ty, Tz` for one finger, expressed in the local axes of the elastomer rigid body about its origin. Forces are in N and torques in N·m.
 
-Each `observation.finger_wrench.<side>` field stores a 5 × 6 array. Each row contains `Fx, Fy, Fz, Tx, Ty, Tz` for one finger, expressed in the local axes of the elastomer rigid body about its origin. Forces are in N and torques in N·m. When `tactile` is present, each `observation.tactile.<side>.<finger>` field stores a 240 × 240 deformation map in millimeters.
-
-The converter preserves the original float32 depth values and omits per-pixel normalization statistics. ACT-Deform scales depth by a fixed physical range. Fingertip force and torque statistics are still recorded for each component.
+The ACT-Deform adapter presents each finger as `observation.tactile.<side>.<finger>`. New training infers the tactile encoding from the dataset. For Lite, it scales gray levels by 255. For legacy data, it scales millimetres by the configured physical range (15 mm by default). Isaac Sim applies the same transform as offline conversion for Lite policies. Resume and evaluation check the saved encoding. Keep the original dataset representation when reusing a checkpoint.
 
 Each policy declares the tactile inputs it needs. `act_deform.json` uses `deform_map` and `pi05_wrench.json` uses `finger_wrench`. To add a tactile policy, declare `tactile_modalities` in its configuration class and implement the input processing. Training and evaluation select fields by control mode and modality. Checkpoints include the resolved configuration.
 
@@ -235,9 +258,9 @@ PYTHONPATH=src python -m pytest -q
 The training smoke test is skipped when LeRobot is absent. Run it separately in the Python 3.12 training environment with LeRobot 0.7.1 and pytest installed.
 
 ```bash
-python -m pytest -q tests/test_training_lerobot.py
+python -m pytest -q tests/test_training_lerobot.py tests/test_training_lite.py
 ```
 
-The smoke test merges two temporary datasets with video and tactile data, trains ACT on CPU and resumes from the saved checkpoint. It runs offline without Isaac Sim.
+The Lite suite covers all 256 gray levels, simulation parity, episode boundaries, selective installation and failed checksums. The training smoke test merges two temporary datasets with video and tactile data, trains ACT on CPU and resumes from the saved checkpoint. It runs offline without Isaac Sim.
 
 Keep process-wide overrides in `common/lerobot_compat.py`. LeRobot 0.7.1 reads CLI options from `sys.argv` and looks up training, evaluation and writer functions on its own modules. Run each training job in its own process. When changing LeRobot versions, check these bindings, the projected metadata loader, the per-task split and the merge helpers against the new version. Run both suites and a live evaluation before deploying.

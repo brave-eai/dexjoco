@@ -4,6 +4,10 @@ Run these commands from the `dexjoco2/` checkout with Python 3.11. Downloading a
 reading the [public dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2)
 works on CPU without Isaac Sim, tracking hardware or simulation assets.
 
+This guide covers Raw archives with full-precision deformation maps. For training, see the
+[Lite LeRobot export](../../training/README.md#lite-and-raw) and
+[selective Lite download](../../training/README.md#download-selected-lite-tasks-and-modalities).
+
 ## Start with one task
 
 Install the `zstd` executable for compressed archives (`sudo apt install zstd`

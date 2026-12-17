@@ -9,6 +9,8 @@ from .policy_contract import tactile_features
 
 def integration(contract, policy, modalities):
     return {
+        **({"tactile_encoding": contract["tactile"]["encoding"]}
+           if "deform_map" in modalities and contract.get("tactile", {}).get("encoding") else {}),
         "contract_signature": contract["signature"],
         "control_mode": contract["control_mode"],
         "model": policy.type,

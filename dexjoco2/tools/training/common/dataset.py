@@ -18,7 +18,8 @@ from lerobot.datasets.io_utils import hf_transform_to_torch
 from lerobot.datasets.utils import delta_window
 
 from .policy_contract import (
-    TACTILE_PREFIXES, read_contract, tactile_features, validate_tactile_features, validate_tactile_metadata,
+    TACMAP_ENCODING, TACTILE_PREFIXES, read_contract, tactile_features, tactile_video_key,
+    validate_gray_features, validate_tactile_features, validate_tactile_metadata,
 )
 from .tactile_frames import FLAT, HandFrames, sensor_values
 
@@ -49,7 +50,7 @@ class ProjectedMetadata(dataset_metadata.LeRobotDatasetMetadata):
 
 
 class PolicyTrainingDataset(torch.utils.data.Dataset):
-    """A process-local view; the on-disk metadata and float32 tactile stay intact."""
+    """Select policy fields before the RGB reader can augment or decode tactile videos."""
 
     def __init__(
         self,
@@ -93,7 +94,13 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         depth_keys = [key for key in sensors if key.startswith(TACTILE_PREFIXES[0])]
         wrench = {key: shape for key, shape in sensors.items() if key.startswith(TACTILE_PREFIXES[1])}
         validate_tactile_features(self.meta.features, wrench)
-        if FLAT not in self.meta.features:
+        gray = bool(depth_keys) and contract["tactile"].get("encoding") == TACMAP_ENCODING
+        if gray:
+            validate_gray_features(self.meta.features, depth_keys, self.meta.fps)
+            from .tactile_video import VideoHandFrames
+            selected = episodes if episodes is not None else range(self.meta.total_episodes)
+            self.tactile_frames = [VideoHandFrames(self.meta, side, selected) for side in contract["sides"]]
+        elif FLAT not in self.meta.features:
             validate_tactile_features(self.meta.features, {key: sensors[key] for key in depth_keys})
         columns = [
             "observation.state",
@@ -158,7 +165,7 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         paths = sorted({self.root / self.meta.get_data_file_path(i) for i in selected_episodes})
         tables = []
         for path in paths:
-            # Read only the small columns; depth maps use their process-shared frame cache.
+            # Only the small fields belong in RAM. Read tactile frames on demand.
             table = pq.ParquetFile(path).read(columns=columns)
             if self.episodes is not None:
                 table = table.filter(pc.is_in(table["episode_index"], value_set=pa.array(selected_episodes)))
@@ -176,7 +183,8 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         self.reader._build_index_mapping()
         if not self.reader._check_cached_episodes_sufficient():
             raise ValueError("Missing selected episode rows or video files")
-        self.tactile_frames = [HandFrames(self.root, side) for side in contract["sides"]] if depth_keys else []
+        if not gray:
+            self.tactile_frames = [HandFrames(self.root, side) for side in contract["sides"]] if depth_keys else []
         check_delta_timestamps(depth_times, self.meta.fps, tolerance_s)
         self.depth_indices = get_delta_indices(depth_times, self.meta.fps)
         self.meta.info.features.update(depth_features)
@@ -343,6 +351,10 @@ def make_datasets(cfg, *, contract, modalities):
     selected = resolve_episode_indices(data.episodes, meta.total_episodes, data.exclude_episodes)
     training, held_out = split_episodes(meta, selected, data.eval_split)
     deltas = resolve_delta_timestamps(cfg.trainable_config, meta, cfg.rename_map)
+    if deltas and contract["tactile"].get("encoding") == TACMAP_ENCODING:
+        for key in tactile_features(contract["sides"], modalities):
+            if key.startswith(TACTILE_PREFIXES[0]) and tactile_video_key(key) in deltas:
+                deltas[key] = deltas.pop(tactile_video_key(key))
     images = data.image_transforms
 
     def view(episodes, transforms=None):

@@ -46,11 +46,11 @@ parameters. Resume with the setting saved in the checkpoint.
 
 ## Input and policy integration
 
-Input adaptation is necessary: the upstream policy consumes three-channel tactile RGB. This dataset has
-single-channel continuous depth in millimetres. We divide by the declared 15 mm range, resize float tensors
-to 256x256, and replicate channels. No RGB reconstruction, colormap, quantization, clipping, or ImageNet
-normalization is performed on depth. This preserves the branch architecture and checkpoint shapes,
-not the upstream input distribution or pretrained representation quality. Native 240x240 is configurable.
+The upstream policy consumes three-channel tactile RGB. DexJoCo2 supplies one channel per finger.
+For Lite (`tacmap_uint8_v1`), the adapter takes decoded gray levels as float tensors and divides by 255.
+Legacy checkpoints default to `mm` and divide depth by the configured physical range (15 mm by default).
+Both paths resize to 256x256 and replicate the channel without ImageNet normalization.
+See the [Lite format](../../README.md#lite-and-raw) for the exact transform and saturation threshold.
 
 `ACTDeformPolicy` inherits the ACT loss, optimizer groups, action queue and checkpoint handling.
 `ACTDeform` reuses the upstream network layers. Its local forward pass appends tactile features

@@ -220,6 +220,8 @@ def native_evaluation(
             else "completed",
             "training_step": int(step_match.group(1)) if step_match else None,
             "tactile_modalities": list(modalities),
+            "tactile_encoding": (contract["tactile"].get("encoding", contract["tactile"].get("depth_unit"))
+                                 if "deform_map" in modalities else None),
             "policy_type": getattr(policy_cfg, "type", None),
             "policy_pretrained_path": str(getattr(policy_cfg, "pretrained_path", None)),
             "n_action_steps": getattr(policy_cfg, "n_action_steps", None),

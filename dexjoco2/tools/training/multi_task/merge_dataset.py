@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -16,7 +17,8 @@ from lerobot.datasets.utils import update_chunk_file_indices
 
 from tools.training.common.dataset import ProjectedMetadata
 from tools.training.common.policy_contract import (
-    TACTILE_MODALITIES, read_contract, tactile_features, validate_tactile_features, validate_tactile_metadata,
+    TACMAP_ENCODING, TACTILE_MODALITIES, read_contract, tactile_features, tactile_keys,
+    validate_gray_features, validate_tactile_features, validate_tactile_metadata,
 )
 from tools.training.common.tactile_frames import sensor_values
 
@@ -36,7 +38,8 @@ def merge_data(src, dst, indices):
     """Keep each source shard separate while updating global row and task indices."""
     chunk_size = dst.info.chunks_size
     mapping = {}
-    sensors = tactile_features(("right", "left"), TACTILE_MODALITIES)
+    modalities = TACTILE_MODALITIES if "observation.tactile.right.thumb" in src.features else ("finger_wrench",)
+    sensors = tactile_features(("right", "left"), modalities)
     episodes = src.episodes
     files = set(zip(episodes["data/chunk_index"], episodes["data/file_index"], strict=True))
     observation_tasks = pa.array(dst.tasks.loc[src.tasks.index, "task_index"], type=pa.int64())
@@ -151,9 +154,20 @@ def merge(datasets, output):
             raise ValueError(f"{root}: expected a distinct single-task dataset")
         if sources and contract["state_layout"] != next(iter(sources.values()))["state_layout"]:
             raise ValueError("Source state layouts differ")
-        validate_tactile_metadata(contract["tactile"], TACTILE_MODALITIES)
+        touch = contract["tactile"]
+        if sources and touch != next(iter(sources.values()))["tactile"]:
+            raise ValueError("Cannot merge different tactile representations")
         info = json.loads((root / "meta/info.json").read_text())
-        validate_tactile_features(info["features"], sensors)
+        if touch.get("encoding") == TACMAP_ENCODING:
+            validate_tactile_metadata(touch, TACTILE_MODALITIES)
+            validate_gray_features(info["features"], tactile_keys(contract["sides"]), info["fps"])
+            validate_tactile_features(info["features"], wrenches)
+        elif touch.get("depth_unit") is None:
+            validate_tactile_metadata(touch, ("finger_wrench",))
+            validate_tactile_features(info["features"], wrenches)
+        else:
+            validate_tactile_metadata(touch, TACTILE_MODALITIES)
+            validate_tactile_features(info["features"], sensors)
         meta = ProjectedMetadata(name, root=root)
         # Mixing old and new datasets must not yield depth statistics for only some tasks.
         meta.stats = {k: v for k, v in (meta.stats or {}).items() if not k.startswith("observation.tactile.")}
@@ -168,6 +182,13 @@ def merge(datasets, output):
     with tempfile.TemporaryDirectory(prefix=".merge-", dir=out.parent) as tmp:
         merged = Path(tmp) / "dataset"
         merge_shards(metadata, out.name, merged)
+        for name, contract in sources.items():
+            fixture = Path(contract["source_episodes"][0])
+            if fixture.parent == Path(contract["root"]) / "reset":
+                target = Path("reset") / name / fixture.name
+                shutil.copytree(fixture, merged / target)
+                contract["source_episodes"][0] = str(target)
+                contract["root"] = "."
         (merged / "sources.json").write_text(json.dumps(sources, indent=2) + "\n")
         merged.rename(out)
 

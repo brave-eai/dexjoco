@@ -10,6 +10,8 @@ from tools.data.public_dataset.archives import task_name
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    from tools.training.dexjoco2lerobot import add_conversion_options
+    add_conversion_options(parser)
     parser.add_argument("--input-root", type=Path, required=True, help="Extracted public dataset root")
     parser.add_argument("--output", type=Path, required=True, help="Parent directory for per-task datasets")
     parser.add_argument("--tasks", nargs="+", type=task_name, default=["all"],
@@ -39,6 +41,9 @@ def main():
     logs.mkdir(parents=True, exist_ok=True)
     command = [sys.executable, "-m", "tools.training.dexjoco2lerobot", "--input-root", args.input_root,
                "--parquet-compression", args.parquet_compression]
+    command.extend(["--format", args.format])
+    if args.max_episodes is not None:
+        command.extend(["--max-episodes", str(args.max_episodes)])
     if args.rgb_source:
         command.extend(["--rgb-source", args.rgb_source])
 

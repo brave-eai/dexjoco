@@ -1,6 +1,6 @@
 # Multi-task training and evaluation
 
-Use the same LeRobot environment and `dexjoco2lerobot` command as in the [single-task setup guide](../README.md). Each input dataset must contain deformation maps and fingertip wrenches for both hands. The merge preserves both signals and the wrench statistics. It omits per-pixel depth statistics even when older inputs include them. The `sources.json` file records each task, its control conventions, and the original replay paths used to initialize the simulator.
+Use the same LeRobot environment and `dexjoco2lerobot` command as in the [single-task setup guide](../README.md). Select matching RGB and tactile streams across tasks. Include deformation maps for ACT-Deform. RGB-only Lite downloads retain both hands' wrench fields and their statistics. The merge copies video shards unchanged and rejects mixed tactile encodings. `sources.json` records task conventions and points to the copied Lite reset fixtures or the original legacy replay paths.
 
 ```bash
 python -m tools.training.multi_task.merge_dataset \
@@ -12,7 +12,7 @@ python -m tools.training.multi_task.train \
   --dataset.root=datasets/lerobot/joint --output_dir=outputs/joint-diffusion
 ```
 
-If an older merged dataset lacks tactile columns, rebuild it from the converted single-task LeRobot datasets. The merge processes Parquet files in batches. Training reads the tactile inputs declared by the policy. LeRobot provides the samples, sampling logic, and time windows.
+For older datasets missing required tactile inputs, rebuild from the corresponding single-task datasets. The merge processes Parquet files in batches. Training reads the tactile inputs declared by the policy. LeRobot provides the samples, sampling logic, and time windows.
 
 The default `--task-sampling=balanced` gives each task the same number of samples per epoch. Select `--task-sampling=frame` to use LeRobot's frame-based sampling. When resuming with balanced sampling, keep the original global batch size.
 

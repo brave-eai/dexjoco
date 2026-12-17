@@ -17,6 +17,10 @@ From the repository root, run `cd dexjoco2` once before following this guide.
 to download one task and read the first action, wrist poses and fingertip forces.
 This works without Isaac Sim or simulation assets.
 
+**Train a policy.** The [LeRobot guide](tools/training/README.md#lite-and-raw) explains
+how to convert Raw demonstrations to Lite, select tasks and video streams, train
+a policy and evaluate it in Isaac Sim.
+
 ### Run the simulator
 
 Watch a recorded USB insertion and send your own actions to a simulated robot.

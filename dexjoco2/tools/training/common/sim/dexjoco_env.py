@@ -20,7 +20,7 @@ from gymnasium import spaces
 
 from tools.training.common.sim.seed_trace import SimulatorFault, stage
 from tools.training.common.policy_contract import (
-    FINGERS, MODES, TACTILE_SHAPE, WRENCH_SHAPE, encode_state,
+    FINGERS, MODES, TACMAP_ENCODING, TACTILE_SHAPE, WRENCH_SHAPE, encode_state,
     tactile_features, tactile_metadata, validate_contract, validate_tactile_metadata,
 )
 
@@ -103,7 +103,9 @@ def prepare_after_reset(session, episode, task):
     session.runtime.sync_render_pose()
 
 
-def tactile_observation(fields, sides, modalities):
+def tactile_observation(fields, sides, modalities, encoding=None):
+    if encoding not in (None, "mm", TACMAP_ENCODING):
+        raise ValueError(f"Unsupported tactile encoding {encoding!r}")
     sensor_fields = tactile_features(sides, modalities)
     result = {}
     for field, shape in (("tactile", (len(FINGERS), *TACTILE_SHAPE)), ("finger_wrench", WRENCH_SHAPE)):
@@ -113,6 +115,11 @@ def tactile_observation(fields, sides, modalities):
         samples = fields[field]
         if samples.dtype != np.float32 or samples.shape != (2, *shape) or not np.isfinite(samples).all():
             raise ValueError(f"Expected bilateral finite float32 {field} of shape {(2, *shape)}")
+        if field == "tactile" and encoding == TACMAP_ENCODING:
+            from src.dexjoco2.sensors.tacmap_image import tacmap_image
+            if samples.min() < 0 or samples.max() > 15.0001:
+                raise ValueError("Simulated tactile depth outside [0, 15] mm")
+            samples = tacmap_image(samples).astype(np.float32)
         for key in keys:
             _, _, side, *finger = key.split(".")
             sample = samples[MODES["bimanual"].index(side)]
@@ -160,6 +167,8 @@ class UnifiedEnv(gym.Env):
         self.recording = False
         self.initialization = initialization
         self.tactile_modalities = tuple(tactile_modalities)
+        validate_tactile_metadata(contract["tactile"], self.tactile_modalities)
+        self.tactile_encoding = contract["tactile"].get("encoding")
         self.sensors = tactile_features(contract["sides"], self.tactile_modalities)
         self.runtime = self.native_task = self.session = None
         self.cameras = self.rendering = None
@@ -387,7 +396,7 @@ class UnifiedEnv(gym.Env):
             for c in self.contract["cameras"]
         }
         return {
-            **tactile_observation(fields, self.contract["sides"], self.tactile_modalities),
+            **tactile_observation(fields, self.contract["sides"], self.tactile_modalities, self.tactile_encoding),
             "agent_pos": encode_state(fields["wrist_pose"], fields["robot_joint_position"], self.contract, self._policy_frame()),
             "pixels": self._last_images,
         }

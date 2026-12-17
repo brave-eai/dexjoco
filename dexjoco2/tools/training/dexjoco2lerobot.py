@@ -1,21 +1,24 @@
-"""Convert DexJoco2 episodes to LeRobot with lossless Zstd Parquet by default."""
+"""Convert DexJoCo2 episodes to Lite LeRobot v3 or legacy float32 Parquet."""
 import argparse
 from contextlib import ExitStack
 import gc
 import hashlib
 import importlib.metadata
 import json
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
 import zarr
 
+from src.dexjoco2.data.timing import SENSOR_CLOCKS, validate_sensor_timing
+from src.dexjoco2.sensors.tacmap_image import TACMAP_ENCODING, tacmap_image
 from tools.data.public_dataset.assemble_tactile import check_dense_array
 from tools.training.common.lerobot_compat import conversion_writers
 from tools.training.common.policy_contract import (
     HAND_FIRST, MIDPOINT_FRAME, TACTILE_MODALITIES, TACTILE_PREFIXES, TACTILE_SHAPE, WRENCH_SHAPE,
-    tactile_metadata, validate_tactile_metadata, wrist_names,
+    tactile_metadata, tactile_video_key, validate_tactile_metadata, wrist_names,
 )
 from tools.training.common.transforms import pose_to_rotation6d, transform_wrist6d, world_from_midpoint
 
@@ -161,7 +164,7 @@ def episode_stats(episode_data, features):
     """Keep exact fingertip wrench statistics and skip raw depth maps and teleop poses."""
     from lerobot.datasets.compute_stats import compute_episode_stats, DEFAULT_QUANTILES
 
-    # ACT-Deform scales depth by a fixed physical range. Missing teleop poses can contain NaNs.
+    # ACT-Deform uses a fixed scale per encoding. Missing teleop poses can contain NaNs.
     ordinary = {k: v for k, v in episode_data.items() if not k.startswith((*TACTILE_PREFIXES, TELEOP))}
     stats = compute_episode_stats(ordinary, {k: features[k] for k in ordinary})
     for key, source in episode_data.items():
@@ -227,11 +230,13 @@ def read_capture(rgb, metadata):
     return capture
 
 
-def public_packages(root, task, candidates, rgb_source):
+def public_packages(root, task, candidates, rgb_source, *, lite=False):
     """Choose one schema for the task before opening the output dataset."""
     expected = {p.name for p in candidates}
     selected = ["core"]
     for package in ("tactile", "teleop", *RGB_PACKAGES):
+        if lite and package == "teleop":
+            continue
         rgb = package in RGB_PACKAGES
         if rgb and rgb_source and rgb_source not in ("both", package):
             continue
@@ -332,7 +337,7 @@ def public_inputs(path, metadata, packages):
     return arrays, videos
 
 
-def load_episode(path, task_name, packages=None):
+def load_episode(path, task_name, packages=None, *, lite=False):
     metadata = json.loads((path / "metadata.json").read_text())
     required = ("frames", "data_fps", "physics_hz", "hands", "quaternion_order",
                 "action_pose_frame", "wrist_frame", "operation_mode", "robot_joint_names", "hand_joint_names", "image_shapes")
@@ -372,7 +377,22 @@ def load_episode(path, task_name, packages=None):
         wrench = dense_array(observations / "finger_wrench", (n, 2, *WRENCH_SHAPE), "float32")
         videos = {camera: path / "videos" / f"{camera}.mp4" for camera in CAMERAS}
         arrays = source_arrays(touch, wrench, metadata)
-    features.update({key: raw_feature(node) for key, node in arrays.items()})
+    if lite:
+        clock_root = path / "contacts.zarr" if packages else observations
+        sim_time = read_dense(observations / "sim_time", (n,), "float64")
+        clocks = {name: read_dense(clock_root / name, (n,), "float64") for name in SENSOR_CLOCKS}
+        validate_sensor_timing(dict(sim_time=sim_time, **clocks), metadata)
+        metadata["first_sim_time"] = float(sim_time[0])
+        fresh = read_dense(clock_root / "contact_report_fresh", (n, 2, 5), "bool")
+        for name, values in dict(clocks, contact_report_fresh=fresh).items():
+            arrays[f"observation.{name}"] = SensorSlice(name, values.reshape(n, -1), ())
+    for key, node in arrays.items():
+        if lite and node.path == "tactile":
+            # The standard reader exposes three identical channels. The stored signal is Y.
+            features[tactile_video_key(key)] = dict(dtype="video", shape=(3, *TACTILE_SHAPE),
+                                                    names=["channels", "height", "width"])
+        else:
+            features[key] = raw_feature(node)
 
     timestamps = read_dense(zarr_path / "data/timestamp", (n,), "float64")
     if timestamps.shape != (n,) or not np.allclose(timestamps, np.arange(n) / fps, atol=1e-8, rtol=0):
@@ -403,17 +423,23 @@ def load_episode(path, task_name, packages=None):
     return metadata, arrays, action, state, timestamps, durations, features, tactile_audit, videos
 
 
+def add_conversion_options(parser):
+    parser.add_argument("--format", choices=("lite", "legacy"), default="lite",
+                        help="Lite uses full-range TacMap videos and excludes teleop. Legacy keeps float32 maps.")
+    parser.add_argument("--max-episodes", type=int, help="Convert only the first N episodes per task for validation")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    add_conversion_options(parser)
     parser.add_argument("--input-root", type=Path, required=True,
-                        help="Public root: core is required, tactile, teleop and RGB are detected per task. "
+                        help="Lite requires core, tactile and RGB in an extracted public dataset. "
                              "Also accepts a legacy directory of complete episodes.")
     parser.add_argument("--rgb-source", choices=("rgb_standard", "rgb_randomized", "both"),
-                        help="Require a specific RGB selection. By default include every available RGB package, "
-                             "including both as six views in one episode, or none if no RGB is present.")
+                        help="Lite defaults to standard RGB. Use both to include optional randomized views.")
     parser.add_argument("--output", type=Path, required=True, help="New LeRobot dataset directory")
     parser.add_argument("--task", required=True, help="Task name matched against metadata.json task_name")
-    parser.add_argument("--instruction", help="Task text stored in LeRobot; defaults to --task")
+    parser.add_argument("--instruction", help="Task text, defaults to the Lite task instruction if available, otherwise --task")
     parser.add_argument("--repo-id", help="Optional LeRobot repo id; defaults to local/<task>")
     parser.add_argument("--parquet-compression", choices=("zstd", "snappy"), default="zstd",
                         help="Lossless Parquet codec; defaults to Zstd level 3")
@@ -431,19 +457,26 @@ def convert(args):
         raise NotADirectoryError(source)
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)
+    lite = args.format == "lite"
+    if args.max_episodes is not None and args.max_episodes < 1:
+        raise ValueError("--max-episodes must be positive")
     packages = None
     if (source / "core").is_dir():
         if args.task != Path(args.task).name or args.task in ("", ".."):
             raise ValueError("--task must be a task name")
         task_dir = source / "core" / args.task
-        candidates = sorted(p for p in task_dir.iterdir() if p.is_dir())
-        packages = public_packages(source, args.task, candidates, args.rgb_source)
+        candidates = sorted(p for p in task_dir.iterdir() if p.is_dir())[:args.max_episodes]
+        rgb = args.rgb_source or ("rgb_standard" if lite else None)
+        packages = public_packages(source, args.task, candidates, rgb, lite=lite)
+        if lite and "tactile" not in packages:
+            raise ValueError("Lite requires the tactile package. Use --format legacy for core-only conversion.")
         print(f"Selected packages for {args.task}: {', '.join(packages)}", flush=True)
         skipped = []
     else:
         if args.rgb_source:
             raise ValueError("--rgb-source requires a public dataset root containing core/")
         candidates, skipped = list_candidates(source, args.task)
+        candidates = candidates[:args.max_episodes]
     if not candidates:
         raise ValueError(f"No episode folders for task {args.task!r}; skipped {len(skipped)} folders")
 
@@ -451,7 +484,8 @@ def convert(args):
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".conversion-", dir=output.parent) as tmp:
         staged = Path(tmp) / "dataset"
-        total_frames = write_and_validate(args, source, staged, candidates, packages, skipped)
+        with ExitStack() as cleanup:
+            total_frames = write_and_validate(args, source, staged, candidates, packages, skipped, cleanup)
         if output.exists() or output.is_symlink():
             raise FileExistsError(output)
         staged.rename(output)
@@ -459,7 +493,7 @@ def convert(args):
                       "frames": total_frames, "skipped": len(skipped)}, ensure_ascii=False), flush=True)
 
 
-def write_and_validate(args, source, output, candidates, packages, skipped):
+def write_and_validate(args, source, output, candidates, packages, skipped, cleanup):
     """Write to a staging directory and verify the result through the LeRobot reader."""
     import av
     import datasets
@@ -468,22 +502,33 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
     from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
     repo_id = args.repo_id or f"local/{args.task}"
+    lite = args.format == "lite"
     task_text = args.instruction or args.task
-    first = load_episode(candidates[0], args.task, packages)
+    tasks_path = source / "metadata/tasks.json"
+    if lite and not args.instruction and packages and tasks_path.is_file():
+        tasks = json.loads(tasks_path.read_text())
+        task_text = next(row["instruction"] for row in tasks if row["task"] == args.task)
+    first = load_episode(candidates[0], args.task, packages, lite=lite)
     m0, _, _, _, _, _, features, _, first_videos = first
     fps = int(m0["data_fps"])
     action_pose_frame = m0["action_pose_frame"]
     dataset = LeRobotDataset.create(
         repo_id=repo_id, root=output, fps=fps, features=features,
         robot_type="panda_sharpa", use_videos=bool(first_videos), video_backend="pyav",
-        rgb_encoder=RGBEncoderConfig(vcodec="libsvtav1", crf=30),
+        rgb_encoder=RGBEncoderConfig(vcodec="libsvtav1", crf=30, g=16 if lite else 2),
         streaming_encoding=bool(first_videos), encoder_threads=2, encoder_drop_on_full=False,
     )
+    cleanup.callback(dataset.writer.cancel_pending_videos)
     provenance = output / "provenance"
+    gray_keys = [tactile_video_key(k) for k in first[1] if k.startswith("observation.tactile.")]
+    if lite:
+        from tools.training.common.tactile_video import MixedEncoder, update_encoding_info, validate_shards
+        encoder = MixedEncoder(dataset.writer._streaming_encoder, fps, gray_keys)
+        dataset.writer._streaming_encoder = encoder
     (provenance / "source_metadata").mkdir(parents=True)
     records, total_frames = [], 0
     for episode_index, path in enumerate(candidates):
-        loaded = first if episode_index == 0 else load_episode(path, args.task, packages)
+        loaded = first if episode_index == 0 else load_episode(path, args.task, packages, lite=lite)
         metadata, arrays, action, state, timestamps, durations, episode_features, tactile_audit, videos = loaded
         if (metadata["data_fps"] != fps or episode_features != features
                 or metadata["action_pose_frame"] != action_pose_frame):
@@ -512,6 +557,15 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
                     touch = sensor_cache["tactile"]
                     tactile_min = min(tactile_min, float(touch.min()))
                     tactile_max = max(tactile_max, float(touch.max()))
+                    if lite:
+                        if tactile_max > 15.0001:
+                            raise ValueError(f"{path}: depth exceeds 15 mm at frame {i}")
+                        images = tacmap_image(touch).reshape(-1, *TACTILE_SHAPE)
+                        for key, image in zip(gray_keys, images, strict=True):
+                            frame[key] = np.broadcast_to(image[..., None], (*TACTILE_SHAPE, 3))
+                        for key in arrays:
+                            if key.startswith("observation.tactile."):
+                                del frame[key]
                 frame.update({"observation.state": state[i], "action": action[i], "task": task_text})
                 for camera, stream in streams.items():
                     video_frame = next(stream, None)
@@ -530,8 +584,18 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
             tactile_audit.update(min_mm=tactile_min, max_mm=tactile_max)
         with conversion_writers(args.parquet_compression, tactile_arrow_from_dict, episode_stats):
             dataset.save_episode()
+        if lite and episode_index == 0:
+            update_encoding_info(dataset.meta, gray_keys)
         snapshot = provenance / "source_metadata" / f"episode_{episode_index:06d}.json"
-        if packages:
+        if lite:
+            fields = ("task_name", "episode_id", "root_episode_id", "frames", "data_fps", "physics_hz",
+                      "success", "end_reason", "success_sim_time", "first_sim_time", "operation_mode", "robot_frames",
+                      "camera_configuration", "tactile", "hands", "fingers", "robot_joint_names", "hand_joint_names")
+            compact = {k: metadata[k] for k in fields if k in metadata}
+            if "randomized_capture" in metadata:
+                compact["randomized_camera_configuration"] = metadata["randomized_capture"]["camera_configuration"]
+            snapshot.write_text(json.dumps(compact, ensure_ascii=False) + "\n")
+        elif packages:
             snapshot.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
         else:
             snapshot.write_bytes((path / "metadata.json").read_bytes())
@@ -548,6 +612,8 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
             "source_video_sha256": {camera: sha256(video) for camera, video in videos.items()},
             "tactile": tactile_audit, "warnings": warnings,
         })
+        if lite:
+            records[-1]["gray_sha256"] = encoder.hashes
         if packages:
             records[-1]["source_core_metadata_sha256"] = sha256(path / "metadata.json")
             records[-1]["rgb_source"] = metadata["rgb_capture"] if videos else None
@@ -563,6 +629,7 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
         print(json.dumps({"converted": str(path), "frames": metadata["frames"]}), flush=True)
     with conversion_writers(args.parquet_compression, tactile_arrow_from_dict, episode_stats):
         dataset.finalize()
+    cleanup.pop_all()  # finalize has already closed all encoders.
     del dataset
     gc.collect()
     pa.default_memory_pool().release_unused()
@@ -576,6 +643,8 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
     meta = ProjectedMetadata(repo_id, root=output)
     if meta.total_frames != total_frames or meta.total_episodes != len(records):
         raise AssertionError("Official reader totals mismatch")
+    if lite:
+        validate_shards(meta, records, gray_keys)
     for record in records:
         # Keep only this episode in RAM, without expanding all tactile rows into
         # an on-disk HF cache. Official reader still checks images and padding.
@@ -597,16 +666,30 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
             raise AssertionError("Official reader episode rows or video files mismatch")
         block = reader.hf_dataset.with_format("numpy")
         source_path = Path(record["source"])
-        _, expected_arrays, expected_action, expected_state, *_ = load_episode(source_path, args.task, packages)
+        _, expected_arrays, expected_action, expected_state, *_ = load_episode(source_path, args.task, packages, lite=lite)
         end = record["frames"]
         np.testing.assert_array_equal(np.asarray(block["action"]), expected_action)
         np.testing.assert_array_equal(np.asarray(block["observation.state"]), expected_state[record["source_start_frame"]:])
+        if lite:
+            for key, node in expected_arrays.items():
+                if node.path in (*SENSOR_CLOCKS, "contact_report_fresh"):
+                    stored_values = np.asarray(table[key].to_pylist()).reshape(end, -1)
+                    np.testing.assert_array_equal(stored_values, node.node)
+                elif node.path == "finger_wrench":
+                    np.testing.assert_array_equal(block[key], node.node[:, node.selection[0]])
         for index in sorted({0, (end - 1) // 2, end - 1}):
             item = reader.get_item(index)
             stored = block[index]
             sensor_cache = {}
             for key, node in expected_arrays.items():
                 expected = raw_frame(node, index, sensor_cache)
+                if lite and node.path == "tactile":
+                    decoded = item[tactile_video_key(key)].numpy()
+                    gray = tacmap_image(expected)
+                    np.testing.assert_array_equal(np.rint(decoded * 255), np.broadcast_to(gray, (3, *gray.shape)))
+                    continue
+                if lite and node.path in (*SENSOR_CLOCKS, "contact_report_fresh"):
+                    continue
                 if key.startswith(TELEOP):
                     # Check the stored float64 values before the reader converts them to tensors.
                     np.testing.assert_array_equal(np.asarray(table[key][index].as_py()), expected)
@@ -660,11 +743,28 @@ def write_and_validate(args, source, output, candidates, packages, skipped):
         "validation": "All converted action/state rows compared; sampled tactile/wrench values and shapes, official reader totals, images and action padding checked",
         "validation_loading": "One episode at a time in Arrow RAM; official DatasetReader; no full tactile HF data cache",
     }
+    if lite:
+        report.update(dataset_variant="lite-v1", tactile_units="gray_level", tactile_encoding=TACMAP_ENCODING,
+                      array_storage="TacMap Y plane in H.264 per finger; float32 wrench per side",
+                      numeric_storage="float32 state, action and wrench; float64 sensor clocks; boolean freshness",
+                      validation="All tactile Y bytes, offsets, PTS, action, state, wrench, clock and freshness rows. Sampled RGB and padding.")
+        report["excluded"].remove("contact flags and clocks")
+        if packages:
+            # One portable Core fixture per task is sufficient for task-default resets.
+            fixture = Path("reset") / candidates[0].name
+            shutil.copytree(candidates[0] / "episode.zarr", output / fixture / "episode.zarr")
+            shutil.copyfile(candidates[0] / "metadata.json", output / fixture / "metadata.json")
+            report.update(reset_episode=str(fixture), source_root="core", output=args.task)
+            for record in records:
+                record["source"] = f"core/{args.task}/{record['episode_id']}"
     if packages and "teleop" in packages:
         report["teleop"] = "Raw glove poses, validity and Vive poses in observation.teleop.*; missing poses are NaN, no normalization stats"
     else:
         report["excluded"].append("teleop")
     (provenance / "conversion_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    if lite:
+        from tools.data.download_lite import write_manifest
+        write_manifest(output)
     return total_frames
 
 
