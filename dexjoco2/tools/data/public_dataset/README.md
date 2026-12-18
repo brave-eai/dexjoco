@@ -5,17 +5,13 @@ float32 deformation maps in millimetres, teleoperation inputs and native replay 
 For policy training and evaluation, [download DexJoCo2 LeRobot](../../training/README.md#download-lerobot-data)
 directly. Both releases cover the same 1,800 demonstrations.
 
-Run these commands from `dexjoco2/` with Python 3.11. Downloading and reading Raw
-works on CPU without Isaac Sim, tracking hardware or simulation assets.
-
 ## Start with one task
 
-Install the `zstd` executable for compressed archives (`sudo apt install zstd`
-on Ubuntu). The following commands download the 100 USB demonstrations and
-read the first action, wrist poses and fingertip forces and torques.
+Run from `dexjoco2/` with Python 3.11 and `zstd` (`sudo apt install zstd` on Ubuntu).
+Download the 100 USB demonstrations and inspect the first step on CPU.
 
 ```bash
-python -m pip install -c constraints.txt -e '.[dataset]'
+python -m pip install -e .
 python -m tools.data.public_dataset download --repo-id DexJoCo/DexJoCo2-Raw \
   --tasks insert_usb --packages core --output data/dexjoco2
 python examples/read_dataset.py --root data/dexjoco2 --task insert_usb --step 0
@@ -34,10 +30,8 @@ Omitting it selects every task. Use any combination of the following packages.
 | `rgb_standard` | Three MP4 videos under `videos/` and camera calibration in `capture.json` |
 | `rgb_randomized` | The same views with randomized appearance, lighting and cameras |
 
-To add tactile maps and standard videos to the first download, request only the
-missing packages. Existing task directories are never overwritten. The downloader
-checks the release manifest before adding data, verifies SHA-256 checksums and
-compares episode IDs across packages extracted together.
+To add tactile maps and standard videos, request only the missing packages.
+Existing task directories are never overwritten.
 
 ```bash
 python -m tools.data.public_dataset download --repo-id DexJoCo/DexJoCo2-Raw \

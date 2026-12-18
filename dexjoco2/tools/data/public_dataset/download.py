@@ -11,7 +11,7 @@ def hub_source(repo_id, revision):
     try:
         from huggingface_hub import HfApi, hf_hub_download
     except ImportError as exc:
-        raise ValueError("Install huggingface-hub or the DexJoCo2 dataset extra") from exc
+        raise ValueError("Run `python -m pip install huggingface-hub`.") from exc
 
     commit = HfApi().dataset_info(repo_id, revision=revision).sha
     if not commit:
