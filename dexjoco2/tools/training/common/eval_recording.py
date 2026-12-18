@@ -146,7 +146,11 @@ def evaluate_seeds(plan, env, **kwargs):
     from lerobot.env_server.client import RemoteVectorEnv
     from lerobot.scripts import lerobot_eval
     from lerobot.sim.local_vector_env import LocalVectorEnv
-    from lerobot.transport import ErrorCode, ProtocolError
+    try:
+        from lerobot.transport import ErrorCode, ProtocolError
+    except ImportError:
+        # Some LeRobot 0.7.1 checkouts export these only from the protocol module.
+        from lerobot.transport.protocol.envelope import ErrorCode, ProtocolError
 
     task = env.task_group
     kwargs["preprocessor"] = for_task(kwargs["preprocessor"], task)

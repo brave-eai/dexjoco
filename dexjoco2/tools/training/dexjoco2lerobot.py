@@ -15,7 +15,7 @@ import zarr
 from src.dexjoco2.data.timing import SENSOR_CLOCKS, validate_sensor_timing
 from src.dexjoco2.sensors.tacmap_image import TACMAP_ENCODING, tacmap_image
 from tools.data.public_dataset.assemble_tactile import check_dense_array
-from tools.training.common.lerobot_compat import conversion_writers
+from tools.training.common.lerobot_compat import conversion_writers, create_conversion_dataset
 from tools.training.common.policy_contract import (
     HAND_FIRST, MIDPOINT_FRAME, TACTILE_MODALITIES, TACTILE_PREFIXES, TACTILE_SHAPE, WRENCH_SHAPE,
     black_cameras, tactile_metadata, tactile_video_key, validate_tactile_metadata, wrist_names,
@@ -501,7 +501,6 @@ def write_and_validate(args, source, output, candidates, packages, skipped, clea
     import datasets
     import pyarrow as pa
     from lerobot.configs import RGBEncoderConfig
-    from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
     repo_id = args.repo_id or f"local/{args.task}"
     lite = args.format == "lite"
@@ -515,11 +514,11 @@ def write_and_validate(args, source, output, candidates, packages, skipped, clea
     masked = black_cameras(args.task, m0["operation_mode"], first_videos) if lite else []
     fps = int(m0["data_fps"])
     action_pose_frame = m0["action_pose_frame"]
-    dataset = LeRobotDataset.create(
+    dataset = create_conversion_dataset(
         repo_id=repo_id, root=output, fps=fps, features=features,
         robot_type="panda_sharpa", use_videos=bool(first_videos), video_backend="pyav",
         rgb_encoder=RGBEncoderConfig(vcodec="libsvtav1", crf=30, g=16 if lite else 2),
-        streaming_encoding=bool(first_videos), encoder_threads=2, encoder_drop_on_full=False,
+        streaming_encoding=bool(first_videos), encoder_threads=2,
     )
     cleanup.callback(dataset.writer.cancel_pending_videos)
     provenance = output / "provenance"

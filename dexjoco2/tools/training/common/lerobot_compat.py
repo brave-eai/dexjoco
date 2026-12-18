@@ -92,6 +92,35 @@ def evaluate_tasks(evaluate, evaluate_one, **kwargs):
         return evaluate(**kwargs)
 
 
+def create_conversion_dataset(**kwargs):
+    """Keep offline encoding lossless on both LeRobot 0.7.1 writer APIs."""
+    from inspect import signature
+    from queue import Full
+
+    from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
+    if "encoder_drop_on_full" in signature(LeRobotDataset.create).parameters:
+        return LeRobotDataset.create(**kwargs, encoder_drop_on_full=False)
+
+    dataset = LeRobotDataset.create(**kwargs)
+    encoder = dataset.writer._streaming_encoder
+    if encoder is not None:
+        # Older streaming encoders silently skip frames on timeout. Only override
+        # this conversion's writer and check worker health between bounded waits.
+        def feed_frame(video_key, image):
+            frame = image.copy()
+            while encoder._threads[video_key].is_alive():
+                try:
+                    encoder._frame_queues[video_key].put(frame, timeout=0.1)
+                    return
+                except Full:
+                    continue
+            raise RuntimeError(f"Encoder thread for {video_key} stopped during conversion")
+
+        encoder.feed_frame = feed_frame
+    return dataset
+
+
 @contextmanager
 def conversion_writers(codec, from_dict, compute_stats):
     """Override only LeRobot writer bindings, never PyArrow or datasets globally.

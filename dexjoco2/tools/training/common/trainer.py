@@ -45,8 +45,9 @@ def resolve_training(cfg, contract, weights):
     if cfg.resume:
         validate_checkpoint_contract(cfg.checkpoint_path / PRETRAINED_MODEL_DIR, contract, cfg.policy, modalities)
     if weights is not None:
-        if cfg.policy.type != "act_deform" or not modalities or cfg.resume or cfg.policy.pretrained_path:
-            raise ValueError("Tactile encoder initialization requires a fresh ACT-Deform policy with depth maps")
+        supported = cfg.policy.type in ("act_deform", "diffusion_deform")
+        if not supported or "deform_map" not in modalities or not fresh:
+            raise ValueError("Tactile encoder initialization requires a fresh tactile ACT or DP policy with depth maps")
         if not weights.is_file():
             raise FileNotFoundError(weights)
     return modalities
@@ -102,6 +103,13 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
                 raise RuntimeError("ACT-Deform requires a tactile encoder when deform maps are enabled")
             if weights is not None:
                 from tools.training.policies.act_deform import initialize_encoder
+
+                initialize_encoder(model, weights)
+        if policy_type == "diffusion_deform" and modalities:
+            if not hasattr(model.diffusion, "tactile_backbone"):
+                raise RuntimeError("DP-Deform requires a tactile encoder when deform maps are enabled")
+            if weights is not None:
+                from tools.training.policies.diffusion_deform import initialize_encoder
 
                 initialize_encoder(model, weights)
         return model

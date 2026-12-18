@@ -1,6 +1,6 @@
 # Multi-task training and evaluation
 
-Use the [LeRobot environment](../README.md#1-set-up-the-environments-and-policies) and [download the tasks](../README.md#download-lerobot-data) before merging. Skip the download command if the task directories already exist. Select matching RGB and tactile streams across tasks. Include deformation maps for ACT-Deform and π0.5-Deform. RGB-only LeRobot downloads retain both hands' wrench fields and their statistics.
+Use the [LeRobot environment](../README.md#1-set-up-the-environments-and-policies) and [download the tasks](../README.md#download-lerobot-data) before merging. Skip the download command if the task directories already exist. Select matching RGB and tactile streams across tasks. Include deformation maps for ACT-Deform, Diffusion-Deform and π0.5-Deform. RGB-only LeRobot downloads retain both hands' wrench fields and their statistics.
 
 The merge copies video shards unchanged and rejects mixed tactile encodings. `sources.json` records task conventions and points to the copied Lite reset fixtures or the original legacy replay paths.
 
@@ -53,4 +53,4 @@ python -m tools.training.multi_task.evaluate \
   --eval.batch_size=6 --eval.n_episodes=50
 ```
 
-[`act_deform.json`](../policies/act_deform/SOURCE.md) uses deformation maps from both hands. Pass `--tactile-pretrained-checkpoint` to initialize the shared tactile encoder from a checkpoint. All three [π0.5 presets](../policies/pi05/README.md) use LoRA. Choose `pi05.json` for RGB and state alone, [`pi05_deform.json`](../policies/pi05_deform/README.md) to include all ten fingertip deformation maps, or `pi05_wrench.json` to include fingertip forces and torques. To resume training, pass `--config_path=<pretrained_model>/train_config.json --resume=true`.
+[`act_deform.json`](../policies/act_deform/SOURCE.md), [`diffusion_deform.json`](../policies/diffusion_deform/SOURCE.md) and [`pi05_deform.json`](../policies/pi05_deform/README.md) use deformation maps from both hands. Fresh runs initialize tactile encoders randomly by default. Pass `--tactile-pretrained-checkpoint` to initialize the selected encoder from a checkpoint. All three [π0.5 presets](../policies/pi05/README.md) use LoRA. Choose `pi05.json` for RGB and state alone, `pi05_deform.json` for ten fingertip deformation maps, or `pi05_wrench.json` for fingertip forces and torques. To resume training, pass `--config_path=<pretrained_model>/train_config.json --resume=true`.

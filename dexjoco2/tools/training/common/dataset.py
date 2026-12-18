@@ -437,7 +437,7 @@ def make_datasets(cfg, *, contract, modalities, rgb_source=None):
             episodes=episodes, delta_timestamps=deltas, image_transforms=transforms, revision=data.revision,
             video_backend=data.video_backend, depth_output_unit=data.depth_output_unit, tolerance_s=cfg.tolerance_s,
             repo_type=data.repo_type, video_decoder_cache_size=data.video_decoder_cache_size,
-            storage_options=data.storage_options, subfolder=data.subfolder,
+            storage_options=data.storage_options, subfolder=getattr(data, "subfolder", None),
         )
         if data.use_imagenet_stats:
             for key in dataset.meta.camera_keys:

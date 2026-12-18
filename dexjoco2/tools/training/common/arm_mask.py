@@ -155,7 +155,7 @@ def install_loss(model, policy_type):
     """Adapt only this model instance. Preserve native checkpoints and inference methods."""
     if policy_type in ("act", "act_deform"):
         model.forward = MethodType(act_forward, model)
-    elif policy_type == "diffusion":
+    elif policy_type in ("diffusion", "diffusion_deform"):
         model.diffusion.compute_loss = MethodType(diffusion_loss, model.diffusion)
     elif policy_type in ("pi05_dex", "pi05_wrench", "pi05_deform"):
         model.forward = MethodType(pi05_forward, model)

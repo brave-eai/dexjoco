@@ -79,6 +79,7 @@ The [single-task](single_task/configs/) and [multi-task](multi_task/configs/) pr
 | ACT | `act.json` | `act` | No extra package required |
 | [ACT with deformation maps](policies/act_deform/SOURCE.md) | `act_deform.json` | `act_deform` | No extra package required |
 | Diffusion Policy / DP | `diffusion.json` | `diffusion` | `python -m pip install "lerobot[diffusion]==0.7.1"` |
+| [DP with deformation maps](policies/diffusion_deform/SOURCE.md) | `diffusion_deform.json` | `diffusion_deform` | Same as Diffusion Policy |
 | GR00T N1.7 | `gr00t.json` | `groot` | `python -m pip install "lerobot[groot]==0.7.1"` |
 | π0.5 DexJoCo1 LoRA | `pi05.json` | `pi05_dex` | `python -m pip install "lerobot[pi]==0.7.1"` |
 | [π0.5 with fingertip deformation maps](policies/pi05_deform/README.md) | `pi05_deform.json` | `pi05_deform` | Same as π0.5 DexJoCo1 LoRA |
@@ -86,7 +87,7 @@ The [single-task](single_task/configs/) and [multi-task](multi_task/configs/) pr
 
 Each preset uses the name of its directory under `policies/`. Two LeRobot types differ from the directory name. LeRobot registers GR00T as `groot` and reserves `pi05` for its native model, so DexJoCo1 LoRA uses `pi05_dex`.
 
-Training and evaluation accept older checkpoints with `act_tac`, `act-tac`, `act_univtac` or `pi05_tactile`. New checkpoints use `act_deform` or `pi05_wrench` for these policies.
+Training and evaluation accept older checkpoints with `act_tac`, `act-tac`, `act_univtac` or `pi05_tactile`. New checkpoints use `act_deform`, `diffusion_deform` or `pi05_wrench` for these policies.
 
 To install all policy extras together, run the following command.
 
@@ -94,7 +95,7 @@ To install all policy extras together, run the following command.
 python -m pip install "lerobot[training,remote,av-dep,scipy-dep,diffusion,groot,pi]==0.7.1" 'zarr>=3,<4'
 ```
 
-See the [ACT-Deform](policies/act_deform/SOURCE.md) and [π0.5](policies/pi05/README.md) guides for setup and weight options.
+See the [ACT-Deform](policies/act_deform/SOURCE.md), [DP-Deform](policies/diffusion_deform/SOURCE.md) and [π0.5](policies/pi05/README.md) guides for setup and weight options.
 
 ### Select the simulation interpreter
 
@@ -232,11 +233,11 @@ Pass the selected task directory as `--dataset.root`. Use the same modalities ac
 
 Each `observation.finger_wrench.<side>` field stores a 5 × 6 array. Each row contains `Fx, Fy, Fz, Tx, Ty, Tz` for one finger, expressed in the local axes of the elastomer rigid body about its origin. Forces are in N and torques in N·m.
 
-The ACT-Deform and π0.5-Deform adapters present each finger as `observation.tactile.<side>.<finger>`. New training infers the tactile encoding from the dataset. For Lite, both divide gray levels by 255. For legacy data, both scale millimetres by the configured physical range (15 mm by default). Isaac Sim applies the same transform as offline conversion for Lite policies. Resume and evaluation check the saved encoding. Keep the original dataset representation when reusing a checkpoint.
+The training adapter presents each finger as `observation.tactile.<side>.<finger>`. New training infers the tactile encoding from the dataset. ACT-Deform, Diffusion-Deform and π0.5-Deform divide Lite gray levels by 255 or legacy depth by its configured range (15 mm by default). Isaac Sim applies the same transform as offline conversion for Lite policies. Resume and evaluation check the saved encoding. Keep the original dataset representation when reusing a checkpoint.
 
-Each policy declares the tactile inputs it needs. `act_deform.json` and `pi05_deform.json` use `deform_map` and `pi05_wrench.json` uses `finger_wrench`. To add a tactile policy, declare `tactile_modalities` in its configuration class and implement the input processing. Training and evaluation select fields by control mode and modality. Checkpoints include the resolved configuration.
+Each policy declares the tactile inputs it needs. `act_deform.json`, `diffusion_deform.json` and `pi05_deform.json` use `deform_map`, while `pi05_wrench.json` uses `finger_wrench`. To add a tactile policy, declare `tactile_modalities` in its configuration class and implement the input processing. Training and evaluation select fields by control mode and modality. Checkpoints include the resolved configuration.
 
-Vision policies read state, actions, and RGB. Policies that use fingertip wrenches read the corresponding LeRobot Parquet columns directly. Legacy deformation maps use a frame cache keyed by the source dataset. Lite readers decode the requested tactile video frames directly. [Multi-task training](multi_task/README.md) reads all inputs from the merged LeRobot dataset.
+Vision policies read state, actions, and RGB. Policies that use fingertip wrenches read the corresponding LeRobot Parquet columns directly. Lite uses lossless tactile video. Legacy deformation maps use a frame cache keyed by the source dataset. Lite readers decode the requested tactile video frames directly. [Multi-task training](multi_task/README.md) reads all inputs from the merged LeRobot dataset.
 
 ## 3. Train on a single task
 
@@ -264,7 +265,7 @@ python -m tools.training.common.sim.prepare \
 python -m tools.training.common.sim.serve --config_path="outputs/env/$task.yaml"
 ```
 
-If you move the original replay data, pass `--source-root` to `prepare` with the path to the task's replay directory. Use `--tactile-modalities deform_map` for `act_deform.json` and `pi05_deform.json`. Use `--tactile-modalities finger_wrench` for `pi05_wrench.json`. Pass both values if the policy uses both signals. The service and policy must declare the same modalities.
+If you move the original replay data, pass `--source-root` to `prepare` with the path to the task's replay directory. Use `--tactile-modalities deform_map` for `act_deform.json`, `diffusion_deform.json` and `pi05_deform.json`. Use `--tactile-modalities finger_wrench` for `pi05_wrench.json`. Pass both values if the policy uses both signals. The service and policy must declare the same modalities.
 
 Once the service is running, append the following options to the training command. Set `env_eval_freq=0` to disable simulation evaluation.
 
@@ -275,7 +276,7 @@ Once the service is running, append the following options to the training comman
 
 ## 4. Resume training and run standalone evaluation
 
-To resume, run the training entry point with `--config_path=<pretrained_model>/train_config.json --resume=true --steps=100000`. The `steps` value specifies the total number of training steps. For a single task, keep the same `--task` and `--control-mode`. ACT-Deform checkpoints that include a tactile encoder restore its trained weights.
+To resume, run the training entry point with `--config_path=<pretrained_model>/train_config.json --resume=true --steps=100000`. The `steps` value specifies the total number of training steps. For a single task, keep the same `--task` and `--control-mode`. ACT-Deform and DP-Deform restore the trained tactile encoder from the saved policy.
 
 To evaluate a saved checkpoint, run the following command.
 
@@ -302,6 +303,6 @@ The training smoke test is skipped when LeRobot is absent. Run it separately in 
 python -m pytest -q tests/test_training_lerobot.py tests/test_training_lite.py
 ```
 
-The Lite suite covers all 256 gray levels, simulation parity, episode boundaries, selective installation and failed checksums. The training smoke test merges two temporary datasets with video and tactile data, trains ACT on CPU and resumes from the saved checkpoint. It runs offline without Isaac Sim.
+The Lite suite covers all 256 gray levels, simulation parity, episode boundaries, selective installation and failed checksums. The training smoke test merges two temporary datasets with video and tactile data, trains ACT on CPU and resumes from its saved checkpoint. It runs offline without Isaac Sim.
 
 Keep process-wide overrides in `common/lerobot_compat.py`. LeRobot 0.7.1 reads CLI options from `sys.argv` and looks up training, evaluation and writer functions on its own modules. Run each training job in its own process. When changing LeRobot versions, check these bindings, the projected metadata loader, the per-task split and the merge helpers against the new version. Run both suites and a live evaluation before deploying.

@@ -110,11 +110,13 @@ def policy_tactile(policy, contract, *, fresh=False):
         from tools.training.policies.pi05_wrench import bind_tactile
 
         return bind_tactile(policy, contract["sides"], fresh=fresh)
-    if policy.type in ("act_deform", "pi05_deform"):
-        if policy.type == "pi05_deform":
-            from tools.training.policies.pi05_deform import bind_tactile
-        else:
+    if policy.type in ("act_deform", "diffusion_deform", "pi05_deform"):
+        if policy.type == "act_deform":
             from tools.training.policies.act_deform import bind_tactile
+        elif policy.type == "diffusion_deform":
+            from tools.training.policies.diffusion_deform import bind_tactile
+        else:
+            from tools.training.policies.pi05_deform import bind_tactile
 
         modalities = bind_tactile(policy, contract["sides"], fresh=fresh)
         if modalities:
