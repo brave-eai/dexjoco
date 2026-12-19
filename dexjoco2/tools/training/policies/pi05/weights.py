@@ -1,4 +1,4 @@
-"""Load π0.5 base weights into the wider action expert used by the bilateral dataset."""
+"""Load π0.5 base weights and adapt the action projections to the target action space."""
 import json
 from pathlib import Path
 
@@ -17,7 +17,7 @@ def load_pretrained(policy):
     )
     weights = policy._convert_openpi_state_dict(load_file(path))
     target = policy.state_dict()
-    # Transformers 5 flattened the SigLIP vision_tower. Only translate an exact destination key.
+    # Map legacy SigLIP parameter names to the Transformers 5 layout.
     for key in list(weights):
         new_key = key.replace(".vision_tower.vision_model.", ".vision_tower.")
         if key not in target and new_key in target and new_key not in weights:
@@ -33,8 +33,7 @@ def load_pretrained(policy):
             raise ValueError("DexJoCo1 LoRA checkpoint is missing its adapter tensors")
         weights.update({k: v for k, v in target.items() if k.endswith((".lora_a", ".lora_b"))})
     if policy.config.type == "pi05_deform":
-        # Only a fresh base import may lack the entire tactile branch. Partial
-        # imports and trained deform checkpoints must still load strictly.
+        # Only base checkpoints may omit the tactile encoder weights.
         prefix = "model.deform_encoder."
         if not any(key.startswith(prefix) for key in weights):
             config_file = Path(path).with_name("config.json")

@@ -65,6 +65,9 @@ class ArmMask(ProcessorStep):
                 comp["action_mask"] = zero_left(comp["action_mask"])
             else:
                 comp["active_dims"] = zero_left(torch.ones_like(action[:, 0], dtype=torch.bool))
+        elif self.right_only or "left_arm_is_pad" in transition[TransitionKey.COMPLEMENTARY_DATA]:
+            # Inference has no target tensor. Expose the same 62D action mask as training.
+            comp["active_dims"] = zero_left(torch.ones(len(state), 62, device=state.device, dtype=torch.bool))
         result[TransitionKey.OBSERVATION] = obs
         result[TransitionKey.COMPLEMENTARY_DATA] = comp
         return result

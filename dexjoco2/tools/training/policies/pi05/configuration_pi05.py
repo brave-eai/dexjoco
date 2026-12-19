@@ -1,4 +1,4 @@
-"""DexJoCo1 fine-tuning recipe, separate from LeRobot's native PEFT policy."""
+"""Configure π0.5 fine-tuning with DexJoCo1 LoRA."""
 
 from dataclasses import dataclass
 

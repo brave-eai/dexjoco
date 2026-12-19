@@ -1,4 +1,4 @@
-"""Keep raw depths or gray levels until the shared finger CNN."""
+"""Normalize robot state and leave deformation maps for the tactile encoder."""
 
 from ..pi05.processor_pi05 import make_pi05_pre_post_processors
 

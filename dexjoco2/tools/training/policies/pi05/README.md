@@ -1,19 +1,29 @@
-# Training π0.5
+# π0.5
 
-Choose a configuration from the `configs/` directory under the single-task or multi-task entry point. The default base weights are `lerobot/pi05_base`. To use local files, set `--policy.pretrained_path` to the weights directory and `--policy.text_tokenizer_name` to the tokenizer directory. See the [training guide](../../README.md) for installation instructions.
+π0.5 takes RGB images, robot state, and a task instruction as input. The tactile variants add fingertip measurements from the current frame.
 
-| Configuration | Training method | Action layers on initial expansion from 32 to 62 dimensions | Checkpoint contents |
-| --- | --- | --- | --- |
-| `pi05.json` | DexJoCo1 LoRA | Reinitialize both input and output layers, including biases | Full model |
-| [`pi05_deform.json`](../pi05_deform/README.md) | DexJoCo1 LoRA with current fingertip deformation maps | Same as `pi05.json` | Full model including the map encoder and projection |
-| [`pi05_wrench.json`](../pi05_wrench/README.md) | DexJoCo1 LoRA with fingertip forces and torques from the current frame | Same as `pi05.json` | Full model and tactile processor |
+| Configuration | Tactile input | Prompt limit |
+| --- | --- | --- |
+| `pi05.json` | None | 512 tokens |
+| [`pi05_deform.json`](../pi05_deform/README.md) | Deformation maps encoded by ResNet18 | 512 tokens |
+| [`pi05_wrench.json`](../pi05_wrench/README.md) | Forces and torques in the state prompt | 1,024 tokens |
 
-All three configurations use the local `openpi_lora.py` implementation, which follows the DexJoCo1 patch for per-head computation and initialization. LoRA uses rank 16 for the PaliGemma language layers and rank 32 for the Gemma action expert. In each layer of both components, LoRA covers the attention projections (q, k, v, o) and MLP projections (gate, up, down). The original parameters of these components stay frozen.
+The prompt includes the task instruction and robot state.
 
-Training updates all parameters of the vision encoder, the vision-to-language projection, and the time and action projections. This setup works with an unmodified LeRobot installation. It is incompatible with PEFT, freezing the vision encoder, or training only the action expert.
+## Fine-tuning
 
-With `expand_action=true`, the first load from a narrower base model can reinitialize both action layers. If only the state width changes, the action layers retain their weights. Single-hand control uses 31 action dimensions within an internal capacity of 32. Bimanual control uses 62 action dimensions.
+Following DexJoCo1, we apply low-rank adaptation (LoRA) to the attention and MLP layers of the PaliGemma language model (rank 16) and the Gemma action expert (rank 32). Their base weights remain frozen. We fully fine-tune the vision encoder, the vision-language projector, and the time and action projections.
 
-All three templates enable gradient checkpointing. The default token limit is 512 for `pi05.json` and `pi05_deform.json`, and 1,024 for `pi05_wrench.json`. The tokenizer raises an error if the combined task text and state exceed the limit.
+The action space has 31 dimensions for one arm and 62 for two. When training a 62-dimensional policy from the 32-dimensional base model, we reinitialize the action input and output projections.
 
-For the first run, select the JSON configuration and base weights. To resume, use the saved `train_config.json` with `--resume=true`. To evaluate, point `--checkpoint` to `pretrained_model`. Both entry points load the model and processors according to the saved policy type and skip the initial expansion.
+For right-hand tasks in a 62-dimensional action space, training sets the normalized left-arm targets to zero and excludes them from the loss. All three π0.5 variants use the same mask during inference. At each denoising step, the left-arm input is the initial noise for that action chunk multiplied by the current timestep.
+
+## Training and evaluation
+
+Choose a configuration from [single_task/configs](../../single_task/configs/) or [multi_task/configs](../../multi_task/configs/). All three use `lerobot/pi05_base` with gradient checkpointing enabled.
+
+To use local files, set `--policy.pretrained_path` to the model directory and `--policy.text_tokenizer_name` to the tokenizer directory.
+
+To resume training, pass the saved `train_config.json` to `--config_path` and set `--resume=true`. For evaluation, point `--checkpoint` to the saved `pretrained_model/` directory.
+
+See the [single-task guide](../../README.md#3-train-on-a-single-task) and [multi-task guide](../../multi_task/README.md) for commands.

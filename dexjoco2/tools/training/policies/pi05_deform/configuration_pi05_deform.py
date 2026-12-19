@@ -10,6 +10,8 @@ from ..pi05.configuration_pi05 import PI05Config
 @PreTrainedConfig.register_subclass("pi05_deform")
 @dataclass
 class PI05DeformConfig(PI05Config):
+    """Configuration for π0.5 with a ResNet18 tactile encoder."""
+
     deform_keys: list[str] = field(default_factory=list)
     tokens_per_finger: int = 1
     tactile_encoding: str = "mm"

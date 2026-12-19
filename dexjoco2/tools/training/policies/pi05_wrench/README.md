@@ -1,17 +1,15 @@
 # π0.5 with single-frame fingertip forces and torques
 
-This policy uses the [DexJoCo1 training method for π0.5](../pi05/README.md). Training reads `observation.finger_wrench.<side>` from the same row as the current robot state. Evaluation reads the observation with the same name from Isaac Sim. The finger order for each hand is thumb, index, middle, ring, and pinky. Each finger provides Fx, Fy, Fz in N and Tx, Ty, Tz in N·m, expressed in the local frame of the elastomer.
+This [π0.5](../pi05/README.md) variant adds fingertip forces and torques to the state prompt. Each `observation.finger_wrench.<side>` contains five rows in thumb, index, middle, ring and pinky order. Each row contains Fx, Fy, Fz (N) and Tx, Ty, Tz (N·m) in the local frame of the elastomer.
 
 | Control mode | State components in input order | State dimensions | Action dimensions used |
 | --- | --- | --- | --- |
 | `single_right` | Robot state, then right-hand forces and torques | 61 | 31 |
 | `bimanual` | Robot state for both hands, then right-hand and left-hand forces and torques | 122 | 62 |
 
-The dataset and checkpoint input schemas retain the original 31- or 62-dimensional robot state and a separate 5 × 6 sensor field for each hand. The processor normalizes each dimension using quantiles from the training rows, concatenates the inputs, and passes the result to π0.5 for state discretization and tokenization.
+The processor normalizes the current robot state and wrench readings using training quantiles, then concatenates them before tokenization. In a 62-dimensional policy, right-hand tasks use zeros for the normalized left-hand state and wrench readings. The [π0.5 sampler](../pi05/README.md#fine-tuning) also masks the left-arm actions.
 
-The policy uses only the current frame, with no deformation map encoder or history stacking. Missing fields, mismatched hands, invalid shapes, or invalid values raise an error. This experiment covers single-frame inputs only and omits the rest of the T-Rex architecture.
-
-Run these two-GPU examples from the repository root using the dataset paths in the [training guide](../../README.md).
+Run these two-GPU examples from `dexjoco2/` with the datasets in the [training guide](../../README.md).
 
 ```bash
 torchrun --standalone --nproc_per_node=2 -m tools.training.single_task.train \

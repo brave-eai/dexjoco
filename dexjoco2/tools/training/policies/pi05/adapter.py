@@ -1,4 +1,4 @@
-"""Initialize DexJoCo PI05 policies from base weights."""
+"""Initialize DexJoCo π0.5 policies from base weights."""
 
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-"""DexJoCo1 OpenPI LoRA layout for the two Gemma streams."""
+"""LoRA for the PaliGemma language model and the Gemma action expert."""
 
 import torch
 from torch import nn
@@ -27,7 +27,7 @@ class OpenPiProjection(nn.Module):
         if self.heads == 1:
             delta = (x @ a[0]) @ b[0]
         elif self.output_attention:
-            # OpenPI attn_vec_einsum contracts the head index in each einsum.
+            # OpenPI computes the o_proj update as (sum_h x_h @ A_h) @ (sum_h B_h).
             delta = (x @ a.flatten(0, 1)) @ b.sum(dim=0)
         else:
             mid = torch.einsum("...d,ndr->...nr", x, a)

@@ -1,4 +1,4 @@
-"""Fail before the tokenizer can discard the end of the state prompt."""
+"""Check the π0.5 prompt length to prevent truncation of the robot state."""
 
 from lerobot.policies.pi05.processor_pi05 import make_pi05_pre_post_processors as make_native_processors
 from lerobot.processor import ProcessorStepRegistry, TokenizerProcessorStep
@@ -23,5 +23,5 @@ def make_pi05_pre_post_processors(config, dataset_stats=None):
     return pre, post
 
 
-# LeRobot discovers this factory by the registered type, since native PI05 owns "pi05".
+# LeRobot looks up the processor factory by the registered policy name.
 make_pi05_dex_pre_post_processors = make_pi05_pre_post_processors
