@@ -1,0 +1,106 @@
+"""Development probes for the legacy Isaac transport and control loop."""
+
+import argparse
+import json
+import os
+from multiprocessing import Pipe
+from pathlib import Path
+import struct
+import tempfile
+import threading
+import time
+from types import SimpleNamespace
+
+from tools.dexjoco2_common.leaderboard.bundle import CONTROL_HZ, HZ
+from tools.dexjoco2_common.leaderboard.protocol import earliest_step
+
+
+def partial_frame():
+    """Stop partway through a local response, then finish it after the deadline."""
+    from tools.training.common.sim.envhub import IsaacProcessEnv
+
+    timeout, stall = 0.2, 1.1
+    reader, writer = Pipe(duplex=False)
+    with reader, writer:
+        client = SimpleNamespace(_connection=reader, log_path="partial-frame probe")
+        os.write(writer.fileno(), struct.pack("!i", 2) + b"a")
+        timer = threading.Timer(stall, os.write, (writer.fileno(), b"b"))
+        timer.start()
+        start = time.monotonic()
+        try:
+            IsaacProcessEnv._recv_bytes(client, 1024, timeout)
+            outcome = "received"
+        except TimeoutError:
+            outcome = "timeout"
+        finally:
+            elapsed = time.monotonic() - start
+            timer.cancel()
+            timer.join()
+    return dict(deadline_s=timeout, stall_s=stall, elapsed_s=elapsed, outcome=outcome,
+                deadline_enforced=outcome == "timeout" and elapsed < stall)
+
+
+def delay_probe(steps_ns, latency_ns):
+    """Compare naive receipt with simulated control boundaries for a fixed-delay policy."""
+    delay = earliest_step(0, latency_ns)
+    windows = max(0, len(steps_ns) - delay + 1)
+    early = sum(sum(steps_ns[k:k + delay - 1]) >= latency_ns for k in range(windows)) if delay > 1 else 0
+    return dict(latency_ns=latency_ns, delay_steps=delay, windows=windows, early_on_receipt=early)
+
+
+def profile(args, task, mode, modalities):
+    import numpy as np
+    from tools.training.common.policy_contract import read_contract
+    from tools.training.common.sim.envhub import IsaacVectorEnv
+
+    contract = read_contract(args.dataset / task, mode, task)
+    root = Path(__file__).resolve().parents[2]
+    pythonpath = os.pathsep.join(str(p) for p in (root / "tools", root / "src", root))
+    with tempfile.TemporaryDirectory() as ipc_dir:
+        options = dict(contract=contract, reset_episode=contract["source_episodes"][0],
+                       initialization="task-default", ipc_dir=ipc_dir, devices=[args.device],
+                       kit_args="--/renderer/multiGpu/enabled=false --/renderer/multiGpu/autoEnable=false",
+                       timeout=120, max_steps=None, tactile_modalities=modalities,
+                       worker_command=["env", f"PYTHONPATH={pythonpath}", str(args.sim_python)])
+        env = IsaacVectorEnv(1, options)
+        try:
+            obs, _ = env.reset(seed=[2741])
+            timings = []
+            for index in range(30 + args.steps):
+                start = time.perf_counter_ns()
+                obs, _, done, cut, info = env.step(obs["agent_pos"].copy())
+                elapsed = time.perf_counter_ns() - start
+                if done.any() or cut.any() or info["metrics"]["executed_physics_steps"][0] != HZ // CONTROL_HZ:
+                    raise RuntimeError(f"Unexpected termination or short step for {task} at {index}")
+                if index >= 30:
+                    timings.append(elapsed)
+        finally:
+            env.close()
+    ms = np.array(timings) / 1e6
+    hz = 1000 / float(ms.mean())
+    return dict(task=task, modalities=modalities, warmup=30, step_ns=timings, mean_ms=float(ms.mean()),
+                p95_ms=float(np.percentile(ms, 95)), p99_ms=float(np.percentile(ms, 99)),
+                hz=hz, rtf=hz / CONTROL_HZ, delay_probe=delay_probe(timings, 80_000_000))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="probe", required=True)
+    commands.add_parser("partial-frame")
+    perf = commands.add_parser("profile")
+    perf.add_argument("--sim-python", type=Path, required=True)
+    perf.add_argument("--dataset", type=Path, default=Path("datasets/lerobot"))
+    perf.add_argument("--device", default="cuda:0")
+    perf.add_argument("--steps", type=int, default=120, choices=range(1, 121), metavar="1..120")
+    args = parser.parse_args()
+    if args.probe == "partial-frame":
+        print(json.dumps(partial_frame()))
+    else:
+        both = ["finger_wrench", "deform_map"]
+        for modalities in ([], ["finger_wrench"], both):
+            print(json.dumps(profile(args, "insert_usb", "single_right", modalities)), flush=True)
+        print(json.dumps(profile(args, "assembly", "bimanual", both)))
+
+
+if __name__ == "__main__":
+    main()

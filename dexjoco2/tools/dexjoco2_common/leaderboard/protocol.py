@@ -1,0 +1,120 @@
+"""Framework-neutral leaderboard policy messages, tensor descriptors and timing model.
+
+All policy messages are JSON objects. Observation data travels as separate raw
+buffers in the declared order. Transport and process management belong to the
+evaluator. No simulator, policy framework or numerical library is required here.
+"""
+
+import math
+
+from .bundle import CONTROL_HZ, HZ, RULES, PROTOCOL, canonical
+
+
+def integer(value, minimum=0):
+    return type(value) is int and value >= minimum
+
+
+def tactile_rates(finger_wrench=RULES["tactile_default_hz"], deform_map=RULES["tactile_default_hz"]):
+    """Use the default rate unless a modality is explicitly disabled with None."""
+    selected = {}
+    for key, value in (("finger_wrench", finger_wrench), ("deform_map", deform_map)):
+        if value is not None:
+            if not integer(value) or value not in RULES["tactile_hz"][key]:
+                raise ValueError(f"Unsupported {key} frequency: {value!r}")
+            selected[key] = value
+    return selected
+
+
+def validate_rates(rates):
+    if (not isinstance(rates, dict) or rates.keys() - RULES["tactile_hz"].keys()
+            or tactile_rates(rates.get("finger_wrench"), rates.get("deform_map")) != rates):
+        raise ValueError("Expected an object of enabled tactile frequencies")
+
+
+def earliest_step(observation_step, latency_ns, *, queued_ns=0):
+    """Provisional Async rule. Queue time excludes waits already counted in latency."""
+    if not all(integer(n) for n in (observation_step, latency_ns, queued_ns)):
+        raise ValueError("Expected nonnegative integer steps and nanoseconds")
+    steps = ((queued_ns + latency_ns) * CONTROL_HZ + 999_999_999) // 1_000_000_000
+    return observation_step + max(1, steps)
+
+
+def sample_ticks(step, hz):
+    """Right-closed causal history. None denotes zero padding before reset."""
+    if not integer(step) or not integer(hz) or hz not in RULES["tactile_hz"]["finger_wrench"]:
+        raise ValueError("Invalid observation step or sampling frequency")
+    end = step * (HZ // CONTROL_HZ)
+    return [tick if tick >= 0 else None
+            for tick in range(end - HZ // CONTROL_HZ + HZ // hz, end + 1, HZ // hz)]
+
+
+def reset_message(case, session, rates):
+    """Allowlist public fields. The evaluator supplies a fresh opaque session token."""
+    validate_rates(rates)
+    if not isinstance(session, str) or not session.strip():
+        raise ValueError("Missing policy session")
+    sides = RULES["sides"][:1 if case["operation_mode"] == "single_right" else 2]
+    return dict(protocol=PROTOCOL, type="reset", session=session, mode=case["mode"],
+                instruction=case["instruction"], policy_seed=case["policy_seed"],
+                sides=sides, cameras=list(case["cameras"]), tactile_hz=dict(rates))
+
+
+def observation_header(reset, step):
+    if not integer(step):
+        raise ValueError("Invalid observation step")
+    sides = len(reset["sides"])
+    buffers = []
+
+    def tensor(name, dtype, *shape):
+        buffers.append(dict(name=name, dtype=dtype, shape=list(shape)))
+
+    tensor("proprioception", "<f4", sides, 31)
+    for camera in reset["cameras"]:
+        tensor(camera, "u1", *RULES["rgb_shape_hwc"])
+    history = {}
+    for sensor, hz in sorted(reset["tactile_hz"].items()):
+        history[sensor] = sample_ticks(step, hz)
+        frames = len(history[sensor])
+        tail = [6] if sensor == "finger_wrench" else RULES["deform_shape_hw"]
+        tensor(sensor, "<f4", frames, sides, 5, *tail)
+        tensor(sensor + "_fresh", "u1", frames, sides, 5)
+    return dict(protocol=PROTOCOL, type="observation", session=reset["session"], step=step,
+                physics_tick=step * (HZ // CONTROL_HZ), sample_ticks=history, buffers=buffers)
+
+
+def validate_observation(reset, header, buffers):
+    expected = observation_header(reset, header.get("step"))
+    if canonical(header) != canonical(expected) or len(buffers) != len(expected["buffers"]):
+        raise ValueError("Unexpected observation fields or tensor layout")
+    for spec, data in zip(expected["buffers"], buffers, strict=True):
+        size = math.prod(spec["shape"]) * (4 if spec["dtype"] == "<f4" else 1)
+        if memoryview(data).nbytes != size:
+            raise ValueError(f"Wrong byte count for {spec['name']}")
+
+
+def validate_action(reset, message, observation_step):
+    """One step, a contiguous chunk or a revision of a previous chunk."""
+    keys = {"protocol", "type", "session", "observation_step", "target_step", "revision", "actions"}
+    if (not isinstance(message, dict) or message.keys() != keys or message["protocol"] != PROTOCOL
+            or message["type"] != "action" or message["session"] != reset["session"]
+            or not integer(message["observation_step"]) or message["observation_step"] != observation_step
+            or not integer(message["target_step"], observation_step) or not integer(message["revision"])):
+        raise ValueError("Invalid action envelope or stale session")
+    actions = message["actions"]
+    if not isinstance(actions, list) or not actions:
+        raise ValueError("Expected a nonempty action chunk")
+    for action in actions:
+        if (not isinstance(action, list) or len(action) != 31 * len(reset["sides"])
+                or any(type(n) not in (int, float) or not -3.4028234663852886e38 <= n <= 3.4028234663852886e38
+                       for n in action)):
+            raise ValueError("Expected finite hand and wrist targets for each active side")
+        for i in range(25, len(action), 31):
+            x, y, z, a, b, c = action[i:i + 6]
+            norm = math.hypot(x, y, z)
+            # The orthogonal component of the second column has norm |u × v| / |u|.
+            if norm < 1e-8 or math.hypot(y*c - z*b, z*a - x*c, x*b - y*a) < 1e-8 * norm:
+                raise ValueError("Degenerate wrist rotation columns")
+
+
+def end_message(reset):
+    return dict(protocol=PROTOCOL, type="end", session=reset["session"])
