@@ -35,7 +35,7 @@ conda activate dexjoco2
 python -m pip check
 git lfs install --local
 git lfs pull --include="$(git rev-parse --show-prefix)assets/**" --exclude=""
-python tools/assets/check_assets.py --task insert_usb
+dexjoco2-check-assets --task insert_usb
 ```
 
 **Watch the demonstration.** This [example](src/dexjoco2/cli/demo.py) restores the
@@ -59,7 +59,7 @@ Add `--headless` to either command to run without a window. See the
 ## Open a scene
 
 ```bash
-python tools/assets/view_scene.py --task insert_usb
+dexjoco2-view --task insert_usb
 ```
 
 The viewer opens a paused scene. For a headless test, append

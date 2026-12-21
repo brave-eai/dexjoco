@@ -17,7 +17,7 @@ only the USB scene and shared dependencies in a DexJoCo2 checkout, run
 ```bash
 assets="$(git rev-parse --show-prefix)assets"
 git lfs pull --include="${assets}/tasks/insert_usb/**,${assets}/robots/**,${assets}/environment/shared/**" --exclude=""
-python tools/assets/check_assets.py --task insert_usb
+dexjoco2-check-assets --task insert_usb
 ```
 
 For other scenes, include all referenced task directories, the robot and shared

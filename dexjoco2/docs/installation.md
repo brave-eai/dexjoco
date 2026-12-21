@@ -44,8 +44,8 @@ git lfs pull --include="$(git rev-parse --show-prefix)assets/**" --exclude=""
 ## Check the installation
 
 ```bash
-python tools/assets/check_assets.py --task insert_usb
-python tools/assets/view_scene.py --task insert_usb --headless --play --steps 120
+dexjoco2-check-assets --task insert_usb
+dexjoco2-view --task insert_usb --headless --play --steps 120
 ```
 
 The first command checks scene references and assemblies without running physics.

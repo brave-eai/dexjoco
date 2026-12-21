@@ -26,7 +26,8 @@ Activate the [`dexjoco2` environment](installation.md#simulation-environment).
 | --- | --- |
 | `dexjoco2-demo --task insert_usb` | [Watch the bundled USB recording](../examples/README.md#watch-a-usb-insertion). |
 | `dexjoco2-run --task insert_usb` | [Reset, observe and control a task](../examples/README.md#control-a-task). |
-| `python tools/assets/view_scene.py --task insert_usb` | Open a paused scene. |
+| `dexjoco2-check-assets --task insert_usb` | [Check the scene and robot assets](../examples/README.md#check-assets). |
+| `dexjoco2-view --task insert_usb` | Open a paused scene. |
 | `dexjoco2-manus --build-only` | Compile the Manus client. |
 | `dexjoco2-vive --list-devices` | List paired trackers. |
 | `dexjoco2-collect --task insert_usb` | Start input services and record. |

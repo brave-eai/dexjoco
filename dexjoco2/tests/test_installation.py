@@ -1,4 +1,5 @@
 """Check resource paths without opening a USD stage."""
+from importlib.util import find_spec
 import re
 import subprocess
 import sys
@@ -14,6 +15,9 @@ from dexjoco2.tasks import TASK_MAPPING
 
 @pytest.mark.parametrize('command,option', [
     ('dexjoco2-demo', '--task'),
+    ('dexjoco2-check-assets', '--task'),
+    pytest.param('dexjoco2-view', '--scene', marks=pytest.mark.skipif(
+        find_spec('isaaclab') is None, reason='Viewer options require Isaac Lab')),
     ('dexjoco2-collect', '--task'),
     ('dexjoco2-manus', '--build-only'),
     ('dexjoco2-vive', '--list-devices'),

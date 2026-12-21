@@ -79,8 +79,8 @@ See the [episode format](../docs/data-format.md) for field definitions.
 ## Check assets
 
 ```bash
-python tools/assets/check_assets.py --task insert_usb
-python tools/assets/check_assets.py
+dexjoco2-check-assets --task insert_usb
+dexjoco2-check-assets
 ```
 
 Repeat `--task` for a subset or omit it for all tasks. The [checker](../tools/assets/check_assets.py)
