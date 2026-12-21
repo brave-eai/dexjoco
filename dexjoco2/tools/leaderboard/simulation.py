@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from dexjoco2_common.leaderboard.bundle import CONTROL_HZ, HZ, RULES, canonical, load_catalog
+from dexjoco2_common.leaderboard.protocol import deform_options
 from tools.training.common.policy_contract import (
     HAND_FIRST, MIDPOINT_FRAME, MODES, ROTATION, WRENCH_CONVENTION, signature, wrist_names,
 )
@@ -34,30 +35,30 @@ def contract_for(name):
     return contract
 
 
-def validate_worker(desc, case, rates):
+def validate_worker(desc, case, rates, *, deform=None):
     contract = contract_for(case["task"])
     expected = dict(suite_sha256=case["suite_sha256"], fixture_sha256=case["fixture_sha256"],
                     initialization=case["initialization"], signature=contract["signature"],
-                    physics_hz=HZ, tactile_hz=rates, cameras=case["cameras"],
-                    sides=contract["sides"], tactile_method=RULES["tactile_method"])
+                    physics_hz=HZ, tactile_hz=rates, cameras=case["cameras"], visual_seed=case["visual_seed"],
+                    sides=contract["sides"], tactile_method=RULES["tactile_method"], **deform_options(rates, deform))
     # Fixture metadata may encode 30 Hz as a float. Compare the rate numerically.
     if not isinstance(desc, dict) or desc.get("fps") != CONTROL_HZ:
         raise ValueError("Missing worker descriptor or incorrect control frequency")
     required = dict(effective=expected, action_dim=contract["dim"],
-                    task_description=case["instruction"], episode_steps=case["limit_ticks"] // TICKS)
+                    task_description=contract["instruction"], episode_steps=case["limit_ticks"] // TICKS)
     for key, value in required.items():
         if canonical(desc.get(key)) != canonical(value):
             raise ValueError(f"Worker configuration differs from the selected case: {key}")
 
 
-def open_worker(case, rates, *, interpreter, directory, socket_dir, device, cancel, timeout):
-    if case["condition"] != "standard" or case["mode"] != "sync":
-        raise ValueError("Only standard Sync is connected to Isaac")
-    if any(hz != CONTROL_HZ for hz in rates.values()):
-        raise ValueError("The Sync worker currently delivers one sample per step")
+def open_worker(case, rates, *, interpreter, directory, socket_dir, device, cancel, timeout, deform=None):
+    if case["mode"] != "sync":
+        raise ValueError("Expected a Sync case")
     pythonpath = os.pathsep.join(str(p) for p in (ROOT / "tools", ROOT / "src", ROOT))
     env = IsaacProcessEnv(
-        contract=contract_for(case["task"]), reset_episode=case["fixture_sha256"],
+        contract=contract_for(case["task"]),
+        reset_episode=dict(fixture_sha256=case["fixture_sha256"], visual_seed=case["visual_seed"],
+                           tactile_hz=rates, **deform_options(rates, deform)),
         initialization=case["initialization"], tactile_modalities=sorted(rates),
         max_steps=None, ipc_dir=directory, socket_dir=socket_dir, device=device, cpu_ids=None,
         worker_command=["env", f"PYTHONPATH={pythonpath}", str(interpreter)],
@@ -66,7 +67,7 @@ def open_worker(case, rates, *, interpreter, directory, socket_dir, device, canc
         trace_root=directory / "traces",
     )
     try:
-        validate_worker(env.descriptor, case, rates)
+        validate_worker(env.descriptor, case, rates, deform=deform)
     except BaseException:
         env.close()
         raise
@@ -76,6 +77,8 @@ def open_worker(case, rates, *, interpreter, directory, socket_dir, device, canc
 def public_buffers(reset, obs):
     """Create exactly the ordered public buffers, never serialize the worker dict."""
     sides = reset["sides"]
+    if "agent_pos" not in obs or not set(reset["cameras"]) <= obs.get("pixels", {}).keys():
+        raise ValueError("Missing camera or state")
     state = obs["agent_pos"]
     if state.shape != (31 * len(sides),) or state.dtype != np.float32 or not np.isfinite(state).all():
         raise ValueError("Invalid measured state")
@@ -85,16 +88,19 @@ def public_buffers(reset, obs):
         if list(image.shape) != RULES["rgb_shape_hwc"] or image.dtype != np.uint8:
             raise ValueError("Invalid camera buffer")
         arrays.append(image)
-    for sensor in sorted(reset["tactile_hz"]):
-        if sensor == "finger_wrench":
-            samples = np.stack([obs[f"finger_wrench.{s}"] for s in sides])
-            shape = (len(sides), 5, 6)
+    for sensor, hz in sorted(reset["tactile_hz"].items()):
+        if sensor not in obs or sensor + "_fresh" not in obs:
+            raise ValueError(f"Missing {sensor} or its freshness mask")
+        samples, fresh = obs[sensor], obs[sensor + "_fresh"]
+        prefix = (hz // CONTROL_HZ, len(sides), 5)
+        shape = (*prefix, 6) if sensor == "finger_wrench" else (*prefix, *RULES["deform_shape_hw"])
+        fmt = reset["deform_format"] if sensor == "deform_map" else {}
+        if fmt.get("compression") == "lz4":
+            valid = samples.ndim == 1 and samples.dtype == np.uint8
         else:
-            samples = np.stack([[obs[f"tactile.{s}.{f}"] for f in RULES["fingers"]] for s in sides])
-            shape = (len(sides), 5, *RULES["deform_shape_hw"])
-        fresh = obs["contact_report_fresh"]
-        if (samples.shape != shape or samples.dtype != np.float32 or not np.isfinite(samples).all()
-                or fresh.shape != (len(sides), 5) or fresh.dtype != np.bool_):
+            dtype = RULES["deform_encodings"][fmt["encoding"]]["dtype"] if fmt else "<f4"
+            valid = samples.shape == shape and samples.dtype == np.dtype(dtype) and np.isfinite(samples).all()
+        if not valid or fresh.shape != prefix or fresh.dtype != np.bool_:
             raise ValueError("Invalid tactile sample")
         arrays.extend([samples, fresh.astype("u1")])
     return [memoryview(np.ascontiguousarray(a, dtype=a.dtype.newbyteorder("<"))).cast("B") for a in arrays]

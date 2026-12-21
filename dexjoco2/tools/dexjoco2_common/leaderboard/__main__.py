@@ -73,7 +73,8 @@ def example():
     reset = reset_message(case, "example-session", rates)
     run = dict(protocol=PROTOCOL, suite=case["suite"], suite_sha256=case["suite_sha256"],
                mode=case["mode"], system_id="example-system", policy_scope="single_frozen",
-               agent="example", external_data=[], delivered_hz=rates, used_hz=rates, evaluation="full")
+               agent="example", external_data=[], delivered_hz=rates, used_hz=rates, evaluation="full",
+               deform_format=reset["deform_format"])
     action = dict(protocol=PROTOCOL, type="action", session=reset["session"], observation_step=0,
                   target_step=0, revision=0, actions=[[0] * 25 + [1, 0, 0, 0, 1, 0]])
     result = dict(protocol=PROTOCOL, episode_id=case["episode_id"], case_sha256=digest(case),

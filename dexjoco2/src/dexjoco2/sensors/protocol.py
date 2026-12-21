@@ -1,6 +1,6 @@
 """Task-facing tactile capabilities without loading a sensor backend."""
 from collections.abc import Mapping, Sequence
-from typing import Any, Protocol, TypeAlias, TypedDict
+from typing import Any, NotRequired, Protocol, TypeAlias, TypedDict
 import numpy as np
 
 
@@ -8,13 +8,16 @@ import numpy as np
 ContactReport: TypeAlias = tuple[Sequence[Any], Sequence[Any], Sequence[Any]]
 
 
-class TactileObservation(TypedDict):
-    tactile: np.ndarray
+class WrenchObservation(TypedDict):
     finger_wrench: np.ndarray
-    haptic_force: np.ndarray
     contact_report_fresh: np.ndarray
-    tactile_sim_time: float
     contact_sim_time: float
+
+
+class TactileObservation(WrenchObservation):
+    haptic_force: np.ndarray
+    tactile: NotRequired[np.ndarray]
+    tactile_sim_time: NotRequired[float]
 
 
 class TactileSummary(TypedDict):
@@ -31,6 +34,7 @@ class TactileSensor(Protocol):
 
     def sync(self) -> None: ...
     def update(self, report: ContactReport | None = None) -> None: ...
+    def read_wrench(self) -> WrenchObservation: ...
     def read(self) -> TactileObservation: ...
     def summary(self) -> TactileSummary: ...
     def feedback_forces(self) -> np.ndarray: ...

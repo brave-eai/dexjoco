@@ -1,11 +1,14 @@
-"""Development probes for the legacy Isaac transport and control loop."""
+"""Development probes for the Isaac transport, tactile windows and control loop."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, ExitStack
 import json
 import os
 from multiprocessing import Pipe
 from pathlib import Path
 import struct
+import sys
 import tempfile
 import threading
 import time
@@ -84,10 +87,90 @@ def profile(args, task, mode, modalities):
                 hz=hz, rtf=hz / CONTROL_HZ, delay_probe=delay_probe(timings, 80_000_000))
 
 
+def tactile_profile(args, map_rate, deform):
+    """Measure an unranked Sync loop, optionally including the sandboxed hold policy."""
+    import numpy as np
+    from dexjoco2_common.leaderboard.manifest import manifest
+    from tools.leaderboard.policy import PolicyClient, launch_command
+    from tools.leaderboard.simulation import open_worker, public_buffers
+    from tools.training.common.sim.envhub import parse_sim_devices
+
+    devices = parse_sim_devices(args.sim_devices)
+    case = next(manifest("sync", tasks=[args.task]))
+    rates = {"finger_wrench": args.finger_wrench}
+    if map_rate:
+        rates["deform_map"] = map_rate
+    barrier = threading.Barrier(len(devices), timeout=240)
+    cancel = threading.Event()
+
+    def measure(slot):
+        try:
+            with tempfile.TemporaryDirectory(prefix="dex-tactile-") as directory:
+                env = open_worker(case, rates, interpreter=args.sim_python, directory=Path(directory),
+                                  socket_dir=directory, device=devices[slot], cancel=cancel, timeout=180,
+                                  deform=deform)
+                with closing(env), ExitStack() as stack:
+                    obs, _ = env.reset(seed=case["physics_seed"])
+                    fields = env.descriptor["effective"]
+                    policy = None
+                    if args.with_policy:
+                        command = launch_command(sys.executable, None, None, trusted_local=False)
+                        policy = PolicyClient(command, rates, Path(directory) / "policy.log",
+                                              timeout=60, cancel=cancel, deform=deform)
+                        stack.callback(policy.close)
+                        policy.start(case)
+                    samples = []
+                    for i in range(args.steps + args.warmup):
+                        if i == args.warmup:
+                            barrier.wait()
+                        start = time.perf_counter_ns()
+                        buffers = public_buffers(fields, obs)
+                        action = policy.action(i, buffers) if policy else obs["agent_pos"]
+                        sent = time.perf_counter_ns()
+                        obs, _, done, cut, info = env.step(action)
+                        end = time.perf_counter_ns()
+                        if done or cut or info["metrics"]["executed_physics_steps"] != HZ // CONTROL_HZ:
+                            raise RuntimeError("Short step during tactile profile")
+                        if i >= args.warmup:
+                            samples.append((start, sent, end, sum(buf.nbytes for buf in buffers)))
+                    if policy:
+                        policy.end()
+                    status = Path(f"/proc/{env._worker.pid}/status").read_text()
+                    rss = next(int(line.split()[1]) for line in status.splitlines() if line.startswith("VmHWM:"))
+                    return samples, rss
+        except BaseException:
+            barrier.abort()
+            cancel.set()
+            raise
+
+    with ThreadPoolExecutor(max_workers=len(devices)) as pool:
+        results = list(pool.map(measure, range(len(devices))))
+    starts, sent, ends, sizes = np.asarray([span for samples, _ in results for span in samples]).T
+    elapsed = int(ends.max() - starts.min())
+    ms = (ends - starts) / 1e6
+    return dict(task=args.task, devices=devices, tactile_hz=rates, warmup=args.warmup, steps_per_slot=args.steps,
+                with_policy=args.with_policy, compress_deform=args.compress_deform, deform_format=deform,
+                payload_bytes=float(sizes.mean()), peak_worker_rss_kib=[rss for _, rss in results],
+                prepare_and_policy_ms=float(np.mean(sent - starts) / 1e6),
+                aggregate_steps_s=1e9 * len(ms) / elapsed, mean_ms=float(np.mean(ms)),
+                p95_ms=float(np.percentile(ms, 95)), p99_ms=float(np.percentile(ms, 99)))
+
+
 def main():
+    from tools.leaderboard.options import add_deform_arguments, deform_settings
+
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="probe", required=True)
     commands.add_parser("partial-frame")
+    tactile = commands.add_parser("tactile", help="Unranked sensor and IPC benchmark")
+    tactile.add_argument("--sim-python", type=Path, default=Path(sys.executable))
+    tactile.add_argument("--sim-devices", default="cuda:0")
+    tactile.add_argument("--task", default="assembly")
+    tactile.add_argument("--finger-wrench", type=int, choices=(30, 60, 120), default=120)
+    add_deform_arguments(tactile)
+    tactile.add_argument("--with-policy", action="store_true", help="Include a sandboxed hold policy")
+    tactile.add_argument("--warmup", type=int, choices=range(61), default=10, metavar="0..60")
+    tactile.add_argument("--steps", type=int, choices=range(1, 121), default=60, metavar="1..120")
     perf = commands.add_parser("profile")
     perf.add_argument("--sim-python", type=Path, required=True)
     perf.add_argument("--dataset", type=Path, default=Path("datasets/lerobot"))
@@ -96,6 +179,8 @@ def main():
     args = parser.parse_args()
     if args.probe == "partial-frame":
         print(json.dumps(partial_frame()))
+    elif args.probe == "tactile":
+        print(json.dumps(tactile_profile(args, *deform_settings(tactile, args))))
     else:
         both = ["finger_wrench", "deform_map"]
         for modalities in ([], ["finger_wrench"], both):

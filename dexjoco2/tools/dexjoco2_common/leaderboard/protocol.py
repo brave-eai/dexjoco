@@ -48,7 +48,21 @@ def sample_ticks(step, hz):
             for tick in range(end - HZ // CONTROL_HZ + HZ // hz, end + 1, HZ // hz)]
 
 
-def reset_message(case, session, rates):
+def deform_options(rates, deform=None):
+    """Declare the sample representation independently of lossless wire compression."""
+    if "deform_map" not in rates and deform is None:
+        return {}
+    if deform is None:
+        deform = dict(encoding=RULES["deform_default_encoding"], compression="none")
+    if ("deform_map" not in rates or not isinstance(deform, dict)
+            or deform.keys() != {"encoding", "compression"}
+            or not isinstance(deform["encoding"], str) or deform["encoding"] not in RULES["deform_encodings"]
+            or deform["compression"] not in ("none", "lz4")):
+        raise ValueError("Unsupported deformation map format")
+    return {"deform_format": dict(deform)}
+
+
+def reset_message(case, session, rates, *, deform=None):
     """Allowlist public fields. The evaluator supplies a fresh opaque session token."""
     validate_rates(rates)
     if not isinstance(session, str) or not session.strip():
@@ -56,7 +70,8 @@ def reset_message(case, session, rates):
     sides = RULES["sides"][:1 if case["operation_mode"] == "single_right" else 2]
     return dict(protocol=PROTOCOL, type="reset", session=session, mode=case["mode"],
                 instruction=case["instruction"], policy_seed=case["policy_seed"],
-                sides=sides, cameras=list(case["cameras"]), tactile_hz=dict(rates))
+                sides=sides, cameras=list(case["cameras"]), tactile_hz=dict(rates),
+                **deform_options(rates, deform))
 
 
 def observation_header(reset, step):
@@ -76,10 +91,29 @@ def observation_header(reset, step):
         history[sensor] = sample_ticks(step, hz)
         frames = len(history[sensor])
         tail = [6] if sensor == "finger_wrench" else RULES["deform_shape_hw"]
-        tensor(sensor, "<f4", frames, sides, 5, *tail)
+        if sensor == "deform_map":
+            fmt = reset["deform_format"]
+            encoding = RULES["deform_encodings"][fmt["encoding"]]
+            tensor(sensor, encoding["dtype"], frames, sides, 5, *tail)
+            buffers[-1].update(encoding=fmt["encoding"], unit=encoding["unit"], wire_compression=fmt["compression"])
+        else:
+            tensor(sensor, "<f4", frames, sides, 5, *tail)
         tensor(sensor + "_fresh", "u1", frames, sides, 5)
     return dict(protocol=PROTOCOL, type="observation", session=reset["session"], step=step,
-                physics_tick=step * (HZ // CONTROL_HZ), sample_ticks=history, buffers=buffers)
+                physics_tick=step * (HZ // CONTROL_HZ), sample_ticks=history,
+                sample_valid={key: [t is not None for t in ticks] for key, ticks in history.items()},
+                buffers=buffers)
+
+
+def validate_payload(spec, data):
+    size = math.prod(spec["shape"]) * (4 if spec["dtype"] == "<f4" else 1)
+    view = memoryview(data).cast("B")
+    if spec.get("wire_compression") == "lz4":
+        # numcodecs.LZ4 prefixes each independent block with the decoded little-endian size.
+        if not 4 < len(view) <= size + size // 255 + 20 or int.from_bytes(view[:4], "little") != size:
+            raise ValueError("Invalid compressed observation size")
+    elif len(view) != size:
+        raise ValueError(f"Wrong byte count for {spec['name']}")
 
 
 def validate_observation(reset, header, buffers):
@@ -87,9 +121,7 @@ def validate_observation(reset, header, buffers):
     if canonical(header) != canonical(expected) or len(buffers) != len(expected["buffers"]):
         raise ValueError("Unexpected observation fields or tensor layout")
     for spec, data in zip(expected["buffers"], buffers, strict=True):
-        size = math.prod(spec["shape"]) * (4 if spec["dtype"] == "<f4" else 1)
-        if memoryview(data).nbytes != size:
-            raise ValueError(f"Wrong byte count for {spec['name']}")
+        validate_payload(spec, data)
 
 
 def validate_action(reset, message, observation_step):

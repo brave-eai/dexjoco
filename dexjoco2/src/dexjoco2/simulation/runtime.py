@@ -93,12 +93,14 @@ def _motion_attribute(name):
 class SceneRuntime:
     def __init__(self, app, scene_path, *, physics_hz=None, render_hz=60,
                  task_spec=None, camera_resolution=None, ego_world_matrix=None, layout_recipe=None,
-                 stage_setup=None, layout_factory=None):
+                 stage_setup=None, layout_factory=None, tactile_device="cuda:0", tactile_depth_enabled=True):
         if physics_hz is not None and (not math.isfinite(physics_hz) or physics_hz <= 0):
             raise ValueError('physics_hz must be positive and finite')
         if not math.isfinite(render_hz) or render_hz <= 0:
             raise ValueError('render_hz must be positive and finite')
         self.app = app
+        self.tactile_device = tactile_device
+        self.tactile_depth_enabled = tactile_depth_enabled
         self._usd_write_scope = None
         self.scene_path = Path(scene_path).resolve()
         if not self.scene_path.is_file():

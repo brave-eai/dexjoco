@@ -6,18 +6,18 @@ import random
 import struct
 
 from .bundle import PROTOCOL, RULES, canonical, parse
-from .protocol import end_message, observation_header, validate_rates
+from .protocol import deform_options, end_message, observation_header, validate_payload, validate_rates
 from .transport import Frames
 
 HEADER_LIMIT = 1 << 20
 BUFFER_LIMIT = 32 << 20
 
 
-def hello(rates):
+def hello(rates, *, deform=None):
     validate_rates(rates)
     return dict(protocol=PROTOCOL, type="hello", mode="sync", tactile_hz=rates,
                 control_hz=RULES["control_hz"], action_frame=RULES["pose_frame"],
-                per_side=RULES["per_side"], rotation=RULES["rotation"])
+                per_side=RULES["per_side"], rotation=RULES["rotation"], **deform_options(rates, deform))
 
 
 class Hold:
@@ -38,8 +38,12 @@ def serve(backend):
         channel.within(60).send_bytes(canonical(value).encode())
 
     first = parse(channel.recv_bytes(HEADER_LIMIT))
-    if first != hello(first["tactile_hz"]):
+    if first != hello(first["tactile_hz"], deform=first.get("deform_format")):
         raise ValueError("Incompatible policy handshake")
+    codec = None
+    if first.get("deform_format", {}).get("compression") == "lz4":
+        from numcodecs import LZ4
+        codec = LZ4()
     model = backend()
     if hasattr(model, "configure"):
         model.configure(first)
@@ -51,6 +55,8 @@ def serve(backend):
         except EOFError:
             break
         if request["type"] == "reset" and reset is None:
+            if any(request.get(k) != first.get(k) for k in ("tactile_hz", "deform_format")):
+                raise ValueError("Sensor contract changed during a run")
             reset = request
             random.seed(reset["policy_seed"])
             model.reset(reset)
@@ -65,7 +71,12 @@ def serve(backend):
             buffers = {}
             for spec in request["buffers"]:
                 size = math.prod(spec["shape"]) * (4 if spec["dtype"] == "<f4" else 1)
-                data = channel.recv_bytes(min(size, BUFFER_LIMIT))
+                compressed = spec.get("wire_compression") == "lz4"
+                limit = size + size // 255 + 20 if compressed else size
+                data = channel.recv_bytes(min(limit, BUFFER_LIMIT))
+                validate_payload(spec, data)
+                if compressed:
+                    data = codec.decode(data)
                 if len(data) != size:
                     raise ValueError("Incomplete observation")
                 buffers[spec["name"]] = data

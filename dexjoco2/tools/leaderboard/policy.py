@@ -69,7 +69,7 @@ def launch_command(python, script, checkpoint, *, trusted_local):
 class PolicyClient:
     """One independent stream per slot. A timed out stream is never reused."""
 
-    def __init__(self, command, rates, log, *, timeout, cancel):
+    def __init__(self, command, rates, log, *, timeout, cancel, deform=None):
         self.timeout = timeout
         self.rates = rates
         argv, env = command
@@ -78,7 +78,8 @@ class PolicyClient:
                                             stderr=output, env=env, start_new_session=True, bufsize=0)
         try:
             self.io = Frames(self.process.stdout.fileno(), self.process.stdin.fileno(), cancel=cancel)
-            request = hello(rates)
+            request = hello(rates, deform=deform)
+            self.deform = request.get("deform_format")
             ready = self.exchange(request)
             if (type(ready.get("feedback")) is not bool
                     or canonical(ready) != canonical(dict(request, type="ready", feedback=ready["feedback"]))):
@@ -102,7 +103,7 @@ class PolicyClient:
             raise PolicyError(f"Policy {header['type']} failed: {exc}") from exc
 
     def start(self, case):
-        self.reset = reset_message(case, uuid.uuid4().hex, self.rates)
+        self.reset = reset_message(case, uuid.uuid4().hex, self.rates, deform=self.deform)
         self.pending = {}
         self.count = self.total_ns = 0
         if self.exchange(self.reset) != dict(protocol=PROTOCOL, type="ready", session=self.reset["session"]):

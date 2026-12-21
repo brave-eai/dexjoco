@@ -20,7 +20,7 @@ from dexjoco2.paths import asset_root
 from dexjoco2_common.tacmap_image import tacmap_image
 from .tacmap_geometry import build_targets, target_poses, query_depth_mm
 from .tactile_method import DEFAULT_TACTILE_METHOD, validate_tactile_method
-from dexjoco2.sensors.protocol import ContactReport, TactileObservation, TactileSummary
+from dexjoco2.sensors.protocol import ContactReport, TactileObservation, TactileSummary, WrenchObservation
 
 
 def _xyz(vector):
@@ -87,7 +87,7 @@ class SharpaTactile:
     Separate simulation timestamps expose the two update cadences.
     """
     def __init__(self, runtime, *, resolution_step=1,
-                 mesh_prim_paths=None, device='cuda:0', method=DEFAULT_TACTILE_METHOD):
+                 mesh_prim_paths=None, device=None, method=DEFAULT_TACTILE_METHOD):
         self.method = validate_tactile_method(method)
         if isinstance(resolution_step, bool) or not isinstance(resolution_step, int) or resolution_step <= 0 or 240 % resolution_step:
             raise ValueError('resolution_step must be a positive divisor of 240')
@@ -96,7 +96,10 @@ class SharpaTactile:
         from omni.physx.bindings._physx import ContactEventType
         from pxr import PhysicsSchemaTools, Usd, UsdPhysics, PhysxSchema
 
+        if device is None:
+            device = runtime.tactile_device
         self.runtime, self.device = runtime, device
+        self.depth_enabled = runtime.tactile_depth_enabled
         self.resolution_step, self.size = resolution_step, 240 // resolution_step
         self._physics = get_physx_simulation_interface()
         self._lost = ContactEventType.CONTACT_LOST
@@ -177,7 +180,8 @@ class SharpaTactile:
             runtime.reset()
         self.sync()
         # Compile the official raycaster before teleoperation starts.
-        self._ensure_depth()
+        if self.depth_enabled:
+            self._ensure_depth()
 
     def _warm_meshes(self):
         self._meshes.update(build_targets(self.runtime, self.mesh_prim_paths,
@@ -213,7 +217,8 @@ class SharpaTactile:
             # native body bindings. Rebuild all target meshes before reading.
             self._meshes.clear()
             started = time.perf_counter()
-            self._warm_meshes()
+            if self.depth_enabled:
+                self._warm_meshes()
             print(f'TACTILE_WARMUP bodies={len(self._meshes)} '
                   f'seconds={time.perf_counter() - started:.3f} '
                   f'generation={self.runtime.reset_generation}', flush=True)
@@ -311,13 +316,19 @@ class SharpaTactile:
         """Small per-finger force snapshot for the 50 Hz SDK sender."""
         return self._normal.copy()
 
-    def read(self) -> TactileObservation:
+    def read_wrench(self) -> WrenchObservation:
+        """Snapshot this physics tick without invoking the depth raycaster."""
         self.sync()
-        self._ensure_depth()
-        return dict(tactile=self._depth.copy(), finger_wrench=self._wrench.copy(),
-                    haptic_force=self.feedback_forces(),
-                    contact_report_fresh=self._fresh.copy(),
-                    tactile_sim_time=self._depth_time, contact_sim_time=self._force_time)
+        return dict(finger_wrench=self._wrench.copy(), contact_report_fresh=self._fresh.copy(),
+                    contact_sim_time=self._force_time)
+
+    def read(self) -> TactileObservation:
+        result: TactileObservation = {**self.read_wrench(), 'haptic_force': self.feedback_forces()}
+        if self.depth_enabled:
+            self._ensure_depth()
+            result['tactile'] = self._depth.copy()
+            result['tactile_sim_time'] = self._depth_time
+        return result
 
     def summary(self) -> TactileSummary:
         """Cached display summary; polling the UI does not request a depth frame."""

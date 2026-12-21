@@ -73,8 +73,8 @@ def test_public_pairs_modes_and_balanced_instructions(cases):
     assert len({row["physics_seed"] for row in cases}) == 1350
     assert PUBLIC == (2741, 5189, 9323)
     assert Counter(row["seed"] for row in cases) == dict.fromkeys(PUBLIC, 900)
-    assert digest(cases) == "0da15b07fce700a38034124e6023fa21c507e64617d3f619eb2ea7247a9be330"
-    assert digest(other) == "240d4a09f48e339f29fdc1cfc405c028f7f07c2010c1f566d942e061263fdc59"
+    assert digest(cases) == "bb36237a954196debf6f39256942ea5b1eb675c40ac083ab415da755d54a6256"
+    assert digest(other) == "1b92646d38c880f0048a1e65ac5961d5f694559b11c7ac6b66bc0d1b77fdee90"
     for row, async_row in zip(cases, other, strict=True):
         assert row["episode_id"] != async_row["episode_id"]
         assert dict(row, mode=async_row["mode"], episode_id=async_row["episode_id"]) == async_row
@@ -182,6 +182,12 @@ def test_incomplete_or_mixed_results_never_score(cases):
         score(dict(run, mode="real_time_async"), rows)
     with pytest.raises(ValueError, match="mismatched"):
         score(dict(run, system_id="different"), rows)
+    with pytest.raises(ValueError, match="mismatched"):
+        score(dict(run, deform_format=dict(encoding="mm", compression="none")), rows)
+    missing = dict(run)
+    del missing["deform_format"]
+    with pytest.raises(ValueError, match="format"):
+        validate_run(missing, Suite())
     for override in (dict(evaluation="smoke_test"), dict(suite="private"), dict(system_id=""),
                      dict(external_data=[" "]), dict(delivered_hz={}), dict(used_hz={"deform_map": 60})):
         with pytest.raises(ValueError):
@@ -211,10 +217,13 @@ def test_policy_boundary_and_tactile_history():
     case = next(manifest("sync", tasks=["cabinet_retrieval"]))
     reset = reset_message(case, "opaque", tactile_rates(120, 30))
     assert set(reset) == {"type", "protocol", "session", "instruction", "mode", "sides", "policy_seed",
-                          "cameras", "tactile_hz"}
+                          "cameras", "tactile_hz", "deform_format"}
+    assert reset["deform_format"] == {"encoding": "tacmap_uint8_v1", "compression": "none"}
     assert reset["sides"] == ["right", "left"] and reset["cameras"] == ["ego"]
     header = observation_header(reset, 1)
     shapes = {b["name"]: b["shape"] for b in header["buffers"]}
+    spec = next(b for b in header["buffers"] if b["name"] == "deform_map")
+    assert (spec["dtype"], spec["unit"], spec["wire_compression"]) == ("u1", "gray_level", "none")
     assert shapes["finger_wrench"] == [4, 2, 5, 6] and shapes["deform_map"] == [1, 2, 5, 240, 240]
     data = [bytes(math.prod(b["shape"]) * (4 if b["dtype"] == "<f4" else 1)) for b in header["buffers"]]
     validate_observation(reset, header, data)
@@ -223,7 +232,8 @@ def test_policy_boundary_and_tactile_history():
             validate_observation(reset, bad, data)
     with pytest.raises(ValueError):
         validate_observation(reset, header, [b"", *data[1:]])
-    for rates in ({"deform_map": 60}, {"finger_wrench": 90}, {"task": 30}, {"finger_wrench": 30.0}):
+    for rates in ({"deform_map": 90}, {"deform_map": 240}, {"finger_wrench": 90}, {"task": 30},
+                  {"finger_wrench": 30.0}):
         with pytest.raises(ValueError):
             reset_message(case, "opaque", rates)
     assert end_message(reset)["session"] == "opaque"

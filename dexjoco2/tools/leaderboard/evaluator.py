@@ -1,5 +1,6 @@
 """Sync orchestration. The policy has no control over the case list, clock or scoring."""
 
+from collections import Counter, defaultdict
 from concurrent.futures import CancelledError, ThreadPoolExecutor
 from contextlib import closing
 import fcntl
@@ -10,8 +11,8 @@ import time
 import traceback
 
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, canonical, digest, parse
-from dexjoco2_common.leaderboard.manifest import manifest
-from dexjoco2_common.leaderboard.scoring import validate_result
+from dexjoco2_common.leaderboard.manifest import CONDITIONS, Suite, manifest
+from dexjoco2_common.leaderboard.scoring import ERRORS, OUTCOMES, score, validate_delivery, validate_result, validate_run
 from tools.training.common.sim.seed_trace import SimulatorFault
 
 from .policy import PolicyError
@@ -36,8 +37,14 @@ def publish(path, data):
 def pin(path, value):
     text = canonical(value) + "\n"
     if not path.exists():
-        publish(path, text)
-    elif path.read_text() != text:
+        try:
+            publish(path, text)
+            return
+        except FileExistsError:
+            pass  # The other slot published this pair during the write.
+    if path.read_text() != text:
+        if path.parent.name == "pairs":
+            raise ValueError(f"Paired physical recipe or judgement differs: {path}")
         raise ValueError(f"Resume configuration differs: {path}")
 
 
@@ -50,6 +57,50 @@ def result(case, run_hash, attempt, status, ticks, count, latency):
     return row
 
 
+def report(run, rows, table):
+    """Never drop an outcome or produce a success rate for a partial board."""
+    by_task = defaultdict(Counter)
+    by_condition = defaultdict(Counter)
+    by_seed = defaultdict(Counter)
+    outcomes = Counter()
+    for row in rows:
+        case = table[row["episode_id"]]
+        status = row["outcome"]
+        outcomes[status] += 1
+        by_task[case["task"]][status] += 1
+        by_condition[case["condition"]][status] += 1
+        by_seed[str(case["seed"])][status] += 1
+    complete = (run["evaluation"] == "full" and len(rows) == len(table)
+                and not any(outcomes[k] for k in ERRORS))
+    return dict(evaluation=run["evaluation"], run_sha256=digest(run), episodes=len(rows),
+                resolved=sum(outcomes[k] for k in OUTCOMES), outcomes=outcomes,
+                by_task=by_task, by_condition=by_condition, by_seed=by_seed,
+                retries=sum(r["attempt"] - 1 for r in rows),
+                inference_count=sum(r["inference_count"] for r in rows),
+                inference_ns=sum(r["inference_ns"] for r in rows),
+                elapsed_ticks=sum(r["elapsed_ticks"] for r in rows),
+                score=score(run, rows) if complete else None)
+
+
+def validate_journal(output, case, row):
+    """Cross-check persisted attempts and pair fingerprints on first export and resume."""
+    folder = output / "attempts" / digest(case)
+    if row["attempt"] > MAX_ATTEMPTS:
+        raise ValueError("Retry budget exceeded")
+    for i in range(1, row["attempt"] + 1):
+        attempt = parse((folder / f"{i}.json").read_bytes())
+        saved = attempt["result"]
+        validate_result(saved, case, row["run_sha256"])
+        if saved["attempt"] != i or (i < row["attempt"] and saved["outcome"] != "simulator_fault"):
+            raise ValueError("Inconsistent attempt history")
+    if canonical(saved) != canonical(row):
+        raise ValueError("Final result differs from last attempt")
+    if row["outcome"] in (*OUTCOMES, "debug_truncation"):
+        path = output / "pairs" / (digest(case["pair_id"]) + ".json")
+        if path.read_text() != canonical(attempt["reset"]) + "\n":
+            raise ValueError("Pair settings differ from the completed attempt")
+
+
 class Slot:
     """Each slot owns one worker and one policy stream. No shared batch RNG."""
 
@@ -58,7 +109,7 @@ class Slot:
         self.policy_factory = policy_factory
         self.cancel = cancel
         self.env = self.policy = None
-        self.task = None
+        self.scene = None
 
     def close(self):
         try:
@@ -68,23 +119,35 @@ class Slot:
             if self.env is not None:
                 self.env.close()
             self.env = self.policy = None
-            self.task = None
+            self.scene = None
 
-    def rollout(self, case, rates, debug_steps):
-        if self.task != case["task"] and self.env is not None:
+    def rollout(self, case, run, debug_steps, output):
+        # Appearance references must be composed before PhysX builds the scene.
+        scene = (case["task"], case["visual_seed"])
+        if self.scene != scene and self.env is not None:
             self.env.close()
             self.env = None
         if self.policy is None:
             self.policy = self.policy_factory()
+        if self.policy.rates != run["delivered_hz"] or self.policy.deform != run.get("deform_format"):
+            raise ValueError("Policy sensor configuration differs from the declared run")
         if self.env is None:
             self.env = self.worker_factory(case)
-            self.task = case["task"]
-        validate_worker(self.env.descriptor, case, rates)
+            self.scene = scene
+        validate_worker(self.env.descriptor, case, run["delivered_hz"], deform=run.get("deform_format"))
         obs, ack = self.env.reset(seed=case["physics_seed"])
+        self.reset_info = ack
         expected = dict(seed=case["physics_seed"], steps=case["limit_ticks"] // TICKS)
+        for key in ("recipe_sha256", "judgement_sha256"):
+            value = ack.get(key)
+            if not isinstance(value, str) or len(value) != 64 or set(value) - set("0123456789abcdef"):
+                raise ValueError(f"Missing reset fingerprint: {key}")
+            expected[key] = value
         if canonical(ack) != canonical(expected):
             raise ValueError("Unexpected actual seed or episode horizon")
+        pin(output / "pairs" / (digest(case["pair_id"]) + ".json"), ack)
         self.policy.start(case)
+        self.started_ns = time.monotonic_ns()
         while True:
             if self.cancel.is_set():
                 raise CancelledError()
@@ -111,7 +174,7 @@ class Slot:
             self.policy.end()
             return status
 
-    def evaluate(self, case, run_hash, rates, debug_steps, output):
+    def evaluate(self, case, run_hash, run, debug_steps, output):
         key = digest(case)
         final = output / "episodes" / f"{key}.json"
         if final.exists():
@@ -136,9 +199,9 @@ class Slot:
                     raise ValueError("Inconsistent attempt journal")
             else:
                 self.ticks = self.count = self.latency = 0
-                error = None
+                error = self.reset_info = self.started_ns = None
                 try:
-                    status = self.rollout(case, rates, debug_steps)
+                    status = self.rollout(case, run, debug_steps, output)
                 except CancelledError:
                     raise
                 except (SimulatorFault, PolicyError, ValueError, RuntimeError) as exc:
@@ -151,7 +214,10 @@ class Slot:
                         status = "invalid_config"
                 row = result(case, run_hash, attempt, status, self.ticks, self.count, self.latency)
                 descriptor = self.env.descriptor if self.env is not None else None
-                record = dict(result=row, worker=descriptor, error=error, finished_ns=time.time_ns())
+                duration = time.monotonic_ns() - self.started_ns if self.started_ns else 0
+                record = dict(result=row, worker=descriptor, error=error, finished_ns=time.time_ns(),
+                              rollout_ns=duration, reset=self.reset_info,
+                              instruction_id=case["instruction_id"], visual_seed=case["visual_seed"])
                 publish(path, canonical(record) + "\n")
                 if error:
                     self.close()
@@ -169,25 +235,32 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None):
         raise ValueError("Use a dedicated private output directory with mode 0700")
     if not cases or not slots or len({row["episode_id"] for row in cases}) != len(cases):
         raise ValueError("Expected unique cases and at least one execution slot")
-    if run["protocol"] != PROTOCOL or run["evaluation"] != "diagnostic" or run["mode"] != "sync":
-        raise ValueError("Only diagnostic Sync runs are available")
-    table = {row["episode_id"]: row for row in manifest("sync") if row["condition"] == "standard"}
+    if run["protocol"] != PROTOCOL or run["mode"] != "sync":
+        raise ValueError("Expected Sync run")
+    if run["evaluation"] == "diagnostic":
+        validate_delivery(run)
+    else:
+        validate_run(run, Suite())
+        if debug_steps is not None:
+            raise ValueError("Full runs cannot use a debug cap")
+        if any(n != len(CONDITIONS) for n in Counter(c["pair_id"] for c in cases).values()):
+            raise ValueError("Full run shards must contain complete pairs")
+    table = {row["episode_id"]: row for row in manifest("sync")}
     for case in cases:
         if (canonical(table.get(case["episode_id"])) != canonical(case)
                 or run["suite_sha256"] != case["suite_sha256"] or run["suite"] != case["suite"]):
-            raise ValueError("Unexpected or modified public standard case")
+            raise ValueError("Unexpected or modified public Sync case")
     run_hash = digest(run)
-    rates = run["delivered_hz"]
     with (output / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        for name in ("episodes", "attempts", "workers"):
+        for name in ("episodes", "attempts", "workers", "pairs"):
             (output / name).mkdir(exist_ok=True)
         pin(output / "run.json", run)
         pin(output / "plan.json", dict(debug_steps=debug_steps, cases=sorted(map(digest, cases))))
 
         def execute(index, slot):
             with closing(slot):
-                return [slot.evaluate(case, run_hash, rates, debug_steps, output)
+                return [slot.evaluate(case, run_hash, run, debug_steps, output)
                         for case in cases[index::len(slots)]]
 
         with ThreadPoolExecutor(max_workers=len(slots)) as pool:
@@ -198,6 +271,10 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None):
                 cancel.set()
                 raise
         ordered = sorted(rows, key=lambda row: row["episode_id"])
+        for row in ordered:
+            validate_journal(output, table[row["episode_id"]], row)
+        if {f.stem for f in (output / "episodes").glob("*.json")} != {r["case_sha256"] for r in ordered}:
+            raise ValueError("Unexpected episode files in output")
         summary = "".join(canonical(row) + "\n" for row in ordered)
         destination = output / "results.jsonl"
         if destination.exists():
@@ -205,4 +282,5 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None):
                 raise ValueError("Existing result export differs from verified episodes")
         else:
             publish(destination, summary)
+        pin(output / "report.json", report(run, ordered, table))
         return ordered

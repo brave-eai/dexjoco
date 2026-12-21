@@ -23,7 +23,8 @@ def resource_lock(root):
              and not any(part.startswith(".") for part in p.relative_to(assets).parts)]
     if not files:
         raise ValueError(f"Missing assets under {root}")
-    code = [src / "replay/randomization.py", src / "replay/cameras.py"]
+    code = [src / "replay/randomization.py", src / "replay/cameras.py",
+            root / "tools/dexjoco2_common/tacmap_image.py"]
     for group in ("control", "randomization", "robots", "sensors", "simulation", "tasks"):
         code.extend(p for p in (src / group).rglob("*") if p.suffix in (".py", ".json", ".toml", ".usda"))
 

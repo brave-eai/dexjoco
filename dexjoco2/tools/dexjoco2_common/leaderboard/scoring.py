@@ -6,7 +6,7 @@ from statistics import stdev
 
 from .bundle import HZ, RULES, PROTOCOL, digest, load_catalog
 from .manifest import CONDITIONS, PAIRS, Suite, match_cases
-from .protocol import integer, validate_rates
+from .protocol import deform_options, integer, validate_rates
 
 OUTCOMES = ("success", "failure", "timeout")
 ERRORS = ("simulator_fault", "policy_error", "invalid_config", "debug_truncation")
@@ -16,18 +16,27 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def validate_delivery(run):
+    """Persist explicit units even for the default uncompressed map."""
+    rates = run["delivered_hz"]
+    validate_rates(rates)
+    declared = {"deform_format": run["deform_format"]} if "deform_format" in run else {}
+    if declared != deform_options(rates, run.get("deform_format")):
+        raise ValueError("Declare a deformation map format exactly when maps are delivered")
+
+
 def validate_run(run, suite):
     _, fingerprint = load_catalog()
     fields = {"protocol", "suite", "suite_sha256", "mode", "system_id", "policy_scope",
               "agent", "external_data", "delivered_hz", "used_hz", "evaluation"}
-    if (not isinstance(run, dict) or run.keys() != fields or run["protocol"] != PROTOCOL
+    if (not isinstance(run, dict) or run.keys() not in (fields, fields | {"deform_format"}) or run["protocol"] != PROTOCOL
             or run["suite_sha256"] != fingerprint or run["suite"] != suite.name
             or run["mode"] not in RULES["modes"] or run["evaluation"] != "full"
             or run["policy_scope"] not in ("single_frozen", "task_specific")
             or not _text(run["system_id"]) or not _text(run["agent"])
             or not isinstance(run["external_data"], list) or not all(map(_text, run["external_data"]))):
         raise ValueError("Expected a full leaderboard run declaration for this suite")
-    validate_rates(run["delivered_hz"])
+    validate_delivery(run)
     validate_rates(run["used_hz"])
     for sensor, hz in run["used_hz"].items():
         if hz > run["delivered_hz"].get(sensor, 0):

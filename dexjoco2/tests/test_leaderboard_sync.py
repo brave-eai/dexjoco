@@ -24,7 +24,11 @@ from dexjoco2_common.leaderboard.manifest import Suite, manifest
 from dexjoco2_common.leaderboard.protocol import reset_message, observation_header, validate_observation
 from dexjoco2_common.leaderboard.scoring import validate_run
 from dexjoco2_common.leaderboard.transport import Frames
-from tools.leaderboard.evaluator import Slot, evaluate, publish
+from dexjoco2_common.tacmap_image import TACMAP_ENCODING, tacmap_image
+from tools.leaderboard.evaluator import Slot, evaluate, publish, report, result
+from tools.leaderboard.__main__ import select_cases
+from tools.leaderboard.tactile import TactileWindow
+from tools.leaderboard.replay_wrench import compare
 from tools.leaderboard.policy import PolicyClient, launch_command
 from tools.leaderboard.simulation import contract_for, public_buffers, validate_worker
 from tools.training.common.sim.dexjoco_env import UnifiedEnv
@@ -53,8 +57,9 @@ def descriptor(case):
     c = contract_for(case["task"])
     actual = dict(suite_sha256=case["suite_sha256"], fixture_sha256=case["fixture_sha256"],
                   initialization="task-default", signature=c["signature"], physics_hz=120, tactile_hz={},
-                  cameras=c["cameras"], sides=c["sides"], tactile_method=RULES["tactile_method"])
-    return dict(effective=actual, fps=30, action_dim=c["dim"], task_description=case["instruction"],
+                  cameras=c["cameras"], sides=c["sides"], tactile_method=RULES["tactile_method"],
+                  visual_seed=case["visual_seed"])
+    return dict(effective=actual, fps=30, action_dim=c["dim"], task_description=c["instruction"],
                 episode_steps=case["limit_ticks"] // 4)
 
 
@@ -71,7 +76,8 @@ class Worker:
         self.seed = seed
         self.actions = []
         self.history.setdefault(seed, []).append(self.actions)
-        return observation(self.case), dict(seed=seed, steps=self.descriptor["episode_steps"])
+        return observation(self.case), dict(seed=seed, steps=self.descriptor["episode_steps"],
+                                            recipe_sha256=digest(seed), judgement_sha256=digest(self.case["task"]))
 
     def step(self, action):
         assert not self.closed
@@ -217,18 +223,313 @@ def test_tactile_layout_and_freshness():
     case = CASES[0]
     reset = reset_message(case, "opaque", {"finger_wrench": 30, "deform_map": 30})
     obs = observation(case)
-    obs["finger_wrench.right"] = np.ones((5, 6), np.float32)
-    for i, finger in enumerate(RULES["fingers"]):
-        obs["tactile.right." + finger] = np.full((240, 240), i, np.float32)
-    obs["contact_report_fresh"] = np.array([[True, False, True, True, False]])
+    window = TactileWindow(reset["tactile_hz"], reset["sides"])
+    fields = dict(finger_wrench=np.ones((2, 5, 6), np.float32), contact_sim_time=1.25, tactile_sim_time=1.25,
+                  tactile=np.broadcast_to(np.arange(5, dtype=np.float32)[None, :, None, None], (2, 5, 240, 240)),
+                  contact_report_fresh=np.array([[True, False, True, True, False]] * 2))
+    obs.update(window.boundary(0, 1.25, fields))
     buffers = public_buffers(reset, obs)
     header = observation_header(reset, 0)
     validate_observation(reset, header, buffers)
     assert bytes(buffers[-1]) == bytes(buffers[-3]) == bytes([1, 0, 1, 1, 0])
-    assert np.frombuffer(buffers[-4], "<f4")[::240 * 240].tolist() == list(range(5))
-    obs["finger_wrench.right"] = obs["finger_wrench.right"].T
+    assert np.frombuffer(buffers[-4], "u1")[::240 * 240].tolist() == [0, 116, 150, 183, 216]
+    with pytest.raises(ValueError, match="tactile"):
+        public_buffers(reset, dict(obs, deform_map=obs["deform_map"].astype(np.float32)))
+    obs["finger_wrench"] = obs["finger_wrench"].swapaxes(-1, -2)
     with pytest.raises(ValueError, match="tactile"):
         public_buffers(reset, obs)
+
+
+@pytest.mark.parametrize("hz", [30, 60, 120])
+@pytest.mark.parametrize("case", [CASES[0], CASES[-1]])
+def test_independent_wrench_clock_and_padding(hz, case):
+    reset = reset_message(case, "fresh-session", {"finger_wrench": hz})
+    window = TactileWindow(reset["tactile_hz"], reset["sides"])
+    clock = 0.4166666884
+    n = hz // 30
+
+    def sample(t):
+        return dict(finger_wrench=np.full((2, 5, 6), t + 1, np.float32),
+                    contact_sim_time=clock + t / 120,
+                    contact_report_fresh=np.full((2, 5), t % 3 != 0, bool))
+
+    for _ in range(2):
+        for tick in range(9):
+            if tick % 4:
+                window.substep(tick, SimpleNamespace(read_wrench=lambda: sample(tick)))
+                continue
+            data = window.boundary(tick, clock + tick / 120, sample(tick))
+            header = observation_header(reset, tick // 4)
+            validate_observation(reset, header, public_buffers(reset, dict(observation(case), **data)))
+            ticks = header["sample_ticks"]["finger_wrench"]
+            assert ticks == ([None] * (n - 1) + [0] if tick == 0 else list(range(tick - 4 + 4 // n, tick + 1, 4 // n)))
+            assert header["sample_valid"]["finger_wrench"] == [t is not None for t in ticks]
+            assert data["finger_wrench"][:, 0, 0, 0].tolist() == [0 if t is None else t + 1 for t in ticks]
+            assert data["finger_wrench_fresh"][:, 0, 0].tolist() == [t is not None and t % 3 != 0 for t in ticks]
+        window.substep(9, SimpleNamespace(read_wrench=lambda: sample(9)))
+    with pytest.raises(SimulatorFault, match="clock"):
+        window.boundary(12, clock + 12 / 120, sample(11))
+
+
+def test_reject_missing_or_repeated_substep():
+    window = TactileWindow({"finger_wrench": 120}, ["right"])
+    fields = dict(finger_wrench=np.zeros((2, 5, 6), np.float32), contact_sim_time=0,
+                  contact_report_fresh=np.ones((2, 5), bool))
+    window.boundary(0, 0, fields)
+    sensor = SimpleNamespace(read_wrench=lambda: dict(fields, contact_sim_time=1 / 120))
+    window.substep(1, sensor)
+    with pytest.raises(SimulatorFault, match="Repeated"):
+        window.substep(1, sensor)
+    with pytest.raises(SimulatorFault, match="Missing"):
+        window.boundary(4, 4 / 120, dict(fields, contact_sim_time=4 / 120))
+
+
+@pytest.mark.parametrize("map_hz", [30, 60, 120])
+@pytest.mark.parametrize("wrench_hz", [30, 60, 120])
+def test_independent_tactile_sampling(map_hz, wrench_hz):
+    fmt = dict(encoding="mm", compression="none")
+    window = TactileWindow({"finger_wrench": wrench_hz, "deform_map": map_hz}, ["right", "left"], deform=fmt)
+    reset = reset_message(CASES[-1], "mixed", window.rates, deform=fmt)
+
+    def fields(t):
+        return dict(finger_wrench=np.full((2, 5, 6), t, np.float32),
+                    tactile=np.full((2, 5, 240, 240), t, np.float32), tactile_sim_time=t/120,
+                    contact_report_fresh=np.ones((2, 5), bool), contact_sim_time=t/120)
+
+    initial = window.boundary(0, 0., fields(0))
+    valid = [False] * (map_hz // 30 - 1) + [True]
+    assert observation_header(reset, 0)["sample_valid"]["deform_map"] == valid
+    assert initial["deform_map_fresh"][:, 0, 0].tolist() == valid
+    depths, forces = [], []
+    for t in (1, 2, 3):
+        sensor = SimpleNamespace(read=lambda: depths.append(t) or fields(t),
+                                 read_wrench=lambda: forces.append(t) or fields(t))
+        window.substep(t, sensor)
+    obs = window.boundary(4, 4 / 120, fields(4))
+    ticks = {30: [4], 60: [2, 4], 120: [1, 2, 3, 4]}
+    assert depths == ticks[map_hz][:-1]
+    assert forces == [t for t in ticks[wrench_hz][:-1] if t not in depths]
+    assert observation_header(reset, 1)["sample_ticks"]["deform_map"] == ticks[map_hz]
+    assert obs["deform_map"][:, 0, 0, 0, 0].tolist() == ticks[map_hz]
+    assert obs["finger_wrench"][:, 0, 0, 0].tolist() == ticks[wrench_hz]
+
+
+def test_wrench_replay_rejects_trajectory_clock_force_or_freshness_drift():
+    episode = SimpleNamespace(ticks=np.array([0, 4, 8]), metadata={"success_sim_time": 6/120})
+    samples = dict(contact_sim_time=np.arange(9)/120, finger_wrench=np.zeros((9, 2, 5, 6), np.float32),
+                   contact_report_fresh=np.ones((9, 2, 5), bool))
+    source = {k: v[[0, 4]].copy() for k, v in samples.items()}
+    completion = dict(success_sim_time=6/120, replay_validation={"passed": True})
+    assert compare(episode, source, samples, completion)["status"] == "matched"
+    for key in samples:
+        modified = {k: v.copy() for k, v in source.items()}
+        modified[key][1] = 0 if key == "contact_report_fresh" else 1
+        assert compare(episode, modified, samples, completion)["status"] == "not_reproduced"
+    for bad in (dict(completion, success_sim_time=7/120), dict(completion, replay_validation={"passed": False})):
+        assert compare(episode, source, samples, bad)["status"] == "not_reproduced"
+    samples["contact_sim_time"][3] = samples["contact_sim_time"][2]
+    with pytest.raises(ValueError, match="discontinuous"):
+        compare(episode, source, samples, completion)
+
+
+@pytest.mark.parametrize("hz", [30, 60, 120])
+@pytest.mark.parametrize("compressed", [False, True])
+@pytest.mark.parametrize("encoding", [TACMAP_ENCODING, "mm"])
+def test_deform_encoding_survives_policy_transport(tmp_path, hz, compressed, encoding):
+    import hashlib
+    from dexjoco2_common.leaderboard.protocol import validate_payload
+
+    rates = {"deform_map": hz}
+    fmt = dict(encoding=encoding, compression="lz4" if compressed else "none")
+    case = CASES[0]
+    window = TactileWindow(rates, ["right"], deform=fmt)
+    mm = np.zeros((hz // 30, 1, 5, 240, 240), np.float32)
+    for i, frame in enumerate(mm):
+        frame[0, i, 100:110, :] = np.linspace(0, 8, 240) + i * 0.0001
+    # The dataset converts each time sample independently. Compare the complete window in the policy.
+    gray = encoding == TACMAP_ENCODING
+    reference = np.stack([tacmap_image(frame) for frame in mm]) if gray else mm
+    expected = hashlib.sha256(reference.tobytes()).hexdigest()
+    script = tmp_path / "verify.py"
+    script.write_text(f"""import hashlib
+from dexjoco2_common.leaderboard.service import Hold, serve
+class Verify(Hold):
+    def configure(self, hello):
+        assert hello['deform_format'] == {fmt!r}
+    def reset(self, message):
+        assert message.get('deform_format') == {fmt!r}
+        super().reset(message)
+    def act(self, header, buffers):
+        assert hashlib.sha256(buffers['deform_map']).hexdigest() == {expected!r}
+        return super().act(header, buffers)
+serve(Verify)
+""")
+    obs = observation(case)
+
+    def sample(tick):
+        return dict(tactile=mm[tick * hz // 120 - 1], contact_sim_time=tick / 120,
+                    tactile_sim_time=tick / 120, contact_report_fresh=np.ones((1, 5), bool))
+
+    initial = window.boundary(0, 0, sample(0))
+    if not compressed:
+        assert not initial["deform_map"][:-1].any()
+        np.testing.assert_array_equal(initial["deform_map"][-1], reference[-1])
+    for t in (1, 2, 3):
+        window.substep(t, SimpleNamespace(read=lambda: sample(t)))
+    obs.update(window.boundary(4, 4 / 120, sample(4)))
+    command = launch_command(sys.executable, script, None, trusted_local=True)
+    with closing(PolicyClient(command, rates, tmp_path / "verify.log", timeout=10,
+                              cancel=None, deform=fmt)) as policy:
+        policy.start(case)
+        spec = observation_header(policy.reset, 1)["buffers"][-2]
+        assert spec["shape"] == list(mm.shape)
+        assert spec["dtype"] == ("u1" if gray else "<f4")
+        assert spec["unit"] == ("gray_level" if gray else "mm")
+        assert spec["encoding"] == encoding and spec["wire_compression"] == fmt["compression"]
+        buffers = public_buffers(policy.reset, obs)
+        if compressed:
+            assert buffers[-2].nbytes < reference.nbytes
+            with pytest.raises(ValueError, match="compressed"):
+                validate_payload(spec, b"\xff" * 10)
+        else:
+            assert buffers[-2].nbytes == reference.nbytes
+        policy.action(1, buffers)
+        policy.end()
+    run = dict(RUN, evaluation="full", agent="test", policy_scope="single_frozen", external_data=[],
+               delivered_hz=rates, used_hz=rates, **window.format)
+    validate_run(run, Suite())
+    for invalid in (dict(encoding=encoding, compression="jpeg"), dict(encoding="int8", compression="lz4")):
+        with pytest.raises(ValueError):
+            validate_run(dict(run, deform_format=invalid), Suite())
+        with pytest.raises(ValueError):
+            TactileWindow(rates, ["right"], deform=invalid)
+
+
+@pytest.mark.parametrize("flags,hz,encoding", [
+    ([], 30, TACMAP_ENCODING), (["tacmap"], 30, TACMAP_ENCODING), (["mm"], 30, "mm"),
+    (["60"], 60, TACMAP_ENCODING), (["120", "--compress-deform"], 120, TACMAP_ENCODING),
+    (["120", "--deform-format", "mm", "--compress-deform"], 120, "mm"),
+])
+def test_deform_cli_configures_each_sim_device(monkeypatch, tmp_path, flags, hz, encoding):
+    from tools.leaderboard import __main__ as cli
+
+    def capture(cases, run, output, slots, cancel, *, debug_steps):
+        assert run["delivered_hz"] == run["used_hz"] == {"deform_map": hz}
+        fmt = {"encoding": encoding, "compression": "lz4" if "--compress-deform" in flags else "none"}
+        assert run.get("deform_format") == fmt
+        assert [s.worker_factory.keywords["device"] for s in slots] == ["cuda:0", "cuda:1"]
+        for slot in slots:
+            assert slot.worker_factory.keywords["rates"] == slot.policy_factory.args[1] == run["delivered_hz"]
+            assert slot.worker_factory.keywords["deform"] == slot.policy_factory.keywords["deform"] == fmt
+        return []
+
+    monkeypatch.setattr(cli, "evaluate", capture)
+    monkeypatch.setattr(cli.signal, "signal", lambda *_: None)
+    monkeypatch.setattr(sys, "argv", ["leaderboard", "--task", USB, "--output", str(tmp_path),
+                                     "--sim-devices", "cuda:0,cuda:1", "--policy-script", __file__,
+                                     "--deform-map", *flags, "--used-deform-map", str(hz)])
+    cli.main()
+
+
+@pytest.mark.parametrize("flags", [
+    ["--deform-format", "mm"], ["--compress-deform"],
+    ["--deform-map", "mm", "--deform-format", "tacmap"],
+    ["--deform-map", "tacmap", "--deform-format", "mm"],
+])
+def test_reject_inconsistent_map_options(flags):
+    import argparse
+    from tools.leaderboard.options import add_deform_arguments, deform_settings
+
+    parser = argparse.ArgumentParser()
+    add_deform_arguments(parser)
+    with pytest.raises(SystemExit) as exc:
+        deform_settings(parser, parser.parse_args(flags))
+    assert exc.value.code == 2
+
+
+def test_reject_policy_map_format_different_from_run(tmp_path):
+    cancel = threading.Event()
+    rates = {"deform_map": 60}
+    cmd = launch_command(sys.executable, None, None, trusted_local=True)
+    policy = partial(PolicyClient, cmd, rates, tmp_path / "policy.log", timeout=5, cancel=cancel)
+    run = dict(RUN, delivered_hz=rates, deform_format=dict(encoding="mm", compression="none"))
+    slot = Slot(lambda case: pytest.fail("Worker should not start"), policy, cancel)
+    row, = evaluate(CASES[:1], run, tmp_path / "mismatch", [slot], cancel)
+    assert row["outcome"] == "invalid_config" and row["elapsed_ticks"] == 0
+
+
+def test_pairs_and_shards_cover_all_tasks():
+    tasks = sorted({c["task"] for c in manifest("sync")})
+    parts = [select_cases(tasks, "paired", 75, i, 3) for i in range(3)]
+    assert sum(map(len, parts)) == len({c["episode_id"] for part in parts for c in part}) == 2700
+    for part in parts:
+        assert len({c["pair_id"] for c in part}) * 2 == len(part)
+    subset = select_cases(tasks, "paired", 1, 0, 1)
+    assert len(subset) == 36
+    assert sorted(c["episode_id"] for c in subset) == sorted(
+        c["episode_id"] for i in range(4) for c in select_cases(tasks, "paired", 1, i, 4))
+    for case in subset:
+        desc = descriptor(case)
+        validate_worker(desc, case, {})
+        msg = reset_message(case, "test", {})
+        assert (msg["instruction"] != desc["task_description"]) == (case["condition"] == "randomized")
+        assert msg["cameras"] == case["cameras"]
+        assert len(msg["sides"]) * 31 == desc["action_dim"]
+        assert not set(msg) & {"condition", "visual_seed", "language_seed", "pair_id"}
+
+
+def test_full_report_requires_all_shards_and_no_errors():
+    run = dict(RUN, evaluation="full", agent="test", policy_scope="single_frozen", external_data=[], used_hz={})
+    table = {case["episode_id"]: case for case in manifest("sync")}
+    run_hash = digest(run)
+    rows = [result(c, run_hash, 1, "success" if c["condition"] == "standard" else "timeout",
+                   c["limit_ticks"], 2, 200) for shard in (1, 0) for c in manifest("sync", shard=shard, shards=2)]
+    summary = report(run, rows, table)
+    assert summary["score"]["mean"] == 0.5 and summary["score"]["std"] == 0
+    assert summary["resolved"] == 2700 and summary["inference_count"] == 5400
+    assert report(run, rows[:-2], table)["score"] is None
+    rows[-1].update(outcome="simulator_fault", first_success_tick=None)
+    partial = report(run, rows, table)
+    assert partial["score"] is None and partial["resolved"] == 2699
+
+
+def test_full_run_rejects_debug_cap_missing_pair_or_unsupported_rate(tmp_path):
+    run = dict(RUN, evaluation="full", agent="test", policy_scope="single_frozen", external_data=[], used_hz={})
+    pair = select_cases([USB], "paired", 1, 0, 1)
+    for cases, config, cap in ((pair, run, 3), (pair[:1], run, None),
+                               (pair, dict(run, delivered_hz={"deform_map": 90}), None)):
+        with pytest.raises(ValueError):
+            evaluate(cases, config, tmp_path / "full", [None], threading.Event(), debug_steps=cap)
+
+
+@pytest.mark.parametrize("drift", [None, "recipe_sha256", "judgement_sha256"])
+def test_compare_pair_before_policy_action_and_resume(tmp_path, drift):
+    cases = select_cases([USB], "paired", 1, 0, 1)
+    history = {}
+    cancel = threading.Event()
+    out = tmp_path / "pair"
+
+    class PairWorker(Worker):
+        def reset(self, *, seed):
+            obs, ack = super().reset(seed=seed)
+            if drift and self.case["condition"] == "randomized":
+                ack[drift] = digest("changed")
+            return obs, ack
+
+    factory = partial(PairWorker, history=history, failures={})
+    slot = Slot(factory, policy_factory(tmp_path, cancel), cancel)
+    rows = evaluate(cases, RUN, out, [slot], cancel)
+    attempts = history[cases[0]["physics_seed"]]
+    assert list(map(len, attempts)) == [2, 0 if drift else 2]
+    report = json.loads((out / "report.json").read_text())
+    assert report["resolved"] == (1 if drift else 2)
+    assert report["score"] is None
+    assert report["by_condition"]["randomized"] == {"invalid_config" if drift else "success": 1}
+    assert evaluate(cases, RUN, out, [slot], cancel) == rows
+    assert len(attempts) == 2
+    next((out / "pairs").glob("*.json")).write_text("{}")
+    with pytest.raises(ValueError, match="Pair settings"):
+        evaluate(cases, RUN, out, [slot], cancel)
 
 
 @pytest.mark.parametrize("success_tick", [1, 4, None])
@@ -247,6 +548,7 @@ def test_first_success_precedes_timeout_on_last_control_step(monkeypatch, succes
 
     env = UnifiedEnv.__new__(UnifiedEnv)
     env.leaderboard = env._ready = True
+    env.sensors = {}
     env._closed = env._finished = False
     env._row, env._max_episode_steps = 539, 540
     env.native_task = SimpleNamespace(state=state, info=dict)

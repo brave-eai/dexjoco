@@ -85,7 +85,7 @@ def run(connection, *, episode_reader=None, describe=None):
                     "action_dim": env.action_space.shape[0],
                     "episode_steps": env._max_episode_steps,
                     "task_description": env.task_description,
-                    **({"effective": describe(env)} if describe else {}),
+                    **({"effective": describe(env), "visual": env.randomization.metadata} if describe else {}),
                 }
             ).encode()
         )
@@ -119,7 +119,7 @@ def run(connection, *, episode_reader=None, describe=None):
                     from tools.training.common.eval_recording import start_writer, terminal_metrics
                     writer = start_writer(env, request["destination"], request["seed"])
                 stage("rollout")
-                reset = dict(seed=env._reset_seed_used, steps=env._max_episode_steps) if describe else {}
+                reset = env.episode.reset_metadata(env) if describe else {}
                 send_observation(connection, observation, **reset)
             elif command == "step":
                 if trace is not None:
