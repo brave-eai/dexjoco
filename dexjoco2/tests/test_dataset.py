@@ -74,6 +74,24 @@ def test_reject_unsafe_member(tmp_path):
         extract(path, tmp_path / 'stage', 'rgb_standard', 'insert_usb')
 
 
+def test_read_raw_step_from_parquet_index(tmp_path):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from examples.read_dataset import read_step
+
+    uid = str(uuid4())
+    index = tmp_path / 'metadata/episodes.parquet'
+    index.parent.mkdir()
+    pq.write_table(pa.table({'task': ['insert_usb'], 'episode_id': [uid], 'frames': [2]}), index)
+    maps = np.zeros((2, 2, 5, 4, 4), np.float32)
+    maps[1] = 1
+    zarr.save_array(str(tmp_path / 'tactile' / 'insert_usb' / uid / 'maps.zarr'), maps)
+
+    row, samples, _ = read_step(tmp_path, 'insert_usb', step=1)
+    assert row['episode_id'] == uid
+    np.testing.assert_array_equal(samples['tactile'], maps[1])
+
+
 def test_assemble_preserves_recorded_arrays_and_rejects_missing_chunks(tmp_path):
     uid = str(uuid4())
     core, tactile, target = [tmp_path / p / uid for p in ('core', 'tactile', 'assembled')]
