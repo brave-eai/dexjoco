@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.dexjoco2.sensors.tacmap_image import TACMAP_ENCODING
+from dexjoco2_common.tacmap_image import TACMAP_ENCODING
 
 from .transforms import action_from_rotation6d, pose_to_rotation6d, transform_wrist6d
 

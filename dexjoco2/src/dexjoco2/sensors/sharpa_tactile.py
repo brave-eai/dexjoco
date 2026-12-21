@@ -17,7 +17,7 @@ from scipy.spatial.transform import Rotation
 SIDES = ('right', 'left')
 FINGERS = ('thumb', 'index', 'middle', 'ring', 'pinky')
 from dexjoco2.paths import asset_root
-from .tacmap_image import tacmap_image
+from dexjoco2_common.tacmap_image import tacmap_image
 from .tacmap_geometry import build_targets, target_poses, query_depth_mm
 from .tactile_method import DEFAULT_TACTILE_METHOD, validate_tactile_method
 from dexjoco2.sensors.protocol import ContactReport, TactileObservation, TactileSummary

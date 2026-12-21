@@ -77,7 +77,7 @@ conda activate dexjoco2
 To test your installation, replay the bundled USB insertion from `dexjoco2/`.
 
 ```bash
-python examples/replay_demo.py
+dexjoco2-demo
 ```
 
 The example restores recorded poses and saves three videos under `outputs/insert_usb/replays/`. Add `--headless` to run without a window.
@@ -89,12 +89,12 @@ The example restores recorded poses and saves three videos under `outputs/insert
 To send wrist and finger targets to the robot, run the control example from `dexjoco2/`.
 
 ```bash
-python examples/run_env.py
+dexjoco2-run
 ```
 
 To test your own policy, replace the wrist motion in the control loop with targets computed from the current observation.
 
-[Control Example →](dexjoco2/examples/run_env.py) · [API Guide →](dexjoco2/examples/README.md#control-a-task)
+[Control Example →](dexjoco2/src/dexjoco2/cli/run.py) · [API Guide →](dexjoco2/examples/README.md#control-a-task)
 
 ## Evaluation
 

@@ -9,7 +9,7 @@ run the following commands from `dexjoco2/`.
 
 ```bash
 conda activate dexjoco2
-python scripts/start_collection.py --task insert_usb
+dexjoco2-collect --task insert_usb
 ```
 
 The launcher starts Isaac Sim and connects the Vive trackers to the robot wrists
@@ -85,9 +85,9 @@ For a batch with a fixed layout, use a separate directory and replay that batch.
 
 ```bash
 task=fold_glasses
-python scripts/start_collection.py --task "$task" --layout-id 1 --successes-needed 50 \
+dexjoco2-collect --task "$task" --layout-id 1 --successes-needed 50 \
   --out-dir "outputs/$task/layout1_demos"
-python scripts/replay_data.py --task "$task" --input "outputs/$task/layout1_demos"
+dexjoco2-replay --task "$task" --input "outputs/$task/layout1_demos"
 ```
 
 See `metadata.json` under `reset_recipe.layout` for `seed`, `layout_id` and `root_transforms`.
@@ -95,7 +95,7 @@ See `metadata.json` under `reset_recipe.layout` for `seed`, `layout_id` and `roo
 ## Manual input services
 
 To troubleshoot a device or keep it connected while switching tasks, start
-each service in a separate terminal. Use `scripts/collect_data.py` to record
+each service in a separate terminal. Use `dexjoco2-collect-manual` to record
 with these services. The [standard launcher](#start-collection) starts its own.
 
 ### Vive
@@ -103,8 +103,8 @@ with these services. The [standard launcher](#start-collection) starts its own.
 Start SteamVR and replace the serial selectors with unique substrings from the device list.
 
 ```bash
-python scripts/teleop/send_vive_pose.py --list-devices
-python scripts/teleop/send_vive_pose.py \
+dexjoco2-vive --list-devices
+dexjoco2-vive \
   --serial-contains RIGHT_SERIAL --second-serial-contains LEFT_SERIAL --quiet
 ```
 
@@ -127,7 +127,7 @@ export `DEXJOCO2_SDK_ROOT` in all three terminals. These commands ignore `teleop
 ```bash
 # Terminal 1
 conda activate dexjoco2
-python scripts/teleop/start_manus.py
+dexjoco2-manus
 ```
 
 ```bash
@@ -141,7 +141,7 @@ Once the client and worker are running, start collection in another terminal.
 ```bash
 # Terminal 3
 conda activate dexjoco2
-python scripts/collect_data.py --task insert_usb
+dexjoco2-collect-manual --task insert_usb
 ```
 
 For connection problems, check ZeroMQ ports 2044 (glove poses) and 6668 (joint targets).

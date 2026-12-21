@@ -15,20 +15,37 @@
 
 ## Command reference
 
-Run commands from `dexjoco2/` after [installation](installation.md).
-Use `--help` to see the options for each command. See the [task guide](../src/dexjoco2/tasks/README.md) for task IDs.
+The examples use paths relative to `dexjoco2/`. Use `--help` to see command options and
+the [task guide](../src/dexjoco2/tasks/README.md) for task IDs.
+
+### Simulation and collection
+
+Activate the [`dexjoco2` environment](installation.md#simulation-environment).
 
 | Command | Purpose |
 | --- | --- |
-| `python examples/replay_demo.py --task insert_usb` | [Watch the bundled USB recording](../examples/README.md#watch-a-usb-insertion). |
-| `python examples/run_env.py --task insert_usb` | [Reset, observe and control a task](../examples/README.md#control-a-task). |
+| `dexjoco2-demo --task insert_usb` | [Watch the bundled USB recording](../examples/README.md#watch-a-usb-insertion). |
+| `dexjoco2-run --task insert_usb` | [Reset, observe and control a task](../examples/README.md#control-a-task). |
 | `python tools/assets/view_scene.py --task insert_usb` | Open a paused scene. |
-| `python scripts/teleop/start_manus.py --build-only` | Compile the Manus client. |
-| `python scripts/teleop/send_vive_pose.py --list-devices` | List paired trackers. |
-| `python scripts/start_collection.py --task insert_usb` | Start input services and record. |
-| `python scripts/collect_data.py --task insert_usb` | Record with [services already running](collection.md#manual-input-services). |
-| `python scripts/replay_data.py --task insert_usb` | Replay the latest complete demonstration. |
+| `dexjoco2-manus --build-only` | Compile the Manus client. |
+| `dexjoco2-vive --list-devices` | List paired trackers. |
+| `dexjoco2-collect --task insert_usb` | Start input services and record. |
+| `dexjoco2-collect-manual --task insert_usb` | Record with [services already running](collection.md#manual-input-services). |
+| `dexjoco2-replay --task insert_usb` | Replay the latest complete demonstration. |
 | `python examples/inspect_episode.py --input "$episode"` | [Inspect a local episode](../examples/README.md#inspect-an-episode). Set `episode` to its directory first. |
+
+### Training and evaluation
+
+Activate the [`lerobot` environment](../tools/training/README.md#1-set-up-the-environments-and-policies).
+
+| Command | Purpose |
+| --- | --- |
+| `dexjoco2-download` | [Download LeRobot data](../tools/training/README.md#download-lerobot-data) by task and modality. |
+| `dexjoco2-convert`, `dexjoco2-convert-batch` | [Convert Raw recordings](../tools/training/README.md#optional-conversion-from-raw) for one or more tasks. |
+| `dexjoco2-merge` | [Combine tasks](../tools/training/multi_task/README.md#download-and-merge-tasks) into one dataset. |
+| `dexjoco2-train`, `dexjoco2-eval` | [Train or evaluate a single-task policy](../tools/training/README.md#3-train-on-a-single-task). |
+| `dexjoco2-prepare-env`, `dexjoco2-serve` | [Configure and start the simulation server](../tools/training/README.md#connect-to-isaac-sim-for-online-evaluation). |
+| `dexjoco2-train-multi`, `dexjoco2-eval-multi` | [Train or evaluate a multi-task policy](../tools/training/multi_task/README.md). |
 
 ## Technical reference
 

@@ -5,10 +5,10 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation
 
+from dexjoco2.cli.demo import bundled_episode
 from dexjoco2.sensors.finger_bounds import load_finger_limits
 from dexjoco2.sensors.sharpa_tactile import FINGERS, SIDES, contact_wrench
 from dexjoco2.tasks import create_task_config
-from examples.replay_demo import bundled_episode
 from .helpers import read_episode
 
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build/cache the UTC-corrected SDK client, then exec it in its calibration directory.
 
 No vendor source or binary is overwritten. --build-only does not contact hardware.
@@ -14,9 +13,9 @@ import shutil
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
-from dexjoco2.paths import sdk_root, output_root
-FIX = ROOT / 'third_party/manus_timestamp_fix'
+from dexjoco2.paths import output_root, sdk_root
+
+UTC_HEADER = Path(__file__).with_name('manus_utc.hpp')
 CLIENT_SHA256 = '3a7ed1eb1405e2c92856f1085feb2dd59adc40be4b257f8551c731f8ca17faba'
 UTC_STAMP = '''\tif (!dexjoco2::set_mocap_timestamp(mocap_keypoints_msg, p_SkeletonStreamInfo->publishTime))
 \t{
@@ -73,7 +72,7 @@ def build_client(sdk_root, cache_root=None):
     headers = sorted({*client.glob('*.hpp'), *client.glob('*.h'),
                       *(client / 'include').glob('*.h'), *(client / 'ManusSDK/include').glob('*.h')})
     dependencies = [*sources, *headers, library, client / 'ManusSDK/lib/libManusSDK_Integrated.so',
-                    FIX / 'manus_utc.hpp', Path(__file__).resolve()]
+                    UTC_HEADER, Path(__file__).resolve()]
     digest = hashlib.sha256(str(client).encode())
     for path in dependencies:
         digest.update(str(path).encode())
@@ -101,7 +100,7 @@ def build_client(sdk_root, cache_root=None):
             temporary = Path(directory)
             patched = temporary / 'SharpaManusClient.cpp'
             patched.write_text(corrected)
-            includes = [f'-I{FIX}', f'-I{client}', f'-I{client / "ManusSDK/include"}',
+            includes = [f'-I{UTC_HEADER.parent}', f'-I{client}', f'-I{client / "ManusSDK/include"}',
                         f'-I{proto}', *eigen]
             objects = []
             for source in sources:
@@ -126,16 +125,17 @@ def build_client(sdk_root, cache_root=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--sdk-root', type=Path, default=sdk_root())
+    parser.add_argument('--sdk-root', type=Path)
     parser.add_argument('--build-only', action='store_true')
     args = parser.parse_args()
     try:
-        executable = build_client(args.sdk_root)
+        sdk = args.sdk_root or sdk_root()
+        executable = build_client(sdk)
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f'Manus client build failed: {exc}\n')
     print(f'MANUS_TIMESTAMP_ENCODING unix_utc_ms_v1 client={executable}', flush=True)
     if not args.build_only:
-        os.chdir(args.sdk_root.resolve() / 'client')
+        os.chdir(sdk.resolve() / 'client')
         os.execv(str(executable), [str(executable)])
 
 

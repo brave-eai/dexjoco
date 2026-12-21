@@ -48,8 +48,11 @@ python -m pip install torch==2.14.1+cu126 torchvision==0.29.1+cu126 \
 
 ```bash
 python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torchcodec>=0.11.1,<0.18'
-python -m pip install -r tools/training/requirements.txt
+python -m pip install -e ./tools
 ```
+
+If you already have a training environment, run just the second command to add the
+[training commands](../../docs/README.md#training-and-evaluation). Check the installation with `dexjoco2-download --help`.
 
 Use `--dataset.video_backend=pyav` to read videos with PyAV. If TorchCodec reports `jpeg12_write_raw_data` on Linux, switch to PyAV or prefix the training command with `LD_PRELOAD="$CONDA_PREFIX/lib/libjpeg.so.8"` in the active `lerobot` environment.
 
@@ -88,7 +91,7 @@ Choose the videos for your policy before downloading. All selections include rob
 - For ACT-Deform, Diffusion-Deform and π0.5-Deform, add `tactile` for fingertip deformation videos.
 
 ```bash
-python -m tools.data.download_lite --repo-id DexJoCo/DexJoCo2-LeRobot \
+dexjoco2-download --repo-id DexJoCo/DexJoCo2-LeRobot \
   --tasks insert_usb --modalities rgb --output datasets/lerobot
 ```
 
@@ -141,7 +144,7 @@ The example uses the [Diffusion Policy extra](#choose-a-policy). Add `--dry-run`
 ```bash
 task=insert_usb
 dataset="datasets/lerobot/$task"
-python -m tools.training.single_task.train \
+dexjoco2-train \
   --config_path=tools/training/single_task/configs/diffusion.json \
   --task "$task" --control-mode single_right --dataset.root="$dataset" \
   --output_dir="outputs/diffusion-$task"
@@ -170,9 +173,9 @@ For a single task, the simulation server runs Isaac Sim and sends observations t
 
 [Set `ISAAC_PYTHON`](#select-the-simulation-interpreter) first. The example runs six simulations across GPUs 1, 2 and 3, leaving GPU 0 for the policy. Adjust the device IDs to match the GPUs visible to each process.
 
-The `prepare` command writes a server configuration (`.yaml`) and a policy connection file (`.client.json`). Choose a new filename for each configuration. For tactile policies, add the matching option to `prepare` before starting the server.
+The `dexjoco2-prepare-env` command writes a server configuration (`.yaml`) and a policy connection file (`.client.json`). Choose a new filename for each configuration. For tactile policies, add the matching option to `dexjoco2-prepare-env` before starting the server.
 
-| Policy | Option for `prepare` |
+| Policy | Option for `dexjoco2-prepare-env` |
 | --- | --- |
 | ACT-Deform, Diffusion-Deform, π0.5-Deform | `--tactile-modalities deform_map` |
 | π0.5-Wrench | `--tactile-modalities finger_wrench` |
@@ -180,15 +183,15 @@ The `prepare` command writes a server configuration (`.yaml`) and a policy conne
 ```bash
 task=insert_usb
 dataset="datasets/lerobot/$task"
-python -m tools.training.common.sim.prepare \
+dexjoco2-prepare-env \
   --dataset-root "$dataset" --task "$task" --control-mode single_right \
   --dexjoco-root "$PWD" --sim-python "$ISAAC_PYTHON" \
   --sim-devices cuda:1,cuda:2,cuda:3 --max-envs 6 \
   --ipc-dir /tmp/dexjoco-single --output "outputs/env/$task.yaml"
-python -m tools.training.common.sim.serve --config_path="outputs/env/$task.yaml"
+dexjoco2-serve --config_path="outputs/env/$task.yaml"
 ```
 
-If you moved the original recordings used by a legacy dataset, pass their new task directory to `prepare` with `--source-root`.
+If you moved the original recordings used by a legacy dataset, pass their new task directory to `dexjoco2-prepare-env` with `--source-root`.
 
 **Terminal 2 — Train with evaluation**
 
@@ -197,7 +200,7 @@ From `dexjoco2/`, start a new training run with evaluation every 20,000 steps. T
 ```bash
 conda activate lerobot
 task=insert_usb
-python -m tools.training.single_task.train \
+dexjoco2-train \
   --config_path=tools/training/single_task/configs/diffusion.json \
   --task "$task" --control-mode single_right --dataset.root="datasets/lerobot/$task" \
   --output_dir="outputs/diffusion-$task-online" \
@@ -214,7 +217,7 @@ To evaluate the [offline run](#3-train-on-a-single-task), keep the [simulation s
 ```bash
 conda activate lerobot
 task=insert_usb
-python -m tools.training.single_task.evaluate \
+dexjoco2-eval \
   --task "$task" --control-mode single_right --env-config "outputs/env/$task.client.json" \
   --checkpoint "outputs/diffusion-$task/checkpoints/last/pretrained_model" \
   --policy.device=cuda:0 --eval.batch_size=6 --eval.n_episodes=50
@@ -250,7 +253,7 @@ The published LeRobot dataset uses the Lite format. Each finger has a 240 × 240
 <details>
 <summary>How deformation depths map to grayscale</summary>
 
-For depth `d` in millimeters, the [TacMap transform](../../src/dexjoco2/sensors/tacmap_image.py) uses `d / 0.005` below 0.5 mm and `100 + (d - 0.5) / 0.03` otherwise. It clips the result to [0, 255], truncates to uint8 and applies a 9 × 9 Gaussian blur with σ = 1.5 per finger. Depths at or above 5.15 mm saturate before filtering.
+For depth `d` in millimeters, the [TacMap transform](../dexjoco2_common/tacmap_image.py) uses `d / 0.005` below 0.5 mm and `100 + (d - 0.5) / 0.03` otherwise. It clips the result to [0, 255], truncates to uint8 and applies a 9 × 9 Gaussian blur with σ = 1.5 per finger. Depths at or above 5.15 mm saturate before filtering.
 
 The lossless H.264 videos preserve these filtered gray levels. The Deform policies normalize gray levels by 255 and legacy depths by the configured depth range (15 mm by default). Use the same encoding for training, resuming and evaluation.
 
@@ -262,7 +265,7 @@ To customize a LeRobot export, [download Raw packages](../data/public_dataset/RE
 
 ```bash
 conda activate lerobot
-python -m tools.training.dexjoco2lerobot \
+dexjoco2-convert \
   --task insert_usb --input-root data/dexjoco2 \
   --output datasets/lerobot/insert_usb
 ```
@@ -276,7 +279,7 @@ python -m tools.training.dexjoco2lerobot \
 The example below uses both RGB sets, so each task needs `rgb_standard` and `rgb_randomized` as well as `core` and `tactile`. Use `--jobs` to set the number of simultaneous conversions. Each needs memory for a full episode. The default is one at a time.
 
 ```bash
-python -m tools.training.batch_convert \
+dexjoco2-convert-batch \
   --input-root data/full --output datasets/lerobot-lite \
   --tasks insert_usb cabinet_retrieval --rgb-source both --jobs 2
 ```

@@ -94,8 +94,8 @@ Choose the [replay mode](../../../docs/replay.md#choose-a-mode) for your data.
 
 ```bash
 episode_id=REPLACE_WITH_DEMO_UUID
-python scripts/replay_data.py --task insert_usb --replay-mode action \
+dexjoco2-replay --task insert_usb --replay-mode action \
   --input "data/dexjoco2/core/insert_usb/$episode_id"
-python scripts/replay_data.py --task insert_usb --replay-mode state \
+dexjoco2-replay --task insert_usb --replay-mode state \
   --input "data/dexjoco2/assembled/insert_usb/$episode_id"
 ```

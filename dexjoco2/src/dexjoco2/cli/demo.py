@@ -7,16 +7,13 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from dexjoco2.paths import output_root
+from dexjoco2.paths import output_root, resource_root, source_root
 from dexjoco2.tasks import TASK_MAPPING
-
-
-EXAMPLES = Path(__file__).resolve().parent
 
 
 def bundled_episode():
     """Keep the input available for the replay report and offline inspection."""
-    archive = EXAMPLES / 'data' / 'insert_usb.zip'
+    archive = (source_root() or resource_root()) / 'examples/data/insert_usb.zip'
     directory = output_root() / 'insert_usb' / 'examples'
     source = directory / sha256(archive.read_bytes()).hexdigest()[:12]
     if not source.exists():
@@ -42,7 +39,7 @@ def main():
     source = args.input or bundled_episode()
     print(f'Replay input: {source}', flush=True)
     # Run the same validation, camera export and reporting as a full replay.
-    command = [sys.executable, str(EXAMPLES.parent / 'scripts' / 'replay_data.py'),
+    command = [sys.executable, '-m', 'dexjoco2.cli.replay',
                '--task', args.task, '--input', str(source), '--replay-mode', args.replay_mode]
     if not args.headless:
         command.append('--gui')

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Stream valid Vive tracker poses to DexJoCo2 over UDP.
 
 Task-independent input service beside SteamVR. Each configured side publishes
@@ -9,8 +8,8 @@ OpenVR index changes; no task registry is imported.
 Reads each tracker's 3x4 device->absolute pose matrix and sends it as raw
 float64 bytes (96 bytes; 192 for two trackers) over UDP to 127.0.0.1:5012.
 
-    python scripts/teleop/send_vive_pose.py --list-devices
-    python scripts/teleop/send_vive_pose.py --two-trackers --quiet
+    dexjoco2-vive --list-devices
+    dexjoco2-vive --two-trackers --quiet
 """
 
 from __future__ import annotations
@@ -25,25 +24,8 @@ import numpy as np
 
 try:
     import openvr
-except ImportError as exc:  # pragma: no cover - runtime dependency
-    raise SystemExit(
-        "openvr is not installed. Activate dexjoco2 and run "
-        "`python -m pip install openvr==2.12.1401` on the SteamVR machine."
-    ) from exc
-
-
-TRACKING_UNIVERSES = {
-    "standing": openvr.TrackingUniverseStanding,
-    "seated": openvr.TrackingUniverseSeated,
-    "raw": openvr.TrackingUniverseRawAndUncalibrated,
-}
-
-DEVICE_CLASSES = {
-    openvr.TrackedDeviceClass_Controller: "controller",
-    openvr.TrackedDeviceClass_GenericTracker: "tracker",
-    openvr.TrackedDeviceClass_HMD: "hmd",
-    openvr.TrackedDeviceClass_TrackingReference: "tracking_reference",
-}
+except ImportError:
+    openvr = None
 
 
 @dataclass(frozen=True)
@@ -88,13 +70,19 @@ def _matrix34_to_numpy(matrix34) -> np.ndarray:
 
 
 def discover_devices(vr_system, universe: int, poses=None) -> list[DeviceInfo]:
+    classes = {
+        openvr.TrackedDeviceClass_Controller: "controller",
+        openvr.TrackedDeviceClass_GenericTracker: "tracker",
+        openvr.TrackedDeviceClass_HMD: "hmd",
+        openvr.TrackedDeviceClass_TrackingReference: "tracking_reference",
+    }
     poses = _get_pose_batch(vr_system, universe) if poses is None else poses
     devices = []
     for index in range(openvr.k_unMaxTrackedDeviceCount):
         if not poses[index].bDeviceIsConnected:
             continue
         device_class_id = vr_system.getTrackedDeviceClass(index)
-        device_class = DEVICE_CLASSES.get(device_class_id, f"class_{device_class_id}")
+        device_class = classes.get(device_class_id, f"class_{device_class_id}")
         try:
             serial = _normalize_property(
                 vr_system.getStringTrackedDeviceProperty(index, openvr.Prop_SerialNumber_String)
@@ -201,7 +189,8 @@ def sample_trackers(vr_system, universe, bindings):
     devices = discover_devices(vr_system, universe, poses)
     # Resolve known identities before automatic slots, so an offline right
     # device cannot cause the explicitly bound left device to be assigned right.
-    selected, used = {}, set()
+    selected = {}
+    used: set[int] = set()
     for side in sorted(bindings, key=lambda s: not bindings[s].explicit):
         selected[side] = bindings[side].resolve(devices, used)
         if selected[side] is not None:
@@ -234,11 +223,17 @@ def initialize_openvr(timeout):
 
 
 def stream_pose(args) -> int:
+    if openvr is None:
+        raise RuntimeError("Install openvr on the SteamVR machine with `python -m pip install openvr==2.12.1401`.")
     if not np.isfinite(args.frequency) or args.frequency <= 0:
         raise ValueError('frequency must be positive and finite')
     bindings = tracker_bindings(args)
     interval = 1.0 / args.frequency
-    universe = TRACKING_UNIVERSES[args.tracking_universe]
+    universe = {
+        "standing": openvr.TrackingUniverseStanding,
+        "seated": openvr.TrackingUniverseSeated,
+        "raw": openvr.TrackingUniverseRawAndUncalibrated,
+    }[args.tracking_universe]
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     initialized = False
     try:
@@ -302,7 +297,7 @@ def build_argparser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--tracking-universe",
-        choices=sorted(TRACKING_UNIVERSES),
+        choices=("raw", "seated", "standing"),
         default="standing",
         help="OpenVR tracking universe",
     )

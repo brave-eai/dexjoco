@@ -29,9 +29,7 @@ def validate_sensor_timing(fields, metadata, *, previous_clocks=None):
     sim = _array(fields['sim_time'])
     if sim.ndim > 1 or not sim.size or not np.isfinite(sim).all():
         raise ValueError('Invalid observation simulation clock')
-    required = set()
-    if isinstance(metadata.get('tactile'), dict):
-        required.update(('tactile_sim_time', 'contact_sim_time'))
+    required = set(SENSOR_CLOCKS) if isinstance(metadata.get('tactile'), dict) else set()
     missing = required - fields.keys()
     if missing:
         raise ValueError(f'Missing recorded sensor timing: {sorted(missing)}')

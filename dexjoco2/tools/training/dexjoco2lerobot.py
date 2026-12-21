@@ -12,8 +12,8 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import zarr
 
-from src.dexjoco2.data.timing import SENSOR_CLOCKS, validate_sensor_timing
-from src.dexjoco2.sensors.tacmap_image import TACMAP_ENCODING, tacmap_image
+from dexjoco2_common.timing import SENSOR_CLOCKS, validate_sensor_timing
+from dexjoco2_common.tacmap_image import TACMAP_ENCODING, tacmap_image
 from tools.data.public_dataset.assemble_tactile import check_dense_array
 from tools.training.common.lerobot_compat import conversion_writers, create_conversion_dataset
 from tools.training.common.policy_contract import (

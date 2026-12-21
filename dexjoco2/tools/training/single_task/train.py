@@ -14,7 +14,7 @@ def main():
     parser.add_argument("--task")
     parser.add_argument("--control-mode", choices=MODES)
     rgb_argument(parser)
-    parser.add_argument("--env-config", type=Path, help="Client JSON from common.sim.prepare")
+    parser.add_argument("--env-config", type=Path, help="Client JSON from dexjoco2-prepare-env")
     parser.add_argument("--tactile-pretrained-checkpoint", type=Path)
     parser.add_argument("--render-videos", action="store_true")
     parser.add_argument("--dry-run", action="store_true")

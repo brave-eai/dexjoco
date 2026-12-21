@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from dexjoco2.cli.replay import configure_parser
 from dexjoco2.control.actions import SIDES
 from dexjoco2.control.executor import ActionExecutor
 from dexjoco2.data.differences import collect_replay_differences, report_replay_fields
@@ -18,11 +19,10 @@ from dexjoco2.replay.state import recorded_fields, validate_state_playback
 from dexjoco2.replay.state_export import state_metadata
 from dexjoco2.robots.panda_sharpa import WristFrame
 from dexjoco2.tasks.insert_usb.config import REPLAY_TOLERANCES
-from scripts.replay_data import configure_parser
 from .helpers import observation, read_episode, task_fields, write_episode
 
 
-def test_replay_script_defaults_to_actions():
+def test_replay_cli_defaults_to_actions():
     parser = argparse.ArgumentParser()
     configure_parser(parser)
     args = ['--task', 'insert_usb']

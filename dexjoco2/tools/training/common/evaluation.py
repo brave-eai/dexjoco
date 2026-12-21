@@ -17,7 +17,7 @@ def env_config(path, contract):
 
     data = json.loads(Path(path).read_text())
     if data.pop("type") != "envhub":
-        raise ValueError("Use the matching prepare.py --output client JSON")
+        raise ValueError("Use the .client.json file from dexjoco2-prepare-env")
     data["server"] = EnvClientConfig(**data["server"])
     cfg = HubEnvConfig(**data)
     validate_env(cfg, contract)

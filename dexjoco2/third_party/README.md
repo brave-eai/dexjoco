@@ -22,7 +22,7 @@ installation guide and keep the original directory layout.
 Use the [DexJoCo2 launcher](../docs/collection.md#start-collection) or the
 [manual commands](../docs/collection.md#manual-input-services) to keep each joint
 target aligned with its glove reading. The launcher builds the client with a
-[UTC timestamp fix](manus_timestamp_fix/manus_utc.hpp) in `outputs/sdk_build/manus_utc/`.
+[UTC timestamp fix](../src/dexjoco2/teleop/manus_utc.hpp) in `outputs/sdk_build/manus_utc/`.
 
 A missing hand can produce zeros. Check [`glove_node_pose_valid`](../docs/data-format.md#teleoperation-and-diagnostics)
 before interpreting the recorded hand poses.
