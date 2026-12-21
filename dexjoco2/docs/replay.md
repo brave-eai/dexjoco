@@ -2,28 +2,24 @@
 
 [Collect](collection.md) · [Episode format](data-format.md) · [Task guide](../src/dexjoco2/tasks/README.md)
 
-Use the [simulation environment](installation.md#simulation-environment) with the
-task assets available. The standard `scripts/replay_data.py` command runs headless by default and needs no teleoperation
-hardware. The source episode is read-only. Each run writes a separate result.
+Run commands from `dexjoco2/` with the [simulation environment and assets](installation.md#simulation-environment).
 
-To try replay without downloading a dataset, run `python examples/replay_demo.py`.
-This [example](../examples/README.md#watch-a-usb-insertion) opens a window and
-uses state playback by default. Add `--replay-mode action` to test the recorded
-actions in physics or `--headless` to export without opening a window.
+- **Bundled USB example.** Run [`python examples/replay_demo.py`](../examples/README.md#watch-a-usb-insertion)
+  to watch the recorded motion in a window. Add `--replay-mode action` to test the
+  actions in physics or `--headless` to export videos without opening a window.
+- **Your recordings.** Use `scripts/replay_data.py` for the [commands below](#commands-and-outputs).
+  It defaults to action replay without a window. Each run saves a separate result.
 
 ## Choose a mode
 
 | | `action` (default) | `state` |
 | --- | --- | --- |
 | Purpose | Test whether recorded requests reproduce the task | Render the recorded trajectory from different cameras or with different materials |
-| Motion | Restore reset and preparation, solve wrist IK and advance physics | Set named joints and object poses at each recorded frame |
+| Motion | Start from the recorded setup and execute wrist and finger targets in physics | Restore joint and object poses at each recorded frame |
 | Task outcome | Evaluated again | Copied from the source, `outcome_origin=source` |
 | RGB and optional depth | Render the new execution | Render the restored geometry |
 | Tactile | Recompute when enabled | Copy source observations or omit them |
 | Check | `replay_validation` | `state_playback_validation` |
-
-A successful state playback does not establish that the actions will succeed in physics.
-Pose restoration cannot reconstruct contact caches, friction history or the controller's internal state.
 
 ## Commands and outputs
 
@@ -49,7 +45,7 @@ diagnostics. Run `python scripts/replay_data.py --help` for all options.
 
 | Options | Effect |
 | --- | --- |
-| `--camera-config recorded` | Default. Restore the recorded calibration. Choose `current` explicitly to use today's settings if the recording lacks complete calibration. |
+| `--camera-config recorded` | Restore the recorded calibration (default). Use `--camera-config current` if the recording lacks complete calibration. |
 | `--resolution`, `--aspect-ratio` | Select a preset. For explicit dimensions set both `--camera-width` and `--camera-height`. |
 | `--camera-fit expand` or `crop` | Expand the field of view (default) or crop about the center when changing the aspect ratio. |
 | `--renderer rtx` or `pathtracing` | Default RTX. Path tracing defaults to 128 samples per pixel, adjustable with `--samples-per-pixel`. |
@@ -61,11 +57,10 @@ diagnostics. Run `python scripts/replay_data.py --help` for all options.
 
 ## Randomization
 
-Replay normally keeps the recorded layout and uses the base appearance.
-`--random` enables visual variation once per episode. The per-category switches
-only take effect with this master switch. Pass the same `--random-seed` and
-source episode ID to reproduce choices with the same assets and configuration.
-The recorder's layout seed controls a different operation.
+Replay keeps the recorded layout. Add `--random` to vary appearance, lighting and
+cameras once per episode. Use the switches below with `--random` to keep selected
+features fixed. To repeat the same choices, use the same source episode,
+`--random-seed`, assets and configuration.
 
 ```bash
 # Vary object, work surface and background appearances, lighting and cameras
@@ -81,18 +76,16 @@ python scripts/replay_data.py --task hanoi --replay-mode state --random --random
   --no-random-background-appearance --no-random-lighting --no-random-camera-position
 ```
 
-**Appearance.** Core objects sample the base appearance and the entries in their
-`appearances/catalog.json`. The Hanoi disks share a choice. The two screw boxes also
-share a choice, independent of the bin. Workspace and background targets come from
-each task's `ENVIRONMENT_APPEARANCES` policy, including whether the original is eligible.
-Choices are applied in a USD session layer. See `replay_randomization.kinds` for
-the configured categories, candidates, sampling groups and selected variants.
+**Appearance.** Objects, work surfaces and backgrounds can vary independently.
+The Hanoi disks share one appearance. The two screw boxes also share a choice,
+independent of the bin. See `replay_randomization.kinds` in `metadata.json`
+for the selected variants.
 
 **Lighting.** Control intensity, temperature, position and direction separately with
 `--no-random-lighting-intensity`, `--no-random-lighting-temperature`,
 `--no-random-lighting-position` and `--no-random-lighting-direction`.
-Room temperature spans 2700–6500 K. Intensity combines room, group and fixture
-multipliers. The final range is 0.6–1.6 times baseline, or 0.75–1.35 for `fold_glasses`.
+Light color temperature spans 2700–6500 K. Intensity ranges from 0.6 to 1.6
+times baseline, or 0.75 to 1.35 for `fold_glasses`.
 Ceiling fixtures move up to 10 cm horizontally and 5 cm vertically. Work lights
 move up to 15 cm and cabinet strips up to 2 cm. Directional adjustments are
 limited to 10°. See [lighting](../src/dexjoco2/randomization/lighting.py).
@@ -109,28 +102,20 @@ Open the batch JSON and each episode's `metadata.json`. Check these fields separ
 
 | Field | Interpretation |
 | --- | --- |
-| `saved` | The writer finished. A completed replay can still fail the task. |
+| `saved` | Replay files were saved. Check `success` for the task outcome. |
 | `success` | The action execution met the task rule, or state playback inherited the source outcome. |
-| `replay_validation.passed` | Action replay executed the source horizon, matched the ending and passed the state checks including the final observation. |
-| `state_playback_validation` | Errors after setting recorded geometric states. It does not measure IK or dynamics. |
+| `replay_validation.passed` | Action replay ran all recorded steps, matched the ending and passed the state checks through the final observation. |
+| `state_playback_validation` | Differences between recorded and restored poses. |
 | `configuration_differences`, `replay_differences`, `asset_differences` | Differences in configuration, behavior, calibration, assets and physics settings. Inspect the details even when the task succeeds. |
 
-The validator compares the initial state, pre-action observations and the final
-low-dimensional observation. The default absolute tolerance for common states is
-`1e-6`. Task-specific fields use `REPLAY_TOLERANCES`. Robot quality checks use the
-active sides. Object and task comparisons still apply to the full task.
-A passing result does not establish pixel equality or identical touch maps.
+Validation compares robot, object and task states. The default absolute tolerance
+is `1e-6`, with task-specific limits in `REPLAY_TOLERANCES`. Compare camera
+images and tactile maps separately.
 
 The [asset fingerprint](../assets/README.md#environment-appearances) includes
 Markdown files under each task. When `asset_differences` lists only documentation,
 the hashes reflect text edits. Check the individual file paths before diagnosing
 a physics change.
-
-Changes to mechanisms, parameters, calibration or tactile method produce warnings
-and differences in the report. They do not by themselves prevent playback.
-Corrupt data, invalid numerical values, missing structures needed to execute
-actions, invalid timing and physics errors are reported as errors. Documented
-missing-device sentinels are valid in their designated fields.
 
 ## Diagnose divergence
 
@@ -140,18 +125,13 @@ missing-device sentinels are valid in their designated fields.
    `reset_recipe`, wrist calibration and physical-step initialization. Recorded root
    transforms already include the desk offset. Adding it again or resampling from
    seed alone changes the initial state.
-3. **Find the first differing action.** The controller solves IK again from `data/action`.
-   Stored IK inputs are diagnostic. Even after a new success it runs the remaining
-   source actions without appending another success tail. Compare measured joints,
-   tracking status and object motion in order.
-4. **Check the solver and assets.** Collection and replay set the PhysX CPU worker
-   count to zero to run CPU work synchronously. Parallel contact-pair processing
-   caused order-dependent differences in the drill task. Check `cpu_physics_threads`
-   and `cpu_physics_dispatcher` in `simulation_configuration` alongside solver,
-   material, collision and mass properties. Equal scene hashes alone cannot establish
-   equivalent physics. [Asset fingerprints](../src/dexjoco2/simulation/assets.py)
-   cover the task tree and declared shared dependencies, including documentation
-   and unused variants, but do not recursively hash the robot directory.
+3. **Find the first differing action.** Action replay uses inverse kinematics
+   to compute arm joint targets from the wrist poses in `data/action`. Compare
+   measured joints, tracking status and object motion at the first mismatch.
+4. **Compare physics settings.** Even with the same assets, changes in solver,
+   material, collision or mass settings can affect the result. Check
+   `cpu_physics_threads` and `cpu_physics_dispatcher` in `simulation_configuration`
+   as well, especially for `power_screwdriving`.
 5. **Separate sensor changes from motion.** Check geometry, fingertip poses and contact
    sample freshness before comparing tactile depth. To test appearance without another
    physics run, render the same episode in state mode.

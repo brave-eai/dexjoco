@@ -15,6 +15,7 @@ from .state import MicrowaveTaskState
 from .contacts import FoodContacts, DropContacts
 from .mechanism import door_detent_torque
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe, layout_for
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from dexjoco2.data.differences import report_replay_fields
 from .config import REPLAY_DIFFERENCE_FIELDS
@@ -136,8 +137,7 @@ class MicrowaveCookEnv:
         self.reset_index += 1
 
     def _pose(self, path):
-        p, q = self.objects[path].get_world_poses()
-        return np.r_[p[0], q[0]]
+        return read_object_pose(self.objects[path], path)
 
     def _joints(self):
         return (self.microwave.get_joint_positions()[self._joint_indices].astype(np.float64), self.microwave.get_joint_velocities()[self._joint_indices].astype(np.float64))

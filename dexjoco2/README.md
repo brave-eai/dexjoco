@@ -5,7 +5,7 @@ Isaac Sim and Isaac Lab. Its 18 tasks use Franka Panda arms and Sharpa Wave hand
 You can record demonstrations with Vive trackers and Manus gloves, replay actions
 in physics, or render new camera views from recorded states.
 
-[Website](https://dexjoco.github.io/) · [Dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2) · [Project overview](../README.md)
+[Website](https://dexjoco.github.io/) · [LeRobot dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot) · [Raw dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw) · [Project overview](../README.md)
 
 [Installation](docs/installation.md) · [Task guide](src/dexjoco2/tasks/README.md) · [Commands](docs/README.md#command-reference) · [Asset credits](ASSET_CREDITS.md) · [All guides](docs/README.md)
 
@@ -13,15 +13,18 @@ in physics, or render new camera views from recorded states.
 
 From the repository root, run `cd dexjoco2` once before following this guide.
 
-**Read data on CPU.** Follow the [dataset guide](tools/data/public_dataset/README.md#start-with-one-task)
-to download one task and read the first action, wrist poses and fingertip forces.
-This works without Isaac Sim or simulation assets.
+**Train and evaluate a policy.** [Set up LeRobot](tools/training/README.md#1-set-up-the-environments-and-policies)
+and [download the tasks and videos you need](tools/training/README.md#download-lerobot-data).
+Include fingertip videos for policies that use deformation maps. All downloads
+include fingertip forces and torques.
+
+**Read Raw recordings on CPU.** Follow the [Raw guide](tools/data/public_dataset/README.md#start-with-one-task)
+to download one task and inspect the first action, wrist poses and fingertip forces.
 
 ### Run the simulator
 
 Watch a recorded USB insertion and send your own actions to a simulated robot.
-Both examples run without trackers, gloves, the vendor SDK or a dataset download.
-Without an RTX GPU, you can [inspect the bundled recording offline](examples/README.md#inspect-an-episode).
+On a CPU, you can [inspect the bundled recording offline](examples/README.md#inspect-an-episode).
 
 On [Linux x86-64 with a compatible RTX GPU](docs/installation.md#simulation-environment),
 install Conda and Git LFS.
@@ -81,13 +84,11 @@ Keep device identifiers in the untracked `teleop.local.toml` file.
 
 ## Replay an episode
 
-The [DexJoCo2 dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo2) contains
-1,800 human demonstrations. [Download and read selected tasks and modalities](tools/data/public_dataset/README.md)
-or use the bundled [quick start](#quick-start) sample.
-
-Run either command on the latest complete USB demonstration. **Action replay**
-tests whether the recorded actions reproduce the outcome. **State replay**
-renders the recorded poses and keeps the original result.
+The commands below use your latest recording in `outputs/insert_usb/demos/`.
+For other inputs, see the [bundled example](examples/README.md#watch-a-usb-insertion)
+or [replay a DexJoCo2 Raw episode](tools/data/public_dataset/README.md#assemble-and-replay).
+**Action replay** tests whether the recorded actions reproduce the outcome.
+**State replay** renders the recorded poses and keeps the original result.
 
 ```bash
 # Action replay

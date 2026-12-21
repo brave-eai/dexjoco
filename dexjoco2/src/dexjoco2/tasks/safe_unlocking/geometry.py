@@ -3,18 +3,12 @@
 import math
 import numpy as np
 
+from dexjoco2.simulation.poses import checked_pose
+
 
 def rotation(pose):
     from scipy.spatial.transform import Rotation
     return Rotation.from_quat(np.asarray(pose)[[4, 5, 6, 3]])
-
-
-def checked_pose(value):
-    value = np.asarray(value, dtype=float)
-    if (value.shape != (7,) or not np.isfinite(value).all()
-            or not np.isclose(np.linalg.norm(value[3:]), 1, atol=1e-5)):
-        raise ValueError('Expected a finite position and normalized wxyz quaternion')
-    return value.copy()
 
 
 def clockwise_angle(fixture_pose, handle_pose, local_rotation0, local_rotation1):

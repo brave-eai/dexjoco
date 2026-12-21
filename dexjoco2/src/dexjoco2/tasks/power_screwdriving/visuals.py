@@ -1,4 +1,5 @@
 """Session-only screw visuals following PhysX without writing to its actors."""
+from dexjoco2.simulation.poses import read_object_pose
 from .config import BOARD
 
 VISUAL_ROOT = '/World/PowerScrewdrivingVisuals'
@@ -57,9 +58,9 @@ class ScrewVisuals:
                     # tensor views. Match that display without querying PhysX.
                     matrix = UsdGeom.Xformable(self.stage.GetPrimAtPath(path)).ComputeLocalToWorldTransform(0)
                 else:
-                    positions, orientations = objects[path].get_world_poses()
-                    matrix = Gf.Matrix4d(1).SetRotate(Gf.Quatd(*map(float, orientations[0])))
-                    matrix.SetTranslateOnly(Gf.Vec3d(*map(float, positions[0])))
+                    pose = read_object_pose(objects[path], path)
+                    matrix = Gf.Matrix4d(1).SetRotate(Gf.Quatd(*map(float, pose[3:])))
+                    matrix.SetTranslateOnly(Gf.Vec3d(*map(float, pose[:3])))
                 visual = UsdGeom.Xformable(self.stage.GetPrimAtPath(target))
                 parent = visual.ComputeParentToWorldTransform(Usd.TimeCode.Default())
                 visual.MakeMatrixXform().Set(matrix * parent.GetInverse())

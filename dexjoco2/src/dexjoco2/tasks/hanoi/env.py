@@ -13,6 +13,7 @@ from .geometry import checked_pose, measure_stack, outer_profile, rotation_wxyz
 from .state import HanoiTaskState
 from .contacts import larger_on_smaller
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe, layout_for
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from dexjoco2.data.differences import report_difference, report_replay_fields
 from .config import REPLAY_DIFFERENCE_FIELDS
@@ -124,8 +125,7 @@ class HanoiEnv:
             self.tactile.sync()
 
     def _pose(self, path):
-        p, q = self.objects[path].get_world_poses()
-        return np.r_[p[0], q[0]]
+        return read_object_pose(self.objects[path], path)
 
     @property
     def board_pose(self):

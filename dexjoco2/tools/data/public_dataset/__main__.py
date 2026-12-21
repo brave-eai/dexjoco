@@ -1,4 +1,4 @@
-"""Download selected DexJoCo2 recordings from Hugging Face or local archives."""
+"""Download selected DexJoCo2 Raw recordings from Hugging Face or local archives."""
 import argparse
 from pathlib import Path
 from tarfile import TarError
@@ -13,7 +13,7 @@ def main():
     fetch = commands.add_parser("download", help="Verify and extract selected task packages")
     source = fetch.add_mutually_exclusive_group(required=True)
     source.add_argument("--local", type=Path, help="Release directory containing metadata and archives")
-    source.add_argument("--repo-id", help="Hugging Face dataset ID, e.g. DexJoCo/DexJoCo2")
+    source.add_argument("--repo-id", help="Hugging Face dataset ID, e.g. DexJoCo/DexJoCo2-Raw")
     fetch.add_argument("--revision", help="Hub branch, tag or commit")
     fetch.add_argument("--output", type=Path, required=True, help="Directory for extracted recordings")
     fetch.add_argument("--packages", nargs="+", choices=PACKAGES, required=True)

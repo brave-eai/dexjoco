@@ -12,6 +12,7 @@ from dexjoco2.simulation.assets import file_sha256
 from dexjoco2.tasks.common.lifecycle import close_task, configure_task_layout, reset_task
 from dexjoco2.tasks.common.poses import initial_poses
 from dexjoco2.tasks.common.replay_geometry import with_replay_geometry
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from .config import BIN, BOXES, MECHANISM, WeighBoxesConfig, REPLAY_DIFFERENCE_FIELDS, REPLAY_FIELDS, SCENE_PATH
 from .geometry import box_in_bin, checked_pose
@@ -107,8 +108,7 @@ class WeighBoxesEnv:
         self.runtime.sync_render_pose()
 
     def _pose(self, path):
-        p, q = self.objects[path].get_world_poses()
-        return np.r_[p[0], q[0]]
+        return read_object_pose(self.objects[path], path)
 
     def _measure(self, dt, report):
         touched = update_hand_contacts(report, self.box_actors, self.hand_colliders, self._lost_event, self.hand_pairs)

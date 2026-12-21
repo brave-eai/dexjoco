@@ -48,6 +48,12 @@ Paths are relative to [src/dexjoco2](../src/dexjoco2/).
   `env.py` manages lifecycle and observations, `state.py` evaluates rules and
   optional `mechanism.py` and `visuals.py` implement motion and display.
   Setting `task.tactile=None` leaves physics and success checks active.
+- Collection, action replay and policy evaluation use the registered tasks and
+  the same [live object pose checks](../src/dexjoco2/simulation/poses.py).
+  Quaternion norm errors up to `8e-7` are left unchanged. Larger errors up to
+  `1e-4` are normalized before task calculations. Nonfinite poses and larger
+  errors are rejected. Recorded poses and requested actions retain their
+  separate `1e-6` unit-quaternion check.
 - Update field declarations, readers, writers and the [format guide](data-format.md)
   together. Keep view groups and calibration overrides in [cameras.toml](../src/dexjoco2/simulation/cameras.toml).
   The collector loads the hand schema from the local [Sharpa SDK](../third_party/README.md).

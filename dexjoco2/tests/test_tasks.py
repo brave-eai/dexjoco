@@ -2,11 +2,14 @@
 import numpy as np
 import pytest
 
+from dexjoco2.data.samples import normalize_observed_object_pose
 from dexjoco2.data.schema import episode_schema
+from dexjoco2.simulation.poses import InvalidMeasuredPose, measured_pose
 from dexjoco2.tasks import TASK_MAPPING, create_task_config, load_task, load_task_config
 from dexjoco2.tasks.assembly.state import AssemblyTaskState
 from dexjoco2.tasks.insert_usb.state import InsertUSBTaskState
 from dexjoco2.tasks.unlock_phone.state import UnlockPhoneTaskState
+from tools.training.common.policy_contract import MODES
 from .helpers import task_fields
 
 BIMANUAL = {
@@ -23,6 +26,19 @@ STANDING = {'cabinet_retrieval', 'power_screwdriving', 'safe_unlocking'}
 
 def test_available_tasks():
     assert set(TASK_MAPPING) == BIMANUAL | SINGLE_RIGHT
+    assert MODES == {spec.mode: spec.active_sides for spec in TASK_MAPPING.values()}
+
+
+def test_task_and_recording_share_quaternion_tolerance():
+    pose = np.array([0., 0., 0., 1.0001, 0., 0., 0.])
+    expected = [0., 0., 0., 1., 0., 0., 0.]
+    np.testing.assert_array_equal(measured_pose(pose, '/object'), expected)
+    np.testing.assert_array_equal(normalize_observed_object_pose(pose[None])[0], expected)
+    pose[3] = 1.00011
+    with pytest.raises(InvalidMeasuredPose):
+        measured_pose(pose, '/object')
+    with pytest.raises(ValueError):
+        normalize_observed_object_pose(pose[None])
 
 
 @pytest.mark.parametrize('name', TASK_MAPPING)

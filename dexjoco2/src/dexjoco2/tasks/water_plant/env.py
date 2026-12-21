@@ -9,6 +9,7 @@ from dexjoco2.randomization.recipes import layout_for, restore_layout_recipe, wi
 from dexjoco2.tasks.common.lifecycle import configure_task_layout, reset_task
 from dexjoco2.tasks.common.poses import initial_poses
 from dexjoco2.tasks.common.replay_geometry import with_replay_geometry
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 
 from .config import (BODY, BOTTLE, JOINT, MECHANISM, MIST, REPLAY_DIFFERENCE_FIELDS,
@@ -135,8 +136,7 @@ class WaterPlantEnv:
         self.runtime.sync_render_pose()
 
     def _pose(self, path=BODY):
-        p, q = self.objects[path].get_world_poses()
-        return np.r_[p[0], q[0]]
+        return read_object_pose(self.objects[path], path)
 
     def _joints(self):
         return (float(self.bottle.get_joint_positions()[self._joint_index]), float(self.bottle.get_joint_velocities()[self._joint_index]))

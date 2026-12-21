@@ -10,6 +10,7 @@ from .state import UnlockPhoneTaskState
 from .mechanism import read_key_contacts
 from .visuals import update_display
 from dexjoco2.randomization.recipes import with_layout_recipe, restore_layout_recipe
+from dexjoco2.simulation.poses import read_object_pose
 from dexjoco2.tasks.common.robots import bind_robots, read_robot_observation
 from dexjoco2.data.differences import report_replay_fields
 from .config import REPLAY_DIFFERENCE_FIELDS
@@ -112,8 +113,7 @@ class UnlockPhoneEnv:
             self.tactile.sync()
 
     def _pose(self, path):
-        p, q = self.objects[path].get_world_poses()
-        return np.r_[p[0], q[0]]
+        return read_object_pose(self.objects[path], path)
 
     def update(self, *, render=False, before_step=None, timings=None):
         self.sync()

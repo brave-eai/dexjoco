@@ -12,20 +12,31 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def check_array(source, feature, frames):
-    """Check dense chunk presence before a reader could substitute zero fill."""
+def check_dense_array(source, shape, dtype):
+    """Validate a native Zarr v2 array on disk before a reader can substitute fill values."""
     descriptor = read(source / ".zarray")
     dims = descriptor["shape"]
     chunks = descriptor["chunks"]
+    separator = descriptor.get("dimension_separator", ".")
     types = {"float32": "<f4", "float64": "<f8", "bool": "|b1"}
-    if dims != [frames, *feature["shape"]] or descriptor["dtype"] != types[feature["dtype"]]:
+    if (descriptor["zarr_format"] != 2 or dims != list(shape)
+            or dtype not in types or descriptor["dtype"] != types[dtype]):
         raise ValueError(f"Unexpected array layout in {source}")
-    if len(chunks) != len(dims) or any(c < 1 for c in chunks):
+    if separator not in (".", "/") or len(chunks) != len(dims) or any(c < 1 for c in chunks):
         raise ValueError(f"Invalid chunk shape in {source}")
     for idx in product(*(range((n + c - 1) // c) for n, c in zip(dims, chunks))):
-        part = source / ".".join(map(str, idx))
+        # A scalar (the terminal timestamp) has one chunk named "0".
+        part = source / (separator.join(map(str, idx)) if idx else "0")
         if not part.is_file() or part.stat().st_size == 0:
-            raise ValueError(f"Missing or empty chunk at {part}")
+            location = str(part)
+            if idx:
+                start = idx[0] * chunks[0]
+                location += f" rows [{start}, {min(start + chunks[0], dims[0])})"
+            raise ValueError(f"Missing or empty Zarr chunk: {location}")
+
+
+def check_array(source, feature, frames):
+    check_dense_array(source, (frames, *feature["shape"]), feature["dtype"])
 
 
 def assemble(core, tactile, output):
