@@ -1,4 +1,4 @@
-"""Sync orchestration. The policy has no control over the case list, clock or scoring."""
+"""Leaderboard orchestration. The evaluator owns the case list, clock and scoring."""
 
 from collections import Counter, defaultdict
 from concurrent.futures import CancelledError, ThreadPoolExecutor
@@ -10,11 +10,15 @@ import tempfile
 import time
 import traceback
 
-from dexjoco2_common.leaderboard.bundle import PROTOCOL, canonical, digest, parse
+from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, canonical, digest, parse
 from dexjoco2_common.leaderboard.manifest import CONDITIONS, Suite, manifest
+from dexjoco2_common.leaderboard.protocol import ASYNC
 from dexjoco2_common.leaderboard.scoring import ERRORS, OUTCOMES, score, validate_delivery, validate_result, validate_run
+from dexjoco2_common.leaderboard.timeline import replay
+from dexjoco2_common.leaderboard.timing import timing_report
 from tools.training.common.sim.seed_trace import SimulatorFault
 
+from .async_loop import AsyncLoop
 from .policy import PolicyError
 from .simulation import TICKS, public_buffers, validate_worker
 
@@ -48,11 +52,13 @@ def pin(path, value):
         raise ValueError(f"Resume configuration differs: {path}")
 
 
-def result(case, run_hash, attempt, status, ticks, count, latency):
+def result(case, run_hash, attempt, status, ticks, count, latency, *, timing=None):
     row = dict(protocol=PROTOCOL, episode_id=case["episode_id"], case_sha256=digest(case),
                run_sha256=run_hash, attempt=attempt, outcome=status, elapsed_ticks=ticks,
                first_success_tick=ticks if status == "success" else None,
                inference_count=count, inference_ns=latency)
+    if case["mode"] == ASYNC:
+        row["timing"] = timing
     validate_result(row, case, run_hash)
     return row
 
@@ -79,7 +85,8 @@ def report(run, rows, table):
                 inference_count=sum(r["inference_count"] for r in rows),
                 inference_ns=sum(r["inference_ns"] for r in rows),
                 elapsed_ticks=sum(r["elapsed_ticks"] for r in rows),
-                score=score(run, rows) if complete else None)
+                score=score(run, rows) if complete else None,
+                **(dict(mode=ASYNC, timing=timing_report(rows)) if run["mode"] == ASYNC else {}))
 
 
 def validate_journal(output, case, row):
@@ -96,6 +103,10 @@ def validate_journal(output, case, row):
     if canonical(saved) != canonical(row):
         raise ValueError("Final result differs from last attempt")
     if row["outcome"] in (*OUTCOMES, "debug_truncation"):
+        if case["mode"] == ASYNC:
+            timing = row["timing"]
+            if replay(attempt["timeline"], timing["wall_ns"]) != timing:
+                raise ValueError("Recorded timing differs from replay")
         path = output / "pairs" / (digest(case["pair_id"]) + ".json")
         if path.read_text() != canonical(attempt["reset"]) + "\n":
             raise ValueError("Pair settings differ from the completed attempt")
@@ -129,7 +140,8 @@ class Slot:
             self.env = None
         if self.policy is None:
             self.policy = self.policy_factory()
-        if self.policy.rates != run["delivered_hz"] or self.policy.deform != run.get("deform_format"):
+        if (self.policy.mode != run["mode"] or self.policy.rates != run["delivered_hz"]
+                or self.policy.deform != run.get("deform_format")):
             raise ValueError("Policy sensor configuration differs from the declared run")
         if self.env is None:
             self.env = self.worker_factory(case)
@@ -148,11 +160,27 @@ class Slot:
         pin(output / "pairs" / (digest(case["pair_id"]) + ".json"), ack)
         self.policy.start(case)
         self.started_ns = time.monotonic_ns()
+        loop = AsyncLoop(self.policy, self.started_ns) if run["mode"] == ASYNC else None
+        try:
+            status = self.control(case, debug_steps, obs, loop)
+            if loop:
+                self.timeline, self.timing = loop.finish(time.monotonic_ns() - self.started_ns)
+                self.count, self.latency = self.policy.count, self.policy.total_ns
+            self.policy.end()
+            return status
+        finally:
+            if loop:
+                loop.close()
+                self.policy.close()
+                self.policy = None
+
+    def control(self, case, debug_steps, obs, loop):
         while True:
             if self.cancel.is_set():
                 raise CancelledError()
             step = self.ticks // TICKS
-            action = self.policy.action(step, public_buffers(self.policy.reset, obs))
+            action = (loop.action(step, obs) if loop else
+                      self.policy.action(step, public_buffers(self.policy.reset, obs)))
             self.count, self.latency = self.policy.count, self.policy.total_ns
             obs, _, terminated, truncated, info = self.env.step(action)
             count = info["metrics"]["executed_physics_steps"]
@@ -171,7 +199,6 @@ class Slot:
                 status = "debug_truncation"
             else:
                 continue
-            self.policy.end()
             return status
 
     def evaluate(self, case, run_hash, run, debug_steps, output):
@@ -199,6 +226,7 @@ class Slot:
                     raise ValueError("Inconsistent attempt journal")
             else:
                 self.ticks = self.count = self.latency = 0
+                self.timeline = self.timing = None
                 error = self.reset_info = self.started_ns = None
                 try:
                     status = self.rollout(case, run, debug_steps, output)
@@ -212,12 +240,15 @@ class Slot:
                         status = "policy_error"
                     else:
                         status = "invalid_config"
-                row = result(case, run_hash, attempt, status, self.ticks, self.count, self.latency)
+                row = result(case, run_hash, attempt, status, self.ticks, self.count, self.latency,
+                             timing=None if error else self.timing)
                 descriptor = self.env.descriptor if self.env is not None else None
                 duration = time.monotonic_ns() - self.started_ns if self.started_ns else 0
                 record = dict(result=row, worker=descriptor, error=error, finished_ns=time.time_ns(),
                               rollout_ns=duration, reset=self.reset_info,
                               instruction_id=case["instruction_id"], visual_seed=case["visual_seed"])
+                if self.timeline is not None:
+                    record["timeline"] = self.timeline
                 publish(path, canonical(record) + "\n")
                 if error:
                     self.close()
@@ -235,8 +266,8 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None):
         raise ValueError("Use a dedicated private output directory with mode 0700")
     if not cases or not slots or len({row["episode_id"] for row in cases}) != len(cases):
         raise ValueError("Expected unique cases and at least one execution slot")
-    if run["protocol"] != PROTOCOL or run["mode"] != "sync":
-        raise ValueError("Expected Sync run")
+    if run["protocol"] != PROTOCOL or run["mode"] not in RULES["modes"]:
+        raise ValueError("Unknown evaluation mode")
     if run["evaluation"] == "diagnostic":
         validate_delivery(run)
     else:
@@ -245,11 +276,11 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None):
             raise ValueError("Full runs cannot use a debug cap")
         if any(n != len(CONDITIONS) for n in Counter(c["pair_id"] for c in cases).values()):
             raise ValueError("Full run shards must contain complete pairs")
-    table = {row["episode_id"]: row for row in manifest("sync")}
+    table = {row["episode_id"]: row for row in manifest(run["mode"])}
     for case in cases:
         if (canonical(table.get(case["episode_id"])) != canonical(case)
                 or run["suite_sha256"] != case["suite_sha256"] or run["suite"] != case["suite"]):
-            raise ValueError("Unexpected or modified public Sync case")
+            raise ValueError("Unexpected or modified public case")
     run_hash = digest(run)
     with (output / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

@@ -1,21 +1,26 @@
-"""Small model-side Sync server. No simulator, NumPy or LeRobot dependency."""
+"""Model-side server for both boards. Uncompressed observations need only the standard library."""
 
+from collections.abc import Iterator
 import math
 import os
 import random
 import struct
 
 from .bundle import PROTOCOL, RULES, canonical, parse
-from .protocol import deform_options, end_message, observation_header, validate_payload, validate_rates
+from .protocol import (ASYNC, ASYNC_SETTINGS, deform_options, end_message, observation_header,
+                       validate_payload, validate_rates, wire_blocks)
 from .transport import Frames
 
 HEADER_LIMIT = 1 << 20
 BUFFER_LIMIT = 32 << 20
 
 
-def hello(rates, *, deform=None):
+def hello(rates, *, deform=None, mode="sync"):
     validate_rates(rates)
-    return dict(protocol=PROTOCOL, type="hello", mode="sync", tactile_hz=rates,
+    if mode not in RULES["modes"]:
+        raise ValueError("Unknown execution mode")
+    return dict(protocol=PROTOCOL, type="hello", mode=mode, tactile_hz=rates,
+                **({"async_settings": dict(ASYNC_SETTINGS)} if mode == ASYNC else {}),
                 control_hz=RULES["control_hz"], action_frame=RULES["pose_frame"],
                 per_side=RULES["per_side"], rotation=RULES["rotation"], **deform_options(rates, deform))
 
@@ -38,7 +43,7 @@ def serve(backend):
         channel.within(60).send_bytes(canonical(value).encode())
 
     first = parse(channel.recv_bytes(HEADER_LIMIT))
-    if first != hello(first["tactile_hz"], deform=first.get("deform_format")):
+    if first != hello(first["tactile_hz"], deform=first.get("deform_format"), mode=first["mode"]):
         raise ValueError("Incompatible policy handshake")
     codec = None
     if first.get("deform_format", {}).get("compression") == "lz4":
@@ -55,7 +60,7 @@ def serve(backend):
         except EOFError:
             break
         if request["type"] == "reset" and reset is None:
-            if any(request.get(k) != first.get(k) for k in ("tactile_hz", "deform_format")):
+            if any(request.get(k) != first.get(k) for k in ("mode", "tactile_hz", "deform_format")):
                 raise ValueError("Sensor contract changed during a run")
             reset = request
             random.seed(reset["policy_seed"])
@@ -66,10 +71,10 @@ def serve(backend):
                 model.end()
             send(request)
             reset = None
-        elif reset is not None and request == observation_header(reset, request["step"]):
+        elif reset is not None and request == observation_header(
+                reset, request["step"], windows=request.get("tactile_windows", 1)):
             channel.within(60)
-            buffers = {}
-            for spec in request["buffers"]:
+            def read(spec):
                 size = math.prod(spec["shape"]) * (4 if spec["dtype"] == "<f4" else 1)
                 compressed = spec.get("wire_compression") == "lz4"
                 limit = size + size // 255 + 20 if compressed else size
@@ -79,13 +84,24 @@ def serve(backend):
                     data = codec.decode(data)
                 if len(data) != size:
                     raise ValueError("Incomplete observation")
-                buffers[spec["name"]] = data
+                return data
+
+            buffers = {s["name"]: b"".join(read(b) for b in wire_blocks(s)) for s in request["buffers"]}
             result = model.act(request, buffers)
-            if isinstance(result, list):
-                result = dict(protocol=PROTOCOL, type="action", session=reset["session"],
-                              observation_step=request["step"], target_step=request["step"],
-                              revision=0, actions=result)
-            send(result)
+            envelope = dict(protocol=PROTOCOL, session=reset["session"], observation_step=request["step"])
+
+            def action(value):
+                if isinstance(value, list):
+                    target = None if reset["mode"] == ASYNC else request["step"]
+                    return dict(envelope, type="action", target_step=target, revision=0, actions=value)
+                return value
+
+            if reset["mode"] == ASYNC and isinstance(result, Iterator):
+                for part in result:
+                    send(dict(action(part), type="action_part"))
+                send(dict(envelope, type="complete"))
+            else:
+                send(action(result))
         else:
             raise ValueError("Unexpected policy request")
 

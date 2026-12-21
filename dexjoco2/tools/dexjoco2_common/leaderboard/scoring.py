@@ -4,9 +4,10 @@ from collections import Counter
 from fractions import Fraction
 from statistics import stdev
 
-from .bundle import HZ, RULES, PROTOCOL, digest, load_catalog
+from .bundle import HZ, RULES, PROTOCOL, canonical, digest, load_catalog
 from .manifest import CONDITIONS, PAIRS, Suite, match_cases
-from .protocol import deform_options, integer, validate_rates
+from .protocol import ASYNC, ASYNC_SETTINGS, deform_options, integer, validate_rates
+from .timing import timing_report, validate_timing
 
 OUTCOMES = ("success", "failure", "timeout")
 ERRORS = ("simulator_fault", "policy_error", "invalid_config", "debug_truncation")
@@ -19,6 +20,11 @@ def _text(value):
 def validate_delivery(run):
     """Persist explicit units even for the default uncompressed map."""
     rates = run["delivered_hz"]
+    if run["mode"] == ASYNC:
+        if canonical(run.get("async_settings")) != canonical(ASYNC_SETTINGS):
+            raise ValueError("Unexpected Async scheduling settings")
+    elif "async_settings" in run:
+        raise ValueError("Unexpected Async settings on Sync board")
     validate_rates(rates)
     declared = {"deform_format": run["deform_format"]} if "deform_format" in run else {}
     if declared != deform_options(rates, run.get("deform_format")):
@@ -29,6 +35,8 @@ def validate_run(run, suite):
     _, fingerprint = load_catalog()
     fields = {"protocol", "suite", "suite_sha256", "mode", "system_id", "policy_scope",
               "agent", "external_data", "delivered_hz", "used_hz", "evaluation"}
+    if isinstance(run, dict) and run.get("mode") == ASYNC:
+        fields.add("async_settings")
     if (not isinstance(run, dict) or run.keys() not in (fields, fields | {"deform_format"}) or run["protocol"] != PROTOCOL
             or run["suite_sha256"] != fingerprint or run["suite"] != suite.name
             or run["mode"] not in RULES["modes"] or run["evaluation"] != "full"
@@ -46,6 +54,8 @@ def validate_run(run, suite):
 def validate_result(row, case, run_hash):
     fields = {"protocol", "episode_id", "case_sha256", "run_sha256", "attempt", "outcome",
               "elapsed_ticks", "first_success_tick", "inference_count", "inference_ns"}
+    if case["mode"] == ASYNC:
+        fields.add("timing")
     if (row.keys() != fields or row["episode_id"] != case["episode_id"] or row["protocol"] != PROTOCOL
             or row["case_sha256"] != digest(case) or row["run_sha256"] != run_hash
             or not integer(row["attempt"], 1)):
@@ -68,6 +78,11 @@ def validate_result(row, case, run_hash):
         raise ValueError("Premature timeout")
     if outcome in OUTCOMES and not elapsed:
         raise ValueError("An empty rollout cannot count towards a score")
+    if case["mode"] == ASYNC:
+        if outcome in (*OUTCOMES, "debug_truncation"):
+            validate_timing(row)
+        elif row["timing"] is not None:
+            raise ValueError("Failed attempts cannot publish Async metrics")
 
 
 def score(run, rows, *, suite=Suite()):
@@ -78,8 +93,11 @@ def score(run, rows, *, suite=Suite()):
     outcomes = Counter()
     ticks = inferences = latency = 0
     arms = {}
+    timed = []
     for row, case in match_cases(rows, run["mode"], suite):
         validate_result(row, case, run_hash)
+        if run["mode"] == ASYNC:
+            timed.append(row)
         status = row["outcome"]
         if status in ERRORS:
             raise ValueError(f"Incomplete evaluation: {case['episode_id']} ended with {status}")
@@ -101,6 +119,7 @@ def score(run, rows, *, suite=Suite()):
     by_seed = {str(s): rate([s], tasks, CONDITIONS) for s in seeds}
     mean = rate(seeds, tasks, CONDITIONS)
     return {
+        **({"timing": timing_report(timed)} if timed else {}),
         "run": run, "run_sha256": run_hash, "episodes": sum(outcomes.values()),
         "outcomes": {k: outcomes[k] for k in OUTCOMES},
         "eligible": suite.name == "public" and run["policy_scope"] == "single_frozen",

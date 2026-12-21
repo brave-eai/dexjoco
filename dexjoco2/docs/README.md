@@ -50,7 +50,7 @@ Activate the [`lerobot` environment](../tools/training/README.md#1-set-up-the-en
 
 ## Technical reference
 
-- [Leaderboard protocol, paired Sync evaluation and scoring](leaderboard.md)
+- [Leaderboard protocol, paired Sync and Real-Time Async evaluation, and scoring](leaderboard.md)
 - [Runtime modules](architecture.md) and [task implementation](../src/dexjoco2/tasks/README.md#adding-or-changing-a-task)
 - [Asset layout](../assets/README.md), [robot assembly](../assets/robots/README.md) and [task models](../assets/tasks/README.md)
 - [Collection layouts](collection.md#layouts), [replay randomization](replay.md#randomization) and [episode timing](data-format.md#timing)

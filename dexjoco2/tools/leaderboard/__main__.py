@@ -1,4 +1,4 @@
-"""Run a Sync evaluation on public DexJoCo2 cases."""
+"""Run Sync or measured-latency Real-Time Async on public DexJoCo2 cases."""
 
 import argparse
 from collections import Counter
@@ -14,7 +14,7 @@ import threading
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, canonical, digest, load_catalog
 from dexjoco2_common.leaderboard.freeze import file_hash
 from dexjoco2_common.leaderboard.manifest import CONDITIONS, PAIRS, PUBLIC, manifest
-from dexjoco2_common.leaderboard.protocol import deform_options, tactile_rates
+from dexjoco2_common.leaderboard.protocol import ASYNC, ASYNC_SETTINGS, deform_options, tactile_rates
 from tools.training.common.sim.envhub import parse_sim_devices
 
 from .evaluator import Slot, evaluate
@@ -35,10 +35,10 @@ def identity(script, checkpoint):
     return "hold"
 
 
-def select_cases(tasks, condition, count, shard, shards):
+def select_cases(tasks, condition, count, shard, shards, *, mode="sync"):
     """Apply the diagnostic cap before partitioning so shard count cannot change the sample."""
     selected = []
-    for case in manifest("sync", tasks=tasks, shard=shard, shards=shards):
+    for case in manifest(mode, tasks=tasks, shard=shard, shards=shards):
         index = PUBLIC.index(case["seed"]) * PAIRS + case["pair_index"]
         if index < count and condition in ("paired", case["condition"]):
             selected.append(case)
@@ -50,6 +50,7 @@ def main():
     catalog, fingerprint = load_catalog()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="New or matching private run directory")
+    parser.add_argument("--mode", choices=RULES["modes"], default="sync")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--task", action="append", choices=sorted(catalog["tasks"]))
     selection.add_argument("--all-tasks", action="store_true")
@@ -111,21 +112,23 @@ def main():
         parser.error("--policy-script must identify one Python file")
     command = launch_command(args.policy_python, script, checkpoint, trusted_local=args.trusted_local)
     system = identity(script, checkpoint)
-    run = dict(protocol=PROTOCOL, mode="sync", suite="public", suite_sha256=fingerprint, system_id=system,
+    run = dict(protocol=PROTOCOL, mode=args.mode, suite="public", suite_sha256=fingerprint, system_id=system,
                evaluation="full" if args.full else "diagnostic", delivered_hz=rates, **deform_options(rates, deform))
+    if args.mode == ASYNC:
+        run["async_settings"] = dict(ASYNC_SETTINGS)
     if args.full or args.agent or args.external_data or args.policy_scope != "single_frozen" or any(
             rate is not None for rate in usage.values()):
         run.update(used_hz=used, agent=args.agent, external_data=args.external_data, policy_scope=args.policy_scope)
     if not args.full:
         run.update(isolation="trusted-local" if args.trusted_local else "bubblewrap", debug_steps=args.debug_steps)
-    cases = select_cases(tasks, args.condition, count, args.shard, args.shards)
+    cases = select_cases(tasks, args.condition, count, args.shard, args.shards, mode=args.mode)
     if not cases:
         parser.error("No cases in this shard. Select more cases or fewer shards.")
 
     cancel = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: cancel.set())
-    with tempfile.TemporaryDirectory(prefix="dex-sync-") as sockets:
+    with tempfile.TemporaryDirectory(prefix="dex-eval-") as sockets:
         slots = []
         for i, device in enumerate(args.sim_devices):
             directory = output / "workers" / str(i)
@@ -133,7 +136,7 @@ def main():
                              device=device, directory=directory, socket_dir=sockets,
                              cancel=cancel, timeout=args.sim_timeout, deform=deform)
             policy = partial(PolicyClient, command, rates, output / f"policy-{i}.log",
-                             cancel=cancel, timeout=args.policy_timeout, deform=deform)
+                             cancel=cancel, timeout=args.policy_timeout, deform=deform, mode=args.mode)
             slots.append(Slot(worker, policy, cancel))
         try:
             rows = evaluate(cases, run, output, slots, cancel, debug_steps=args.debug_steps)
@@ -141,7 +144,7 @@ def main():
             print("Evaluation interrupted. Completed episodes are available for resume.", file=sys.stderr)
             raise SystemExit(130) from None
     counts = Counter(row["outcome"] for row in rows)
-    print(canonical(dict(evaluation=run["evaluation"], outcomes=counts, directory=str(output))))
+    print(canonical(dict(mode=args.mode, evaluation=run["evaluation"], outcomes=counts, directory=str(output))))
     if any(key in counts for key in ("policy_error", "invalid_config", "simulator_fault")):
         raise SystemExit(1)
 

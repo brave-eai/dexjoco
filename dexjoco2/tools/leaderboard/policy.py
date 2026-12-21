@@ -1,7 +1,8 @@
-"""Evaluator end of the Sync policy protocol. No submitted code is imported here."""
+"""Evaluator side of the policy protocol. No submitted code is imported here."""
 
 import os
 from pathlib import Path
+import signal
 import subprocess
 import time
 import uuid
@@ -9,7 +10,7 @@ import uuid
 from dexjoco2_common import leaderboard
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, canonical, parse
 from dexjoco2_common.leaderboard.protocol import (
-    end_message, observation_header, reset_message, validate_action, validate_observation,
+    ASYNC, ASYNC_SETTINGS, end_message, observation_header, reset_message, validate_action, validate_observation,
 )
 from dexjoco2_common.leaderboard.service import HEADER_LIMIT, hello
 from dexjoco2_common.leaderboard.transport import Frames, reap
@@ -69,8 +70,10 @@ def launch_command(python, script, checkpoint, *, trusted_local):
 class PolicyClient:
     """One independent stream per slot. A timed out stream is never reused."""
 
-    def __init__(self, command, rates, log, *, timeout, cancel, deform=None):
+    def __init__(self, command, rates, log, *, timeout, cancel, deform=None, mode="sync"):
         self.timeout = timeout
+        self.mode = mode
+        self.paused = False
         self.rates = rates
         argv, env = command
         with log.open("ab") as output:
@@ -78,23 +81,28 @@ class PolicyClient:
                                             stderr=output, env=env, start_new_session=True, bufsize=0)
         try:
             self.io = Frames(self.process.stdout.fileno(), self.process.stdin.fileno(), cancel=cancel)
-            request = hello(rates, deform=deform)
+            request = hello(rates, deform=deform, mode=mode)
             self.deform = request.get("deform_format")
             ready = self.exchange(request)
             if (type(ready.get("feedback")) is not bool
                     or canonical(ready) != canonical(dict(request, type="ready", feedback=ready["feedback"]))):
                 raise PolicyError("Invalid policy capabilities")
             self.feedback = ready["feedback"]
+            if mode == ASYNC:
+                self.pause(True)
         except BaseException:
             self.close()
             raise
 
+    def send(self, header, buffers):
+        self.io.within(self.timeout)
+        self.io.send_bytes(canonical(header).encode())
+        for buf in buffers:
+            self.io.send_bytes(buf)
+
     def exchange(self, header, buffers=()):
         try:
-            self.io.within(self.timeout)
-            self.io.send_bytes(canonical(header).encode())
-            for buf in buffers:
-                self.io.send_bytes(buf)
+            self.send(header, buffers)
             response = parse(self.io.within(self.timeout).recv_bytes(HEADER_LIMIT))
             if not isinstance(response, dict):
                 raise PolicyError("Expected a JSON object")
@@ -103,11 +111,55 @@ class PolicyClient:
             raise PolicyError(f"Policy {header['type']} failed: {exc}") from exc
 
     def start(self, case):
+        if case["mode"] != self.mode:
+            raise PolicyError("Policy and episode modes differ")
         self.reset = reset_message(case, uuid.uuid4().hex, self.rates, deform=self.deform)
         self.pending = {}
         self.count = self.total_ns = 0
+        self.pause(False)
         if self.exchange(self.reset) != dict(protocol=PROTOCOL, type="ready", session=self.reset["session"]):
             raise PolicyError("Policy did not acknowledge reset")
+        if self.mode == ASYNC:
+            self.pause(True)
+
+    def pause(self, paused):
+        if paused != self.paused:
+            try:
+                os.killpg(self.process.pid, signal.SIGSTOP if paused else signal.SIGCONT)
+            except OSError as exc:
+                raise PolicyError("Cannot control the policy process group") from exc
+            self.paused = paused
+
+    def responses(self, header, buffers):
+        """One deadline for sending the observation and receiving every validated segment."""
+        step = header["step"]
+        complete = dict(protocol=PROTOCOL, type="complete", session=self.reset["session"], observation_step=step)
+        try:
+            self.pause(False)
+            self.send(header, buffers)
+            remaining = 4 * HEADER_LIMIT
+            for index in range(ASYNC_SETTINGS["max_parts"] + 1):
+                data = self.io.recv_bytes(min(HEADER_LIMIT, remaining))
+                remaining -= len(data)
+                message = parse(data)
+                if not isinstance(message, dict):
+                    raise ValueError("Expected an Async response object")
+                if index and canonical(message) == canonical(complete):
+                    yield None, True
+                    return
+                if index == ASYNC_SETTINGS["max_parts"]:
+                    raise ValueError("Too many action segments")
+                part = message.get("type") == "action_part"
+                if part:
+                    message["type"] = "action"
+                elif index:
+                    raise ValueError("Expected action_part or complete")
+                validate_action(self.reset, message, step)
+                yield message, not part
+                if not part:
+                    return
+        except (OSError, EOFError, ValueError, RecursionError) as exc:
+            raise PolicyError(f"Invalid or incomplete Async response: {exc}") from exc
 
     def action(self, step, buffers):
         if self.feedback or step not in self.pending:
@@ -130,11 +182,17 @@ class PolicyClient:
         return self.pending.pop(step)[1]
 
     def end(self):
+        self.pause(False)
         message = end_message(self.reset)
         if self.exchange(message) != message:
             raise PolicyError("Policy did not acknowledge end")
 
     def close(self):
+        if self.paused:
+            try:
+                self.pause(False)
+            except PolicyError:
+                pass
         self.process.stdin.close()
         self.process.stdout.close()
         reap(self.process, 1)

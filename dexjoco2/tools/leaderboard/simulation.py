@@ -52,8 +52,8 @@ def validate_worker(desc, case, rates, *, deform=None):
 
 
 def open_worker(case, rates, *, interpreter, directory, socket_dir, device, cancel, timeout, deform=None):
-    if case["mode"] != "sync":
-        raise ValueError("Expected a Sync case")
+    if case["mode"] not in RULES["modes"]:
+        raise ValueError("Unsupported execution mode")
     pythonpath = os.pathsep.join(str(p) for p in (ROOT / "tools", ROOT / "src", ROOT))
     env = IsaacProcessEnv(
         contract=contract_for(case["task"]),

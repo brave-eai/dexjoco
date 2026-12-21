@@ -9,6 +9,11 @@ import math
 
 from .bundle import CONTROL_HZ, HZ, RULES, PROTOCOL, canonical
 
+ASYNC = "real_time_async"
+ASYNC_SETTINGS = dict(clock="measured_monotonic_ns", concurrency=1, min_delay_steps=1,
+                      observations="latest", tactile_windows=8, max_parts=64,
+                      idle="stop_process_group", reset="new_process")
+
 
 def integer(value, minimum=0):
     return type(value) is int and value >= minimum
@@ -32,7 +37,7 @@ def validate_rates(rates):
 
 
 def earliest_step(observation_step, latency_ns, *, queued_ns=0):
-    """Provisional Async rule. Queue time excludes waits already counted in latency."""
+    """First causal Async boundary. Never double count waits included in latency."""
     if not all(integer(n) for n in (observation_step, latency_ns, queued_ns)):
         raise ValueError("Expected nonnegative integer steps and nanoseconds")
     steps = ((queued_ns + latency_ns) * CONTROL_HZ + 999_999_999) // 1_000_000_000
@@ -74,8 +79,10 @@ def reset_message(case, session, rates, *, deform=None):
                 **deform_options(rates, deform))
 
 
-def observation_header(reset, step):
-    if not integer(step):
+def observation_header(reset, step, *, windows=1):
+    asynchronous = reset["mode"] == ASYNC
+    limit = ASYNC_SETTINGS["tactile_windows"] if asynchronous and reset["tactile_hz"] else 1
+    if not integer(step) or not integer(windows, 1) or windows > min(limit, max(1, step)):
         raise ValueError("Invalid observation step")
     sides = len(reset["sides"])
     buffers = []
@@ -88,7 +95,7 @@ def observation_header(reset, step):
         tensor(camera, "u1", *RULES["rgb_shape_hwc"])
     history = {}
     for sensor, hz in sorted(reset["tactile_hz"].items()):
-        history[sensor] = sample_ticks(step, hz)
+        history[sensor] = [tick for k in range(step - windows + 1, step + 1) for tick in sample_ticks(k, hz)]
         frames = len(history[sensor])
         tail = [6] if sensor == "finger_wrench" else RULES["deform_shape_hw"]
         if sensor == "deform_map":
@@ -99,10 +106,24 @@ def observation_header(reset, step):
         else:
             tensor(sensor, "<f4", frames, sides, 5, *tail)
         tensor(sensor + "_fresh", "u1", frames, sides, 5)
+        if windows > 1:
+            # Each window stays a separate wire frame, including independently compressed maps.
+            for spec in buffers[-2:]:
+                spec["wire_blocks"] = windows
     return dict(protocol=PROTOCOL, type="observation", session=reset["session"], step=step,
                 physics_tick=step * (HZ // CONTROL_HZ), sample_ticks=history,
                 sample_valid={key: [t is not None for t in ticks] for key, ticks in history.items()},
-                buffers=buffers)
+                buffers=buffers, **({"tactile_windows": windows} if asynchronous else {}))
+
+
+def wire_blocks(spec):
+    count = spec.get("wire_blocks", 1)
+    if count == 1:
+        yield spec
+    else:
+        frames, *tail = spec["shape"]
+        for _ in range(count):
+            yield dict(spec, shape=[frames // count, *tail])
 
 
 def validate_payload(spec, data):
@@ -117,10 +138,11 @@ def validate_payload(spec, data):
 
 
 def validate_observation(reset, header, buffers):
-    expected = observation_header(reset, header.get("step"))
-    if canonical(header) != canonical(expected) or len(buffers) != len(expected["buffers"]):
+    expected = observation_header(reset, header.get("step"), windows=header.get("tactile_windows", 1))
+    if canonical(header) != canonical(expected):
         raise ValueError("Unexpected observation fields or tensor layout")
-    for spec, data in zip(expected["buffers"], buffers, strict=True):
+    blocks = (block for spec in expected["buffers"] for block in wire_blocks(spec))
+    for spec, data in zip(blocks, buffers, strict=True):
         validate_payload(spec, data)
 
 
@@ -130,7 +152,9 @@ def validate_action(reset, message, observation_step):
     if (not isinstance(message, dict) or message.keys() != keys or message["protocol"] != PROTOCOL
             or message["type"] != "action" or message["session"] != reset["session"]
             or not integer(message["observation_step"]) or message["observation_step"] != observation_step
-            or not integer(message["target_step"], observation_step) or not integer(message["revision"])):
+            or not (integer(message["target_step"], observation_step)
+                    or reset["mode"] == ASYNC and message["target_step"] is None)
+            or not integer(message["revision"])):
         raise ValueError("Invalid action envelope or stale session")
     actions = message["actions"]
     if not isinstance(actions, list) or not actions:

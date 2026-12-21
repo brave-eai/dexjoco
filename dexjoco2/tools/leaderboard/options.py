@@ -1,4 +1,4 @@
-"""Common deformation map options for Sync evaluation and performance probes."""
+"""Common deformation map options for leaderboard evaluation and performance probes."""
 
 from dexjoco2_common.leaderboard.bundle import RULES
 

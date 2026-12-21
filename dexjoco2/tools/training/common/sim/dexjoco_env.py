@@ -413,6 +413,10 @@ class UnifiedEnv(gym.Env):
     def _convert_action(self, action):
         from dexjoco2.control.actions import validate_action
 
+        if action is None and getattr(self, "leaderboard", False):
+            # The measured pose can differ from the controller's targets at reset.
+            return validate_action(self._held_action.reshape(58))
+
         from tools.training.common.policy_contract import decode_policy_action
 
         values = np.asarray(action, dtype=np.float64)

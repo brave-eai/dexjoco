@@ -1,9 +1,10 @@
 # DexJoCo2 Leaderboard
 
 Use the offline tools to generate paired evaluation cases, inspect the policy
-interface and recompute scores from completed runs. The [Sync evaluator](#run-sync-diagnostics)
-executes Standard and Randomized cases in isolated processes. Public submission
-verification and real-time scheduling remain in development. Existing training
+interface and recompute scores from completed runs. The [evaluator](#run-diagnostics)
+executes Standard and Randomized cases in isolated processes. Choose
+`--mode sync` (default) or `--mode real_time_async` for two independent boards
+with the same scenes and task weights. Official verification remains in development. Existing training
 commands continue to use their own evaluation loop.
 
 ## Run offline
@@ -15,6 +16,7 @@ after installation.
 ```bash
 python -m tools.dexjoco2_common.leaderboard check
 python -m tools.dexjoco2_common.leaderboard example
+python -m tools.dexjoco2_common.leaderboard example --mode real_time_async
 mkdir -p outputs/leaderboard
 python -m tools.dexjoco2_common.leaderboard manifest --mode sync > outputs/leaderboard/sync.jsonl
 python -m tools.dexjoco2_common.leaderboard verify-manifest --mode sync outputs/leaderboard/sync.jsonl
@@ -32,7 +34,7 @@ small integration test. A partition uses zero-based `--shard 0 --shards 4`.
 Both members of each pair stay together. Supply every partition to
 `verify-manifest` or `score`, in any order. Partial sets cannot produce scores.
 
-## Run Sync diagnostics
+## Run diagnostics
 
 Run from the `dexjoco2/` checkout in the [simulation environment](installation.md#simulation-environment)
 with the pinned assets, Linux and Bubblewrap with user namespaces enabled. The
@@ -46,6 +48,8 @@ python -m tools.leaderboard --output outputs/leaderboard/hold-test \
   --task insert_usb --task cabinet_retrieval --finger-wrench 120 --deform-map --debug-steps 4
 python -m tools.leaderboard --output outputs/leaderboard/tasks-test \
   --all-tasks --finger-wrench 120 --deform-map 120 --compress-deform --debug-steps 3
+python -m tools.leaderboard --mode real_time_async --output outputs/leaderboard/async-test \
+  --task insert_usb --task cabinet_retrieval --finger-wrench 120 --debug-steps 30
 ```
 
 The default selects one pair each for USB and cabinet retrieval. The second
@@ -133,8 +137,10 @@ Implement `reset(message)` to clear episode state and seed additional libraries
 with `message["policy_seed"]`. The service seeds Python's random module.
 `act(header, buffers)` receives named bytes and returns a list of flat actions
 or a complete action message. The evaluator requests another chunk when the
-current one runs out. Set `feedback = True` to receive every observation and
-send higher revisions for queued, unexecuted targets. A Sync response must leave
+current one runs out. Set `feedback = True` to request feedback at every
+available boundary and send higher revisions for queued, unexecuted targets.
+In Async the evaluator skips intermediate observations while a request is
+in flight, as described under [action scheduling](#action-scheduling). A Sync response must leave
 an executable action for the current step. Optional `configure(hello)` and
 `end()` hooks run at negotiation and episode end.
 
@@ -156,7 +162,7 @@ Inactive state slots and unavailable camera views are zeroed. Only active
 actions reach the simulator. The adapter cannot infer wrist coordinates from
 tensor shapes. Ensure the checkpoint uses the conventions below.
 
-### Run or partition the public Sync board
+### Run or partition either public board
 
 Only `--full` selects the complete public manifest for scoring. Supply an Agent
 tag, keep the same policy and settings across shards, and repeat `--external-data`
@@ -165,7 +171,8 @@ sources. The default scope is `single_frozen`. Use `--policy-scope task_specific
 for an unranked entry. For a custom policy, declare actual consumption of each
 enabled stream with `--used-finger-wrench` and `--used-deform-map` (0 for unused).
 
-Run each shard once with its own directory. For example, on two hosts use
+Use the same `--mode` on every shard. Keep the two modes in separate output
+directories. Run each shard once with its own directory. For example, on two hosts use
 `SHARD=0` on one and `SHARD=1` on the other.
 
 ```bash
@@ -197,7 +204,7 @@ An exclusive lock prevents simultaneous writers. Slot count may change.
 | `run.json`, `plan.json` | Run declaration, case fingerprints and debug cap |
 | `workers/`, `policy-*.log` | Private worker logs, seed traces, failure diagnostics and policy stderr |
 | `pairs/` | Pinned reset, physics and judgement fingerprints shared by each pair |
-| `attempts/` | Attempt outcomes, applied visual settings, timings and error details |
+| `attempts/` | Attempt outcomes, visual settings, errors and private Async timelines for completed episodes |
 | `episodes/`, `results.jsonl` | Atomically published final records and a deterministic export |
 | `report.json` | Counts by task, condition and seed, retries, timing totals and an optional full score |
 
@@ -286,7 +293,7 @@ python -m dexjoco2_common.leaderboard.freeze --raw datasets/DexJoCo2-Raw-extract
 [protocol.py](../tools/dexjoco2_common/leaderboard/protocol.py) defines JSON
 headers and ordered raw observation buffers. The message format is independent of
 LeRobot and the underlying transport. Use `example` for complete field names.
-The Sync subprocess uses stdin and stdout with a four-byte big-endian length
+The policy subprocess uses stdin and stdout with a four-byte big-endian length
 before each JSON header and each binary buffer. The evaluator sends `hello`
 with the action convention and tactile rates. The service echoes the fields
 with type `ready` and a boolean `feedback` flag. Each reset requires a session
@@ -295,7 +302,7 @@ acknowledgment. End messages are echoed. Reserve stdout for protocol frames.
 | Message | Contract |
 |---|---|
 | `reset` | Start a fresh opaque session, clear cached state and seed the policy. Keep the instruction, ordered active sides, enabled cameras and tactile rates fixed for the episode. |
-| `observation` | Identify the session, control step, physics tick, tactile sample ticks and ordered tensor descriptors. Each descriptor names one contiguous C-order buffer. |
+| `observation` | Identify the session, control step, physics tick, tactile sample ticks and ordered tensor descriptors. Each descriptor names a contiguous C-order tensor after decoding. |
 | `action` | Return the originating observation step, first target step, revision and one or more consecutive action vectors. Later revisions can replace unexecuted targets. Discard stale sessions. |
 | `end` | Close the session and clear policy state. The evaluator retains outcomes, identities and privileged traces. |
 
@@ -310,7 +317,7 @@ flattens that layout to 31 or 62 finite numbers. Images are RGB uint8 HWC at
 Observations, RGB, proprioception and action boundaries run at 30 Hz.
 An enabled tactile stream defaults to 30 Hz. Omit disabled streams.
 Finger wrench and deformation each allow 30, 60 or 120 Hz.
-Each observation includes 1, 2 or 4 samples per enabled stream
+Each 30 Hz window includes 1, 2 or 4 samples per enabled stream
 from the previous boundary exclusive through the current boundary inclusive.
 At reset a null tick means zero padding. The per-stream `sample_valid` values
 mark those slots false. Keep the per-finger freshness mask
@@ -323,12 +330,82 @@ separate from sample validity. Never interpolate additional measurements.
 | Deformation | `[history, sides, 5, 240, 240]`, uint8 TacMap gray levels by default or little-endian float32 mm |
 | Per-stream freshness | uint8 `[history, sides, 5]`, one for a fresh contact sample and zero otherwise |
 
-Sync pauses simulation during inference. The experimental Async calculation
-uses the evaluator's measured response latency, including communication and
-policy processing. `earliest_step(k, latency_ns, queued_ns=0)` adds at least one
-step and rounds total latency up to a 30 Hz boundary. Count queue time only once.
-An 80 ms response is eligible at step `k + 3` even when the simulator runs slowly.
-The live queue, resource accounting and fairness checks remain under development.
+## Real-Time Async
+
+The simulator and policy can run concurrently. The evaluator models 30 Hz
+control using measured policy response times even when rendering is slower
+than real time. Each slot has one inference channel. At boundary `k`, the
+evaluator measures elapsed monotonic nanoseconds from dispatch through transfer,
+policy work, return and validation of each response. Worker rendering, scene
+startup, reset and observation construction precede dispatch. There is no
+extra virtual queue delay because only the latest observation is dispatched.
+
+For latency `L` in nanoseconds the earliest eligible step is
+`k + max(1, ceil(30 * L / 1_000_000_000))`. An 80 ms response first applies
+at `k + 3`. A slow simulator may receive it during the first two steps and
+still waits for step three. A fast simulator waits at each boundary until the
+result is known or the measured time rules out application at that boundary.
+The channel stays occupied through the final response's virtual release time.
+
+### Action scheduling
+
+- Returning a list of actions sets `target_step` to null in Async. The first
+  element starts on the first eligible step. Sync lists start at `k`.
+- An explicit integer target is absolute and at least `k`. Expired elements
+  are dropped in place. For a four-action block starting at `k` with 80 ms
+  latency only the fourth element is usable. A higher `revision` wins for an
+  unexecuted target. Ties keep the first accepted action.
+- The controller holds its reset targets until the first executable action,
+  then holds the last commanded target across gaps. These steps consume the
+  normal task budget. The final response is drained for accounting only.
+- A policy with `feedback = True` receives a fresh observation whenever the
+  channel is free. Otherwise, requests resume when the next step has no
+  buffered target. An Async `act` generator may yield successive action
+  lists or action dictionaries. Each yield is timed independently. The service
+  emits `action_part` messages followed by a `complete` envelope with protocol,
+  session and observation step. A normal return emits one `action` instead.
+  The whole response shares a single timeout, at most 64 segments and 4 MiB
+  total JSON payload with at most 1 MiB per message.
+
+### Observations while busy
+
+Only the newest RGB and state are retained for the next request. Enabled
+tactile streams carry up to eight consecutive 30 Hz windows since the previous
+request, including the current window. Older windows are counted in
+`dropped_windows`. The header gives `tactile_windows`, actual `sample_ticks`
+and validity. A descriptor with `wire_blocks=N` uses N length-prefixed blocks
+in chronological order, one per window, before the next descriptor. The Python
+service decompresses each map block independently and concatenates the bytes.
+Read the tensor's full history dimension from the header. For example, an
+80 ms response with 120 Hz wrench normally yields 12 wrench samples at the next call.
+
+### Verification and timing
+
+Each Async attempt launches a fresh policy process, with no evaluator-supplied
+warmup. The evaluator suspends its process group between requests, including
+the gap after handshake. Bubblewrap isolates the policy by default. These
+controls cover the local CPU policy path. They do not certify hardware
+equivalence, enforce resource quotas or isolate work delegated to external
+accelerators. Use the same hardware and slot count for comparisons.
+
+Completed attempts store a private `timeline`. Its request records contain
+the source step, relative dispatch, validated receipt and completion timestamps
+in nanoseconds, release steps and per-part discard reasons. Each entry of
+`steps` is either null for hold or `[request_index, part_index, action_offset]`.
+Resume replays the timeline and checks its digest and counts. To inspect one
+public attempt without Isaac, run
+
+```bash
+python -m tools.dexjoco2_common.leaderboard verify-timing /path/to/attempts/CASE/1.json
+```
+
+The timing report pools final request latencies for P50, P95 and P99. Mean
+action age uses execution step minus observation step for newly applied
+targets only. Hold rate divides held steps by all control steps. Expiry rate
+divides late elements by all proposed elements. Replacement and episode-end
+discards are separate. RTF divides summed simulated time by summed per-episode
+control-loop wall time, excluding initialization and final drain. A diagnostic
+or incomplete run has no ranking score.
 
 ## Score an evaluator export
 
@@ -402,12 +479,15 @@ PYTHONPATH=src:tools python -m tools.repo.leaderboard_probe tactile \
   --with-policy --compress-deform
 ```
 
-Run the Sync CPU regressions from the checkout in either environment with
+Use the CPU clock probe to compare fast, paced 30 Hz and slow simulators
+with a sandboxed fixed-delay policy. The report shows application boundaries,
+wall-clock receipt boundaries and a replay check. Run the CPU regressions from the checkout with
 Gymnasium and pytest installed. The isolation test needs Linux user namespaces
 and Bubblewrap. The local ACT test runs when LeRobot is installed.
 
 ```bash
-DEXJOCO_TEST_BWRAP=1 python -m pytest -q tests/test_leaderboard_sync.py
+PYTHONPATH=src:tools python -m tools.repo.leaderboard_probe async-clock --delay-ms 80
+DEXJOCO_TEST_BWRAP=1 python -m pytest -q tests/test_leaderboard_sync.py tests/test_leaderboard_async.py
 ```
 
 Use the LeRobot environment for the legacy IPC diagnostic. The profile additionally

@@ -16,8 +16,8 @@ from tools.dexjoco2_common.leaderboard.bundle import HZ, digest, load_catalog, l
 from tools.dexjoco2_common.leaderboard.freeze import success_ticks
 from tools.dexjoco2_common.leaderboard.manifest import PUBLIC, Suite, manifest, validate_manifest
 from tools.dexjoco2_common.leaderboard.protocol import (
-    earliest_step, end_message, observation_header, reset_message, sample_ticks,
-    tactile_rates, validate_action, validate_observation,
+    ASYNC, ASYNC_SETTINGS, earliest_step, end_message, observation_header, reset_message, sample_ticks,
+    tactile_rates, validate_action, validate_observation, wire_blocks,
 )
 from tools.dexjoco2_common.leaderboard.scoring import ERRORS, score, validate_result, validate_run
 
@@ -179,7 +179,7 @@ def test_incomplete_or_mixed_results_never_score(cases):
         with pytest.raises(ValueError):
             score(run, [dict(rows[0], **override), *rows[1:]])
     with pytest.raises(ValueError, match="Unexpected or duplicate"):
-        score(dict(run, mode="real_time_async"), rows)
+        score(dict(run, mode=ASYNC, async_settings=ASYNC_SETTINGS), rows)
     with pytest.raises(ValueError, match="mismatched"):
         score(dict(run, system_id="different"), rows)
     with pytest.raises(ValueError, match="mismatched"):
@@ -239,6 +239,29 @@ def test_policy_boundary_and_tactile_history():
     assert end_message(reset)["session"] == "opaque"
 
 
+@pytest.mark.parametrize("wrench", [None, 30, 60, 120])
+@pytest.mark.parametrize("deform", [None, 30, 60, 120])
+def test_async_sensor_combinations(wrench, deform):
+    case = next(manifest(ASYNC, tasks=["cabinet_retrieval"]))
+    rates = tactile_rates(wrench, deform)
+    reset = reset_message(case, "test", rates)
+    windows = ASYNC_SETTINGS["tactile_windows"] if rates else 1
+    header = observation_header(reset, 10, windows=windows)
+    assert header["sample_ticks"].keys() == rates.keys()
+    for spec in header["buffers"]:
+        sensor = spec["name"].removesuffix("_fresh")
+        blocks = list(wire_blocks(spec))
+        if sensor not in rates:
+            assert blocks == [spec]
+            continue
+        hz = rates[sensor]
+        assert header["sample_ticks"][sensor] == list(range(40 - windows * 4 + 120 // hz, 41, 120 // hz))
+        assert spec["shape"][0] == windows * hz // 30
+        assert [b["shape"][0] for b in blocks] == [hz // 30] * windows
+    with pytest.raises(ValueError):
+        observation_header(reset, 10, windows=windows + 1)
+
+
 def test_actions_and_example():
     ex = example()
     case = next(manifest("sync", tasks=["insert_usb"]))
@@ -295,8 +318,20 @@ def test_cli_without_site_packages(tmp_path, command):
         parse('{"protocol":0,"protocol":1}')
 
 
+def test_cli_async_replay(tmp_path, command):
+    attempt = tmp_path / "attempt.json"
+    attempt.write_bytes(subprocess.check_output([*command, "example", "--mode", ASYNC]))
+    check = [*command, "verify-timing", attempt]
+    report = json.loads(subprocess.check_output(check))
+    assert report["replay_match"] and report["timing"]["applied_actions"] == 1
+    record = json.loads(attempt.read_bytes())
+    record["timeline"]["steps"][-1][0] = False  # Equal to 0 in Python, distinct on the wire.
+    attempt.write_text(json.dumps(record))
+    assert subprocess.run(check, capture_output=True).returncode == 1
+
+
 def test_cli_async_scoring_from_shards(tmp_path, command):
-    run = dict(example()["run"], mode="real_time_async")
+    run = dict(example()["run"], mode=ASYNC, async_settings=ASYNC_SETTINGS)
     declaration = tmp_path / "run.json"
     declaration.write_text(json.dumps(run))
     files = []
@@ -304,8 +339,14 @@ def test_cli_async_scoring_from_shards(tmp_path, command):
         cases = manifest(run["mode"], shard=i, shards=2)
         rows = results(cases, run, lambda case: case["condition"] == "standard")
         path = tmp_path / f"{i}.jsonl"
-        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        # Ten 80 ms single-target inferences in 30 control steps. The final target is too late.
+        timing = dict(wall_ns=2_000_000_000, trace_sha256="f" * 64, latency_ns=[80_000_000] * 10,
+                      held_steps=21, age_steps=27, offered=10, expired=0, replaced=0, unused=1, dropped_windows=0)
+        path.write_text("".join(json.dumps(dict(r, timing=timing)) + "\n" for r in rows))
         files.append(path)
     report = json.loads(subprocess.check_output([*command, "score", "--run", declaration, *files]))
     assert report["episodes"] == 2700 and report["mean"] == 0.5 and report["std"] == 0
     assert report["by_condition"] == {"standard": 1, "randomized": 0}
+    assert report["timing"]["latency_ms"] == dict(p50=80, p95=80, p99=80)
+    assert report["timing"]["hold_rate"] == .7 and report["timing"]["rtf"] == .5
+    assert report["timing"]["mean_action_age_ms"] == 100

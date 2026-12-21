@@ -52,6 +52,68 @@ def delay_probe(steps_ns, latency_ns):
     return dict(latency_ns=latency_ns, delay_steps=delay, windows=windows, early_on_receipt=early)
 
 
+def async_clock(args):
+    """Compare the live scheduler with a paced 30 Hz loop and replay the same measured responses."""
+    import numpy as np
+    from dexjoco2_common.leaderboard.manifest import manifest
+    from dexjoco2_common.leaderboard.protocol import ASYNC
+    from tools.leaderboard.async_loop import AsyncLoop
+    from tools.leaderboard.policy import PolicyClient, launch_command
+    from dexjoco2_common.leaderboard.timeline import replay
+
+    case = next(manifest(ASYNC, tasks=["insert_usb"]))
+    obs = dict(agent_pos=np.asarray([0.] * 25 + [1., 0., 0., 0., 1., 0.], np.float32),
+               pixels={k: np.zeros((480, 640, 3), np.uint8) for k in case["cameras"]})
+    with tempfile.TemporaryDirectory(prefix="dex-clock-") as tmp:
+        script = Path(tmp) / "delay.py"
+        script.write_text(f"""import time
+from dexjoco2_common.leaderboard.service import Hold, serve
+class Delayed(Hold):
+    def act(self, header, buffers):
+        time.sleep({args.delay_ms} / 1000)
+        return super().act(header, buffers)
+serve(Delayed)
+""")
+        cmd = launch_command(sys.executable, script, None, trusted_local=args.trusted_local)
+        for pace, period in (("fast", 0), ("realtime", 1 / CONTROL_HZ), ("slow", .055)):
+            with closing(PolicyClient(cmd, {}, Path(tmp) / "policy.log", timeout=10,
+                                      mode=ASYNC, cancel=None)) as policy:
+                policy.start(case)
+                origin = time.monotonic_ns()
+                boundaries = []
+                with closing(AsyncLoop(policy, origin)) as loop:
+                    for step in range(args.steps):
+                        boundaries.append(time.monotonic_ns() - origin)
+                        loop.action(step, obs)
+                        wait = (step + 1) * period - (time.monotonic_ns() - origin) / 1e9
+                        if wait > 0:
+                            time.sleep(wait)
+                    wall = time.monotonic_ns() - origin
+                    trace, timing = loop.finish(wall)
+                policy.end()
+            if replay(trace, wall) != timing:
+                raise ValueError("Offline timing replay failed")
+            # Independent oracle: first future control boundary covering the complete latency.
+            steps = []
+            actual = []
+            for req in trace["requests"]:
+                k = req["step"]
+                elapsed = req["end_ns"] - req["sent_ns"]
+                target = next((j for j in range(k+1, args.steps)
+                               if (j-k)*1_000_000_000 >= elapsed*CONTROL_HZ), None)
+                if target is not None:
+                    steps.append(target)
+                seen = next((j for j in range(k+1, args.steps) if boundaries[j] >= req["end_ns"]), None)
+                if seen is not None:
+                    actual.append(seen)
+            applied = [i for i, decision in enumerate(trace["steps"]) if decision is not None]
+            if applied != steps:
+                raise ValueError("Measured scheduling disagrees with the control clock")
+            yield dict(pace=pace, steps=args.steps, delay_ms=args.delay_ms, applied=applied,
+                       first_wall_receipt=actual, replay_match=True, rtf=args.steps*1e9/(CONTROL_HZ*wall),
+                       latency_ms=[n/1e6 for n in timing["latency_ns"]])
+
+
 def profile(args, task, mode, modalities):
     import numpy as np
     from tools.training.common.policy_contract import read_contract
@@ -162,6 +224,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="probe", required=True)
     commands.add_parser("partial-frame")
+    clock = commands.add_parser("async-clock", help="Calibrate Async timing without Isaac")
+    clock.add_argument("--steps", type=int, default=30, choices=range(2, 301), metavar="2..300")
+    clock.add_argument("--delay-ms", type=int, default=80, choices=range(1001), metavar="0..1000")
+    clock.add_argument("--trusted-local", action="store_true", help="Only for local calibration without Bubblewrap")
     tactile = commands.add_parser("tactile", help="Unranked sensor and IPC benchmark")
     tactile.add_argument("--sim-python", type=Path, default=Path(sys.executable))
     tactile.add_argument("--sim-devices", default="cuda:0")
@@ -179,6 +245,9 @@ def main():
     args = parser.parse_args()
     if args.probe == "partial-frame":
         print(json.dumps(partial_frame()))
+    elif args.probe == "async-clock":
+        for measurement in async_clock(args):
+            print(json.dumps(measurement), flush=True)
     elif args.probe == "tactile":
         print(json.dumps(tactile_profile(args, *deform_settings(tactile, args))))
     else:

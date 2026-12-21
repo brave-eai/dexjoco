@@ -7,8 +7,10 @@ from pathlib import Path
 
 from .bundle import HZ, RULES, PROTOCOL, canonical, digest, load_catalog, load_fixtures, parse
 from .manifest import PAIRS, Suite, manifest, validate_manifest
-from .protocol import earliest_step, observation_header, reset_message, tactile_rates
-from .scoring import score
+from .protocol import ASYNC, ASYNC_SETTINGS, earliest_step, observation_header, reset_message, tactile_rates
+from .scoring import score, validate_result
+from .timeline import Timeline, replay
+from .timing import timing_report
 
 
 def check(suite, raw=None, root=None):
@@ -67,8 +69,8 @@ def check(suite, raw=None, root=None):
                 raw_verified=raw is not None, resources_verified=root is not None)
 
 
-def example():
-    case = next(manifest("sync", tasks=["insert_usb"]))
+def example(mode="sync"):
+    case = next(manifest(mode, tasks=["insert_usb"]))
     rates = tactile_rates(finger_wrench=120)
     reset = reset_message(case, "example-session", rates)
     run = dict(protocol=PROTOCOL, suite=case["suite"], suite_sha256=case["suite_sha256"],
@@ -81,8 +83,34 @@ def example():
                   run_sha256=digest(run), attempt=1, outcome="timeout", elapsed_ticks=case["limit_ticks"],
                   first_success_tick=None, inference_count=case["limit_ticks"] // (HZ // RULES["control_hz"]),
                   inference_ns=10_800_000_000)
-    return dict(run=run, result=result, reset=reset, observation=observation_header(reset, 0),
+    extra = {}
+    if mode == ASYNC:
+        run["async_settings"] = dict(ASYNC_SETTINGS)
+        action.update(target_step=None, actions=action["actions"] * 2)
+        clock = Timeline(False, True)
+        clock.advance()
+        clock.request(0, 0)
+        clock.receive(80_000_000, None, 0, action["actions"])
+        clock.complete(80_000_000)
+        for _ in range(3):
+            clock.advance()
+        extra["timeline"], timing = clock.finish(150_000_000)
+        result.update(run_sha256=digest(run), outcome="success", elapsed_ticks=14, first_success_tick=14,
+                      inference_count=1, inference_ns=80_000_000, timing=timing)
+    return dict(run=run, result=result, reset=reset, observation=observation_header(reset, 0), **extra,
                 action=action, async_delay_steps={f"{ms}ms": earliest_step(0, ms * 10**6) for ms in (20, 40, 80)})
+
+
+def verify_timing(record):
+    row = record["result"]
+    case = next((c for c in manifest(ASYNC) if c["episode_id"] == row["episode_id"]), None)
+    if not case or row.get("timing") is None:
+        raise ValueError("Expected a completed public Async attempt")
+    validate_result(row, case, row["run_sha256"])
+    timing = row["timing"]
+    if replay(record["timeline"], timing["wall_ns"]) != timing:
+        raise ValueError("Attempt timing does not match replay")
+    return dict(episode_id=row["episode_id"], timing=timing_report([row]), replay_match=True)
 
 
 def read_rows(paths):
@@ -108,7 +136,10 @@ def main():
     validate = sub.add_parser("verify-manifest", help="Check one complete suite in any shard order")
     scoring = sub.add_parser("score", help="Score one full run from final result files")
     scoring.add_argument("--run", type=Path, required=True)
-    sub.add_parser("example", help="Print a public policy exchange and example scoring records")
+    sample = sub.add_parser("example", help="Print a public policy exchange and example scoring records")
+    sample.add_argument("--mode", choices=RULES["modes"], default="sync")
+    replay_cmd = sub.add_parser("verify-timing", help="Replay a public Async attempt without a simulator")
+    replay_cmd.add_argument("attempt", type=Path)
     for command in (generate, validate):
         command.add_argument("--mode", choices=RULES["modes"], required=True)
     for command in (validate, scoring):
@@ -118,7 +149,9 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "example":
-            result = example()
+            result = example(args.mode)
+        elif args.command == "verify-timing":
+            result = verify_timing(parse(args.attempt.read_bytes()))
         else:
             suite = Suite()
             if args.private_seeds:
