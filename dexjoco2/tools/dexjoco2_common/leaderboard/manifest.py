@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .bundle import HZ, RULES, PROTOCOL, canonical, digest, load_catalog
+from .bundle import HZ, RULES, PROTOCOL, canonical, digest, load_catalog, parse
 
 PUBLIC = tuple(RULES["public_seeds"])
 PAIRS = RULES["pairs_per_seed"]
@@ -25,6 +25,15 @@ class Suite:
     @property
     def name(self):
         return "public" if self.seeds == PUBLIC else "private-" + digest(self.seeds)[:16]
+
+    @classmethod
+    def from_file(cls, path):
+        if path is None:
+            return cls()
+        seeds = parse(path.read_bytes())
+        if not isinstance(seeds, list) or seeds == list(PUBLIC):
+            raise ValueError("Expected a private seed array")
+        return cls(tuple(seeds))
 
 
 def _seed(*parts):

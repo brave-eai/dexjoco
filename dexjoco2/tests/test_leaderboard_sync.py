@@ -41,7 +41,7 @@ USB = "insert_usb"
 CABINET = "cabinet_retrieval"
 CASES = [row for row in manifest("sync", tasks=[USB, CABINET]) if row["condition"] == "standard"]
 RUN = dict(protocol=PROTOCOL, suite="public", mode="sync", suite_sha256=CASES[0]["suite_sha256"],
-           system_id="test", delivered_hz={}, evaluation="diagnostic")
+           system_id="test", delivered_hz={}, evaluation="diagnostic", isolation="trusted-local")
 
 
 def state(n):
@@ -425,7 +425,7 @@ def test_deform_cli_configures_each_sim_device(monkeypatch, tmp_path, flags, hz,
 
     monkeypatch.setattr(cli, "evaluate", capture)
     monkeypatch.setattr(cli.signal, "signal", lambda *_: None)
-    monkeypatch.setattr(sys, "argv", ["leaderboard", "--task", USB, "--output", str(tmp_path),
+    monkeypatch.setattr(sys, "argv", ["leaderboard", "--trusted-local", "--task", USB, "--output", str(tmp_path),
                                      "--sim-devices", "cuda:0,cuda:1", "--policy-script", __file__,
                                      "--deform-map", *flags, "--used-deform-map", str(hz)])
     cli.main()
@@ -456,6 +456,57 @@ def test_reject_policy_map_format_different_from_run(tmp_path):
     slot = Slot(lambda case: pytest.fail("Worker should not start"), policy, cancel)
     row, = evaluate(CASES[:1], run, tmp_path / "mismatch", [slot], cancel)
     assert row["outcome"] == "invalid_config" and row["elapsed_ticks"] == 0
+
+
+def test_private_seed_file_must_be_hidden(tmp_path):
+    from tools.leaderboard.__main__ import main
+    project = tmp_path / "model"
+    project.mkdir()
+    seeds = project / "seeds.json"
+    seeds.write_text("[11,12,13]")
+    options = ["--private-seeds", str(seeds), "--output", str(tmp_path / "out")]
+    for args in (["--policy-dir", str(project)], ["--trusted-local"], ["--trusted-local", "--full", "--agent", "x"]):
+        with pytest.raises(SystemExit) as exc:
+            main([*options, *args])
+        assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("mode", ["sync", "real_time_async"])
+def test_community_full_requires_explicit_opt_out(tmp_path, monkeypatch, capsys, mode):
+    from tools.leaderboard import __main__ as cli, options
+    from tools.leaderboard.preflight import main as check_policy
+
+    def capture(cases, run, output, slots, cancel, **kwargs):
+        assert len(cases) == 2700 and run["mode"] == mode
+        assert run["evaluation"] == "full" and run["isolation"] == "trusted-local"
+        assert slots[0].policy_factory.args[0][0][0] != "bwrap"
+        validate_run(run, Suite())
+        return []
+
+    monkeypatch.setattr(options, "has_bubblewrap", lambda: False)
+    monkeypatch.setattr(cli, "environment", lambda *args: {"cpu": "test"})
+    monkeypatch.setattr(cli, "evaluate", capture)
+    monkeypatch.setattr(cli.signal, "signal", lambda *_: None)
+    flags = ["--mode", mode, "--full", "--agent", "test", "--output", str(tmp_path / "out")]
+    for command, args in ((check_policy, []), (cli.main, flags)):
+        with pytest.raises(SystemExit):
+            command(args)
+        assert "--trusted-local" in capsys.readouterr().err
+        command([*args, "--trusted-local"])
+        output = capsys.readouterr()
+        assert "without a sandbox" in output.err
+        assert json.loads(output.out)["isolation"] == "trusted-local"
+
+
+def test_reject_unisolated_private_evaluation_and_mismatched_launcher(tmp_path):
+    private = Suite((11, 12, 13))
+    cancel = threading.Event()
+    with pytest.raises(ValueError, match="requires Bubblewrap"):
+        evaluate([next(manifest("sync", suite=private))], dict(RUN, suite=private.name),
+                 tmp_path / "private", [None], cancel, suite=private)
+    slot = Slot(lambda case: pytest.fail("Unexpected worker start"), policy_factory(tmp_path, cancel), cancel)
+    row, = evaluate(CASES[:1], dict(RUN, isolation="bubblewrap"), tmp_path / "wrong", [slot], cancel)
+    assert row["outcome"] == "invalid_config" and not row["elapsed_ticks"]
 
 
 def test_pairs_and_shards_cover_all_tasks():

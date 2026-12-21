@@ -31,12 +31,29 @@ def validate_delivery(run):
         raise ValueError("Declare a deformation map format exactly when maps are delivered")
 
 
+def validate_isolation(run, suite):
+    if run.get("isolation") not in ("bubblewrap", "trusted-local"):
+        raise ValueError("Missing or invalid policy isolation mode")
+    if suite.name != "public" and run["isolation"] != "bubblewrap":
+        raise ValueError("Private evaluation requires Bubblewrap")
+
+
 def validate_run(run, suite):
     _, fingerprint = load_catalog()
     fields = {"protocol", "suite", "suite_sha256", "mode", "system_id", "policy_scope",
               "agent", "external_data", "delivered_hz", "used_hz", "evaluation"}
+    # Older public score files predate both the environment profile and isolation field.
+    if isinstance(run, dict) and (suite.name != "public" or "environment_sha256" in run or "isolation" in run):
+        validate_isolation(run, suite)
+        fields.add("isolation")
     if isinstance(run, dict) and run.get("mode") == ASYNC:
         fields.add("async_settings")
+    if isinstance(run, dict) and "environment_sha256" in run:
+        fingerprint_env = run["environment_sha256"]
+        if (not isinstance(fingerprint_env, str) or len(fingerprint_env) != 64
+                or set(fingerprint_env) - set("0123456789abcdef")):
+            raise ValueError("Invalid execution environment digest")
+        fields.add("environment_sha256")
     if (not isinstance(run, dict) or run.keys() not in (fields, fields | {"deform_format"}) or run["protocol"] != PROTOCOL
             or run["suite_sha256"] != fingerprint or run["suite"] != suite.name
             or run["mode"] not in RULES["modes"] or run["evaluation"] != "full"

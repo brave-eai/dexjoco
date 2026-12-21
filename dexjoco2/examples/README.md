@@ -4,6 +4,9 @@ Run commands from `dexjoco2/`. Use the [simulation environment](../docs/installa
 for replay and robot control. On CPU, [inspect the bundled episode](#inspect-an-episode)
 or [read a downloaded demonstration](#read-a-downloaded-demonstration).
 
+For policy evaluation, [check your Leaderboard policy](leaderboard/README.md)
+with synthetic single-arm and two-arm observations before opening a simulator.
+
 ## Watch a USB insertion
 
 The [replay example](../src/dexjoco2/cli/demo.py) uses one [bundled recording](data/insert_usb.zip)

@@ -7,6 +7,7 @@
 | Goal | Steps |
 | --- | --- |
 | Explore a scene | [Install the simulator](installation.md) → [Check the assets](../examples/README.md#check-assets) → [Open the viewer](../README.md#open-a-scene) |
+| Evaluate on the Leaderboard | [Try a short evaluation](leaderboard.md#2-try-a-short-evaluation) → [Check your policy](leaderboard.md#3-check-your-policy) → [Run the full evaluation](leaderboard.md#4-run-the-full-evaluation) → [Export your result](leaderboard.md#5-review-and-export-your-result) |
 | Record demonstrations | [Set up the gloves and trackers](installation.md#teleoperation-hardware) → [Collect](collection.md) |
 | Reproduce a result | [Choose a replay mode](replay.md#choose-a-mode) → [Read the report](replay.md#read-the-report) → [Diagnose divergence](replay.md#diagnose-divergence) |
 | Train and evaluate a policy | [Set up LeRobot](../tools/training/README.md#1-set-up-the-environments-and-policies) → [Download data](../tools/training/README.md#download-lerobot-data) → [Single-task guide](../tools/training/README.md#3-train-on-a-single-task) or [multi-task guide](../tools/training/multi_task/README.md) |
@@ -26,6 +27,7 @@ Activate the [`dexjoco2` environment](installation.md#simulation-environment).
 | --- | --- |
 | `dexjoco2-demo --task insert_usb` | [Watch the bundled USB recording](../examples/README.md#watch-a-usb-insertion). |
 | `dexjoco2-run --task insert_usb` | [Reset, observe and control a task](../examples/README.md#control-a-task). |
+| `dexjoco2-leaderboard` | [Check a policy, evaluate it and validate submissions](leaderboard.md). |
 | `dexjoco2-check-assets --task insert_usb` | [Check the scene and robot assets](../examples/README.md#check-assets). |
 | `dexjoco2-view --task insert_usb` | Open a paused scene. |
 | `dexjoco2-manus --build-only` | Compile the Manus client. |
@@ -50,7 +52,7 @@ Activate the [`lerobot` environment](../tools/training/README.md#1-set-up-the-en
 
 ## Technical reference
 
-- [Leaderboard protocol, paired Sync and Real-Time Async evaluation, and scoring](leaderboard.md)
+- [Leaderboard ranking rules](leaderboard.md#ranking-rules)
 - [Runtime modules](architecture.md) and [task implementation](../src/dexjoco2/tasks/README.md#adding-or-changing-a-task)
 - [Asset layout](../assets/README.md), [robot assembly](../assets/robots/README.md) and [task models](../assets/tasks/README.md)
 - [Collection layouts](collection.md#layouts), [replay randomization](replay.md#randomization) and [episode timing](data-format.md#timing)

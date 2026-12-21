@@ -1,5 +1,6 @@
 """Model-side adapter for local hand-first, midpoint-frame LeRobot checkpoints."""
 
+import os
 from pathlib import Path
 import sys
 
@@ -17,7 +18,7 @@ class LeRobotPolicy:
         register_policies()
         self.np, self.torch = np, torch
         cfg = PreTrainedConfig.from_pretrained(checkpoint, local_files_only=True)
-        cfg.device = "cpu"
+        cfg.device = os.environ.get("DEXJOCO_POLICY_DEVICE", "cpu")
         if hasattr(cfg, "pretrained_backbone_weights"):
             cfg.pretrained_backbone_weights = None  # The full weights are already in the checkpoint.
         self.features = {k: tuple(f.shape) for k, f in cfg.input_features.items()}
@@ -28,7 +29,7 @@ class LeRobotPolicy:
             checkpoint, config=cfg, strict=True, local_files_only=True, trust_remote_code=False).eval()
         self.pre, self.post = make_pre_post_processors(
             cfg, pretrained_path=checkpoint, trust_remote_code=False,
-            preprocessor_overrides={"device_processor": {"device": "cpu"}})
+            preprocessor_overrides={"device_processor": {"device": cfg.device}})
 
     def configure(self, hello):
         if hello["tactile_hz"] or any(k != "observation.state" and not k.startswith("observation.images.")

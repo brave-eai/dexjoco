@@ -7,6 +7,7 @@ import random
 import struct
 
 from .bundle import PROTOCOL, RULES, canonical, parse
+from .sdk import Policy
 from .protocol import (ASYNC, ASYNC_SETTINGS, deform_options, end_message, observation_header,
                        validate_payload, validate_rates, wire_blocks)
 from .transport import Frames
@@ -33,13 +34,46 @@ class Hold:
         return [list(struct.unpack(f"<{self.dim}f", buffers["proprioception"]))]
 
 
+def _cuda_barrier():
+    """Wait for work in the selected device's primary CUDA context before handing back a reply."""
+    if os.environ.get("DEXJOCO_POLICY_DEVICE") != "cuda:0":
+        return None
+    import ctypes
+    cuda = ctypes.CDLL("libcuda.so.1")
+
+    def check(status):
+        if status:
+            raise RuntimeError(f"CUDA driver returned {status}")
+
+    check(cuda.cuInit(0))
+    primary = ctypes.c_void_p()
+    check(cuda.cuDevicePrimaryCtxRetain(ctypes.byref(primary), 0))
+    if "DEXJOCO_TORCH_MEMORY_MIB" in os.environ:
+        import torch
+        limit = int(os.environ["DEXJOCO_TORCH_MEMORY_MIB"]) * 1024**2
+        total = torch.cuda.get_device_properties(0).total_memory
+        torch.cuda.set_per_process_memory_fraction(limit / total, 0)
+
+    def synchronize():
+        check(cuda.cuCtxPushCurrent_v2(primary))
+        try:
+            check(cuda.cuCtxSynchronize())
+        finally:
+            check(cuda.cuCtxPopCurrent_v2(ctypes.byref(ctypes.c_void_p())))
+
+    return synchronize
+
+
 def serve(backend):
     """Pass a factory so that even model import-time output goes to stderr."""
     fd = os.dup(1)
     os.dup2(2, 1)
     channel = Frames(0, fd)
+    synchronize = _cuda_barrier()
 
     def send(value):
+        if synchronize:
+            synchronize()
         channel.within(60).send_bytes(canonical(value).encode())
 
     first = parse(channel.recv_bytes(HEADER_LIMIT))
@@ -64,6 +98,8 @@ def serve(backend):
                 raise ValueError("Sensor contract changed during a run")
             reset = request
             random.seed(reset["policy_seed"])
+            if isinstance(model, Policy):
+                model.episode = reset
             model.reset(reset)
             send(dict(protocol=PROTOCOL, type="ready", session=reset["session"]))
         elif reset is not None and request == end_message(reset):

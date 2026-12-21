@@ -13,7 +13,9 @@ import traceback
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, canonical, digest, parse
 from dexjoco2_common.leaderboard.manifest import CONDITIONS, Suite, manifest
 from dexjoco2_common.leaderboard.protocol import ASYNC
-from dexjoco2_common.leaderboard.scoring import ERRORS, OUTCOMES, score, validate_delivery, validate_result, validate_run
+from dexjoco2_common.leaderboard.scoring import (
+    ERRORS, OUTCOMES, score, validate_delivery, validate_isolation, validate_result, validate_run,
+)
 from dexjoco2_common.leaderboard.timeline import replay
 from dexjoco2_common.leaderboard.timing import timing_report
 from tools.training.common.sim.seed_trace import SimulatorFault
@@ -63,7 +65,7 @@ def result(case, run_hash, attempt, status, ticks, count, latency, *, timing=Non
     return row
 
 
-def report(run, rows, table):
+def report(run, rows, table, *, suite=Suite()):
     """Never drop an outcome or produce a success rate for a partial board."""
     by_task = defaultdict(Counter)
     by_condition = defaultdict(Counter)
@@ -85,7 +87,8 @@ def report(run, rows, table):
                 inference_count=sum(r["inference_count"] for r in rows),
                 inference_ns=sum(r["inference_ns"] for r in rows),
                 elapsed_ticks=sum(r["elapsed_ticks"] for r in rows),
-                score=score(run, rows) if complete else None,
+                **(dict(isolation=run["isolation"]) if run["evaluation"] == "full" else {}),
+                score=score(run, rows, suite=suite) if complete else None,
                 **(dict(mode=ASYNC, timing=timing_report(rows)) if run["mode"] == ASYNC else {}))
 
 
@@ -140,6 +143,8 @@ class Slot:
             self.env = None
         if self.policy is None:
             self.policy = self.policy_factory()
+        if self.policy.isolation != run["isolation"]:
+            raise ValueError("Policy launcher differs from the declared isolation mode")
         if (self.policy.mode != run["mode"] or self.policy.rates != run["delivered_hz"]
                 or self.policy.deform != run.get("deform_format")):
             raise ValueError("Policy sensor configuration differs from the declared run")
@@ -258,7 +263,7 @@ class Slot:
             attempt += 1
 
 
-def evaluate(cases, run, output, slots, cancel, *, debug_steps=None):
+def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite(), environment=None):
     """Process only scheduled cases. Joining the pool always drains and closes siblings."""
     output = Path(output)
     output.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -268,25 +273,30 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None):
         raise ValueError("Expected unique cases and at least one execution slot")
     if run["protocol"] != PROTOCOL or run["mode"] not in RULES["modes"]:
         raise ValueError("Unknown evaluation mode")
+    validate_isolation(run, suite)
     if run["evaluation"] == "diagnostic":
         validate_delivery(run)
     else:
-        validate_run(run, Suite())
+        validate_run(run, suite)
         if debug_steps is not None:
             raise ValueError("Full runs cannot use a debug cap")
         if any(n != len(CONDITIONS) for n in Counter(c["pair_id"] for c in cases).values()):
             raise ValueError("Full run shards must contain complete pairs")
-    table = {row["episode_id"]: row for row in manifest(run["mode"])}
+    table = {row["episode_id"]: row for row in manifest(run["mode"], suite=suite)}
     for case in cases:
         if (canonical(table.get(case["episode_id"])) != canonical(case)
                 or run["suite_sha256"] != case["suite_sha256"] or run["suite"] != case["suite"]):
-            raise ValueError("Unexpected or modified public case")
+            raise ValueError("Unexpected or modified evaluation case")
+    if (environment is not None or "environment_sha256" in run) and digest(environment) != run.get("environment_sha256"):
+        raise ValueError("Execution environment does not match the run")
     run_hash = digest(run)
     with (output / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         for name in ("episodes", "attempts", "workers", "pairs"):
             (output / name).mkdir(exist_ok=True)
         pin(output / "run.json", run)
+        if environment is not None:
+            pin(output / "environment.json", environment)
         pin(output / "plan.json", dict(debug_steps=debug_steps, cases=sorted(map(digest, cases))))
 
         def execute(index, slot):
@@ -313,5 +323,5 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None):
                 raise ValueError("Existing result export differs from verified episodes")
         else:
             publish(destination, summary)
-        pin(output / "report.json", report(run, ordered, table))
+        pin(output / "report.json", report(run, ordered, table, suite=suite))
         return ordered

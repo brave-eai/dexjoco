@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shutil
 import signal
 import subprocess
 import time
@@ -15,16 +16,24 @@ from dexjoco2_common.leaderboard.protocol import (
 from dexjoco2_common.leaderboard.service import HEADER_LIMIT, hello
 from dexjoco2_common.leaderboard.transport import Frames, reap
 
+from .runtime import configure_device
+
+LAUNCH_PATH = "/usr/bin:/bin"
+
 
 class PolicyError(RuntimeError):
     pass
 
 
-def launch_command(python, script, checkpoint, *, trusted_local):
+def has_bubblewrap():
+    return shutil.which("bwrap", path=LAUNCH_PATH) is not None
+
+
+def launch_command(python, script, checkpoint, *, trusted_local, device="cpu", memory_mib=None):
     """Return an argv and a fresh environment. No policy access to the worker IPC mount."""
     root = Path(__file__).resolve().parents[2]
     python = Path(python).absolute()
-    env = dict(PATH="/usr/bin:/bin", USER="policy", PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1",
+    env = dict(PATH=LAUNCH_PATH, USER="policy", PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1",
                HF_HUB_OFFLINE="1", OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1")
     if script and checkpoint:
         raise ValueError("Select one policy backend")
@@ -45,18 +54,28 @@ def launch_command(python, script, checkpoint, *, trusted_local):
             cmd.extend(["--ro-bind", str(prefix), "/runtime"])
             python = Path("/runtime/bin") / python.name
         src = Path(leaderboard.__file__).parent
-        for path in ("__init__.py", "bundle.py", "protocol.py", "service.py", "transport.py", "resources/rules.json"):
+        cmd.extend(["--ro-bind", str(src.parent / "__init__.py"), "/app/tools/dexjoco2_common/__init__.py"])
+        for path in ("__init__.py", "bundle.py", "protocol.py", "service.py", "sdk.py", "transport.py",
+                     "resources/rules.json"):
             cmd.extend(["--ro-bind", str(src / path), f"/app/tools/dexjoco2_common/leaderboard/{path}"])
         if script:
-            cmd.extend(["--ro-bind", str(script), "/app/policy.py"])
-            script = "/app/policy.py"
+            if script.is_dir():
+                cmd.extend(["--ro-bind", str(script), "/project"])
+                script = Path("/project/policy.py")
+            else:
+                cmd.extend(["--ro-bind", str(script), "/app/policy.py"])
+                script = Path("/app/policy.py")
         if checkpoint:
             cmd.extend(["--ro-bind", str(checkpoint), "/model",
                         "--ro-bind", str(root / "tools/training"), "/app/tools/training",
                         "--ro-bind", str(root / "tools/leaderboard/lerobot.py"), "/app/adapter.py",
                         "--ro-bind", str(src.parent / "tacmap_image.py"), "/app/tools/dexjoco2_common/tacmap_image.py"])
             checkpoint = "/model"
+    configure_device(device, memory_mib, env, cmd, trusted_local)
+    if not trusted_local:
         cmd.append(str(python))
+    elif script and script.is_dir():
+        script = script / "policy.py"
     if checkpoint:
         entry = ["-m", "tools.leaderboard.lerobot"] if trusted_local else ["/app/adapter.py"]
         cmd.extend([*entry, str(checkpoint)])
@@ -76,6 +95,7 @@ class PolicyClient:
         self.paused = False
         self.rates = rates
         argv, env = command
+        self.isolation = "bubblewrap" if argv[0] == "bwrap" else "trusted-local"
         with log.open("ab") as output:
             self.process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                             stderr=output, env=env, start_new_session=True, bufsize=0)

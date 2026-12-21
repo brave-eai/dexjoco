@@ -17,7 +17,7 @@ import pytest
 pytest.importorskip("gymnasium")
 
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, digest
-from dexjoco2_common.leaderboard.manifest import manifest
+from dexjoco2_common.leaderboard.manifest import Suite, manifest
 from dexjoco2_common.leaderboard.protocol import ASYNC, ASYNC_SETTINGS, earliest_step
 from dexjoco2_common.leaderboard.scoring import validate_result
 from dexjoco2_common.leaderboard.timeline import Timeline, replay
@@ -32,7 +32,8 @@ from tools.leaderboard.tactile import TactileWindow
 TASK = "insert_usb"
 CASE = next(manifest(ASYNC, tasks=[TASK]))
 RUN = dict(protocol=PROTOCOL, suite="public", mode=ASYNC, suite_sha256=CASE["suite_sha256"],
-           system_id="test", delivered_hz={}, evaluation="diagnostic", async_settings=ASYNC_SETTINGS)
+           system_id="test", delivered_hz={}, evaluation="diagnostic", isolation="trusted-local",
+           async_settings=ASYNC_SETTINGS)
 MS = 1_000_000
 
 
@@ -288,6 +289,27 @@ def test_async_partition_same_physical_cases():
         assert [(r["pair_id"], r["physics_seed"], r["visual_seed"]) for r in delayed] == [
             (r["pair_id"], r["physics_seed"], r["visual_seed"]) for r in sync]
         assert not {r["episode_id"] for r in sync}.intersection(r["episode_id"] for r in delayed)
+
+
+@pytest.mark.skipif(os.getenv("DEXJOCO_TEST_BWRAP") != "1", reason="Requires unprivileged user namespaces")
+def test_private_cases_and_resume_are_separate(tmp_path):
+    suite = Suite((123, 456, 789))
+    cases = select_cases([TASK], "standard", 1, 0, 1, suite=suite, mode=ASYNC)
+    assert len(cases) == 1 and cases[0]["seed"] == 123
+    assert cases[0]["physics_seed"] != CASE["physics_seed"]
+    cancel = threading.Event()
+    actions = []
+    factory = client(tmp_path, "return act", cancel=cancel, isolated=True)
+    slot = Slot(partial(Worker, actions=actions), factory, cancel)
+    run = dict(RUN, suite=suite.name, isolation="bubblewrap")
+    out = tmp_path / "private"
+    rows = evaluate(cases, run, out, [slot], cancel, suite=suite)
+    assert rows[0]["outcome"] == "success" and len(actions) == 6
+    assert evaluate(cases, run, out, [slot], cancel, suite=suite) == rows and len(actions) == 6
+    with pytest.raises(ValueError):
+        evaluate(cases, run, out, [slot], cancel)
+    with pytest.raises(ValueError):
+        evaluate([CASE], RUN, out, [slot], cancel)
 
 
 @pytest.mark.skipif(os.environ.get("DEXJOCO_TEST_BWRAP") != "1", reason="Requires unprivileged user namespaces")

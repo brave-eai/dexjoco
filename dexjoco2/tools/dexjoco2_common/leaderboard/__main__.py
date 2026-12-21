@@ -1,14 +1,16 @@
-"""Generate, check and score a DexJoCo2 Leaderboard suite without launching a simulator."""
+"""Run DexJoCo2 Leaderboard evaluations, check policies and verify public submissions."""
 
 import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import sys
 
 from .bundle import HZ, RULES, PROTOCOL, canonical, digest, load_catalog, load_fixtures, parse
 from .manifest import PAIRS, Suite, manifest, validate_manifest
 from .protocol import ASYNC, ASYNC_SETTINGS, earliest_step, observation_header, reset_message, tactile_rates
 from .scoring import score, validate_result
+from .submission import LINKS, export, validate as validate_submission
 from .timeline import Timeline, replay
 from .timing import timing_report
 
@@ -76,6 +78,7 @@ def example(mode="sync"):
     run = dict(protocol=PROTOCOL, suite=case["suite"], suite_sha256=case["suite_sha256"],
                mode=case["mode"], system_id="example-system", policy_scope="single_frozen",
                agent="example", external_data=[], delivered_hz=rates, used_hz=rates, evaluation="full",
+               isolation="bubblewrap",
                deform_format=reset["deform_format"])
     action = dict(protocol=PROTOCOL, type="action", session=reset["session"], observation_step=0,
                   target_step=0, revision=0, actions=[[0] * 25 + [1, 0, 0, 0, 1, 0]])
@@ -101,11 +104,11 @@ def example(mode="sync"):
                 action=action, async_delay_steps={f"{ms}ms": earliest_step(0, ms * 10**6) for ms in (20, 40, 80)})
 
 
-def verify_timing(record):
+def verify_timing(record, *, suite=Suite()):
     row = record["result"]
-    case = next((c for c in manifest(ASYNC) if c["episode_id"] == row["episode_id"]), None)
+    case = next((c for c in manifest(ASYNC, suite=suite) if c["episode_id"] == row["episode_id"]), None)
     if not case or row.get("timing") is None:
-        raise ValueError("Expected a completed public Async attempt")
+        raise ValueError("Expected a completed Async attempt for this suite")
     validate_result(row, case, row["run_sha256"])
     timing = row["timing"]
     if replay(record["timeline"], timing["wall_ns"]) != timing:
@@ -123,9 +126,27 @@ def read_rows(paths):
                     raise ValueError(f"{path}:{number}: {exc}") from exc
 
 
-def main():
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "evaluate":
+        from tools.leaderboard.__main__ import main as evaluate
+        return evaluate(argv[1:])
+    if argv and argv[0] == "check-policy":
+        from tools.leaderboard.preflight import main as preflight
+        return preflight(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("evaluate", help="Run paired simulations or a complete board")
+    sub.add_parser("check-policy", help="Test an isolated policy on synthetic observations without Isaac")
+    pack = sub.add_parser("export", help="Create a public submission from complete evaluator outputs")
+    pack.add_argument("--run", type=Path, action="append", required=True, help="Run directory, repeat for shards")
+    pack.add_argument("--output", type=Path, required=True)
+    pack.add_argument("--method", required=True)
+    pack.add_argument("--team", required=True)
+    for key in ("organization", *LINKS):
+        pack.add_argument("--" + key)
+    submission = sub.add_parser("validate", help="Recompute a submission from its individual episode results")
+    submission.add_argument("archive", type=Path)
     verify = sub.add_parser("check", help="Verify the bundle and optionally compare Raw or native resources")
     verify.add_argument("--raw", type=Path, help="Extracted Raw root with metadata/ and core/")
     verify.add_argument("--root", type=Path, help="DexJoCo2 directory with source and LFS assets")
@@ -138,27 +159,27 @@ def main():
     scoring.add_argument("--run", type=Path, required=True)
     sample = sub.add_parser("example", help="Print a public policy exchange and example scoring records")
     sample.add_argument("--mode", choices=RULES["modes"], default="sync")
-    replay_cmd = sub.add_parser("verify-timing", help="Replay a public Async attempt without a simulator")
+    replay_cmd = sub.add_parser("verify-timing", help="Replay an Async attempt without a simulator")
     replay_cmd.add_argument("attempt", type=Path)
     for command in (generate, validate):
         command.add_argument("--mode", choices=RULES["modes"], required=True)
     for command in (validate, scoring):
         command.add_argument("files", type=Path, nargs="+")
-    for command in (generate, validate, scoring, verify):
+    for command in (generate, validate, scoring, verify, replay_cmd):
         command.add_argument("--private-seeds", type=Path, help="Local JSON array of three non-public seeds")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
-        if args.command == "example":
+        if args.command == "export":
+            metadata = {k: vars(args)[k] for k in ("method", "team", "organization", *LINKS) if vars(args)[k]}
+            result = export(args.run, metadata, args.output)
+        elif args.command == "validate":
+            result = validate_submission(args.archive)
+        elif args.command == "example":
             result = example(args.mode)
         elif args.command == "verify-timing":
-            result = verify_timing(parse(args.attempt.read_bytes()))
+            result = verify_timing(parse(args.attempt.read_bytes()), suite=Suite.from_file(args.private_seeds))
         else:
-            suite = Suite()
-            if args.private_seeds:
-                seeds = parse(args.private_seeds.read_bytes())
-                if not isinstance(seeds, list) or seeds == RULES["public_seeds"]:
-                    raise ValueError("Expected a private seed array")
-                suite = Suite(tuple(seeds))
+            suite = Suite.from_file(args.private_seeds)
             if args.command == "manifest":
                 for row in manifest(args.mode, suite=suite, tasks=args.task, shard=args.shard, shards=args.shards):
                     print(canonical(row))
@@ -171,7 +192,7 @@ def main():
             else:
                 result = score(parse(args.run.read_bytes()), read_rows(args.files), suite=suite)
         print(json.dumps(result, allow_nan=False, indent=2, sort_keys=True))
-    except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, RecursionError) as exc:
         parser.exit(1, f"Leaderboard validation failed: {exc}\n")
 
 
