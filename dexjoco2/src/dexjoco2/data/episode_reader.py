@@ -8,7 +8,7 @@ from dexjoco2.simulation.state import simulation_configuration
 from .outcome import validate_identity, outcome_flags, EpisodeEnding
 from .schema import training_metadata, episode_schema, validate_final_fields, action_timing, validate_semantic_metadata
 from .layout import EpisodeFields, validate_feature_metadata
-from .timing import validate_sensor_timing, validate_simulation_times
+from dexjoco2_common.timing import validate_sensor_timing, validate_simulation_times
 from .metadata import METADATA_REFERENCE, read_metadata
 from .initialization import read_initialization, validate_prelude, iter_prelude
 from .integrity import validate_storage

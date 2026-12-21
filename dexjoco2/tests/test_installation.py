@@ -1,6 +1,9 @@
 """Check resource paths without opening a USD stage."""
+from importlib.util import find_spec
 import re
+import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 import pytest
@@ -8,6 +11,22 @@ import pytest
 from dexjoco2 import paths
 from dexjoco2.robots.panda_sharpa import WristFrame
 from dexjoco2.tasks import TASK_MAPPING
+
+
+@pytest.mark.parametrize('command,option', [
+    ('dexjoco2-demo', '--task'),
+    ('dexjoco2-check-assets', '--task'),
+    pytest.param('dexjoco2-view', '--scene', marks=pytest.mark.skipif(
+        find_spec('isaaclab') is None, reason='Viewer options require Isaac Lab')),
+    ('dexjoco2-collect', '--task'),
+    ('dexjoco2-manus', '--build-only'),
+    ('dexjoco2-vive', '--list-devices'),
+])
+def test_installed_command_outside_checkout(command, option, tmp_path, monkeypatch):
+    monkeypatch.delenv('PYTHONPATH', raising=False)
+    executable = Path(sysconfig.get_path('scripts')) / command
+    help_text = subprocess.check_output([executable, '--help'], cwd=tmp_path, text=True)
+    assert command in help_text and option in help_text
 
 
 def test_checkout_and_robot_profiles():
@@ -67,18 +86,22 @@ def test_collection_uses_one_sdk_without_a_prebuilt_client(tmp_path, monkeypatch
     monkeypatch.setenv('DEXJOCO2_SDK_ROOT', str(tmp_path / 'other'))
     args = build_parser().parse_args(['--task', 'insert_usb', '--config', str(config),
                                       '--retarget-python', sys.executable, '--dry-run'])
-    client, worker, _, collector = make_plan(args, [])
+    client, worker, vive, collector = make_plan(args, [])
     assert client.cwd == sdk / 'client'
+    assert client.command[:4] == [sys.executable, '-u', '-m', 'dexjoco2.teleop.start_manus']
     assert client.command[-2:] == ['--sdk-root', str(sdk)]
+    assert vive.command[:4] == [sys.executable, '-u', '-m', 'dexjoco2.teleop.send_vive_pose']
+    assert '--two-trackers' in vive.command
     assert worker.command[worker.command.index('--include-dir') + 1] == str(include)
     assert collector.sdk_root == sdk
+    assert collector.command[:4] == [sys.executable, '-u', '-m', 'dexjoco2.cli.collect']
     (proto / '.libs/libprotobuf.a').unlink()
     with pytest.raises(ValueError, match='libprotobuf'):
         make_plan(args, [])
 
 
 def test_unrecognized_manus_source_is_never_patched():
-    from scripts.teleop.start_manus import patched_source
+    from dexjoco2.teleop.start_manus import patched_source
 
     with pytest.raises(ValueError, match='v1.2.0'):
         patched_source(b'unknown client')

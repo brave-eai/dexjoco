@@ -4,10 +4,10 @@
 
 Run commands from `dexjoco2/` with the [simulation environment and assets](installation.md#simulation-environment).
 
-- **Bundled USB example.** Run [`python examples/replay_demo.py`](../examples/README.md#watch-a-usb-insertion)
+- **Bundled USB example.** Run [`dexjoco2-demo`](../examples/README.md#watch-a-usb-insertion)
   to watch the recorded motion in a window. Add `--replay-mode action` to test the
   actions in physics or `--headless` to export videos without opening a window.
-- **Your recordings.** Use `scripts/replay_data.py` for the [commands below](#commands-and-outputs).
+- **Your recordings.** Use `dexjoco2-replay` for the [commands below](#commands-and-outputs).
   It defaults to action replay without a window. Each run saves a separate result.
 
 ## Choose a mode
@@ -25,21 +25,21 @@ Run commands from `dexjoco2/` with the [simulation environment and assets](insta
 
 ```bash
 # Latest complete demo in outputs/insert_usb/demos
-python scripts/replay_data.py --task insert_usb
+dexjoco2-replay --task insert_usb
 
 # Replace example with the recorded episode directory
 episode=outputs/insert_usb/demos/example
-python scripts/replay_data.py --task insert_usb --input "$episode" --resolution 1080p
-python scripts/replay_data.py --task insert_usb --input "$episode" --replay-mode state
+dexjoco2-replay --task insert_usb --input "$episode" --resolution 1080p
+dexjoco2-replay --task insert_usb --input "$episode" --replay-mode state
 
 # All complete episodes directly under the input directory
-python scripts/replay_data.py --task insert_usb --input outputs/insert_usb/demos
+dexjoco2-replay --task insert_usb --input outputs/insert_usb/demos
 ```
 
 `--input` also accepts an `episode.zarr` store. Match `--task` to the source.
 Results and `replay_report_*.json` go under `outputs/<task>/replays/` unless you
 supply `--out-dir`. Use `--gui` for an interactive window and `--debug` for detailed
-diagnostics. Run `python scripts/replay_data.py --help` for all options.
+diagnostics. Run `dexjoco2-replay --help` for all options.
 
 ### Camera and rendering options
 
@@ -64,14 +64,14 @@ features fixed. To repeat the same choices, use the same source episode,
 
 ```bash
 # Vary object, work surface and background appearances, lighting and cameras
-python scripts/replay_data.py --task hanoi --random --random-seed 42
+dexjoco2-replay --task hanoi --random --random-seed 42
 
 # Keep the recorded geometry, core appearance, lighting and cameras
-python scripts/replay_data.py --task hanoi --replay-mode state --random --random-seed 42 \
+dexjoco2-replay --task hanoi --replay-mode state --random --random-seed 42 \
   --no-random-core-appearance --no-random-lighting --no-random-camera
 
 # Change only camera rotation
-python scripts/replay_data.py --task hanoi --replay-mode state --random --random-seed 42 \
+dexjoco2-replay --task hanoi --replay-mode state --random --random-seed 42 \
   --no-random-core-appearance --no-random-workspace-appearance \
   --no-random-background-appearance --no-random-lighting --no-random-camera-position
 ```

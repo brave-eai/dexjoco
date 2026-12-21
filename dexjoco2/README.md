@@ -35,22 +35,22 @@ conda activate dexjoco2
 python -m pip check
 git lfs install --local
 git lfs pull --include="$(git rev-parse --show-prefix)assets/**" --exclude=""
-python tools/assets/check_assets.py --task insert_usb
+dexjoco2-check-assets --task insert_usb
 ```
 
-**Watch the demonstration.** This [example](examples/replay_demo.py) restores the
+**Watch the demonstration.** This [example](src/dexjoco2/cli/demo.py) restores the
 recorded poses and saves three camera videos under `outputs/insert_usb/replays/`.
 
 ```bash
-python examples/replay_demo.py --task insert_usb
+dexjoco2-demo --task insert_usb
 ```
 
-**Control the robot.** The [environment example](examples/run_env.py) resets the
+**Control the robot.** The [environment example](src/dexjoco2/cli/run.py) resets the
 task, reads observations and sends wrist and finger targets at 30 Hz. The right
 wrist rises and returns twice. The example exits after 180 control steps.
 
 ```bash
-python examples/run_env.py --task insert_usb
+dexjoco2-run --task insert_usb
 ```
 
 Add `--headless` to either command to run without a window. See the
@@ -59,7 +59,7 @@ Add `--headless` to either command to run without a window. See the
 ## Open a scene
 
 ```bash
-python tools/assets/view_scene.py --task insert_usb
+dexjoco2-view --task insert_usb
 ```
 
 The viewer opens a paused scene. For a headless test, append
@@ -72,7 +72,7 @@ Complete the [hardware setup](docs/installation.md#teleoperation-hardware) first
 The USB task uses the right hand.
 
 ```bash
-python scripts/start_collection.py --task insert_usb
+dexjoco2-collect --task insert_usb
 ```
 
 When the inputs are ready, click **Start collection**. Press **R** to discard
@@ -92,10 +92,10 @@ or [replay a DexJoCo2 Raw episode](tools/data/public_dataset/README.md#assemble-
 
 ```bash
 # Action replay
-python scripts/replay_data.py --task insert_usb
+dexjoco2-replay --task insert_usb
 
 # State replay
-python scripts/replay_data.py --task insert_usb --replay-mode state
+dexjoco2-replay --task insert_usb --replay-mode state
 ```
 
 To select an episode, add `--input` followed by its directory. Each run writes a

@@ -8,86 +8,131 @@
 
 <p align="center">
   <a href="https://dexjoco.github.io/"><img src="https://img.shields.io/badge/GitHub-Page-FF6B00?style=flat-square&logo=github&logoColor=white" alt="Project Homepage"></a>
-  <a href="https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot"><img src="https://img.shields.io/badge/🤗%20Dataset-LeRobot-FFD21E?style=flat-square" alt="DexJoCo2 LeRobot"></a>
-  <a href="https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw"><img src="https://img.shields.io/badge/🤗%20Dataset-Raw-64748B?style=flat-square" alt="DexJoCo2 Raw"></a>
+  <a href="https://dexjoco.github.io/#datasets"><img src="https://img.shields.io/badge/🤗%20HF-Dataset-FFD21E?style=flat-square" alt="DexJoCo2 datasets on Hugging Face"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License"></a>
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#environment-api">Environment API</a> ·
+  <a href="#evaluation">Evaluation</a> ·
   <a href="#datasets">Datasets</a> ·
-  <a href="dexjoco2/README.md">Full guide</a> ·
-  <a href="dexjoco2/src/dexjoco2/tasks/README.md">Tasks</a> ·
-  <a href="dexjoco2/docs/README.md">Documentation</a> ·
+  <a href="#training">Training</a> ·
   <a href="#citation">Citation</a>
 </p>
 
-**DexJoCo2** is a benchmark and toolkit for visuotactile dexterous manipulation in Isaac Sim and Isaac Lab. You can control Franka Panda arms with Sharpa Wave hands, record demonstrations and replay them with synchronized camera views and fingertip contact maps.
+**DexJoCo2** is a benchmark, dataset, and toolkit for visuotactile dexterous manipulation.
 
-## Datasets
+- **Visuotactile Simulation**
+- **18 Dexterous Manipulation Tasks**
+- **Policy Training & Evaluation**
+- **1,800 Human Demonstrations**
 
-DexJoCo2 contains **1,800 human demonstrations across 18 tasks** in Isaac Sim. Each of the 11 single-arm and 7 bimanual tasks has 100 demonstrations. Standard and visually randomized replays of the same motion share synchronized robot states, actions, fingertip deformation maps and six-axis force and torque readings.
-
-| Dataset | Best for | Full download |
-| --- | --- | ---: |
-| [DexJoCo2 LeRobot](https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot) | [Train and evaluate policies](dexjoco2/tools/training/README.md) with per-task LeRobot v3 datasets and fingertip deformation videos | 19.32 GB |
-| [DexJoCo2 Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw) | [Inspect original recordings](dexjoco2/tools/data/public_dataset/README.md), measure deformation in millimetres or use teleoperation inputs | 46.85 GB |
-
-[Choose which tasks and videos to download](dexjoco2/tools/training/README.md#download-lerobot-data). For all 18 tasks, the LeRobot download with standard RGB takes about 8.49 GB, or 11.53 GB with fingertip videos.
-
-<a id="tasks"></a>
-
-## Visuotactile demonstrations
+## Visuotactile Demonstrations
 
 <table>
   <tr>
     <td align="center" width="25%">
       <a href="https://dexjoco.github.io/assets/video/dexjoco2/pipette_transfer_ego_tactile_960x1080.mp4"><img src="docs/pics/dexjoco2/pipette_transfer.webp" width="100%" alt="Pipette transfer with fingertip contact maps"></a>
-      <br><a href="dexjoco2/src/dexjoco2/tasks/README.md#pipette_transfer">Pipette transfer</a>
+      <br><a href="dexjoco2/src/dexjoco2/tasks/README.md#pipette_transfer">Pipette Transfer</a>
     </td>
     <td align="center" width="25%">
       <a href="https://dexjoco.github.io/assets/video/dexjoco2/power_screwdriving_ego_tactile_960x1080.mp4"><img src="docs/pics/dexjoco2/power_screwdriving.webp" width="100%" alt="Power drill with fingertip contact maps"></a>
-      <br><a href="dexjoco2/src/dexjoco2/tasks/README.md#power_screwdriving">Drive a screw</a>
+      <br><a href="dexjoco2/src/dexjoco2/tasks/README.md#power_screwdriving">Screwdriving</a>
     </td>
     <td align="center" width="25%">
       <a href="https://dexjoco.github.io/assets/video/dexjoco2/card_swiping_ego_tactile_960x1080.mp4"><img src="docs/pics/dexjoco2/card_swiping.webp" width="100%" alt="Card swipe with fingertip contact maps"></a>
-      <br><a href="dexjoco2/src/dexjoco2/tasks/README.md#card_swiping">Swipe a card</a>
+      <br><a href="dexjoco2/src/dexjoco2/tasks/README.md#card_swiping">Card Swiping</a>
     </td>
     <td align="center" width="25%">
       <a href="https://dexjoco.github.io/assets/video/dexjoco2/insert_usb_ego_tactile_960x1080.mp4"><img src="docs/pics/dexjoco2/insert_usb.webp" width="100%" alt="USB insertion with fingertip contact maps"></a>
-      <br><a href="dexjoco2/src/dexjoco2/tasks/README.md#insert_usb">Insert a USB drive</a>
+      <br><a href="dexjoco2/src/dexjoco2/tasks/README.md#insert_usb">USB Insertion</a>
     </td>
   </tr>
 </table>
 
-Click an image to watch a demonstration or a task name to see its success criteria. [Browse all tasks](dexjoco2/src/dexjoco2/tasks/README.md).
+Click an image to watch a demonstration or a task name to see the success criteria.
 
-<a id="installation"></a>
+[Browse All Tasks →](dexjoco2/src/dexjoco2/tasks/README.md)
 
-## Quick start
+## News
 
-On Linux with a compatible NVIDIA RTX GPU, follow the [installation guide](dexjoco2/docs/installation.md#simulation-environment) to set up the simulator and fetch the assets with Git LFS.
+- **[2026.12]** DexJoCo datasets have surpassed **100,000 downloads** on [Hugging Face](https://huggingface.co/DexJoCo/datasets)!
+- **[2026.12]** **DexJoCo2** is now available, featuring 1,800 human demonstrations across 18 visuotactile manipulation tasks. [Code](dexjoco2/) · [Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw) · [LeRobot](https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot)
+- **[2026.11]** [RLinf](https://github.com/RLinf/RLinf) now supports SFT and PPO training for CNN and π₀.₅ policies on DexJoCo. [Tutorial](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/dexjoco.html)
+- **[2026.11]** **DexJoCo v1.1** introduces native LeRobot integration for policy training and evaluation. [Code](https://github.com/brave-eai/dexjoco/tree/v1.1) · [Dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1)
 
-With the simulation environment active, replay the bundled USB insertion from `dexjoco2/`.
+[View All News →](https://dexjoco.github.io/#news)
+
+## Quick Start
+
+DexJoCo2 requires Linux and a compatible NVIDIA RTX GPU. Install DexJoCo2 using Conda.
 
 ```bash
-python examples/replay_demo.py
+cd dexjoco2
+conda env create -f environment.yml
+conda activate dexjoco2
+```
+
+To test your installation, replay the bundled USB insertion from `dexjoco2/`.
+
+```bash
+dexjoco2-demo
 ```
 
 The example restores recorded poses and saves three videos under `outputs/insert_usb/replays/`. Add `--headless` to run without a window.
 
-To send wrist and finger targets to the robot, run the [control example](dexjoco2/examples/run_env.py) from the same directory.
+[Installation Guide →](dexjoco2/docs/installation.md#simulation-environment)
+
+## Environment API
+
+To send wrist and finger targets to the robot, run the control example from `dexjoco2/`.
 
 ```bash
-python examples/run_env.py
+dexjoco2-run
 ```
 
-## Guides
+To test your own policy, replace the wrist motion in the control loop with targets computed from the current observation.
 
-- [Record demonstrations](dexjoco2/docs/collection.md) with Vive trackers and Manus gloves.
-- [Replay actions or states](dexjoco2/docs/replay.md#choose-a-mode) to check task success or render the recorded motion.
-- [Randomize a scene](dexjoco2/docs/replay.md#randomization) by changing lighting, materials and camera poses.
-- [Read Raw recordings on CPU](dexjoco2/tools/data/public_dataset/README.md) without installing Isaac Sim.
+[Control Example →](dexjoco2/src/dexjoco2/cli/run.py) · [API Guide →](dexjoco2/examples/README.md#control-a-task)
+
+## Evaluation
+
+To evaluate a LeRobot checkpoint, start the simulation server, then run the evaluation in a second terminal. Results are saved in `eval_info.json`.
+
+[Simulation Server Setup →](dexjoco2/tools/training/README.md#connect-to-isaac-sim-for-online-evaluation) · [Evaluation Guide →](dexjoco2/tools/training/README.md#4-resume-training-and-run-standalone-evaluation)
+
+## Datasets
+
+DexJoCo2 provides **1,800 human demonstrations across 18 tasks** (11 single-arm and 7 bimanual), with 100 demonstrations per task. Standard and visually randomized replays share synchronized robot states, actions, and tactile data.
+
+| Dataset | Best for | Full download |
+| --- | --- | ---: |
+| [DexJoCo2 LeRobot](https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot) | Training and evaluating policies with per-task LeRobot v3 datasets and fingertip deformation videos | 19.32 GB |
+| [DexJoCo2 Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw) | Inspecting original recordings, measuring deformation in millimeters, or using teleoperation inputs | 46.85 GB |
+
+To save disk space, download only the tasks and modalities you need.
+
+[Download Guide →](dexjoco2/tools/training/README.md#download-lerobot-data) · [Data Format →](dexjoco2/docs/data-format.md)
+
+## Training
+
+Use LeRobot to train a policy on a single task or across multiple tasks.
+
+[Single-Task Training →](dexjoco2/tools/training/README.md) · [Multi-Task Training →](dexjoco2/tools/training/multi_task/README.md)
+
+<a id="guides"></a>
+
+## Advanced Usage
+
+| Guide | Description |
+| --- | --- |
+| [Data Collection](dexjoco2/docs/collection.md) | Record demonstrations with Vive trackers and Manus gloves. |
+| [Trajectory Replay](dexjoco2/docs/replay.md#choose-a-mode) | Replay recorded actions or robot states. |
+| [Domain Randomization](dexjoco2/docs/replay.md#randomization) | Randomize lighting, materials, and camera poses. |
+| [Offline Data Access](dexjoco2/tools/data/public_dataset/README.md) | Read raw recordings on a CPU without installing Isaac Sim. |
+
+[View All Documentation →](dexjoco2/docs/README.md)
 
 <a id="versions"></a>
 <a id="replay-success-rate"></a>
@@ -108,7 +153,7 @@ For the original repository layout, see [v1.1 (LeRobot)](https://github.com/brav
 
 [DexJoCo2 citation](https://dexjoco.github.io/#citation) · [DexJoCo 1 paper](https://arxiv.org/abs/2605.16257) · [DexJoCo 1 BibTeX](dexjoco1/README.md#citation)
 
-## License and support
+## License and Support
 
 Original code is available under the [MIT License](LICENSE). See [DexJoCo2](dexjoco2/README.md#license) and [DexJoCo 1](dexjoco1/README.md#license-and-support) for third-party terms.
 

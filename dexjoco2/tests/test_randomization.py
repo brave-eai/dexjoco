@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation
 
+from dexjoco2.cli.demo import bundled_episode
 from dexjoco2.data.metadata import read_metadata
 from dexjoco2.randomization import lighting
 from dexjoco2.randomization.config import PlacementGroup, PlacementPolicy
@@ -18,7 +19,6 @@ from dexjoco2.randomization.physics_config import PhysicsPolicy
 from dexjoco2.randomization.recipes import validate_reset_recipe
 from dexjoco2.replay import randomization
 from dexjoco2.tasks.insert_usb.randomization import PHYSICS
-from examples.replay_demo import bundled_episode
 
 
 def test_relative_rotation_keeps_pivot_and_support_plane():

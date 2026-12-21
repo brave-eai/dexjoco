@@ -17,7 +17,7 @@ import numpy as np
 from dexjoco2.randomization.recipes import validate_reset_recipe
 from .outcome import new_identity, outcome_flags
 from .schema import episode_schema, validate_fields, validate_final_fields, action_timing, validate_semantic_metadata
-from .timing import validate_sensor_timing, validate_simulation_times
+from dexjoco2_common.timing import validate_sensor_timing, validate_simulation_times
 from .quality import EpisodeQuality
 from .layout import field_path, feature_metadata
 from .metadata import METADATA_REFERENCE, write_metadata, metadata_snapshot

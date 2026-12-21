@@ -20,6 +20,9 @@ conda env create -f environment.yml
 conda activate dexjoco2
 ```
 
+If you created this environment before the `dexjoco2-*` commands were added,
+run `python -m pip install -e .` once from the `dexjoco2/` checkout you want to use.
+
 ### Existing Python 3.11 environment
 
 ```bash
@@ -41,8 +44,8 @@ git lfs pull --include="$(git rev-parse --show-prefix)assets/**" --exclude=""
 ## Check the installation
 
 ```bash
-python tools/assets/check_assets.py --task insert_usb
-python tools/assets/view_scene.py --task insert_usb --headless --play --steps 120
+dexjoco2-check-assets --task insert_usb
+dexjoco2-view --task insert_usb --headless --play --steps 120
 ```
 
 The first command checks scene references and assemblies without running physics.
@@ -51,7 +54,7 @@ for a short run. Omit `--headless --play --steps 120` for an interactive, paused
 
 - **Missing meshes or textures** — Check `git lfs status` and repeat the [asset download](../assets/README.md#git-lfs).
 - **Renderer fails to start** — Check `nvidia-smi` and run the [compatibility checker](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_workstation.html#isaac-sim-compatibility-checker) with `isaacsim isaacsim.exp.compatibility_check`. Use headless mode on machines without a display.
-- **Replay cannot find a demonstration** — Try `python examples/replay_demo.py --headless` with the bundled sample, or supply a local episode to `scripts/replay_data.py` with `--input`.
+- **Replay cannot find a demonstration** — Try `dexjoco2-demo --headless` with the bundled sample, or supply a local episode to `dexjoco2-replay` with `--input`.
 
 ### Run the tests
 
@@ -129,7 +132,7 @@ builds it on first use. To check the build before connecting the gloves, run
 
 ```bash
 conda activate dexjoco2
-python scripts/teleop/start_manus.py --sdk-root "$sdk" --build-only
+dexjoco2-manus --sdk-root "$sdk" --build-only
 ```
 
 For a custom Eigen installation set `EIGEN3_INCLUDE_DIR` to the directory containing
@@ -139,12 +142,12 @@ Before live use, follow **Calibration (Manus glove)** in the extracted SDK's
 `README.md`. For each operator and glove pair, replace the examples in
 `$sdk/client/` with your own `Calibration_left.mcal` and `Calibration_right.mcal`.
 
-Pair the trackers with SteamVR and start SteamVR. List devices and create the local
-configuration once.
+Pair the trackers with SteamVR and start SteamVR. List devices and copy the
+[configuration template](../teleop.example.toml) once.
 
 ```bash
-python scripts/teleop/send_vive_pose.py --list-devices
-cp -n scripts/teleop/teleop.example.toml teleop.local.toml
+dexjoco2-vive --list-devices
+cp -n teleop.example.toml teleop.local.toml
 ```
 
 Set `right_serial` and `left_serial` under `[vive]` to unique serial substrings.
@@ -154,7 +157,7 @@ the TOML file and `~` is supported. Keep this file local. Run hand retargeting
 and Isaac Sim on the same Linux host for timestamp checks.
 
 ```bash
-python scripts/start_collection.py --task insert_usb --dry-run
+dexjoco2-collect --task insert_usb --dry-run
 ```
 
 Check that the printed commands use the intended SDK and both Python environments.
@@ -170,5 +173,5 @@ the live session.
 | `DEXJOCO2_SDK_ROOT` | `third_party/sharpa-manus-sdk-1.2.0` under the resource root |
 
 For a wheel installation, point `DEXJOCO2_RESOURCE_ROOT` at the directory containing
-`assets/` and `src/dexjoco2/tasks/<task>/scene.usda`. The wheel omits large assets,
-the vendor SDK and checkout-only scripts and tools.
+`assets/` and `src/dexjoco2/tasks/<task>/scene.usda`. Keep `examples/data/insert_usb.zip`
+there for `dexjoco2-demo`.

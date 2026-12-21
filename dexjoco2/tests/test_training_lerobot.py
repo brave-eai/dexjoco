@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import sysconfig
 
 import numpy as np
 import pytest
@@ -117,19 +118,22 @@ def test_cpu_act_training_and_resume(tmp_path):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES='', HF_HUB_OFFLINE='1', HF_DATASETS_OFFLINE='1',
                OMP_NUM_THREADS='2', MKL_NUM_THREADS='2')
 
-    def train(*args):
-        subprocess.run([sys.executable, '-m', 'tools.training.multi_task.train', *args],
-                       cwd=root, env=env, check=True, timeout=180)
-
-    train('--config_path=tools/training/multi_task/configs/act.json',
-          f'--dataset.root={merged_dataset}', f'--output_dir={output}', '--trackio.enable=false',
-          '--policy.device=cpu', '--policy.pretrained_backbone_weights=null', '--policy.dim_model=32',
-          '--policy.n_heads=4', '--policy.dim_feedforward=64', '--policy.n_encoder_layers=1',
-          '--policy.use_vae=false', '--policy.chunk_size=2', '--policy.n_action_steps=2',
-          '--dataset.video_backend=pyav', '--num_workers=0', '--batch_size=2', '--steps=1',
-          '--save_freq=1', '--dataset.eval_split=0.5', '--eval_steps=1')
+    # Exercise the installed command outside the checkout, then resume via the original module.
+    env.pop('PYTHONPATH', None)
+    command = Path(sysconfig.get_path('scripts')) / 'dexjoco2-train-multi'
+    subprocess.run([
+        command, f'--config_path={root / "tools/training/multi_task/configs/act.json"}',
+        f'--dataset.root={merged_dataset}', f'--output_dir={output}', '--trackio.enable=false',
+        '--policy.device=cpu', '--policy.pretrained_backbone_weights=null', '--policy.dim_model=32',
+        '--policy.n_heads=4', '--policy.dim_feedforward=64', '--policy.n_encoder_layers=1',
+        '--policy.use_vae=false', '--policy.chunk_size=2', '--policy.n_action_steps=2',
+        '--dataset.video_backend=pyav', '--num_workers=0', '--batch_size=2', '--steps=1',
+        '--save_freq=1', '--dataset.eval_split=0.5', '--eval_steps=1',
+    ], cwd=tmp_path, env=env, check=True, timeout=180)
     first = output / 'checkpoints/000001/pretrained_model'
-    train(f'--config_path={first / "train_config.json"}', '--resume=true', '--steps=2')
+    subprocess.run([sys.executable, '-m', 'tools.training.multi_task.train',
+                    f'--config_path={first / "train_config.json"}', '--resume=true', '--steps=2'],
+                   cwd=root, env=env, check=True, timeout=180)
     resumed = output / 'checkpoints/000002'
     assert (resumed / 'training_state/task_sampling.txt').read_text().strip() == 'balanced'
     assert (resumed / 'training_state/rgb_source.txt').read_text().strip() == 'standard'

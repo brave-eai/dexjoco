@@ -4,19 +4,16 @@ Run directly with the Isaac Python environment; this does not launch Kit/PhysX.
 """
 import argparse
 from pathlib import Path
-import sys
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-
+from dexjoco2.paths import resource_root
 from dexjoco2.tasks import TASK_MAPPING
 from tools.assets.common.usd import activate_usd
 
 
-def audit_environment_texture_copies(root=ROOT):
+def audit_environment_texture_copies(root=None):
     """Environment copies share payloads; core objects remain self-contained."""
     import hashlib
-    root = Path(root)
+    root = Path(root) if root is not None else resource_root()
     shared = {}
     sizes = set()
     for path in (root / 'assets/environment/shared/textures').glob('*'):
@@ -38,8 +35,9 @@ def audit_environment_texture_copies(root=ROOT):
 def audit(task):
     from pxr import Ar, Sdf, Usd, UsdGeom, UsdPhysics
 
-    scene = ROOT / 'src/dexjoco2/tasks' / task / 'scene.usda'
-    assets = ROOT / 'assets/tasks' / task
+    root = resource_root()
+    scene = root / 'src/dexjoco2/tasks' / task / 'scene.usda'
+    assets = root / 'assets/tasks' / task
     paths = [scene, *sorted(p for p in assets.rglob('*')
                            if p.suffix in ('.usd', '.usda', '.usdc'))]
     from dexjoco2.simulation.assets import environment_dependencies
@@ -67,12 +65,12 @@ def audit(task):
             resolved = str(Ar.GetResolver().Resolve(anchored)) or str(Ar.GetResolver().Resolve(name))
             assert resolved, ('Missing dependency', path, name)
             # Renderer MDL modules are installed resources; scene assets must be local.
-            if not Path(resolved).is_relative_to(ROOT):
+            if not Path(resolved).is_relative_to(root):
                 assert name.endswith('.mdl'), ('External asset', path, resolved)
             elif path.is_relative_to(assets / 'core'):
                 owner = assets / 'core' / path.relative_to(assets / 'core').parts[0]
                 assert Path(resolved).is_relative_to(owner), ('Shared core dependency', path, name)
-            if Path(resolved).is_relative_to(ROOT / 'assets/environment/shared'):
+            if Path(resolved).is_relative_to(root / 'assets/environment/shared'):
                 used_shared.add(Path(resolved).resolve())
                 assert Path(resolved).resolve() in shared_files, ('Untracked shared dependency', path, name)
 
@@ -83,7 +81,7 @@ def audit(task):
         if path.parent.name == 'materials' and path.suffix == '.json':
             material = json.loads(path.read_text())
             for relative in [*material['maps'].values(), *([material['source']] if material['source'] else [])]:
-                dependency = (ROOT / 'assets/environment/shared' / relative).resolve()
+                dependency = (root / 'assets/environment/shared' / relative).resolve()
                 assert dependency in shared_files, ('Incomplete material dependencies', path, relative)
         elif path.parent.name in ('textures', 'sources'):
             assert hashlib.sha256(path.read_bytes()).hexdigest() == path.stem, ('Shared content hash mismatch', path)
@@ -207,13 +205,14 @@ def audit_current_robots(tasks):
     import numpy as np
     from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdUtils
     from dexjoco2.robots.panda_sharpa import FINGERS
+    root = resource_root()
     references = {}
     for side, name in [('right', 'franka_sharpa_right_with_vention_585'),
                        ('left', 'franka_sharpa_left_with_vention_585')]:
-        references[side] = Usd.Stage.Open(str(ROOT/'assets/robots/assemblies'/name/'robot.usda'))
+        references[side] = Usd.Stage.Open(str(root/'assets/robots/assemblies'/name/'robot.usda'))
     result = {}
     for task in tasks:
-        stage = Usd.Stage.Open(str(ROOT/'src/dexjoco2/tasks'/task/'scene.usda'))
+        stage = Usd.Stage.Open(str(root/'src/dexjoco2/tasks'/task/'scene.usda'))
         arms = [p for p in stage.Traverse() if p.HasAPI(UsdPhysics.ArticulationRootAPI)
                 and p.GetChild('panda_link0')]
         assert len(arms) == 2, (task, [str(p.GetPath()) for p in arms])

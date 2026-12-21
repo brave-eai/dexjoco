@@ -38,15 +38,28 @@ sim = [
 teleop = ["pyzmq==26.2.0", "openvr==2.12.1401"]
 dev = ["pytest==9.1.1", "mypy==1.20.2"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
-include = ["dexjoco2", "dexjoco2.*"]
+[project.scripts]
+dexjoco2-demo = "dexjoco2.cli.demo:main"
+dexjoco2-run = "dexjoco2.cli.run:main"
+dexjoco2-view = "tools.assets.view_scene:main"
+dexjoco2-check-assets = "tools.assets.check_assets:main"
+dexjoco2-collect = "dexjoco2.teleop.launcher:main"
+dexjoco2-collect-manual = "dexjoco2.cli.collect:main"
+dexjoco2-replay = "dexjoco2.cli.replay:main"
+dexjoco2-manus = "dexjoco2.teleop.start_manus:main"
+dexjoco2-vive = "dexjoco2.teleop.send_vive_pose:main"
+
+[tool.setuptools.package-dir]
+dexjoco2 = "src/dexjoco2"
+dexjoco2_common = "tools/dexjoco2_common"
+"tools.assets" = "tools/assets"
 
 [tool.setuptools.package-data]
 "dexjoco2.robots" = ["*.json"]
 "dexjoco2.sensors.tacmap_sensor" = ["LICENSE", "NOTICE", "SOURCE.md"]
 "dexjoco2.simulation" = ["cameras.toml"]
 "dexjoco2.tasks" = ["*/scene.usda"]
+"dexjoco2.teleop" = ["manus_utc.hpp"]
 "dexjoco2.protocols.proto" = ["*.proto"]
 
 [tool.pytest.ini_options]
@@ -56,8 +69,8 @@ addopts = "-ra"
 
 [tool.mypy]
 python_version = "3.11"
-files = ["src/dexjoco2"]
-mypy_path = "src"
+files = ["src/dexjoco2", "tools/dexjoco2_common"]
+mypy_path = ["src", "tools"]
 follow_imports = "skip"
 check_untyped_defs = true
 warn_unused_ignores = true

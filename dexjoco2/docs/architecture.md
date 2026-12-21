@@ -21,20 +21,25 @@ Paths are relative to [src/dexjoco2](../src/dexjoco2/).
 
 | Module | Responsibility | Entry points |
 | --- | --- | --- |
+| `cli/` | Simulation commands | [demo.py](../src/dexjoco2/cli/demo.py), [run.py](../src/dexjoco2/cli/run.py), [collect.py](../src/dexjoco2/cli/collect.py), [replay.py](../src/dexjoco2/cli/replay.py) |
 | `simulation/` | Scene lifecycle, physics, resets and calibration | [runtime.py](../src/dexjoco2/simulation/runtime.py), [camera_calibration.py](../src/dexjoco2/simulation/camera_calibration.py) |
 | `robots/` | Joint order, FAAS mapping and wrist transforms | [panda_sharpa.py](../src/dexjoco2/robots/panda_sharpa.py), [kinematics.py](../src/dexjoco2/robots/kinematics.py) |
 | `control/` | Request validation, IK and stepping | [executor.py](../src/dexjoco2/control/executor.py), [arm.py](../src/dexjoco2/control/arm.py) |
-| `teleop/` | Devices, filtering, takeover and feedback | [application.py](../src/dexjoco2/teleop/application.py), [loop.py](../src/dexjoco2/teleop/loop.py) |
+| `teleop/` | Devices, filtering, takeover and feedback | [launcher.py](../src/dexjoco2/teleop/launcher.py), [start_manus.py](../src/dexjoco2/teleop/start_manus.py), [send_vive_pose.py](../src/dexjoco2/teleop/send_vive_pose.py), [application.py](../src/dexjoco2/teleop/application.py), [loop.py](../src/dexjoco2/teleop/loop.py) |
 | `protocols/` | Shared messages and decoding | [manus.py](../src/dexjoco2/protocols/manus.py) |
 | `collection/` | Preparation, recording, tail, save and discard | [workflow.py](../src/dexjoco2/collection/workflow.py), [application.py](../src/dexjoco2/collection/application.py) |
 | `replay/` | Execution, playback, rendering and reports | [runner.py](../src/dexjoco2/replay/runner.py), [state.py](../src/dexjoco2/replay/state.py), [export.py](../src/dexjoco2/replay/export.py) |
-| `data/` | Schema, timing, Zarr and video I/O | [schema.py](../src/dexjoco2/data/schema.py), [episode_reader.py](../src/dexjoco2/data/episode_reader.py), [episode_writer.py](../src/dexjoco2/data/episode_writer.py) |
+| `data/` | Schema, Zarr and video I/O | [schema.py](../src/dexjoco2/data/schema.py), [episode_reader.py](../src/dexjoco2/data/episode_reader.py), [episode_writer.py](../src/dexjoco2/data/episode_writer.py) |
 | `tasks/` | Scenes, observations and task rules | [Registry](../src/dexjoco2/tasks/__init__.py), [EpisodeTask](../src/dexjoco2/tasks/protocol.py) |
 | `sensors/` | Tactile deformation and contact forces | [sharpa_tactile.py](../src/dexjoco2/sensors/sharpa_tactile.py), [TacMap sources and changes](../src/dexjoco2/sensors/tacmap_sensor/SOURCE.md) |
 | `randomization/` | Placement, height and reset recipes | [layout.py](../src/dexjoco2/randomization/layout.py) |
 | `viewer/` | Operator panels, close-ups and viewport recording | [workspace.py](../src/dexjoco2/viewer/workspace.py) |
 
 [paths.py](../src/dexjoco2/paths.py) resolves [resource paths](installation.md#resource-paths).
+
+The [simulation package](../pyproject.toml) and [training package](../tools/pyproject.toml)
+share [sensor timing checks](../tools/dexjoco2_common/timing.py) and the
+[tactile image transform](../tools/dexjoco2_common/tacmap_image.py).
 
 ## Implementation boundaries
 

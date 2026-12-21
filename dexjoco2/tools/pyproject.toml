@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dexjoco2-training"
+version = "0.0.1"
+description = "LeRobot data preparation, training and evaluation for DexJoCo2"
+requires-python = ">=3.12"
+dependencies = [
+    "lerobot[training,remote,av-dep,scipy-dep]==0.7.1",
+    "zarr>=3,<4",
+    "safetensors>=0.4",
+    "huggingface_hub>=0.25",
+]
+
+[project.scripts]
+dexjoco2-download = "tools.data.download_lite:main"
+dexjoco2-convert = "tools.training.dexjoco2lerobot:main"
+dexjoco2-convert-batch = "tools.training.batch_convert:main"
+dexjoco2-merge = "tools.training.multi_task.merge_dataset:main"
+dexjoco2-train = "tools.training.single_task.train:main"
+dexjoco2-eval = "tools.training.single_task.evaluate:main"
+dexjoco2-train-multi = "tools.training.multi_task.train:main"
+dexjoco2-eval-multi = "tools.training.multi_task.evaluate:main"
+dexjoco2-prepare-env = "tools.training.common.sim.prepare:main"
+dexjoco2-serve = "tools.training.common.sim.serve:main"
+
+[tool.setuptools.package-dir]
+"tools.training" = "training"
+"tools.data" = "data"
+dexjoco2_common = "dexjoco2_common"
+
+[tool.setuptools.package-data]
+"tools.training.single_task" = ["configs/*.json"]
+"tools.training.multi_task" = ["configs/*.json"]

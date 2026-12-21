@@ -11,7 +11,7 @@ import av
 import pyarrow.parquet as pq
 import torch
 
-from src.dexjoco2.sensors.tacmap_image import TACMAP_ENCODING, tacmap_image
+from dexjoco2_common.tacmap_image import TACMAP_ENCODING, tacmap_image
 from tools.data.download_lite import install, select_files
 from tools.training import dexjoco2lerobot as converter
 from tools.training.common import policy_contract as contract

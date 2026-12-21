@@ -116,7 +116,7 @@ def tactile_observation(fields, sides, modalities, encoding=None):
         if samples.dtype != np.float32 or samples.shape != (2, *shape) or not np.isfinite(samples).all():
             raise ValueError(f"Expected bilateral finite float32 {field} of shape {(2, *shape)}")
         if field == "tactile" and encoding == TACMAP_ENCODING:
-            from src.dexjoco2.sensors.tacmap_image import tacmap_image
+            from dexjoco2_common.tacmap_image import tacmap_image
             if samples.min() < 0 or samples.max() > 15.0001:
                 raise ValueError("Simulated tactile depth outside [0, 15] mm")
             samples = tacmap_image(samples).astype(np.float32)

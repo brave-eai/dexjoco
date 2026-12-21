@@ -2,7 +2,7 @@
 
 import argparse
 import json
-import sys
+import shlex
 from pathlib import Path
 
 import yaml
@@ -164,9 +164,7 @@ def main():
     target.write_text(yaml.safe_dump(server, sort_keys=False))
     client_path.write_text(json.dumps(client, indent=2) + "\n")
 
-    print(
-        f"SERVER {target}\nCLIENT {client_path}\n{sys.executable} -m tools.training.common.sim.serve --config_path={target}"
-    )
+    print(f"SERVER {target}\nCLIENT {client_path}\ndexjoco2-serve --config_path={shlex.quote(str(target))}")
 
 
 if __name__ == "__main__":

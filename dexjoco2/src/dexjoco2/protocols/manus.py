@@ -46,7 +46,7 @@ def wire_clock(payload, stamp):
     """Require the UTC clock published by the corrected Manus client."""
     fields = raw_clock_pb2.RawClockFields.FromString(payload)
     if fields.stamp_encoding != UTC_ENCODING:
-        raise ValueError('Missing or unsupported Manus UTC encoding; start scripts/teleop/start_manus.py')
+        raise ValueError('Missing or unsupported Manus UTC encoding; start dexjoco2-manus')
     if (not fields.manus_timestamp or not 0 <= stamp[0] <= 2**31 - 1
             or not 0 <= stamp[1] < 1_000_000_000 or stamp[1] % 1_000_000):
         raise ValueError('Invalid UTC Manus timestamp')

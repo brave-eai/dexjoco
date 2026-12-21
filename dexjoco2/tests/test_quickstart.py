@@ -1,19 +1,19 @@
 """Read the real bundled USB recording and build the example's initial action."""
 import numpy as np
 
+from dexjoco2.cli.demo import bundled_episode
+from dexjoco2.cli.run import initial_targets
 from dexjoco2.control.actions import SIDES, validate_action
 from dexjoco2.replay.state import validate_state_playback
 from dexjoco2.robots.panda_sharpa import WristFrame
-from examples import replay_demo
-from examples.run_env import initial_targets
 from .helpers import read_episode
 
 
 def test_bundled_episode(tmp_path, monkeypatch):
     monkeypatch.setenv('DEXJOCO2_OUTPUT_ROOT', str(tmp_path))
-    source = replay_demo.bundled_episode()
+    source = bundled_episode()
     assert source.is_relative_to(tmp_path)
-    assert replay_demo.bundled_episode() == source
+    assert bundled_episode() == source
     episode = read_episode(source)
     assert episode.success and episode.frames == 220 and episode.fps == 30
     assert episode.action.shape == (220, 58)

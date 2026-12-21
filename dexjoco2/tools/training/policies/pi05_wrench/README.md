@@ -39,6 +39,6 @@ torchrun --standalone --nproc_per_node=2 -m tools.training.multi_task.train \
 
 ## Evaluation
 
-For [single-task evaluation](../../README.md#connect-to-isaac-sim-for-online-evaluation), add `--tactile-modalities finger_wrench` to the `prepare` command. [Multi-task evaluation](../../multi_task/README.md#evaluation) selects this input automatically.
+For [single-task evaluation](../../README.md#connect-to-isaac-sim-for-online-evaluation), add `--tactile-modalities finger_wrench` to the `dexjoco2-prepare-env` command. [Multi-task evaluation](../../multi_task/README.md#evaluation) selects this input automatically.
 
 By default, the policy predicts and executes 50 steps per call. Reduce `--policy.n_action_steps` to replan more frequently using tactile feedback.

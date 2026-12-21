@@ -1,6 +1,6 @@
 """Receive Vive tracker poses (UDP) and map relative motion to canonical wrists.
 
-The sender (scripts/teleop/send_vive_pose.py, on the SteamVR host) streams each tracker's
+The sender (dexjoco2-vive, on the SteamVR host) streams each tracker's
 3x4 device->absolute pose as raw float64 bytes to 127.0.0.1:5012. Here we:
 
   * DualViveTrackerReceiver — a background UDP thread supporting the active

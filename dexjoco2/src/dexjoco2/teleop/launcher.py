@@ -40,7 +40,7 @@ def resolve_path(value, base):
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--task', required=True, choices=tuple(TASK_MAPPING))
-    parser.add_argument('--config', type=Path, help='Local TOML; default: <repo>/teleop.local.toml if present')
+    parser.add_argument('--config', type=Path, help='Local TOML file (default: dexjoco2/teleop.local.toml)')
     parser.add_argument('--isaac-python', type=Path)
     parser.add_argument('--retarget-python', type=Path)
     parser.add_argument('--sdk-root', type=Path)
@@ -55,9 +55,6 @@ def build_parser():
 
 def make_plan(args, collection_args):
     root = source_root() or resource_root()
-    for script in ('collect_data.py', 'teleop/send_vive_pose.py', 'teleop/start_manus.py'):
-        if not (root / 'scripts' / script).is_file():
-            raise ValueError(f'Collection launcher requires the source scripts: {root / "scripts" / script}')
     config_path = args.config or root / 'teleop.local.toml'
     config = {}
     if args.config is not None or config_path.exists():
@@ -69,7 +66,7 @@ def make_plan(args, collection_args):
     if (not isinstance(paths, dict) or not isinstance(vive, dict)
             or set(paths) - {'isaac_python', 'retarget_python', 'sdk_root'}
             or set(vive) - {'right_serial', 'left_serial'}):
-        raise ValueError('Unknown configuration key; see scripts/teleop/teleop.example.toml')
+        raise ValueError('Unknown configuration key; see teleop.example.toml')
     defaults = dict(isaac_python=Path(sys.executable),
                     retarget_python=environment_python('sharpa_retarget'),
                     sdk_root=sdk_root())
@@ -99,7 +96,7 @@ def make_plan(args, collection_args):
     # endpoint overrides that would silently disconnect these managed services.
     managed = {'--hand-address', '--mocap-address', '--vive-host', '--vive-port', '--haptic-address'}
     if any(arg.split('=', 1)[0] in managed for arg in collection_args):
-        raise ValueError('This launcher manages local input endpoints; use collect_data.py for custom network setups')
+        raise ValueError('This launcher manages local input endpoints; use dexjoco2-collect-manual for custom network setups')
     right = args.right_serial if args.right_serial is not None else vive.get('right_serial')
     left = args.left_serial if args.left_serial is not None else vive.get('left_serial')
     for value in (right, left):
@@ -109,19 +106,19 @@ def make_plan(args, collection_args):
         raise ValueError('Right and left tracker serial selectors must differ')
     # Always publish both hardware slots, regardless of the task. An offline
     # left slot is normal; only the collector knows which side is required.
-    vive_command = [str(isaac), '-u', str(root / 'scripts/teleop/send_vive_pose.py'), '--two-trackers', '--quiet',
+    vive_command = [str(isaac), '-u', '-m', 'dexjoco2.teleop.send_vive_pose', '--two-trackers', '--quiet',
                     '--startup-timeout', str(args.startup_timeout)]
     for flag, value in (('--serial-contains', right), ('--second-serial-contains', left)):
         if value:
             vive_command.extend((flag, value))
-    return [Service('manus', [str(isaac), '-u', str(root / 'scripts/teleop/start_manus.py'),
+    return [Service('manus', [str(isaac), '-u', '-m', 'dexjoco2.teleop.start_manus',
                              '--sdk-root', str(sdk)], client, terminal=True, port=2044),
             Service('retarget', [str(retarget), '-B', '-u', '-m', 'dexjoco2.teleop.retarget_manus',
                                 '--include-dir', str(include),
                                 '-mocap_address', 'tcp://127.0.0.1:2044',
                                 '-hand_action_address', 'tcp://127.0.0.1:6668'], root, port=6668),
             Service('vive', vive_command, root, marker='Streaming Vive slots'),
-            Service('collection', [str(isaac), '-u', str(root / 'scripts/collect_data.py'),
+            Service('collection', [str(isaac), '-u', '-m', 'dexjoco2.cli.collect',
                                    '--task', args.task, *collection_args], root, sdk_root=sdk)]
 
 

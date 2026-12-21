@@ -57,9 +57,9 @@ class HandsTeleopSession:
         if self.require_provenance:
             for side in self.active_sides:
                 if statuses[side] == 'Ready' and snapshot.hands[side].source is None:
-                    statuses[side] = 'Missing action source; start scripts/teleop/retarget_manus.py'
+                    statuses[side] = 'Missing action source; start the Sharpa retargeting service'
                 elif statuses[side] == 'Ready' and snapshot.hands[side].source.stamp_encoding != 1:
-                    statuses[side] = 'Missing UTC timestamp; start scripts/teleop/start_manus.py'
+                    statuses[side] = 'Missing UTC timestamp; start dexjoco2-manus'
         return statuses
 
     @property

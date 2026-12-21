@@ -13,7 +13,7 @@ By default, the tactile encoder starts with random weights and trains jointly wi
 [Download `power_screwdriving`](../../README.md#download-lerobot-data) with `--modalities rgb tactile`.
 
 ```bash
-python -m tools.training.single_task.train \
+dexjoco2-train \
   --config_path=tools/training/single_task/configs/pi05_deform.json \
   --task power_screwdriving --control-mode single_right \
   --dataset.root=datasets/lerobot/power_screwdriving \
@@ -26,7 +26,7 @@ python -m tools.training.single_task.train \
 [Download and merge the bottle and screwdriving tasks](../../multi_task/README.md#download-and-merge-tasks) with `--modalities rgb tactile`.
 
 ```bash
-python -m tools.training.multi_task.train \
+dexjoco2-train-multi \
   --config_path=tools/training/multi_task/configs/pi05_deform.json \
   --dataset.root=datasets/lerobot/joint --task-sampling balanced \
   --output_dir=outputs/joint-pi05-deform \

@@ -6,14 +6,14 @@ or [read a downloaded demonstration](#read-a-downloaded-demonstration).
 
 ## Watch a USB insertion
 
-The [replay example](replay_demo.py) uses one [bundled recording](data/insert_usb.zip)
+The [replay example](../src/dexjoco2/cli/demo.py) uses one [bundled recording](data/insert_usb.zip)
 from [DexJoCo2 Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw).
 It contains 220 actions at 30 Hz (7.33 seconds) and fingertip measurements.
 The simulator renders the camera views during replay.
 
 ```bash
-python examples/replay_demo.py --task insert_usb
-python examples/replay_demo.py --task insert_usb --replay-mode action --headless
+dexjoco2-demo --task insert_usb
+dexjoco2-demo --task insert_usb --replay-mode action --headless
 ```
 
 The first command opens a window and displays the recorded poses. The second
@@ -29,11 +29,11 @@ own episode. Only `insert_usb` has a bundled recording.
 ## Control a task
 
 ```bash
-python examples/run_env.py --task insert_usb
-python examples/run_env.py --task childproof_bottle --headless --steps 60
+dexjoco2-run --task insert_usb
+dexjoco2-run --task childproof_bottle --headless --steps 60
 ```
 
-[run_env.py](run_env.py) resets the environment and lifts the active wrists.
+[The control example](../src/dexjoco2/cli/run.py) resets the environment and lifts the active wrists.
 USB insertion uses the right arm. The bottle task uses both arms. The example
 prints the right arm height and ends with `ENV_COMPLETE`. Expect `success=False`
 because the lift alone does not complete either task.
@@ -79,8 +79,8 @@ See the [episode format](../docs/data-format.md) for field definitions.
 ## Check assets
 
 ```bash
-python tools/assets/check_assets.py --task insert_usb
-python tools/assets/check_assets.py
+dexjoco2-check-assets --task insert_usb
+dexjoco2-check-assets
 ```
 
 Repeat `--task` for a subset or omit it for all tasks. The [checker](../tools/assets/check_assets.py)
@@ -99,5 +99,5 @@ practice the bottle task with both hands. Click **Enable** to start tracking and
 **Hold** to pause. The simulator pauses when the task ends.
 
 ```bash
-python scripts/start_collection.py --task childproof_bottle --no-record
+dexjoco2-collect --task childproof_bottle --no-record
 ```
