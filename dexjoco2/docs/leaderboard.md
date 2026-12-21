@@ -1,9 +1,10 @@
 # DexJoCo2 Leaderboard
 
 Use the offline tools to generate paired evaluation cases, inspect the policy
-interface and recompute scores from completed runs. Simulator integration and
-official ranking are still in development. Existing training commands continue
-to use their own evaluation loop.
+interface and recompute scores from completed runs. The [Sync evaluator](#run-sync-diagnostics)
+can execute Standard cases in isolated processes. Official ranking, live visual
+randomization and real-time scheduling remain in development. Existing training
+commands continue to use their own evaluation loop.
 
 ## Run offline
 
@@ -30,6 +31,99 @@ Use repeated `--task insert_usb --task cabinet_retrieval` options on `manifest` 
 small integration test. A partition uses zero-based `--shard 0 --shards 4`.
 Both members of each pair stay together. Supply every partition to
 `verify-manifest` or `score`, in any order. Partial sets cannot produce scores.
+
+## Run Sync diagnostics
+
+Run from the `dexjoco2/` checkout in the [simulation environment](installation.md#simulation-environment)
+with the pinned assets, Linux and Bubblewrap with user namespaces enabled. The
+evaluator, each Isaac worker and each policy service run in separate processes.
+The default policy copies the measured state into the next action. It needs
+neither a training dataset nor a checkpoint.
+
+```bash
+export PYTHONPATH=src:tools
+python -m tools.leaderboard --output outputs/leaderboard/hold-test \
+  --task insert_usb --task cabinet_retrieval --finger-wrench --deform-map --debug-steps 4
+```
+
+The default selects one Standard episode each for USB and cabinet retrieval.
+Use repeated `--task` flags and `--episodes-per-task` to select the first 1–75
+Standard cases per task in manifest order. Omit `--debug-steps` to exercise the
+actual task limits. Each enabled tactile stream currently delivers 30 Hz.
+Use `--sim-devices cuda:0,cuda:1` for two independent slots. Each slot runs its
+own policy process, resets policy state and receives a new session ID for each
+attempt. The simulation stops during inference. Only the evaluator writes results.
+
+### Use a policy
+
+The default launcher creates an isolated filesystem, PID and network namespace.
+It mounts system libraries, a trusted Python prefix, policy interface code and
+the selected script or checkpoint read-only. Use a standalone Conda prefix or
+system Python. Keep credentials and evaluation outputs out of these paths.
+The launcher fails closed if isolation is unavailable. `--trusted-local`
+explicitly disables this protection for trusted development code. Neither mode
+currently implements submission resource quotas or official certification.
+
+For a self-contained Python policy, pass `--policy-script /path/to/policy.py`.
+The standard-library [service](../tools/dexjoco2_common/leaderboard/service.py)
+handles the wire format. For example, a two-step hold policy can use
+
+```python
+from dexjoco2_common.leaderboard.service import Hold, serve
+
+class TwoSteps(Hold):
+    def act(self, header, buffers):
+        return super().act(header, buffers) * 2
+
+serve(TwoSteps)
+```
+
+Implement `reset(message)` to clear episode state and seed additional libraries
+with `message["policy_seed"]`. The service seeds Python's random module.
+`act(header, buffers)` receives named bytes and returns a list of flat actions
+or a complete action message. The evaluator requests another chunk when the
+current one runs out. Set `feedback = True` to receive every observation and
+send higher revisions for queued, unexecuted targets. A Sync response must leave
+an executable action for the current step. Optional `configure(hello)` and
+`end()` hooks run at negotiation and episode end.
+
+For a local [LeRobot checkpoint](../tools/leaderboard/lerobot.py), activate the
+simulation environment and pass the other interpreter explicitly.
+
+```bash
+POLICY_PYTHON="$(conda run -n lerobot python -c 'import sys; print(sys.executable)')"
+python -m tools.leaderboard --output outputs/leaderboard/model-test \
+  --policy-python "$POLICY_PYTHON" --checkpoint /path/to/pretrained_model --debug-steps 4
+```
+
+This adapter loads local weights and saved processors on CPU. Use hand-first
+midpoint-frame RGB and proprioception checkpoints with 640×480 inputs. A 31D
+model can control only the right arm. A 62D model supports both task types.
+Inactive state slots and unavailable camera views are zeroed. Only active
+actions reach the simulator. The adapter cannot infer wrist coordinates from
+tensor shapes. Ensure the checkpoint uses the conventions below.
+
+### Inspect or resume a run
+
+Use a new directory or a private directory with mode `0700`. Repeating the same
+command reuses completed episodes and recovers journaled attempts. A different
+case set, model identity, debug limit or sensor selection requires a new run.
+An exclusive lock prevents simultaneous writers. Slot count may change.
+
+| Path under the output directory | Contents |
+|---|---|
+| `run.json`, `plan.json` | Diagnostic declaration, case fingerprints and debug cap |
+| `workers/`, `policy-*.log` | Private worker logs, seed traces, failure diagnostics and policy stderr |
+| `attempts/` | Attempt outcomes, effective worker settings and error details |
+| `episodes/`, `results.jsonl` | Atomically published final records and a deterministic export |
+
+Only recoverable simulator faults can trigger automatic retries, with at most
+three attempts per case. Each retry replaces both processes and reuses both
+seeds. Policy errors and invalid configurations are terminal. The command exits
+nonzero on unresolved errors. A debug cap yields `debug_truncation` if the
+task has not already ended. All runs from this entry point are diagnostic,
+including those that reach the full time limit. The scorer rejects their run
+declarations. Treat the entire directory as evaluator-private.
 
 ## Frozen inputs
 
@@ -108,6 +202,11 @@ python -m dexjoco2_common.leaderboard.freeze --raw datasets/DexJoCo2-Raw-extract
 [protocol.py](../tools/dexjoco2_common/leaderboard/protocol.py) defines JSON
 headers and ordered raw observation buffers. The message format is independent of
 LeRobot and the underlying transport. Use `example` for complete field names.
+The Sync subprocess uses stdin and stdout with a four-byte big-endian length
+before each JSON header and each binary buffer. The evaluator sends `hello`
+with the action convention and tactile rates. The service echoes the fields
+with type `ready` and a boolean `feedback` flag. Each reset requires a session
+acknowledgment. End messages are echoed. Reserve stdout for protocol frames.
 
 | Message | Contract |
 |---|---|
@@ -183,6 +282,14 @@ results meet the offline ranking rules. Official verification still requires a r
 
 ## Development probes
 
+Run the Sync CPU regressions from the checkout in either environment with
+Gymnasium and pytest installed. The isolation test needs Linux user namespaces
+and Bubblewrap. The local ACT test runs when LeRobot is installed.
+
+```bash
+DEXJOCO_TEST_BWRAP=1 python -m pytest -q tests/test_leaderboard_sync.py
+```
+
 Use the LeRobot environment for the legacy IPC diagnostic. The profile additionally
 needs the simulator, a GPU and the legacy USB and assembly evaluation datasets.
 
@@ -193,7 +300,8 @@ ISAAC_PYTHON="$(conda run -n dexjoco2 python -c 'import sys; print(sys.executabl
 python -m tools.repo.leaderboard_probe profile --dataset datasets/lerobot --sim-python "$ISAAC_PYTHON"
 ```
 
-The baseline receiver waits past its deadline after reading a partial frame.
+The partial-frame probe should report `deadline_enforced=true` after about
+0.2 seconds, even though the second byte is scheduled after 1.1 seconds.
 The profile runs four single-worker configurations with 30 warmup steps and
 120 measured hold steps each. It compares receipt-based application with a
 simulated 80 ms policy delay. It never enters the scorer.

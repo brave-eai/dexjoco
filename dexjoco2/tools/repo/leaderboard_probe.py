@@ -17,12 +17,13 @@ from tools.dexjoco2_common.leaderboard.protocol import earliest_step
 
 def partial_frame():
     """Stop partway through a local response, then finish it after the deadline."""
+    from dexjoco2_common.leaderboard.transport import Frames
     from tools.training.common.sim.envhub import IsaacProcessEnv
 
     timeout, stall = 0.2, 1.1
     reader, writer = Pipe(duplex=False)
     with reader, writer:
-        client = SimpleNamespace(_connection=reader, log_path="partial-frame probe")
+        client = SimpleNamespace(_frames=Frames(reader.fileno()))
         os.write(writer.fileno(), struct.pack("!i", 2) + b"a")
         timer = threading.Timer(stall, os.write, (writer.fileno(), b"b"))
         timer.start()

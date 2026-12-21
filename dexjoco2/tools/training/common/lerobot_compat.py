@@ -66,6 +66,17 @@ def _trackio_videos(evaluate):
         yield tracked_eval
 
 
+def validate_reset_options(served, expected):
+    """LeRobot only warns about kwargs, including a different fixture or rollout cap."""
+    def options(config):
+        return (config.get("kwargs") or {}).get("make_env_kwargs") or {}
+
+    actual, requested = options(served), options(expected)
+    for field, default in (("initialization", "task-default"), ("max_steps", None), ("reset_episode", None)):
+        if actual.get(field, default) != requested.get(field, default):
+            raise ValueError(f"Live environment differs from client configuration: {field}")
+
+
 @contextmanager
 def served_environment(timeout, validate):
     """Check the live server descriptor while LeRobot creates the remote env."""
@@ -75,6 +86,7 @@ def served_environment(timeout, validate):
 
     def check_served(served, expected, endpoint):
         original(served, expected, endpoint)
+        validate_reset_options(served, expected)
         validate(served)
 
     with (

@@ -394,11 +394,15 @@ class UnifiedEnv(gym.Env):
                           sim_time=np.float64(self.runtime.world.current_time))
             self.recorded_sample = freeze_sample(fields, images)
         masked = self.contract.get("masked_cameras", ())
+        extra = {}
+        if getattr(self, "leaderboard", False) and self.sensors:
+            extra["contact_report_fresh"] = fields["contact_report_fresh"][:len(self.active_sides)].copy()
         self._last_images = {
             c: np.zeros_like(images[c]) if c in masked else images[c].copy()
             for c in self.contract["cameras"]
         }
         return {
+            **extra,
             **tactile_observation(fields, self.contract["sides"], self.tactile_modalities, self.tactile_encoding),
             "agent_pos": encode_state(fields["wrist_pose"], fields["robot_joint_position"], self.contract, self._policy_frame()),
             "pixels": self._last_images,
@@ -439,12 +443,23 @@ class UnifiedEnv(gym.Env):
             self.seed_trace.write("physics_request", world_action=full_action,
                                   physics_tick=self.session.tick, sim_time=self.runtime.world.current_time)
         was_success = bool(self.native_task.state.succeed)
-        count = self.session.step(self.native_task, full_action)
+        if getattr(self, "leaderboard", False):
+            def finished():
+                state = self.native_task.state
+                return state.done or state.succeed
+
+            count = self.session.step(self.native_task, full_action, stop_condition=finished)
+        else:
+            count = self.session.step(self.native_task, full_action)
         self._row += 1
         self.last_executed_steps = count
         horizon = self._row >= self._max_episode_steps
         state = self.native_task.state
         terminated = bool(state.done and not state.truncated)
+        if getattr(self, "leaderboard", False):
+            if getattr(state, "physics_error", False):
+                raise SimulatorFault("Invalid task physics")
+            terminated |= bool(state.succeed)
         truncated = bool(state.truncated or (horizon and not terminated))
         self._finished = terminated or truncated
         reward = float(self.native_task.state.succeed and not was_success)

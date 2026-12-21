@@ -4,9 +4,17 @@ from functools import partial
 from pathlib import Path
 
 from tools.training.common.policy_contract import merged_sources
-from tools.training.common.sim.envhub import IsaacVectorEnv, parse_sim_devices
+from tools.training.common.sim.envhub import IsaacVectorEnv, parse_sim_devices, sim_settings as task_settings
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def sim_settings(task, *, dataset, eval_tasks=None, **kwargs):
+    source = merged_sources(dataset)
+    descriptions = [task_settings(name, contract=source[name]) for name in (eval_tasks or source)]
+    if any(row != descriptions[0] for row in descriptions):
+        raise ValueError("Cannot combine different action semantics in one deployment")
+    return descriptions[0]
 
 
 def contracts(dataset, replay_root=None):
