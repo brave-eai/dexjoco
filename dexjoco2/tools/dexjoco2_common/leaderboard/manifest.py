@@ -5,7 +5,8 @@ from dataclasses import dataclass
 from .bundle import HZ, RULES, PROTOCOL, canonical, digest, load_catalog, parse
 
 PUBLIC = tuple(RULES["public_seeds"])
-PAIRS = RULES["pairs_per_seed"]
+TIERS = RULES["tiers"]
+PAIRS = TIERS["full"]["pairs"]
 CONDITIONS = tuple(RULES["conditions"])
 
 
@@ -40,30 +41,32 @@ def _seed(*parts):
     return int(digest([PROTOCOL, RULES["generator"], *parts])[:8], 16)
 
 
-def _pairs(name, suite):
-    """Assign the shuffled ten-item cycle to three independently permuted blocks."""
+def _pairs(name, suite, tier):
+    """Carry the ten-instruction cycle across seeds so two five-pair tails complement each other."""
     key = (suite.name, name)
-    cycle = sorted(range(1, 11), key=lambda i: _seed("cycle", *key, i))
-    for block, seed in enumerate(suite.seeds):
-        language = [_seed("language", *key, seed, i) for i in range(PAIRS)]
-        order = sorted(range(PAIRS), key=language.__getitem__)
-        variants = {i: cycle[(block * PAIRS + j) % len(cycle)] for j, i in enumerate(order)}
-        for i in range(PAIRS):
-            yield seed, i, language[i], variants[i]
+    spec = TIERS[tier]
+    total = spec["seeds"] * spec["pairs"]
+    for start in range(0, total, 10):
+        first_seed = suite.seeds[start // spec["pairs"]]
+        cycle = sorted(range(1, 11), key=lambda j: _seed("cycle", *key, first_seed, start, j))
+        for index, variant in enumerate(cycle[:total - start], start):
+            block, i = divmod(index, spec["pairs"])
+            seed = suite.seeds[block]
+            yield seed, i, _seed("language", *key, seed, i), variant
 
 
-def manifest(mode, *, suite=Suite(), tasks=None, shard=0, shards=1):
+def manifest(mode, *, suite=Suite(), tier="full", tasks=None, shard=0, shards=1):
     """Shards own whole pairs. Subsets use the same case identities as a full run."""
     catalog, fingerprint = load_catalog()
     table = catalog["tasks"]
     selected = tuple(table if tasks is None else tasks)
     if not selected or len(set(selected)) != len(selected) or set(selected) - table.keys():
         raise ValueError("Select one or more distinct leaderboard tasks")
-    if mode not in RULES["modes"] or not 0 <= shard < shards:
-        raise ValueError("Invalid execution mode or shard")
+    if tier not in TIERS or mode not in RULES["modes"] or not 0 <= shard < shards:
+        raise ValueError("Invalid evaluation tier, execution mode or shard")
     for name in selected:
         task = table[name]
-        for seed, i, language, variant in _pairs(name, suite):
+        for seed, i, language, variant in _pairs(name, suite, tier):
             key = (suite.name, name, seed, i)
             if _seed("shard", *key) % shards != shard:
                 continue
@@ -85,13 +88,13 @@ def manifest(mode, *, suite=Suite(), tasks=None, shard=0, shards=1):
                 }
 
 
-def expected_cases(mode, suite):
-    return {row["episode_id"]: row for row in manifest(mode, suite=suite)}
+def expected_cases(mode, suite, tier="full"):
+    return {row["episode_id"]: row for row in manifest(mode, suite=suite, tier=tier)}
 
 
-def match_cases(rows, mode, suite):
+def match_cases(rows, mode, suite, tier):
     """Join untrusted, unordered rows to the complete official set exactly once."""
-    remaining = expected_cases(mode, suite)
+    remaining = expected_cases(mode, suite, tier)
     for row in rows:
         key = row.get("episode_id") if isinstance(row, dict) else None
         if not isinstance(key, str) or key not in remaining:
@@ -101,7 +104,7 @@ def match_cases(rows, mode, suite):
         raise ValueError(f"Missing {len(remaining)} episodes, including {next(iter(remaining))}")
 
 
-def validate_manifest(rows, mode, *, suite=Suite()):
-    for row, case in match_cases(rows, mode, suite):
+def validate_manifest(rows, mode, *, suite=Suite(), tier="full"):
+    for row, case in match_cases(rows, mode, suite, tier):
         if canonical(row) != canonical(case):
             raise ValueError(f"Modified case: {case['episode_id']}")

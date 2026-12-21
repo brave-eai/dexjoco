@@ -74,10 +74,12 @@ def main(argv=None):
                                           cancel=None, mode=args.mode, deform=deform)) as policy:
                     checks.append(probe(policy, case))
             print(json.dumps(dict(system_id=system, mode=args.mode, device=device,
-                                  isolation=policy.isolation, checks=checks), indent=2))
+                                  isolation=policy.isolation, api_model=policy.api_model, checks=checks), indent=2))
         except (ValueError, OSError, PolicyError, ImportError) as exc:
             detail = ""
-            if log.is_file():
+            if args.api_key_env:
+                detail = "API policy logs are withheld to protect credentials."
+            elif log.is_file():
                 with log.open("rb") as stream:
                     stream.seek(max(0, log.stat().st_size - 2048))
                     detail = stream.read().decode(errors="replace")

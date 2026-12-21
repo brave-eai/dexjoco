@@ -5,7 +5,7 @@ from fractions import Fraction
 from statistics import stdev
 
 from .bundle import HZ, RULES, PROTOCOL, canonical, digest, is_digest, load_catalog
-from .manifest import CONDITIONS, PAIRS, Suite, match_cases
+from .manifest import CONDITIONS, TIERS, Suite, match_cases
 from .protocol import ASYNC, ASYNC_SETTINGS, deform_options, integer, validate_rates
 from .timing import timing_report, validate_timing
 
@@ -37,6 +37,8 @@ def validate_isolation(run, suite):
         raise ValueError("Missing or invalid policy isolation mode")
     if suite.name != "public" and run["isolation"] != "bubblewrap":
         raise ValueError("Private evaluation requires Bubblewrap")
+    if "api_model" in run and (suite.name != "public" or not _text(run["api_model"])):
+        raise ValueError("Remote models require a public suite and a declared model version")
 
 
 def validate_run(run, suite, *, allow_legacy=False):
@@ -46,22 +48,24 @@ def validate_run(run, suite, *, allow_legacy=False):
     fields = {"protocol", "suite", "suite_sha256", "mode", "system_id", "policy_scope",
               "agent", "external_data", "delivered_hz", "used_hz", "evaluation"}
     # Older public score files predate both the environment profile and isolation field.
-    if not allow_legacy or suite.name != "public" or "environment_sha256" in run or "isolation" in run:
+    if not allow_legacy or suite.name != "public" or run.keys() & {"environment_sha256", "isolation", "api_model"}:
         validate_isolation(run, suite)
         fields.add("isolation")
     if run.get("mode") == ASYNC:
         fields.add("async_settings")
+    if "api_model" in run:
+        fields.add("api_model")
     if "environment_sha256" in run:
         if not is_digest(run["environment_sha256"]):
             raise ValueError("Invalid execution environment digest")
         fields.add("environment_sha256")
     if (run.keys() not in (fields, fields | {"deform_format"}) or run["protocol"] != PROTOCOL
             or run["suite_sha256"] != fingerprint or run["suite"] != suite.name
-            or run["mode"] not in RULES["modes"] or run["evaluation"] != "full"
+            or run["mode"] not in RULES["modes"] or not _text(run["evaluation"]) or run["evaluation"] not in TIERS
             or run["policy_scope"] not in ("single_frozen", "task_specific")
             or not _text(run["system_id"]) or not _text(run["agent"])
             or not isinstance(run["external_data"], list) or not all(map(_text, run["external_data"]))):
-        raise ValueError("Expected a full leaderboard run declaration for this suite")
+        raise ValueError("Expected a leaderboard run declaration for this suite")
     validate_delivery(run)
     validate_rates(run["used_hz"])
     for sensor, hz in run["used_hz"].items():
@@ -112,7 +116,9 @@ def score(run, rows, *, suite=Suite()):
     ticks = inferences = latency = 0
     arms = {}
     timed = []
-    for row, case in match_cases(rows, run["mode"], suite):
+    tier = run["evaluation"]
+    spec = TIERS[tier]
+    for row, case in match_cases(rows, run["mode"], suite, tier):
         validate_result(row, case, run_hash)
         if run["mode"] == ASYNC:
             timed.append(row)
@@ -129,19 +135,22 @@ def score(run, rows, *, suite=Suite()):
 
     def rate(seeds, tasks, conditions):
         count = sum(successes[s, t, c] for s in seeds for t in tasks for c in conditions)
-        # Each cell has exactly PAIRS valid trials. Equal cell weights equal task weights.
-        return Fraction(count, PAIRS * len(seeds) * len(tasks) * len(conditions))
+        return Fraction(count, spec["pairs"] * len(seeds) * len(tasks) * len(conditions))
 
     tasks = sorted(arms)
-    seeds = suite.seeds
+    seeds = suite.seeds[:spec["seeds"]]
     by_seed = {str(s): rate([s], tasks, CONDITIONS) for s in seeds}
     mean = rate(seeds, tasks, CONDITIONS)
+    sensors = run["used_hz"]
+    inputs = {(False, False): "vision", (True, False): "wrench", (False, True): "deform", (True, True): "both"}
     return {
         **({"timing": timing_report(timed)} if timed else {}),
         "run": run, "run_sha256": run_hash, "episodes": sum(outcomes.values()),
         "outcomes": {k: outcomes[k] for k in OUTCOMES},
-        "eligible": suite.name == "public" and run["policy_scope"] == "single_frozen",
-        "mean": float(mean), "std": stdev(by_seed.values()),
+        "evaluation": tier, "input": inputs["finger_wrench" in sensors, "deform_map" in sensors],
+        "view": "visuotactile" if sensors else "vision",
+        "eligible": spec["ranked"] and suite.name == "public" and run["policy_scope"] == "single_frozen",
+        "mean": float(mean), "std": stdev(by_seed.values()) if len(seeds) > 1 else None,
         "by_seed": {s: float(v) for s, v in by_seed.items()},
         "by_condition": {c: float(rate(seeds, tasks, [c])) for c in CONDITIONS},
         "by_task": {

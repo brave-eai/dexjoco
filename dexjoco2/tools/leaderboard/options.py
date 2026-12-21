@@ -1,6 +1,7 @@
 """Shared launcher options for evaluation, preflight and performance probes."""
 
 import math
+import os
 from pathlib import Path
 import sys
 
@@ -17,6 +18,8 @@ def add_policy_arguments(parser):
     parser.add_argument("--policy-device", default="cpu", help="cpu or cuda:N, optionally one per simulator slot")
     parser.add_argument("--policy-memory-mib", type=int, help="Optional per-process PyTorch CUDA allocator limit")
     parser.add_argument("--policy-timeout", type=float, default=60)
+    parser.add_argument("--api-model", help="Declare a versioned API model and enable host networking for this policy")
+    parser.add_argument("--api-key-env", metavar="NAME", help="Pass one environment variable as DEXJOCO_API_KEY")
     parser.add_argument("--finger-wrench", type=int, nargs="?", const=RULES["tactile_default_hz"],
                         choices=RULES["tactile_hz"]["finger_wrench"])
     add_deform_arguments(parser)
@@ -46,6 +49,12 @@ def policy_settings(parser, args):
     if args.policy_dir and not args.policy_dir.is_dir():
         parser.error("--policy-dir must identify a policy project directory")
     script = args.policy_script or args.policy_dir
+    if args.api_model is not None:
+        if not script or not args.api_model.strip():
+            parser.error("--api-model requires a custom policy and a nonempty model identifier")
+        print("Warning: --api-model grants the policy host network access. Use only trusted code.", file=sys.stderr)
+    if args.api_key_env is not None and (not args.api_model or not os.environ.get(args.api_key_env)):
+        parser.error("--api-key-env requires --api-model and a nonempty environment variable")
     return (script.resolve() if script else None, args.checkpoint.resolve() if args.checkpoint else None,
             rates, deform)
 
@@ -54,7 +63,8 @@ def prepare_policy(args, script, checkpoint, slots=1):
     """Resolve the same policy assets and launch options for preflight and evaluation."""
     devices = policy_devices(args.policy_device, slots)
     commands = [launch_command(args.policy_python, script, checkpoint, trusted_local=args.trusted_local,
-                               device=d, memory_mib=args.policy_memory_mib) for d in devices]
+                               device=d, memory_mib=args.policy_memory_mib, api_model=args.api_model,
+                               api_key_env=args.api_key_env) for d in devices]
     return identity(script, checkpoint), devices, commands
 
 

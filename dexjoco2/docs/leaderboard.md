@@ -1,14 +1,24 @@
 # DexJoCo2 Leaderboard
 
-Start with a two-episode trial. A ranked run requires **2,700 episodes on one
-board**. Choose the board that matches what you want to measure.
+Choose one board and one evaluation size. **Core is enough to rank.**
+Full is encouraged for a more reliable comparison.
 
 | Board | What happens during inference |
 | --- | --- |
 | `sync` (default) | Simulation pauses while your policy computes its next action. |
 | `real_time_async` | Measured response time delays actions on the 30 Hz control clock, even when simulation runs slower than real time. |
 
-The boards rank independently. You can enter either one or run both separately.
+The boards rank independently. Each pair includes one Standard episode and one Randomized episode with the same physical setup. Randomized changes the appearance and instruction wording.
+
+| Evaluation | Seeds | Pairs per task per seed | Episodes | Result |
+| --- | ---: | ---: | ---: | --- |
+| Quick | 1 | 10 | 360 | Local score only |
+| Core | 1 | 25 | 900 | Ranked |
+| Full | 3 | 25 | 2,700 | Ranked with seed standard deviation |
+
+All three cover 18 tasks and all ten instruction variants per task. Quick and Core use seed 2741. Full adds 5189 and 9323.
+
+Only results with the same evaluation suite fingerprint can be combined. Start a new run if the suite has changed.
 
 ## 1. Prepare the environment
 
@@ -25,8 +35,9 @@ conda activate dexjoco2
 dexjoco2-leaderboard check --root .
 ```
 
-Look for `"resources_verified": true`. If the command is missing after an
-update, run `python -m pip install -e . --no-deps` in the activated environment.
+Look for `"resources_verified": true` and `"episodes_per_mode": 2700` for the
+default Full check. If the command is missing or reports the old size after
+an update, run `python -m pip install -e . --no-deps` in the activated environment.
 
 ### Choose how to run your policy
 
@@ -34,12 +45,11 @@ update, run `python -m pip install -e . --no-deps` in the activated environment.
   This requires user namespaces. If needed, an Ubuntu administrator can run
   `sudo apt install bubblewrap`.
 - **Without sudo or user namespaces.** For your own trusted policy, add
-  `--trusted-local` to `check-policy` and `evaluate`, including `evaluate --full`.
+  `--trusted-local` to `check-policy` and `evaluate`, including scored runs.
   The policy still runs in a separate process but has your account's file and
   network access. Only use this option for code you trust.
 
-Private reruns require Bubblewrap. If the sandbox cannot start, the evaluator
-stops unless you explicitly chose `--trusted-local` for a public run.
+**API agents.** For public runs with a trusted agent, add `--api-model provider/model-revision` to both commands. This enables host network access inside Bubblewrap. Pin the remote model revision and include all API calls in the policy's measured response time. See [API credentials](../examples/leaderboard/README.md#api-agents). Private reruns require offline Bubblewrap isolation.
 
 ## 2. Try a short evaluation
 
@@ -72,50 +82,51 @@ dexjoco2-leaderboard check-policy \
   --policy-dir "$POLICY" --mode "$MODE" --policy-device cuda:0
 ```
 
-Use the same policy and sensor options for the check and the full run.
+Keep the same policy and sensor options for evaluation.
 
 - **Separate Python environment.** Add `--policy-python /path/to/env/bin/python` if your model dependencies are installed there.
 - **Tactile inputs.** Omit both flags for RGB and state alone. To enable touch, add either or both of `--finger-wrench 120` and `--deform-map 60`. Each accepts 30, 60 or 120 Hz. Maps default to uint8 TacMap.
 - **Separate GPUs.** Use `--policy-device cuda:1` to leave GPU 0 for simulation.
 
-## 4. Run the full evaluation
+## 4. Run an evaluation
 
-Use the policy and mode you checked in step 3. Replace `MyAgent` with your
-agent tag. This example uses RGB and state.
+Use `--quick` for a local score, `--core` for a ranking entry or `--full` for three seeds.
+You can start at any size. The following example runs Core with RGB and state.
 
 ```bash
-RUN="outputs/leaderboard/my-policy-$MODE"
+RUN="outputs/leaderboard/my-policy-$MODE-core"
 
-dexjoco2-leaderboard evaluate --full --mode "$MODE" --agent MyAgent \
+dexjoco2-leaderboard evaluate --core --mode "$MODE" --agent MyAgent \
   --policy-dir "$POLICY" --sim-devices cuda:0 --policy-device cuda:0 \
   --output "$RUN"
 ```
 
-- If you checked your policy with `--trusted-local`, add it to the command above as well.
-- For each enabled tactile stream, declare the frequency your policy actually uses. For example, add `--finger-wrench 120 --used-finger-wrench 120 --deform-map 60 --used-deform-map 60` if you use every sample. Use `0` for an unused stream.
+- Replace `MyAgent` with a stable system tag. Repeat any `--trusted-local` or API options used during the check.
+- Declare actual tactile use for each enabled input, e.g. `--finger-wrench 120 --used-finger-wrench 120 --deform-map 60 --used-deform-map 60`. Use `0` for an unused stream.
 - Declare each additional training data source with `--external-data "Dataset name"`.
-- **To resume after interruption**, repeat the same command. Keep the policy, settings and environment unchanged. Use a new output directory for a different run.
+- **Resume** by repeating the same command. Use a new output directory for different settings.
+- **Upgrade** by choosing a larger size, adding `--extend-from "$RUN"` and setting a new `--output`. A completed run can be reused when the system, board, settings and environment match. Quick to Core adds 540 episodes. Core to Full adds 1,800.
 
-## 5. Review and export your result
+## 5. Review and export
 
-Check `report.json` in the run directory. Once all 2,700 episodes are complete,
-replace the method and team names below and choose a new ZIP filename.
+The evaluator writes `report.json` automatically. Check that all episodes finished and `score` is present. Quick scores stay local. For Core or Full, choose a new ZIP name and fill in your details.
 
 ```bash
-dexjoco2-leaderboard export --run "$RUN" \
-  --method "My method" --team "My team" --output "$RUN.zip"
+dexjoco2-leaderboard export --run "$RUN" --output "$RUN.zip" \
+  --method "My model" --team "My team" --model-version "1.0" \
+  --method-type policy --access closed
 
 dexjoco2-leaderboard validate "$RUN.zip"
 ```
 
-Share only the validated ZIP. Keep the run directory and logs private.
-The ZIP records the isolation mode (`bubblewrap` or `trusted-local`).
-Both modes produce self-reported community results. Official verification
-requires a separate sandboxed rerun.
+- Use a consistent model name across versions and input combinations. Select `policy`, `agent` or `hybrid`.
+- Choose `open` when others can run your system independently. Provide `--code URL` with instructions and `--checkpoint URL` for any required weights. Otherwise choose `closed`. Both are eligible.
+- For optional ablations, share a `--comparison-id` across comparable runs, specify `--comparison-type modality`, `frequency` or `other`, and disclose training differences with `--comparison-notes`.
+- Share only the validated ZIP. Keep logs and run directories private. All local submissions are **Community** results. Only an independent organizer run can receive **Official** status. Both sources use the same ranking rules.
 
 ## Ranking rules
 
-- Use one frozen system across all 18 tasks. General skills may be combined. Policies selected separately for each task must use `--policy-scope task_specific` and are displayed without a rank.
-- Each task has 25 paired trials per seed for three official seeds. Both conditions start from the same physical setup. Randomized changes the appearance and instruction wording.
-- Success counts as one. Failure or timeout counts as zero. Each task's time limit covers the longest human demonstration and at least 1.5 times the mean human duration, rounded up to whole seconds. Recording time after success is excluded.
-- Both conditions and all tasks have equal weight. Each board ranks by mean success rate across seeds and reports the sample standard deviation. Sensor frequencies are disclosed and share the same ranking.
+- Use one frozen system across all tasks. Agents, planners, reusable skills and mixtures of experts are allowed. Do not switch task-specific policies manually or by task ID or instruction matching, use privileged information or update weights during evaluation. Task-specific systems must declare `--policy-scope task_specific` and remain unranked.
+- Each team and model has one Vision and one Visuotactile slot per board. Declared Wrench, Deform and Both inputs share the latter across frequencies. Overall includes both slots. Full takes precedence over Core in a slot, then higher mean wins. Preview with `dexjoco2-leaderboard rank first.zip second.zip --view overall`.
+- Success counts as one. Failure or timeout counts as zero. The time limit is the greater of the longest human demonstration and 1.5 times the mean, rounded up to whole seconds. Recording time after success is excluded.
+- Conditions and tasks have equal weight. Rank by mean success rate across seeds. Only Full reports the sample standard deviation across seeds.

@@ -5,6 +5,7 @@ from contextlib import closing
 import json
 import os
 from pathlib import Path
+import socket
 import struct
 import sys
 import threading
@@ -114,7 +115,7 @@ def test_device_mapping_and_visible_nodes(monkeypatch):
 
 
 @pytest.mark.skipif(os.getenv("DEXJOCO_TEST_BWRAP") != "1", reason="Requires unprivileged user namespaces")
-def test_read_only_project_and_sibling_module(tmp_path, capsys):
+def test_read_only_project_and_sibling_module(tmp_path, capsys, monkeypatch):
     secret = tmp_path / "trace.jsonl"
     secret.write_text("private")
     project = tmp_path / "model"
@@ -127,6 +128,16 @@ from local_model import Model
 assert not Path({str(secret)!r}).exists()
 assert not Path('/proc/{os.getpid()}').exists()
 assert 'DEXJOCO_TEST_BWRAP' not in os.environ
+assert "TEST_API_TOKEN" not in os.environ
+if "DEXJOCO_API_MODEL" in os.environ:
+    import socket
+    assert os.environ["DEXJOCO_API_KEY"] == "dummy-token"
+    assert Path("/etc/resolv.conf").is_file()
+    port = int(Path(__file__).with_name("port").read_text())
+    with socket.create_connection(("127.0.0.1", port), timeout=2) as api:
+        api.sendall(b"ready")
+else:
+    assert "DEXJOCO_API_KEY" not in os.environ
 try:
     Path(__file__).with_name("secret").write_text("unexpected")
 except OSError:
@@ -137,6 +148,19 @@ serve(Model)
 """)
     main(["--policy-dir", str(project)])
     assert json.loads(capsys.readouterr().out)["system_id"].startswith("project-")
+    monkeypatch.setenv("TEST_API_TOKEN", "dummy-token")
+    with socket.socket() as server:
+        server.bind(("127.0.0.1", 0))
+        server.listen(1)
+        server.settimeout(2)
+        (project / "port").write_text(str(server.getsockname()[1]))
+        main(["--policy-dir", str(project), "--task", "insert_usb",
+              "--api-model", "example/agent-42", "--api-key-env", "TEST_API_TOKEN"])
+        with server.accept()[0] as connection:
+            assert connection.recv(5, socket.MSG_WAITALL) == b"ready"
+    output = capsys.readouterr()
+    assert "dummy-token" not in output.out + output.err
+    assert json.loads(output.out)["api_model"] == "example/agent-42"
     assert not (project / "secret").exists()
 
 
@@ -309,17 +333,18 @@ def test_private_seed_file_must_be_hidden(cli, tmp_path, monkeypatch):
     seeds = project / "seeds.json"
     seeds.write_text("[11,12,13]")
     flags = ["--private-seeds", str(seeds), "--output", str(tmp_path / "out")]
-    for args in (["--policy-dir", str(project)], ["--trusted-local"], ["--trusted-local", "--full", "--agent", "x"]):
+    for args in (["--policy-dir", str(project)], ["--trusted-local"], ["--trusted-local", "--full", "--agent", "x"],
+                 ["--policy-script", __file__, "--api-model", "example/planner"]):
         with pytest.raises(SystemExit) as exc:
             cli.main([*flags, *args])
         assert exc.value.code == 2
 
 
-@pytest.mark.parametrize("mode", ["sync", "real_time_async"])
-def test_community_full_requires_explicit_opt_out(cli, tmp_path, monkeypatch, capsys, mode):
+@pytest.mark.parametrize("mode,tier,size", [("sync", "quick", 360), (ASYNC, "core", 900), ("sync", "full", 2700)])
+def test_community_tiers_require_explicit_opt_out(cli, tmp_path, monkeypatch, capsys, mode, tier, size):
     def capture(cases, run, output, slots, cancel, **kwargs):
-        assert len(cases) == 2700 and run["mode"] == mode
-        assert run["evaluation"] == "full" and run["isolation"] == "trusted-local"
+        assert len(cases) == size and run["mode"] == mode
+        assert run["evaluation"] == tier and run["isolation"] == "trusted-local"
         assert slots[0].policy_factory.args[0][0][0] != "bwrap"
         validate_run(run, Suite())
         return []
@@ -327,7 +352,7 @@ def test_community_full_requires_explicit_opt_out(cli, tmp_path, monkeypatch, ca
     monkeypatch.setattr(options, "has_bubblewrap", lambda: False)
     monkeypatch.setattr(cli, "environment", lambda *args: {"cpu": "test"})
     monkeypatch.setattr(cli, "evaluate", capture)
-    flags = ["--mode", mode, "--full", "--agent", "test", "--output", str(tmp_path / "out")]
+    flags = ["--mode", mode, "--" + tier, "--agent", "test", "--output", str(tmp_path / "out")]
     for command, args in ((main, []), (cli.main, flags)):
         with pytest.raises(SystemExit):
             command(args)

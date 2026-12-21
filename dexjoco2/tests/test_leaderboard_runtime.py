@@ -28,7 +28,7 @@ from dexjoco2_common.leaderboard.scoring import validate_result, validate_run
 from dexjoco2_common.leaderboard.timing import timing_report
 from dexjoco2_common.tacmap_image import TACMAP_ENCODING, tacmap_image
 from tools.leaderboard.async_loop import AsyncLoop
-from tools.leaderboard.evaluator import Slot, evaluate, publish, report, result
+from tools.leaderboard.evaluator import Slot, evaluate, pin, publish, report, result
 from tools.leaderboard.__main__ import select_cases
 from tools.leaderboard.tactile import TactileWindow
 from tools.leaderboard.replay_wrench import compare
@@ -431,19 +431,54 @@ def test_pairs_and_shards_cover_all_tasks():
         assert not set(msg) & {"condition", "visual_seed", "language_seed", "pair_id"}
 
 
-def test_full_report_requires_all_shards_and_no_errors():
-    run = FULL_RUN
-    table = {case["episode_id"]: case for case in manifest("sync")}
+@pytest.mark.parametrize("tier,size", [("quick", 360), ("core", 900), ("full", 2700)])
+def test_scored_report_requires_all_shards_and_no_errors(tier, size):
+    run = dict(FULL_RUN, evaluation=tier)
+    table = {case["episode_id"]: case for case in manifest("sync", tier=tier)}
     run_hash = digest(run)
     rows = [result(c, run_hash, 1, "success" if c["condition"] == "standard" else "timeout",
-                   c["limit_ticks"], 2, 200) for shard in (1, 0) for c in manifest("sync", shard=shard, shards=2)]
+                   c["limit_ticks"], 2, 200) for shard in (1, 0)
+            for c in manifest("sync", tier=tier, shard=shard, shards=2)]
     summary = report(run, rows, table)
-    assert summary["score"]["mean"] == 0.5 and summary["score"]["std"] == 0
-    assert summary["resolved"] == 2700 and summary["inference_count"] == 5400
+    assert summary["score"]["mean"] == 0.5 and summary["score"]["std"] == (0 if tier == "full" else None)
+    assert summary["score"]["eligible"] == (tier != "quick")
+    assert summary["resolved"] == size and summary["inference_count"] == 2 * size
     assert report(run, rows[:-2], table)["score"] is None
     rows[-1].update(outcome="simulator_fault", first_success_tick=None)
     partial = report(run, rows, table)
-    assert partial["score"] is None and partial["resolved"] == 2699
+    assert partial["score"] is None and partial["resolved"] == size - 1
+
+
+def test_extend_reuses_only_verified_matching_episodes(tmp_path, monkeypatch):
+    cancel = threading.Event()
+    slot = Slot(None, None, cancel)
+    executed = []
+
+    def rollout(case, run, debug_steps, output):
+        executed.append(case["episode_id"])
+        slot.reset_info = {"seed": case["physics_seed"]}
+        pin(output / "pairs" / (digest(case["pair_id"]) + ".json"), slot.reset_info)
+        slot.ticks = slot.count = 1
+        return "success"
+
+    monkeypatch.setattr(slot, "rollout", rollout)
+    env = {"cpu": "test"}
+    source, target = tmp_path / "quick", tmp_path / "core"
+    quick = dict(FULL_RUN, evaluation="quick", environment_sha256=digest(env))
+    core = dict(quick, evaluation="core")
+    evaluate(list(manifest("sync", tier="quick")), quick, source, [slot], cancel, environment=env)
+    group = [c for c in manifest("sync", tier="core", tasks=[USB]) if c["pair_index"] in (0, 10)]
+    executed.clear()
+    for _ in range(2):
+        rows = evaluate(group, core, target, [slot], cancel, environment=env, extend_from=source)
+        assert len(rows) == 4 and all(r["run_sha256"] == digest(core) for r in rows)
+        assert executed == [c["episode_id"] for c in group[2:]]
+    with pytest.raises(ValueError, match="differs"):
+        evaluate(group, dict(core, system_id="new"), tmp_path / "bad", [slot], cancel,
+                 environment=env, extend_from=source)
+    (source / "pairs" / (digest(group[0]["pair_id"]) + ".json")).write_text("{}")
+    with pytest.raises(ValueError, match="Pair settings"):
+        evaluate(group, core, tmp_path / "tampered", [slot], cancel, environment=env, extend_from=source)
 
 
 def test_full_run_rejects_debug_cap_missing_pair_or_unsupported_rate(tmp_path):

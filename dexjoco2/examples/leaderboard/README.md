@@ -36,6 +36,16 @@ dexjoco2-leaderboard check-policy --policy-script examples/leaderboard/rgb_polic
 | [Return several actions at once](action_chunk_policy.py) | No extra options |
 | [Update planned actions during execution](async_policy.py) | `--mode real_time_async` |
 
+## API agents
+
+For a trusted agent calling an external model, set the token in a local environment variable (here `MODEL_API_KEY`). Add the following flags to both `check-policy` and `evaluate`.
+
+```bash
+--api-model provider/model-revision --api-key-env MODEL_API_KEY
+```
+
+The policy reads `DEXJOCO_API_MODEL` and, if requested, `DEXJOCO_API_KEY`. Use the same pinned revision throughout. The model identifier is public. Never put credentials in the identifier, project or logs. This option enables host networking, including access to local services. Use only permitted observations and make remote decisions during prediction. Async counts network and provider latency.
+
 ## LeRobot checkpoint
 
 For an RGB and state model, use your LeRobot interpreter and the local
@@ -47,8 +57,8 @@ dexjoco2-leaderboard check-policy \
   --checkpoint /path/to/pretrained_model --policy-device cuda:0
 ```
 
-A right-arm-only model can be tested with `--task insert_usb`. A full run
+A right-arm-only model can be tested with `--task insert_usb`. A scored run
 requires support for both single-arm and two-arm tasks.
 
 After the check, use the same policy options for a [short trial](../../docs/leaderboard.md#2-try-a-short-evaluation)
-or a [full evaluation](../../docs/leaderboard.md#4-run-the-full-evaluation).
+or a [scored evaluation](../../docs/leaderboard.md#4-run-an-evaluation).

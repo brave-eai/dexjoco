@@ -1,5 +1,6 @@
 """Offline conformance, timing replay and submissions. No simulator or training dependencies."""
 
+from collections import Counter
 from copy import deepcopy
 import json
 import math
@@ -23,7 +24,8 @@ from tools.dexjoco2_common.leaderboard.submission import LIMITS, export, validat
 from tools.dexjoco2_common.leaderboard.timeline import Timeline, replay
 
 MS = 1_000_000
-METADATA = dict(method="Test", team="Bench", code="https://example.org/code")
+METADATA = dict(method="Test", team="Bench", model_version="1.0", method_type="policy",
+                access="open", code="https://example.org/code")
 
 
 @pytest.fixture(scope="module")
@@ -74,8 +76,8 @@ def test_success_clock_and_integer_ceiling():
 def test_pinned_cases_and_instructions(cases):
     assert PUBLIC == (2741, 5189, 9323)
     assert len({row["physics_seed"] for row in cases}) == 1350
-    assert digest(cases) == "bb36237a954196debf6f39256942ea5b1eb675c40ac083ab415da755d54a6256"
-    assert digest(list(manifest(ASYNC))) == "1b92646d38c880f0048a1e65ac5961d5f694559b11c7ac6b66bc0d1b77fdee90"
+    assert digest(cases) == "a16b04f60abebd9f01b9a0137e4a880c29b1f099c9e1167bc02bce5f490dcddb"
+    assert digest(list(manifest(ASYNC))) == "d27ce0ae3d681ceeb2ecc22b1f02e16a3bbe0854c900f41f6b8b1332e5c3c7d9"
     tasks = load_catalog()[0]["tasks"]
     for standard, randomized in zip(cases[::2], cases[1::2], strict=True):
         task = tasks[standard["task"]]
@@ -87,6 +89,23 @@ def test_pinned_cases_and_instructions(cases):
                          "unlock_phone": ("123",), "childproof_bottle": ("counterclockwise",),
                          "cabinet_retrieval": ("corn", "apple"), "hanoi": ("medium", "small", "large")}.items():
         assert all(all(t in text.lower() for t in tokens) for text in tasks[name]["variants"])
+
+
+@pytest.mark.parametrize("tier,pairs", [("quick", 10), ("core", 25)])
+def test_first_seed_tiers(cases, tier, pairs):
+    selected = list(manifest("sync", tier=tier))
+    assert selected == [c for c in cases if c["seed"] == PUBLIC[0] and c["pair_index"] < pairs]
+    for task in load_catalog()[0]["tasks"]:
+        variants = Counter(c["instruction_id"] for c in selected if c["task"] == task and c["condition"] == "randomized")
+        assert sorted(variants.values()) == ([1] * 10 if tier == "quick" else [2] * 5 + [3] * 5)
+    run = example(tier=tier)["run"]
+    run.update(used_hz={}, api_model="example/planner-2026")
+    report = score(run, results(selected, run, lambda c: c["condition"] == "standard"))
+    assert report["episodes"] == 36 * pairs and report["std"] is None
+    assert report["view"] == report["input"] == "vision"
+    assert report["by_seed"] == {"2741": 0.5} and report["eligible"] == (tier == "core")
+    with pytest.raises(ValueError, match="Missing"):
+        score(run, results(selected[:-2], run, lambda _: True))
 
 
 def test_manifest_subsets(cases):
@@ -380,8 +399,8 @@ def test_cli_async_replay(tmp_path, command):
     assert subprocess.run(check, capture_output=True).returncode == 1
 
 
-def declare(folder, mode="sync", scope="single_frozen", isolation="bubblewrap"):
-    ex = example(mode)
+def declare(folder, mode="sync", scope="single_frozen", isolation="bubblewrap", tier="full"):
+    ex = example(mode, tier)
     env = dict(evaluator_sha256="a" * 64, policy_packages_sha256="b" * 64, policy_python="3.12",
                evaluator_python="3.11", sim_python="3.11", cpu="Example", driver="580",
                architecture="x86_64", slots=[dict(sim="Test", policy="cpu", shared=False)], torch_memory_mib=None)
@@ -394,7 +413,7 @@ def declare(folder, mode="sync", scope="single_frozen", isolation="bubblewrap"):
 
 
 def write_shard(folder, run, shard):
-    cases = manifest(run["mode"], shard=shard, shards=2)
+    cases = manifest(run["mode"], tier=run["evaluation"], shard=shard, shards=2)
     rows = results(cases, run, lambda c: c["condition"] == "standard")
     path = folder / "results.jsonl"
     path.write_text("".join(canonical(r) + "\n" for r in rows))
@@ -408,21 +427,27 @@ def write_shard(folder, run, shard):
 def test_score_export_validate(tmp_path, command, mode, scope, isolation):
     a, b = tmp_path / "a", tmp_path / "b"
     path = tmp_path / "submission.zip"
-    run = declare(a, mode, scope, isolation)
-    declare(b, mode, scope, isolation)
+    tier = "core" if isolation == "trusted-local" else "full"
+    run = declare(a, mode, scope, isolation, tier)
+    declare(b, mode, scope, isolation, tier)
     files = [write_shard(b, run, 1), write_shard(a, run, 0)]
 
     def cli(*args):
         return json.loads(subprocess.check_output([*command, *args]))
 
     report = cli("score", "--run", a / "run.json", *files)
-    result = cli("export", "--run", b, "--run", a, "--method", "Test", "--team", "Bench", "--output", path)
+    result = cli("export", "--run", b, "--run", a, "--method", "Test", "--team", "Bench", "--output", path,
+                 "--model-version", "2", "--method-type", "hybrid", "--access", "closed",
+                 "--comparison-id", "hands", "--comparison-type", "modality", "--project-url", "https://example.org")
     verified = cli("validate", path)
     assert result["eligible"] == (scope == "single_frozen")
     assert verified["isolation"] == result["isolation"] == isolation
-    assert verified["verification"] == result["verification"] == "community"
+    assert verified["evaluation_source"] == result["evaluation_source"] == "community"
     assert verified["metrics"] == report and report["run"] == run
-    assert report["episodes"] == 2700 and report["mean"] == 0.5 and report["std"] == 0
+    assert verified["submission"]["comparison_id"] == "hands" and result["view"] == "visuotactile"
+    assert bool(cli("rank", path).get(mode)) == result["eligible"]
+    assert report["episodes"] == (900 if tier == "core" else 2700)
+    assert report["mean"] == 0.5 and report["std"] == (None if tier == "core" else 0)
     assert report["by_condition"] == {"standard": 1, "randomized": 0}
     assert ("timing" in report) == (mode == ASYNC)
     if mode == ASYNC:
@@ -448,6 +473,10 @@ def test_export_rejects_missing_conflicting_and_private_shards(tmp_path):
     path = tmp_path / "submission.zip"
     run = declare(a)
     declare(b)
+    for fields in (dict(evaluation_source="official"), dict(comparison_type="modality"),
+                   dict(method_type="unknown"), dict(access="partial"), dict(project_url="file:///local")):
+        with pytest.raises(ValueError):
+            export([a], dict(METADATA, **fields), path)
     write_shard(a, run, 0)
     with pytest.raises(ValueError, match="Missing"):
         export([a], METADATA, path)
@@ -461,11 +490,31 @@ def test_export_rejects_missing_conflicting_and_private_shards(tmp_path):
         (a / "run.json").write_text(canonical(invalid))
         with pytest.raises(ValueError, match="isolation"):
             export([a], METADATA, path)
-    for fields in (dict(suite=Suite((40, 41, 42)).name), dict(evaluation="diagnostic")):
+    for fields in (dict(suite=Suite((40, 41, 42)).name), dict(evaluation="diagnostic"), dict(evaluation="quick")):
         (a / "run.json").write_text(canonical(dict(run, **fields)))
         with pytest.raises(ValueError):
             export([a], METADATA, path)
     assert not path.exists()
+
+
+def test_model_slots_and_full_precedence(monkeypatch):
+    from tools.dexjoco2_common.leaderboard import submission
+
+    def entry(mode, tier, sensor, mean):
+        metrics = dict(run=dict(mode=mode, isolation="bubblewrap"), evaluation=tier, input=sensor,
+                       view="vision" if sensor == "vision" else "visuotactile", eligible=True,
+                       mean=mean, std=None, episodes=900 if tier == "core" else 2700)
+        data = dict(METADATA, results_sha256=digest(metrics))
+        return dict(submission=data, metrics=metrics, **submission._summary(metrics))
+
+    monkeypatch.setattr(submission, "validate", lambda item: item)
+    entries = [entry("sync", "core", "vision", .6), entry("sync", "core", "wrench", .9),
+               entry("sync", "full", "deform", .7), entry("sync", "full", "both", .8),
+               entry(ASYNC, "core", "wrench", .6)]
+    boards = submission.rank(entries)
+    assert [(r["rank"], r["input"]) for r in boards["sync"]] == [(1, "both"), (2, "vision")]
+    assert len(boards[ASYNC]) == 1
+    assert submission.rank(entries, "vision")["sync"][0]["rank"] == 1
 
 
 def test_private_timing_requires_matching_suite(tmp_path):

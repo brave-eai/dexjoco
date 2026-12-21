@@ -6,13 +6,17 @@ import zipfile
 import zlib
 
 from .bundle import canonical, digest, is_digest, parse
-from .manifest import Suite
+from .manifest import Suite, TIERS
 from .scoring import score, validate_run
 
 
 LIMITS = {"submission.json": 16384, "run.json": 65536, "environment.json": 65536,
           "results.jsonl": 128 << 20, "metrics.json": 1 << 20}
-LINKS = ("paper", "code", "checkpoint")
+LINKS = ("paper", "code", "checkpoint", "project_url")
+REQUIRED = ("method", "team", "model_version", "method_type", "access")
+OPTIONAL = ("organization", "comparison_id", "comparison_type", "comparison_notes", *LINKS)
+CHOICES = {"method_type": ("agent", "policy", "hybrid"), "access": ("open", "closed"),
+           "comparison_type": ("modality", "frequency", "other")}
 
 
 def _text(value, limit=256):
@@ -20,13 +24,21 @@ def _text(value, limit=256):
 
 
 def _metadata(data):
-    if not isinstance(data, dict) or data.keys() - {"method", "team", "organization", *LINKS}:
+    if not isinstance(data, dict) or data.keys() - {*REQUIRED, *OPTIONAL}:
         raise ValueError("Unexpected submission fields")
-    for key in ("method", "team"):
+    for key in REQUIRED:
         if not _text(data.get(key)):
             raise ValueError(f"Missing or invalid {key}")
-    if "organization" in data and not _text(data["organization"]):
-        raise ValueError("Invalid organization")
+    for key, choices in CHOICES.items():
+        if key in data and data[key] not in choices:
+            raise ValueError(f"Invalid {key}")
+    for key in ("organization", "comparison_id", "comparison_notes"):
+        if key in data and not _text(data[key], 2048 if key == "comparison_notes" else 256):
+            raise ValueError(f"Invalid {key}")
+    if data["access"] == "open" and "code" not in data:
+        raise ValueError("Open systems require a public code link")
+    if ("comparison_type" in data or "comparison_notes" in data) and "comparison_id" not in data:
+        raise ValueError("Comparison details require comparison_id")
     for key in LINKS:
         if key in data:
             value = data[key]
@@ -39,6 +51,8 @@ def _metadata(data):
 
 def _validate_run(run, env):
     validate_run(run, Suite())
+    if not TIERS[run["evaluation"]]["ranked"]:
+        raise ValueError("Quick is for local scoring only. Submit Core or Full.")
     if not isinstance(env, dict) or digest(env) != run.get("environment_sha256"):
         raise ValueError("Missing or mismatched execution environment")
     fields = {"evaluator_sha256", "policy_packages_sha256", "evaluator_python", "policy_python",
@@ -94,6 +108,12 @@ def _json(data):
     return (canonical(data) + "\n").encode()
 
 
+def _summary(metrics):
+    run = metrics["run"]
+    return dict(evaluation_source="community", mode=run["mode"], isolation=run["isolation"],
+                **{k: metrics[k] for k in ("eligible", "evaluation", "view", "input", "episodes", "mean", "std")})
+
+
 def export(folders, metadata, destination):
     """Merge complete pairs from one or more compatible runs and allowlist public files."""
     _metadata(metadata)
@@ -111,9 +131,7 @@ def export(folders, metadata, destination):
     with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, content in files.items():
             archive.writestr(name, content)
-    return dict(output=str(destination), episodes=metrics["episodes"], mode=run["mode"],
-                isolation=run["isolation"], verification="community",
-                eligible=metrics["eligible"], mean=metrics["mean"], std=metrics["std"])
+    return dict(output=str(destination), **_summary(metrics))
 
 
 def _contents(path):
@@ -150,5 +168,31 @@ def validate(path):
     metrics = score(run, _rows(data))
     if canonical(metrics) != canonical(parse(files["metrics.json"])):
         raise ValueError("Submitted metrics differ from recomputed results")
-    return dict(submission=submission, environment=env, metrics=metrics,
-                isolation=run["isolation"], verification="community")
+    return dict(submission=submission, environment=env, metrics=metrics, **_summary(metrics))
+
+
+def rank(archives, view="overall"):
+    """Preview community rankings. Only the organizer can attest an official rerun."""
+    slots = {}
+    for path in archives:
+        checked = validate(path)
+        if not checked["eligible"] or view not in ("overall", checked["view"]):
+            continue
+        data = checked["submission"]
+        team, model = (" ".join(data[k].casefold().split()) for k in ("team", "method"))
+        key = checked["mode"], team, model, checked["view"]
+        # Full takes precedence over Core. A model's different tactile inputs share one slot.
+        priority = (checked["evaluation"] == "full", checked["mean"], data["results_sha256"])
+        if key not in slots or priority > slots[key][0]:
+            row = {k: data[k] for k in REQUIRED}
+            row.update(_summary(checked["metrics"]), results_sha256=data["results_sha256"])
+            slots[key] = priority, row
+    boards = {}
+    for (mode, *_), (_, row) in sorted(slots.items()):
+        boards.setdefault(mode, []).append(row)
+    for rows in boards.values():
+        rows.sort(key=lambda r: -r["mean"])
+        for index, row in enumerate(rows):
+            row["rank"] = (rows[index - 1]["rank"] if index and row["mean"] == rows[index - 1]["mean"]
+                           else index + 1)
+    return boards

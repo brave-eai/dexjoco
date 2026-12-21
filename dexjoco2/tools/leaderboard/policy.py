@@ -29,7 +29,8 @@ def has_bubblewrap():
     return shutil.which("bwrap", path=LAUNCH_PATH) is not None
 
 
-def launch_command(python, script, checkpoint, *, trusted_local, device="cpu", memory_mib=None):
+def launch_command(python, script, checkpoint, *, trusted_local, device="cpu", memory_mib=None,
+                   api_model=None, api_key_env=None):
     """Return an argv and a fresh environment. No policy access to the worker IPC mount."""
     root = Path(__file__).resolve().parents[2]
     python = Path(python).absolute()
@@ -37,6 +38,10 @@ def launch_command(python, script, checkpoint, *, trusted_local, device="cpu", m
                HF_HUB_OFFLINE="1", OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1")
     if script and checkpoint:
         raise ValueError("Select one policy backend")
+    if api_model:
+        env["DEXJOCO_API_MODEL"] = api_model
+        if api_key_env:
+            env["DEXJOCO_API_KEY"] = os.environ[api_key_env]
     if trusted_local:
         env.update(PYTHONPATH=f"{root}/tools:{root}", HOME=os.environ.get("HOME", "/tmp"))
         cmd = [str(python)]
@@ -46,6 +51,10 @@ def launch_command(python, script, checkpoint, *, trusted_local, device="cpu", m
                "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
                "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
                "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--chdir", "/tmp"]
+        if api_model:
+            cmd.append("--share-net")
+            for path in ("/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf", "/etc/ssl/certs"):
+                cmd.extend(["--ro-bind-try", path, path])
         # The Python prefix is an evaluator-selected runtime, never a submitted environment.
         prefix = python.parent.parent
         if prefix != Path("/usr"):
@@ -96,6 +105,7 @@ class PolicyClient:
         self.rates = rates
         argv, env = command
         self.isolation = "bubblewrap" if argv[0] == "bwrap" else "trusted-local"
+        self.api_model = env.get("DEXJOCO_API_MODEL")
         with log.open("ab") as output:
             self.process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                             stderr=output, env=env, start_new_session=True, bufsize=0)

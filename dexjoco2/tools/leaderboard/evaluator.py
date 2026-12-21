@@ -11,7 +11,7 @@ import time
 import traceback
 
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, canonical, digest, is_digest, parse
-from dexjoco2_common.leaderboard.manifest import CONDITIONS, Suite, expected_cases
+from dexjoco2_common.leaderboard.manifest import CONDITIONS, TIERS, Suite, expected_cases
 from dexjoco2_common.leaderboard.protocol import ASYNC
 from dexjoco2_common.leaderboard.scoring import (
     ERRORS, MAX_ATTEMPTS, OUTCOMES, score, validate_delivery, validate_isolation, validate_result, validate_run,
@@ -65,20 +65,20 @@ def result(case, run_hash, attempt, status, ticks, count, latency, *, timing=Non
 
 
 def report(run, rows, table, *, suite=Suite()):
-    """Never drop an outcome or produce a success rate for a partial board."""
+    """Score only a complete tier, never a diagnostic run or an incomplete shard."""
     groups = {key: defaultdict(Counter) for key in ("task", "condition", "seed")}
     outcomes = Counter(row["outcome"] for row in rows)
     for row in rows:
         case = table[row["episode_id"]]
         for key, counts in groups.items():
             counts[str(case[key])][row["outcome"]] += 1
-    complete = (run["evaluation"] == "full" and len(rows) == len(table)
+    complete = (run["evaluation"] in TIERS and len(rows) == len(table)
                 and not any(outcomes[k] for k in ERRORS))
     metrics = score(run, rows, suite=suite) if complete else None
     extra = {f"by_{key}": counts for key, counts in groups.items()}
     if run["mode"] == ASYNC:
         extra.update(mode=ASYNC, timing=metrics["timing"] if complete else timing_report(rows))
-    if run["evaluation"] == "full":
+    if run["evaluation"] in TIERS:
         extra["isolation"] = run["isolation"]
     return dict(evaluation=run["evaluation"], run_sha256=digest(run), episodes=len(rows),
                 resolved=sum(outcomes[k] for k in OUTCOMES), outcomes=outcomes,
@@ -92,8 +92,10 @@ def report(run, rows, table, *, suite=Suite()):
 def validate_journal(output, case, row):
     """Cross-check persisted attempts and pair fingerprints on first export and resume."""
     folder = output / "attempts" / digest(case)
+    records = []
     for i in range(1, row["attempt"] + 1):
         attempt = parse((folder / f"{i}.json").read_bytes())
+        records.append(attempt)
         saved = attempt["result"]
         validate_result(saved, case, row["run_sha256"])
         if saved["attempt"] != i or (i < row["attempt"] and saved["outcome"] != "simulator_fault"):
@@ -108,6 +110,44 @@ def validate_journal(output, case, row):
         path = output / "pairs" / (digest(case["pair_id"]) + ".json")
         if path.read_text() != canonical(attempt["reset"]) + "\n":
             raise ValueError("Pair settings differ from the completed attempt")
+    return records
+
+
+def reuse(source, output, run, cases, suite, cancel):
+    """Recheck the smaller run and copy its verified journals without changing the original."""
+    prior = parse((source / "run.json").read_bytes())
+    tier = prior["evaluation"]
+    if tier not in TIERS:
+        raise ValueError("Only a completed scored tier can be extended")
+    before, after = TIERS[tier], TIERS[run["evaluation"]]
+    if before["pairs"] * before["seeds"] >= after["pairs"] * after["seeds"]:
+        raise ValueError("Expected a smaller scored evaluation tier")
+    if (canonical(prior) != canonical(dict(run, evaluation=tier))
+            or digest(parse((source / "environment.json").read_bytes())) != run.get("environment_sha256")):
+        raise ValueError("The earlier policy, configuration or environment differs")
+    with (source / "results.jsonl").open() as stream:
+        rows = [parse(line) for line in stream]
+    score(prior, rows, suite=suite)  # Require all cases in the earlier tier and no unresolved outcomes.
+    selected = {case["episode_id"]: case for case in cases}
+    run_hash = digest(run)
+    for row in rows:
+        if cancel.is_set():
+            raise CancelledError()
+        case = selected.get(row["episode_id"])
+        if case is None:
+            continue  # Another shard owns this pair.
+        key = digest(case)
+        if canonical(parse((source / "episodes" / f"{key}.json").read_bytes())) != canonical(row):
+            raise ValueError("Source episode differs from the result export")
+        records = validate_journal(source, case, row)
+        pin(output / "pairs" / (digest(case["pair_id"]) + ".json"), records[-1]["reset"])
+        folder = output / "attempts" / key
+        folder.mkdir(exist_ok=True)
+        for i, record in enumerate(records, 1):
+            record.setdefault("origin_run_sha256", row["run_sha256"])
+            record["result"]["run_sha256"] = run_hash
+            pin(folder / f"{i}.json", record)
+        pin(output / "episodes" / f"{key}.json", records[-1]["result"])
 
 
 class Slot:
@@ -138,7 +178,7 @@ class Slot:
             self.env = None
         if self.policy is None:
             self.policy = self.policy_factory()
-        if self.policy.isolation != run["isolation"]:
+        if self.policy.isolation != run["isolation"] or self.policy.api_model != run.get("api_model"):
             raise ValueError("Policy launcher differs from the declared isolation mode")
         if (self.policy.mode != run["mode"] or self.policy.rates != run["delivered_hz"]
                 or self.policy.deform != run.get("deform_format")):
@@ -258,7 +298,7 @@ class Slot:
             attempt += 1
 
 
-def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite(), environment=None):
+def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite(), environment=None, extend_from=None):
     """Process only scheduled cases. Joining the pool always drains and closes siblings."""
     output = Path(output)
     output.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -269,15 +309,18 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
     if run["protocol"] != PROTOCOL or run["mode"] not in RULES["modes"]:
         raise ValueError("Unknown evaluation mode")
     if run["evaluation"] == "diagnostic":
+        if extend_from:
+            raise ValueError("Cannot extend a diagnostic run")
         validate_isolation(run, suite)
         validate_delivery(run)
     else:
         validate_run(run, suite)
         if debug_steps is not None:
-            raise ValueError("Full runs cannot use a debug cap")
+            raise ValueError("Scored runs cannot use a debug cap")
         if any(n != len(CONDITIONS) for n in Counter(c["pair_id"] for c in cases).values()):
-            raise ValueError("Full run shards must contain complete pairs")
-    table = expected_cases(run["mode"], suite)
+            raise ValueError("Scored shards must contain complete pairs")
+    tier = run["evaluation"] if run["evaluation"] in TIERS else "full"
+    table = expected_cases(run["mode"], suite, tier)
     for case in cases:
         if (canonical(table.get(case["episode_id"])) != canonical(case)
                 or run["suite_sha256"] != case["suite_sha256"] or run["suite"] != case["suite"]):
@@ -292,7 +335,13 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
         pin(output / "run.json", run)
         if environment is not None:
             pin(output / "environment.json", environment)
-        pin(output / "plan.json", dict(debug_steps=debug_steps, cases=sorted(map(digest, cases))))
+        plan = dict(debug_steps=debug_steps, cases=sorted(map(digest, cases)))
+        if extend_from:
+            plan["extend_from"] = str(Path(extend_from).resolve())
+        pin(output / "plan.json", plan)
+        if extend_from and not (output / "reuse.json").exists():
+            reuse(Path(extend_from), output, run, cases, suite, cancel)
+            pin(output / "reuse.json", dict(run_sha256=run_hash))
 
         def execute(index, slot):
             with closing(slot):

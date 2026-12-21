@@ -13,7 +13,7 @@ import tempfile
 import threading
 
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, canonical, digest, load_catalog
-from dexjoco2_common.leaderboard.manifest import CONDITIONS, PAIRS, PUBLIC, Suite, manifest
+from dexjoco2_common.leaderboard.manifest import CONDITIONS, PAIRS, PUBLIC, TIERS, Suite, manifest
 from dexjoco2_common.leaderboard.protocol import ASYNC, ASYNC_SETTINGS, deform_options
 from tools.training.common.sim.envhub import parse_sim_devices
 
@@ -24,10 +24,10 @@ from .runtime import environment
 from .simulation import open_worker
 
 
-def select_cases(tasks, condition, count, shard, shards, *, mode="sync", suite=Suite()):
+def select_cases(tasks, condition, count, shard, shards, *, mode="sync", suite=Suite(), tier="full"):
     """Apply the diagnostic cap before partitioning so shard count cannot change the sample."""
     selected = []
-    for case in manifest(mode, suite=suite, tasks=tasks, shard=shard, shards=shards):
+    for case in manifest(mode, suite=suite, tier=tier, tasks=tasks, shard=shard, shards=shards):
         index = suite.seeds.index(case["seed"]) * PAIRS + case["pair_index"]
         if index < count and condition in ("paired", case["condition"]):
             selected.append(case)
@@ -46,8 +46,13 @@ def parse_args(parser, argv, tasks):
     parser.add_argument("--episodes-per-task", type=int, help="Diagnostic cases per task per condition (default 1)")
     parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--shards", type=int, default=1)
-    parser.add_argument("--full", action="store_true", help="All pairs, optionally partitioned across runs")
-    parser.add_argument("--agent", help="Agent tag for a full evaluation")
+    tiers = parser.add_mutually_exclusive_group()
+    for name, spec in TIERS.items():
+        size = len(tasks) * len(CONDITIONS) * spec["pairs"] * spec["seeds"]
+        tiers.add_argument("--" + name, dest="tier", action="store_const", const=name,
+                           help=f"{size} episodes, " + ("rankable" if spec["ranked"] else "local score only"))
+    parser.add_argument("--extend-from", type=Path, help="Reuse a completed smaller tier in a new output directory")
+    parser.add_argument("--agent", help="System tag for a scored evaluation")
     parser.add_argument("--policy-scope", choices=("single_frozen", "task_specific"), default="single_frozen")
     parser.add_argument("--external-data", action="append", default=[], help="One training data source per flag")
     parser.add_argument("--debug-steps", type=int, help="Stop after this many actions, independently of task limits")
@@ -57,23 +62,25 @@ def parse_args(parser, argv, tasks):
     for sensor, rates in RULES["tactile_hz"].items():
         parser.add_argument("--used-" + sensor.replace("_", "-"), type=int, choices=(0, *rates))
     args = parser.parse_args(argv)
-    if args.full and (args.task or args.condition != "paired" or args.debug_steps is not None
+    if args.tier and (args.task or args.condition != "paired" or args.debug_steps is not None
                       or args.episodes_per_task is not None or not args.agent):
-        parser.error("--full requires --agent and all paired cases without debug limits")
-    if args.private_seeds and args.trusted_local:
-        parser.error("Private evaluation requires Bubblewrap. Remove --trusted-local.")
-    if args.full or args.all_tasks:
+        parser.error(f"--{args.tier} requires --agent and all paired cases without debug limits")
+    if args.extend_from and args.tier not in ("core", "full"):
+        parser.error("--extend-from requires --core or --full")
+    if args.private_seeds and (args.trusted_local or args.api_model):
+        parser.error("Private evaluation requires offline Bubblewrap isolation")
+    if args.tier or args.all_tasks:
         args.task = list(tasks)
     elif not args.task:
         args.task = ["insert_usb", "cabinet_retrieval"]
     if args.episodes_per_task is None:
-        args.episodes_per_task = len(PUBLIC) * PAIRS if args.full else 1
+        args.episodes_per_task = len(PUBLIC) * PAIRS if args.tier else 1
     if not 0 <= args.shard < args.shards:
         parser.error("Require 0 <= shard < shards")
     if (len(set(args.task)) != len(args.task) or not 1 <= args.episodes_per_task <= len(PUBLIC) * PAIRS
             or (args.debug_steps is not None and args.debug_steps < 1)
             or not math.isfinite(args.sim_timeout) or args.sim_timeout <= 0):
-        parser.error("Use unique tasks, 1–75 episodes, positive timeouts and a positive step cap")
+        parser.error(f"Use unique tasks, 1–{len(PUBLIC) * PAIRS} episodes, positive timeouts and a positive step cap")
     return args
 
 
@@ -84,7 +91,7 @@ def main(argv=None):
     output = args.output.resolve()
     script, checkpoint, rates, deform = policy_settings(parser, args)
     usage = {sensor: getattr(args, "used_" + sensor) for sensor in RULES["tactile_hz"]}
-    if args.full and script and any(usage[k] is None for k in rates):
+    if args.tier and script and any(usage[k] is None for k in rates):
         parser.error("Declare actual sensor use with --used-finger-wrench or --used-deform-map (0 if unused)")
     used = {sensor: hz for sensor, hz in usage.items() if hz}
     if any(v > rates.get(k, 0) for k, v in used.items()) or (used and not script):
@@ -99,25 +106,27 @@ def main(argv=None):
     try:
         suite = Suite.from_file(args.private_seeds)
         system, devices, commands = prepare_policy(args, script, checkpoint, len(args.sim_devices))
-        profile = environment(args, devices) if args.full else None
+        profile = environment(args, devices) if args.tier else None
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         parser.error(str(exc))
     run = dict(protocol=PROTOCOL, mode=args.mode, suite=suite.name, suite_sha256=fingerprint, system_id=system,
                isolation="trusted-local" if args.trusted_local else "bubblewrap",
-               evaluation="full" if args.full else "diagnostic", delivered_hz=rates, **deform_options(rates, deform))
+               evaluation=args.tier or "diagnostic", delivered_hz=rates, **deform_options(rates, deform))
+    if args.api_model:
+        run["api_model"] = args.api_model
     if profile is not None:
         run["environment_sha256"] = digest(profile)
     elif any(d != "cpu" for d in devices):
         run.update(policy_devices=devices, torch_memory_mib=args.policy_memory_mib)
     if args.mode == ASYNC:
         run["async_settings"] = dict(ASYNC_SETTINGS)
-    if args.full or args.agent or args.external_data or args.policy_scope != "single_frozen" or any(
+    if args.agent or args.external_data or args.policy_scope != "single_frozen" or any(
             rate is not None for rate in usage.values()):
         run.update(used_hz=used, agent=args.agent, external_data=args.external_data, policy_scope=args.policy_scope)
-    if not args.full:
+    if not args.tier:
         run["debug_steps"] = args.debug_steps
     cases = select_cases(args.task, args.condition, args.episodes_per_task, args.shard, args.shards,
-                         mode=args.mode, suite=suite)
+                         mode=args.mode, suite=suite, tier=args.tier or "full")
     if not cases:
         parser.error("No cases in this shard. Select more cases or fewer shards.")
 
@@ -136,7 +145,9 @@ def main(argv=None):
             slots.append(Slot(worker, policy, cancel))
         try:
             rows = evaluate(cases, run, output, slots, cancel, debug_steps=args.debug_steps,
-                            suite=suite, environment=profile)
+                            suite=suite, environment=profile, extend_from=args.extend_from)
+        except (ValueError, OSError) as exc:
+            parser.exit(1, f"Evaluation failed: {exc}\n")
         except CancelledError:
             print("Evaluation interrupted. Completed episodes are available for resume.", file=sys.stderr)
             raise SystemExit(130) from None
