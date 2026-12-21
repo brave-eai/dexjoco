@@ -2,7 +2,9 @@
 
 [Documentation](README.md) · [Collection](collection.md) · [Replay](replay.md)
 
-Run commands from `dexjoco2/`.
+Run commands from `dexjoco2/`. For CPU access to recordings, see
+[offline data tools](#offline-data-tools). For policy training, see
+[the LeRobot setup](../tools/training/README.md#1-set-up-the-environments-and-policies).
 
 ## Simulation environment
 
@@ -62,19 +64,14 @@ python -m pytest
 
 ## Offline data tools
 
-The offline data tools have few dependencies and require no simulator,
-teleoperation software or simulation assets. Set `GIT_LFS_SKIP_SMUDGE=1` when
-cloning to skip the simulation assets. In a Python 3.11 environment, run
+To read recordings on CPU, install the package in a Python 3.11 environment.
+You can set `GIT_LFS_SKIP_SMUDGE=1` when cloning to skip the simulation assets.
 
 ```bash
-pip install -e .
+python -m pip install -e .
 ```
 
-To work with the public dataset, download it using the
-[dataset guide](../tools/data/public_dataset/README.md).
-
-You can try the tools first with the bundled USB insertion recording.
-No separate download is needed.
+Try the bundled USB insertion recording or [download a Raw task](../tools/data/public_dataset/README.md).
 
 ```bash
 episode=$(mktemp -d)
@@ -86,11 +83,9 @@ python examples/inspect_episode.py --input "$episode"
 
 ### Install the official SDK
 
-Install the SDK for live teleoperation or to decode raw Manus packets from debug recordings.
-
-Only Manus Metaglove Pro Haptics is supported here. Read the
-[Sharpa v1.2.0 release notes](https://github.com/sharpa-robotics/sharpa-manus-sdk/releases/tag/v1.2.0)
-and the [vendor setup notes](../third_party/README.md). Use Linux `unzip` to preserve executable permissions.
+Install the [Sharpa v1.2.0 SDK](../third_party/README.md) to collect demonstrations
+with **Manus Metaglove Pro Haptics** or decode raw Manus packets from debug
+recordings. Use Linux `unzip` to preserve executable permissions.
 
 ```bash
 sudo apt install curl unzip build-essential pkg-config libeigen3-dev libzmq3-dev libncurses-dev procps
@@ -129,8 +124,8 @@ If the SDK environment already exists, run just the last two commands.
 
 ### Build the client and bind trackers
 
-Build the UTC-corrected client in the simulation environment. This check does
-not contact hardware or modify the SDK. You can skip the vendor's `make` step.
+The Manus client reads hand poses from the gloves. The collection launcher
+builds it on first use. To check the build before connecting the gloves, run
 
 ```bash
 conda activate dexjoco2
@@ -138,12 +133,11 @@ python scripts/teleop/start_manus.py --sdk-root "$sdk" --build-only
 ```
 
 For a custom Eigen installation set `EIGEN3_INCLUDE_DIR` to the directory containing
-`Eigen/Core`. The launcher also builds the client on first use.
+`Eigen/Core`.
 
 Before live use, follow **Calibration (Manus glove)** in the extracted SDK's
-`README.md`. Calibrate each operator and glove pair and place the resulting
-`Calibration_left.mcal` and `Calibration_right.mcal` in `$sdk/client/`.
-The supplied example calibrations are not personal calibrations.
+`README.md`. For each operator and glove pair, replace the examples in
+`$sdk/client/` with your own `Calibration_left.mcal` and `Calibration_right.mcal`.
 
 Pair the trackers with SteamVR and start SteamVR. List devices and create the local
 configuration once.
@@ -156,8 +150,8 @@ cp -n scripts/teleop/teleop.example.toml teleop.local.toml
 Set `right_serial` and `left_serial` under `[vive]` to unique serial substrings.
 Only the right tracker must be online for a right-hand task. Under `[paths]` you can
 override `isaac_python`, `retarget_python` and `sdk_root`. Relative paths resolve from
-the TOML file and `~` is supported. Keep this file local. Run the worker and Isaac
-on the same Linux host so their input clocks can be checked.
+the TOML file and `~` is supported. Keep this file local. Run hand retargeting
+and Isaac Sim on the same Linux host for timestamp checks.
 
 ```bash
 python scripts/start_collection.py --task insert_usb --dry-run
@@ -175,6 +169,6 @@ the live session.
 | `DEXJOCO2_OUTPUT_ROOT` | `outputs/` under the checkout, or under the working directory for a wheel |
 | `DEXJOCO2_SDK_ROOT` | `third_party/sharpa-manus-sdk-1.2.0` under the resource root |
 
-Preserve the relative layout of `assets/` and `src/dexjoco2/tasks/<task>/scene.usda`.
-The [runtime](../src/dexjoco2/paths.py) uses both paths. The wheel omits large assets,
+For a wheel installation, point `DEXJOCO2_RESOURCE_ROOT` at the directory containing
+`assets/` and `src/dexjoco2/tasks/<task>/scene.usda`. The wheel omits large assets,
 the vendor SDK and checkout-only scripts and tools.

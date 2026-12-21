@@ -1,3 +1,5 @@
 # Diffusion Policy
 
-Install LeRobot with the `diffusion` extra. The template uses two observation frames to predict 64 action steps and executes 30 steps at a time. It sets `drop_n_last_frames` to 33 for these prediction and execution windows. LeRobot resets the observation history and action queue at the start of each evaluation episode.
+Install the [`diffusion` extra](../../README.md#choose-a-policy). Use `diffusion.json` for RGB and robot state or [`diffusion_deform.json`](../diffusion_deform/SOURCE.md) to include fingertip deformation maps.
+
+Both presets use two observation frames to predict 64 action steps and execute 30 steps before replanning.

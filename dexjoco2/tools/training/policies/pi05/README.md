@@ -8,15 +8,13 @@
 | [`pi05_deform.json`](../pi05_deform/README.md) | Deformation maps encoded by ResNet18 | 512 tokens |
 | [`pi05_wrench.json`](../pi05_wrench/README.md) | Forces and torques in the state prompt | 1,024 tokens |
 
-The prompt includes the task instruction and robot state.
-
 ## Fine-tuning
 
 Following DexJoCo1, we apply low-rank adaptation (LoRA) to the attention and MLP layers of the PaliGemma language model (rank 16) and the Gemma action expert (rank 32). Their base weights remain frozen. We fully fine-tune the vision encoder, the vision-language projector, and the time and action projections.
 
 The action space has 31 dimensions for one arm and 62 for two. When training a 62-dimensional policy from the 32-dimensional base model, we reinitialize the action input and output projections.
 
-For right-hand tasks in a 62-dimensional action space, training sets the normalized left-arm targets to zero and excludes them from the loss. All three π0.5 variants use the same mask during inference. At each denoising step, the left-arm input is the initial noise for that action chunk multiplied by the current timestep.
+For right-hand tasks, all three variants ignore the left arm during training and inference.
 
 ## Training and evaluation
 

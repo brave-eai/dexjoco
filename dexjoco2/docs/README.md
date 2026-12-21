@@ -7,21 +7,20 @@
 | Goal | Steps |
 | --- | --- |
 | Explore a scene | [Install the simulator](installation.md) → [Check the assets](../examples/README.md#check-assets) → [Open the viewer](../README.md#open-a-scene) |
-| Record demonstrations | [Set up the SDK](../third_party/README.md) → [Bind trackers](installation.md#build-the-client-and-bind-trackers) → [Collect](collection.md) |
+| Record demonstrations | [Set up the gloves and trackers](installation.md#teleoperation-hardware) → [Collect](collection.md) |
 | Reproduce a result | [Choose a replay mode](replay.md#choose-a-mode) → [Read the report](replay.md#read-the-report) → [Diagnose divergence](replay.md#diagnose-divergence) |
-| Train and evaluate a policy | [Download LeRobot by task and modality](../tools/training/README.md#download-lerobot-data) → [Train on one task](../tools/training/README.md#3-train-on-a-single-task) or [merge tasks](../tools/training/multi_task/README.md) |
+| Train and evaluate a policy | [Set up LeRobot](../tools/training/README.md#1-set-up-the-environments-and-policies) → [Download data](../tools/training/README.md#download-lerobot-data) → [Single-task guide](../tools/training/README.md#3-train-on-a-single-task) or [multi-task guide](../tools/training/multi_task/README.md) |
 | Use Raw recordings | [Download by task and package](../tools/data/public_dataset/README.md) → [Read a step](../examples/read_dataset.py) → [Assemble recorded touch](../tools/data/public_dataset/README.md#assemble-and-replay) |
 | Work offline | [Install data tools](installation.md#offline-data-tools) → [Read arrays](data-format.md) → [Inspect an episode](../examples/README.md#inspect-an-episode) |
 
 ## Command reference
 
-Run commands from the DexJoCo2 directory after [installation](installation.md).
-Replace `insert_usb` with a [task ID](../src/dexjoco2/tasks/README.md).
-Use `--help` for all options. The launcher forwards collection flags to `collect_data.py`.
+Run commands from `dexjoco2/` after [installation](installation.md).
+Use `--help` to see the options for each command. See the [task guide](../src/dexjoco2/tasks/README.md) for task IDs.
 
 | Command | Purpose |
 | --- | --- |
-| `python examples/replay_demo.py --task insert_usb` | [Watch the bundled recording](../examples/README.md#watch-a-usb-insertion) without tracking hardware. |
+| `python examples/replay_demo.py --task insert_usb` | [Watch the bundled USB recording](../examples/README.md#watch-a-usb-insertion). |
 | `python examples/run_env.py --task insert_usb` | [Reset, observe and control a task](../examples/README.md#control-a-task). |
 | `python tools/assets/view_scene.py --task insert_usb` | Open a paused scene. |
 | `python scripts/teleop/start_manus.py --build-only` | Compile the Manus client. |

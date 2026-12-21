@@ -1,22 +1,16 @@
 # π0.5 with a ResNet18 tactile encoder
 
-This [π0.5](../pi05/README.md) variant uses one [ResNet18 encoder](tactile_backbone.py) for all fingertips.
-
-## Tactile input
-
-The encoder accepts 240 × 240 deformation maps in millimeters or 8-bit grayscale. It handles normalization for both formats.
-
-The policy projects each 512-dimensional ResNet18 feature to 256 dimensions and adds two learned embeddings, one for the hand and one for the finger. Both hands share the same five finger embeddings.
-
-The policy then projects each fingertip feature to a 2,048-dimensional token. Following the [LeFlexiTac π0.5 implementation](https://github.com/TNA001-AI/lerobot_tactile/blob/6e59779ac4a711155474477e7ab6997d7160ead0/src/lerobot/policies/pi05/modeling_pi05.py), π0.5 inserts these tokens between the image and text tokens in PaliGemma.
+This [π0.5](../pi05/README.md) variant uses a 240 × 240 deformation map from each active fingertip. It accepts [grayscale videos or depth maps in millimeters](../../README.md#lite-and-raw).
 
 ## Training
 
-Run the commands from `dexjoco2/` with a dataset that includes deformation maps. Add `--dry-run` to check the dataset before training.
+Run these examples from `dexjoco2/` with the [π0.5 extra](../../README.md#choose-a-policy) installed in `lerobot`. Add `--dry-run` to check the dataset before training.
 
 By default, the tactile encoder starts with random weights and trains jointly with π0.5. Batch normalization stays frozen. To initialize the encoder from [UniVTAC](https://github.com/univtac/UniVTAC) weights, add `--tactile-pretrained-checkpoint /path/to/encoder.pth` to the training command.
 
 ### Single task
+
+[Download `power_screwdriving`](../../README.md#download-lerobot-data) with `--modalities rgb tactile`.
 
 ```bash
 python -m tools.training.single_task.train \
@@ -28,6 +22,8 @@ python -m tools.training.single_task.train \
 ```
 
 ### Multiple tasks
+
+[Download and merge the bottle and screwdriving tasks](../../multi_task/README.md#download-and-merge-tasks) with `--modalities rgb tactile`.
 
 ```bash
 python -m tools.training.multi_task.train \
@@ -46,3 +42,7 @@ To [resume training](../../README.md#4-resume-training-and-run-standalone-evalua
 Set `--checkpoint` to the `pretrained_model/` directory from your training run.
 
 For [single-task evaluation](../../README.md#connect-to-isaac-sim-for-online-evaluation), pass `--tactile-modalities deform_map` when preparing the simulation environment. [Multi-task evaluation](../../multi_task/README.md#evaluation) reads the tactile settings from the checkpoint.
+
+## Tactile input
+
+All fingers share one [ResNet18 encoder](tactile_backbone.py). Separate embeddings identify the hand and finger. Following the [LeFlexiTac π0.5 implementation](https://github.com/TNA001-AI/lerobot_tactile/blob/6e59779ac4a711155474477e7ab6997d7160ead0/src/lerobot/policies/pi05/modeling_pi05.py), π0.5 inserts the fingertip tokens between image and text tokens in PaliGemma.

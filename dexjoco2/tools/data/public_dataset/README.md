@@ -1,7 +1,7 @@
 # Download and read DexJoCo2 Raw
 
 [DexJoCo2 Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw) provides the original
-float32 deformation maps in millimetres, teleoperation inputs and native replay data.
+float32 deformation maps in millimeters, teleoperation inputs and native replay data.
 For policy training and evaluation, [download DexJoCo2 LeRobot](../../training/README.md#download-lerobot-data)
 directly. Both releases cover the same 1,800 demonstrations.
 
@@ -9,6 +9,8 @@ directly. Both releases cover the same 1,800 demonstrations.
 
 Run from `dexjoco2/` with Python 3.11 and `zstd` (`sudo apt install zstd` on Ubuntu).
 Download the 100 USB demonstrations and inspect the first step on CPU.
+The example prints the episode ID, frame count and the shapes and types of the
+action, wrist poses and fingertip force and torque readings.
 
 ```bash
 python -m pip install -e .
@@ -20,12 +22,12 @@ python examples/read_dataset.py --root data/dexjoco2 --task insert_usb --step 0
 ## Select tasks and packages
 
 Pass one or more [task IDs](../../../src/dexjoco2/tasks/README.md) to `--tasks`.
-Omitting it selects every task. Use any combination of the following packages.
+Omitting it selects every task. Choose the packages you need with `--packages`.
 
 | Package | Data in each episode directory |
 | --- | --- |
 | `core` | Actions, robot and object states in `episode.zarr`, contact measurements in `contacts.zarr` |
-| `tactile` | Fingertip maps in `maps.zarr`, shaped `(T, 2, 5, 240, 240)` in millimeters |
+| `tactile` | Deformation maps in `maps.zarr` in millimeters, one 240 × 240 map per fingertip per frame |
 | `teleop` | Glove poses, validity masks and Vive poses in `inputs.zarr` |
 | `rgb_standard` | Three MP4 videos under `videos/` and camera calibration in `capture.json` |
 | `rgb_randomized` | The same views with randomized appearance, lighting and cameras |
@@ -46,36 +48,35 @@ python -m tools.data.public_dataset download --repo-id DexJoCo/DexJoCo2-Raw \
   --packages core tactile teleop rgb_standard rgb_randomized --output data/full
 ```
 
-The downloader prints the exact Hub commit it uses. Pass that hash to
-`--revision` to use the same release later. For local archives, replace
+To add packages from the same release later, pass the printed commit hash to
+`--revision`. For local archives, replace
 `--repo-id DexJoCo/DexJoCo2-Raw` with `--local /path/to/release`. This directory
 must contain `metadata/` and the selected archives. Keep the output outside it.
 
 ## Read an aligned step
 
-The [reading example](../../../examples/read_dataset.py) selects a demonstration
-from `metadata/episodes.parquet`. The index covers the full release, even for a
-partial download. Each installed package uses `<package>/<task>/<episode_id>/`.
-Use the demonstration UUID in the directory name to join modalities. Each RGB
-capture has its own replay UUID and refers back to the demo via `source_episode_id`.
+Run the [reading example](../../../examples/read_dataset.py) again after adding
+packages to see the new arrays and video paths for the same step.
 
 ```bash
 python examples/read_dataset.py --root data/dexjoco2 --task insert_usb --step 0
 ```
 
-Add `--episode-id UUID` to select another demonstration. The example reads the
-installed arrays and prints their shapes, dtypes and corresponding video paths.
-Frame `i` shows the observation before action `i`. Check `glove_node_pose_valid`
-before using hand inputs. For `cabinet_retrieval` evaluation use only the standard
-Ego image and mask both wrist views. For `single_right` tasks, mask the left
-wrist view and use right-hand supervision and control. LeRobot exports replace
-restricted standard and randomized wrist streams with black frames.
+Use `--episode-id` with a demonstration ID from `<package>/<task>/<episode_id>/`
+to select another recording. Match packages by this ID. The index in
+`metadata/episodes.parquet` also lists episodes you haven't downloaded.
+Each video frame `i` shows the observation before action `i`. For glove poses, check
+[`glove_node_pose_valid`](../../../docs/data-format.md#teleoperation-and-diagnostics) first.
+
+Raw videos include the wrist views that LeRobot masks. For policy evaluation,
+follow the [camera and arm rules](../../training/README.md#prepare-data-for-training).
+For `cabinet_retrieval`, use only the standard ego view.
 
 ## Assemble and replay
 
-The simulator can replay actions directly from a Core episode. Add `--tactile`
-to recompute touch during physics replay. To use **recorded** tactile maps in
-state replay, combine Core and Tactile after the incremental download above.
+For **action replay**, use `core` directly. Add `--tactile` to recompute touch
+during the simulation. For **state replay with recorded touch**, combine
+`core` and `tactile` after downloading both packages.
 
 ```bash
 python -m tools.data.public_dataset assemble --root data/dexjoco2 --tasks insert_usb
@@ -85,10 +86,11 @@ This writes a separate [native episode](../../../docs/data-format.md) for each
 demo under `assembled/insert_usb/`. Allow extra disk space for copies of the
 state, contact and tactile arrays. Both source packages stay unchanged.
 For a fresh download, `--packages core tactile --assemble-tactile` performs
-both steps in one command. Assembly is optional for direct array access.
+both steps in one command.
 
-After [installing the simulator](../../../docs/installation.md), choose one UUID
-printed by the reading example and use it in both [replay modes](../../../docs/replay.md).
+After [installing the simulator](../../../docs/installation.md), replace
+`REPLACE_WITH_DEMO_UUID` with the episode ID printed by the reading example.
+Choose the [replay mode](../../../docs/replay.md#choose-a-mode) for your data.
 
 ```bash
 episode_id=REPLACE_WITH_DEMO_UUID

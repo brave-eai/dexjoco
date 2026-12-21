@@ -1,14 +1,15 @@
 # Examples and checks
 
-Run commands from the DexJoCo2 directory after [installation](../docs/installation.md).
+Run commands from `dexjoco2/`. Use the [simulation environment](../docs/installation.md#simulation-environment)
+for replay and robot control. On CPU, [inspect the bundled episode](#inspect-an-episode)
+or [read a downloaded demonstration](#read-a-downloaded-demonstration).
 
 ## Watch a USB insertion
 
 The [replay example](replay_demo.py) uses one [bundled recording](data/insert_usb.zip)
-from [DexJoCo2 Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw). It contains
-220 actions at 30 Hz (7.33 seconds), the initialization sequence, observations
-and final state. It retains tactile data and omits raw tracking inputs, device
-diagnostics and local file paths. The simulator renders RGB during replay.
+from [DexJoCo2 Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw).
+It contains 220 actions at 30 Hz (7.33 seconds) and fingertip measurements.
+The simulator renders the camera views during replay.
 
 ```bash
 python examples/replay_demo.py --task insert_usb
@@ -16,8 +17,7 @@ python examples/replay_demo.py --task insert_usb --replay-mode action --headless
 ```
 
 The first command opens a window and displays the recorded poses. The second
-executes the actions in physics and evaluates success again. Both use the
-[standard replay script](../scripts/replay_data.py). Look for `REPLAY_COMPLETE saved=1/1`
+executes the actions in physics and evaluates success again. Look for `REPLAY_COMPLETE saved=1/1`
 and open `videos/ego.mp4` in the new episode under `outputs/insert_usb/replays/`.
 For the physics run, check `replay_validation.passed` in the [report](../docs/replay.md#read-the-report).
 The report can show differences in asset hashes and simulator settings since collection.
@@ -43,8 +43,8 @@ to compute a 58-value target in right, then left order. Each side contains a
 world wrist position in meters, a unit quaternion in `wxyz` order and 22 hand
 joint angles in radians. The observed `state.tcp_pose` describes Panda link 7.
 `initial_targets()` converts it to the wrist frame using the loaded robot.
-The executor advances the physics ticks for each control step and holds the
-inactive arm. See the [task guide](../src/dexjoco2/tasks/README.md) for other tasks.
+The inactive arm holds its starting pose. See the [task guide](../src/dexjoco2/tasks/README.md)
+for other tasks.
 
 ## Read a downloaded demonstration
 
@@ -61,7 +61,7 @@ python examples/read_dataset.py --root data/dexjoco2 --task insert_usb --step 0
 With the [offline tools](../docs/installation.md#offline-data-tools), unpack the
 sample into a new directory. You can also set `episode` to the input path printed
 by the replay example and skip extraction. The [reader](inspect_episode.py)
-accepts the directory or its `episode.zarr` store and works without Isaac.
+accepts the directory or its `episode.zarr` store.
 
 ```bash
 episode=$(mktemp -d)
@@ -72,10 +72,9 @@ python examples/inspect_episode.py --input "$episode/episode.zarr" --row 0 --che
 
 The JSON output describes the active sides, timing, first success, array shapes and
 types, preparation steps, the selected action and the final low-dimensional state.
-The reader verifies declared videos on open. Use `--check-videos` to include
-per-camera frame counts and durations in the output. A deferred capture may
-have no RGB videos. Check alignment and task outcome separately.
-See [data format](../docs/data-format.md).
+Use `--check-videos` to include per-camera frame counts and durations.
+Recordings that defer RGB capture until replay may have no videos.
+See the [episode format](../docs/data-format.md) for field definitions.
 
 ## Check assets
 
@@ -95,10 +94,10 @@ disable those visuals. Investigate other unresolved references separately.
 
 ## Practice with hardware
 
-Follow the [hardware setup](../docs/installation.md#teleoperation-hardware) and
-start the [input services](../docs/collection.md#manual-input-services).
-To practice with task evaluation and no recording, run the following command.
+After [setting up the gloves and trackers](../docs/installation.md#teleoperation-hardware),
+practice the bottle task with both hands. Click **Enable** to start tracking and
+**Hold** to pause. The simulator pauses when the task ends.
 
 ```bash
-python scripts/collect_data.py --task childproof_bottle --no-record
+python scripts/start_collection.py --task childproof_bottle --no-record
 ```

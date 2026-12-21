@@ -4,10 +4,7 @@
 
 ## Git LFS
 
-Install Git LFS before loading a scene. A pointer file cannot be opened as a mesh,
-texture or binary USD layer. Run these commands in the DexJoCo2 directory
-containing `environment.yml`. The Git prefix selects the correct paths in
-both a standalone checkout and a subdirectory of the DexJoCo repository.
+Install Git LFS, then download the simulation assets from `dexjoco2/`.
 
 ```bash
 git lfs install --local
@@ -54,9 +51,6 @@ python3 tools/repo/check_asset_lfs.py
 python3 tools/repo/check_asset_lfs.py --range origin/main..HEAD
 ```
 
-The checker uses the `assets/` directory of the project containing the script.
-It prints the repository-relative directory and the number of files checked.
-It reads Git objects without transferring assets. A later fix cannot
-make an earlier invalid commit pass. After an attribute change, fetch the full
+Each commit in the range must pass. After changing Git attributes, fetch the full
 files and use `git add --renormalize` on the affected paths. Keep the Git LFS
 pre-push hook enabled to upload the objects.

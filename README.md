@@ -30,10 +30,10 @@ DexJoCo2 contains **1,800 human demonstrations across 18 tasks** in Isaac Sim. E
 
 | Dataset | Best for | Full download |
 | --- | --- | ---: |
-| [DexJoCo2 LeRobot](https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot) | [Train and evaluate policies](dexjoco2/tools/training/README.md) with per-task LeRobot v3 datasets and ten TacMap videos | 19.32 GB |
+| [DexJoCo2 LeRobot](https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot) | [Train and evaluate policies](dexjoco2/tools/training/README.md) with per-task LeRobot v3 datasets and fingertip deformation videos | 19.32 GB |
 | [DexJoCo2 Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw) | [Inspect original recordings](dexjoco2/tools/data/public_dataset/README.md), measure deformation in millimetres or use teleoperation inputs | 46.85 GB |
 
-**Start with LeRobot** for policy learning. [Download by task and modality](dexjoco2/tools/training/README.md#download-lerobot-data). Across all 18 tasks, standard RGB and shared data take about 8.49 GB, or 11.53 GB with tactile videos.
+[Choose which tasks and videos to download](dexjoco2/tools/training/README.md#download-lerobot-data). For all 18 tasks, the LeRobot download with standard RGB takes about 8.49 GB, or 11.53 GB with fingertip videos.
 
 <a id="tasks"></a>
 
@@ -68,7 +68,7 @@ Click an image to watch a demonstration or a task name to see its success criter
 
 On Linux with a compatible NVIDIA RTX GPU, follow the [installation guide](dexjoco2/docs/installation.md#simulation-environment) to set up the simulator and fetch the assets with Git LFS.
 
-From the repository root, run `cd dexjoco2`. With the environment active, replay the bundled USB insertion without downloading a dataset or connecting tracking hardware.
+With the simulation environment active, replay the bundled USB insertion from `dexjoco2/`.
 
 ```bash
 python examples/replay_demo.py
