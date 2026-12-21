@@ -8,8 +8,7 @@
 
 <p align="center">
   <a href="https://dexjoco.github.io/"><img src="https://img.shields.io/badge/GitHub-Page-FF6B00?style=flat-square&logo=github&logoColor=white" alt="Project Homepage"></a>
-  <a href="https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot"><img src="https://img.shields.io/badge/🤗%20Dataset-LeRobot-FFD21E?style=flat-square" alt="DexJoCo2 LeRobot"></a>
-  <a href="https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw"><img src="https://img.shields.io/badge/🤗%20Dataset-Raw-64748B?style=flat-square" alt="DexJoCo2 Raw"></a>
+  <a href="https://dexjoco.github.io/#datasets"><img src="https://img.shields.io/badge/🤗%20HF-Dataset-FFD21E?style=flat-square" alt="DexJoCo2 datasets on Hugging Face"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -23,6 +22,15 @@
 </p>
 
 **DexJoCo2** is a benchmark and toolkit for visuotactile dexterous manipulation in Isaac Sim and Isaac Lab. You can control Franka Panda arms with Sharpa Wave hands, record demonstrations and replay them with synchronized camera views and fingertip contact maps.
+
+## News
+
+- **[2026.12]** DexJoCo datasets have surpassed **100,000 downloads** on [Hugging Face](https://huggingface.co/DexJoCo/datasets)!
+- **[2026.12]** We release **DexJoCo2**, featuring 1,800 human demonstrations across 18 visuotactile manipulation tasks. [Code](dexjoco2/) · [Raw](https://huggingface.co/datasets/DexJoCo/DexJoCo2-Raw) · [LeRobot](https://huggingface.co/datasets/DexJoCo/DexJoCo2-LeRobot)
+- **[2026.11]** [RLinf](https://github.com/RLinf/RLinf) now supports SFT and PPO training for CNN and π₀.₅ policies on DexJoCo. [Tutorial](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/dexjoco.html)
+- **[2026.11]** **DexJoCo v1.1** introduces native LeRobot integration for policy training and evaluation. [Code](https://github.com/brave-eai/dexjoco/tree/v1.1) · [Dataset](https://huggingface.co/datasets/DexJoCo/DexJoCo-Datasets-v1.1)
+
+[View all news →](https://dexjoco.github.io/#news)
 
 ## Datasets
 
