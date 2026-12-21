@@ -207,8 +207,11 @@ def test_control_semantics_and_public_observations(case):
         assert full[1, 1] == 0
     reset = reset_message(case, "opaque", {})
     obs = observation(case)
+    # Even if the simulator carries private tactile fields, Vision receives none of them.
+    obs.update(finger_wrench=object(), deform_map=object())
     buffers = public_buffers(reset, obs)
     header = observation_header(reset, 0)
+    assert header["sample_ticks"] == header["sample_valid"] == {}
     validate_observation(reset, header, buffers)
     assert [b["name"] for b in header["buffers"]] == (
         ["proprioception", "ego"] if case["task"] == CABINET else ["proprioception", "ego", "wrist_right"])

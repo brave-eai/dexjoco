@@ -100,9 +100,15 @@ def test_first_seed_tiers(cases, tier, pairs):
         assert sorted(variants.values()) == ([1] * 10 if tier == "quick" else [2] * 5 + [3] * 5)
     run = example(tier=tier)["run"]
     run.update(used_hz={}, api_model="example/planner-2026")
+    with pytest.raises(ValueError, match="Tactile delivery"):
+        score(run, [])
+    run["delivered_hz"] = {}
+    del run["deform_format"]
     report = score(run, results(selected, run, lambda c: c["condition"] == "standard"))
     assert report["episodes"] == 36 * pairs and report["std"] is None
     assert report["view"] == report["input"] == "vision"
+    with pytest.raises(ValueError, match="exceeds"):
+        validate_run(dict(run, used_hz={"finger_wrench": 30}), Suite())
     assert report["by_seed"] == {"2741": 0.5} and report["eligible"] == (tier == "core")
     with pytest.raises(ValueError, match="Missing"):
         score(run, results(selected[:-2], run, lambda _: True))
@@ -445,7 +451,11 @@ def test_score_export_validate(tmp_path, command, mode, scope, isolation):
     assert verified["evaluation_source"] == result["evaluation_source"] == "community"
     assert verified["metrics"] == report and report["run"] == run
     assert verified["submission"]["comparison_id"] == "hands" and result["view"] == "visuotactile"
-    assert bool(cli("rank", path).get(mode)) == result["eligible"]
+    ranked = cli("rank", path).get(mode)
+    assert bool(ranked) == result["eligible"]
+    if ranked:
+        assert ranked[0]["delivered_hz"] == ranked[0]["used_hz"] == run["delivered_hz"]
+        assert ranked[0]["model_version"] == "2" and ranked[0]["evaluation"] == tier
     assert report["episodes"] == (900 if tier == "core" else 2700)
     assert report["mean"] == 0.5 and report["std"] == (None if tier == "core" else 0)
     assert report["by_condition"] == {"standard": 1, "randomized": 0}
@@ -494,27 +504,44 @@ def test_export_rejects_missing_conflicting_and_private_shards(tmp_path):
         (a / "run.json").write_text(canonical(dict(run, **fields)))
         with pytest.raises(ValueError):
             export([a], METADATA, path)
+    (a / "run.json").write_text(canonical(dict(run, used_hz={})))
+    with pytest.raises(ValueError, match="Tactile delivery"):
+        export([a], METADATA, path)
     assert not path.exists()
 
 
 def test_model_slots_and_full_precedence(monkeypatch):
     from tools.dexjoco2_common.leaderboard import submission
 
-    def entry(mode, tier, sensor, mean):
-        metrics = dict(run=dict(mode=mode, isolation="bubblewrap"), evaluation=tier, input=sensor,
-                       view="vision" if sensor == "vision" else "visuotactile", eligible=True,
-                       mean=mean, std=None, episodes=900 if tier == "core" else 2700)
-        data = dict(METADATA, results_sha256=digest(metrics))
+    def entry(tier, sensor, mean, *, mode="sync", hz=30, version="1", team="Bench"):
+        rates = tactile_rates(hz if sensor in ("wrench", "both") else None,
+                              hz if sensor in ("deform", "both") else None)
+        run = dict(mode=mode, isolation="bubblewrap", delivered_hz=rates, used_hz=rates)
+        metrics = dict(run=run, evaluation=tier, input=sensor, eligible=True,
+                       view="visuotactile" if rates else "vision", mean=mean,
+                       std=None if tier == "core" else .01, episodes=900 if tier == "core" else 2700)
+        data = dict(METADATA, model_version=version, team=team, results_sha256=digest(metrics))
         return dict(submission=data, metrics=metrics, **submission._summary(metrics))
 
     monkeypatch.setattr(submission, "validate", lambda item: item)
-    entries = [entry("sync", "core", "vision", .6), entry("sync", "core", "wrench", .9),
-               entry("sync", "full", "deform", .7), entry("sync", "full", "both", .8),
-               entry(ASYNC, "core", "wrench", .6)]
+    entries = [entry("core", "vision", .99), entry("full", "vision", .6),
+               entry("core", "wrench", .9), entry("full", "wrench", .7, hz=120),
+               entry("full", "deform", .7), entry("full", "both", .8),
+               entry("core", "wrench", .6, mode=ASYNC)]
     boards = submission.rank(entries)
-    assert [(r["rank"], r["input"]) for r in boards["sync"]] == [(1, "both"), (2, "vision")]
-    assert len(boards[ASYNC]) == 1
-    assert submission.rank(entries, "vision")["sync"][0]["rank"] == 1
+    assert [(r["rank"], r["input"]) for r in boards["sync"]] == [(1, "wrench")]
+    assert boards[ASYNC][0]["mean"] == .6
+    assert submission.rank(entries, "visuotactile") == boards
+    assert submission.rank(entries, "vision")["sync"][0]["mean"] == .6
+
+    entries.extend([entry("core", "vision", .95, version="2", team="BENCH"),
+                    entry("full", "both", .95, team="Other"), entry("full", "vision", .91, team="Third")])
+    boards = submission.rank(entries)
+    assert submission.rank(reversed(entries)) == boards
+    assert [(r["rank"], r["mean"]) for r in boards["sync"]] == [(1, .95), (1, .95), (3, .91)]
+    winner = boards["sync"][0]
+    assert (winner["input"], winner["model_version"], winner["evaluation"]) == ("vision", "2", "core")
+    assert submission.rank(entries, "visuotactile")["sync"][1]["input"] == "wrench"
 
 
 def test_private_timing_requires_matching_suite(tmp_path):

@@ -110,7 +110,8 @@ def _json(data):
 
 def _summary(metrics):
     run = metrics["run"]
-    return dict(evaluation_source="community", mode=run["mode"], isolation=run["isolation"],
+    return dict(evaluation_source="community",
+                **{k: run[k] for k in ("mode", "isolation", "delivered_hz", "used_hz", "deform_format") if k in run},
                 **{k: metrics[k] for k in ("eligible", "evaluation", "view", "input", "episodes", "mean", "std")})
 
 
@@ -172,24 +173,32 @@ def validate(path):
 
 
 def rank(archives, view="overall"):
-    """Preview community rankings. Only the organizer can attest an official rerun."""
-    slots = {}
+    """Select one result per model and execution mode within the requested view."""
+    def by_score(row):
+        return row["mean"], row["results_sha256"], row["model_version"]
+
+    def by_tier(row):
+        return row["evaluation"] == "full", by_score(row)
+
+    models = {}
     for path in archives:
         checked = validate(path)
         if not checked["eligible"] or view not in ("overall", checked["view"]):
             continue
         data = checked["submission"]
         team, model = (" ".join(data[k].casefold().split()) for k in ("team", "method"))
-        key = checked["mode"], team, model, checked["view"]
-        # Full takes precedence over Core. A model's different tactile inputs share one slot.
-        priority = (checked["evaluation"] == "full", checked["mean"], data["results_sha256"])
-        if key not in slots or priority > slots[key][0]:
-            row = {k: data[k] for k in REQUIRED}
-            row.update(_summary(checked["metrics"]), results_sha256=data["results_sha256"])
-            slots[key] = priority, row
+        configs = models.setdefault((checked["mode"], team, model), {})
+        row = {k: data[k] for k in (*REQUIRED, "results_sha256")}
+        row.update(_summary(checked["metrics"]))
+        # Lossless wire compression does not change the model's observations.
+        key = (row["model_version"], canonical(row["delivered_hz"]), canonical(row["used_hz"]),
+               row.get("deform_format", {}).get("encoding"))
+        if key not in configs or by_tier(row) > by_tier(configs[key]):
+            configs[key] = row
+
     boards = {}
-    for (mode, *_), (_, row) in sorted(slots.items()):
-        boards.setdefault(mode, []).append(row)
+    for (mode, *_), configs in sorted(models.items()):
+        boards.setdefault(mode, []).append(max(configs.values(), key=by_score))
     for rows in boards.values():
         rows.sort(key=lambda r: -r["mean"])
         for index, row in enumerate(rows):

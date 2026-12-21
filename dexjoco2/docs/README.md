@@ -7,7 +7,7 @@
 | Goal | Steps |
 | --- | --- |
 | Explore a scene | [Install the simulator](installation.md) → [Check the assets](../examples/README.md#check-assets) → [Open the viewer](../README.md#open-a-scene) |
-| Evaluate on the Leaderboard | [Try a short evaluation](leaderboard.md#2-try-a-short-evaluation) → [Check your policy](leaderboard.md#3-check-your-policy) → [Run an evaluation](leaderboard.md#4-run-an-evaluation) → [Review and export](leaderboard.md#5-review-and-export) |
+| Compare your policy on the Leaderboard | [Get started](leaderboard.md) → [Check your policy](leaderboard.md#3-check-your-policy) → [Run an evaluation](leaderboard.md#4-run-an-evaluation) → [Prepare your submission](leaderboard.md#5-review-and-export) |
 | Record demonstrations | [Set up the gloves and trackers](installation.md#teleoperation-hardware) → [Collect](collection.md) |
 | Reproduce a result | [Choose a replay mode](replay.md#choose-a-mode) → [Read the report](replay.md#read-the-report) → [Diagnose divergence](replay.md#diagnose-divergence) |
 | Train and evaluate a policy | [Set up LeRobot](../tools/training/README.md#1-set-up-the-environments-and-policies) → [Download data](../tools/training/README.md#download-lerobot-data) → [Single-task guide](../tools/training/README.md#3-train-on-a-single-task) or [multi-task guide](../tools/training/multi_task/README.md) |

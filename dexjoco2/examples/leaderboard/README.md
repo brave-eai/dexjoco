@@ -1,23 +1,20 @@
-# Choose a Leaderboard policy
+# Connect your policy to the DexJoCo2 Leaderboard
 
-Run these commands from `dexjoco2/` in the [evaluation environment](../../docs/leaderboard.md#1-prepare-the-environment).
-The examples hold the current pose so you can test the connection before using
-your own model. Choose **one** of the following options.
+After [setting up the environment](../../docs/leaderboard.md#1-prepare-the-environment),
+run the check for your policy format from `dexjoco2/`. If your policy needs a
+different Python environment, add `--policy-python /path/to/env/bin/python`.
 
-If Bubblewrap is unavailable, add `--trusted-local` to `check-policy` and
-`evaluate` for your own trusted code. This runs the policy with your account's
-permissions. See [policy isolation](../../docs/leaderboard.md#choose-how-to-run-your-policy).
+If Bubblewrap is unavailable, see [how to run your own trusted policy](../../docs/leaderboard.md#choose-how-to-run-your-policy).
 
 ## Policy directory
 
-Start with the [PyTorch example](torch_policy/policy.py). Put `policy.py`, any
-local modules, configuration and weights in one directory. Keep logs, secrets
-and evaluation outputs elsewhere. The sandbox mounts the directory read-only.
-Use regular files without symlinks.
+Put `policy.py`, local modules, configuration and weights in one directory.
+Avoid symlinks and keep logs, secrets and evaluation outputs elsewhere.
+See the [PyTorch policy directory](torch_policy/) for the expected layout.
 
 ```bash
 dexjoco2-leaderboard check-policy \
-  --policy-dir examples/leaderboard/torch_policy --policy-device cuda:0
+  --policy-dir /path/to/my_policy --policy-device cuda:0
 ```
 
 ## Single Python file
@@ -25,10 +22,10 @@ dexjoco2-leaderboard check-policy \
 Use `--policy-script` in place of `--policy-dir` for a self-contained policy.
 
 ```bash
-dexjoco2-leaderboard check-policy --policy-script examples/leaderboard/rgb_policy.py
+dexjoco2-leaderboard check-policy --policy-script /path/to/policy.py
 ```
 
-| Example | Options to add for the check |
+| Bundled policy | Options to add for the check |
 | --- | --- |
 | [Hold the current pose](hold_policy.py) | No extra options |
 | [RGB and state](rgb_policy.py) | No extra options |
@@ -38,13 +35,17 @@ dexjoco2-leaderboard check-policy --policy-script examples/leaderboard/rgb_polic
 
 ## API agents
 
-For a trusted agent calling an external model, set the token in a local environment variable (here `MODEL_API_KEY`). Add the following flags to both `check-policy` and `evaluate`.
+Store your API key in the `MODEL_API_KEY` environment variable. Add these
+options to both `check-policy` and `evaluate`.
 
 ```bash
 --api-model provider/model-revision --api-key-env MODEL_API_KEY
 ```
 
-The policy reads `DEXJOCO_API_MODEL` and, if requested, `DEXJOCO_API_KEY`. Use the same pinned revision throughout. The model identifier is public. Never put credentials in the identifier, project or logs. This option enables host networking, including access to local services. Use only permitted observations and make remote decisions during prediction. Async counts network and provider latency.
+Use the same model version throughout. Your policy can read `DEXJOCO_API_MODEL`
+and `DEXJOCO_API_KEY`. The model name is public. Keep keys out of names, files and logs.
+These options allow network access, including local services. Make API calls during
+prediction so Async includes the time spent waiting for responses.
 
 ## LeRobot checkpoint
 

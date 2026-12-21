@@ -149,7 +149,7 @@ def main(argv=None):
         pack.add_argument("--" + key.replace("_", "-"), required=key in REQUIRED, choices=CHOICES.get(key))
     submission = sub.add_parser("validate", help="Recompute a submission from its individual episode results")
     submission.add_argument("archive", type=Path)
-    ranking = sub.add_parser("rank", help="Preview one vision and one visuotactile entry per model and board")
+    ranking = sub.add_parser("rank", help="Preview each model's best result per board in the selected view")
     ranking.add_argument("archives", type=Path, nargs="+")
     ranking.add_argument("--view", choices=("overall", "vision", "visuotactile"), default="overall")
     verify = sub.add_parser("check", help="Verify the bundle and optionally compare Raw or native resources")

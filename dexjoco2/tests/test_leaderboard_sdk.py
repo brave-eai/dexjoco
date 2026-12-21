@@ -346,6 +346,7 @@ def test_community_tiers_require_explicit_opt_out(cli, tmp_path, monkeypatch, ca
         assert len(cases) == size and run["mode"] == mode
         assert run["evaluation"] == tier and run["isolation"] == "trusted-local"
         assert slots[0].policy_factory.args[0][0][0] != "bwrap"
+        assert slots[0].worker_factory.keywords["rates"] == slots[0].policy_factory.args[1] == {}
         validate_run(run, Suite())
         return []
 
@@ -361,3 +362,7 @@ def test_community_tiers_require_explicit_opt_out(cli, tmp_path, monkeypatch, ca
         output = capsys.readouterr()
         assert "without a sandbox" in output.err
         assert json.loads(output.out)["isolation"] == "trusted-local"
+    for usage, message in (([], "--used-finger-wrench"), (["--used-finger-wrench", "0"], "Tactile delivery")):
+        with pytest.raises(SystemExit) as exc:
+            cli.main([*flags, "--trusted-local", "--policy-script", __file__, "--finger-wrench", "120", *usage])
+        assert exc.value.code == 2 and message in capsys.readouterr().err

@@ -1,33 +1,18 @@
 # DexJoCo2 Leaderboard
 
-Choose one board and one evaluation size. **Core is enough to rank.**
-Full is encouraged for a more reliable comparison.
+The DexJoCo2 Leaderboard ranks robot policies and agents by their average
+success rate across [18 manipulation tasks](../src/dexjoco2/tasks/README.md)
+in simulation. You can participate with or without tactile input.
 
-| Board | What happens during inference |
-| --- | --- |
-| `sync` (default) | Simulation pauses while your policy computes its next action. |
-| `real_time_async` | Measured response time delays actions on the 30 Hz control clock, even when simulation runs slower than real time. |
-
-The boards rank independently. Each pair includes one Standard episode and one Randomized episode with the same physical setup. Randomized changes the appearance and instruction wording.
-
-| Evaluation | Seeds | Pairs per task per seed | Episodes | Result |
-| --- | ---: | ---: | ---: | --- |
-| Quick | 1 | 10 | 360 | Local score only |
-| Core | 1 | 25 | 900 | Ranked |
-| Full | 3 | 25 | 2,700 | Ranked with seed standard deviation |
-
-All three cover 18 tasks and all ten instruction variants per task. Quick and Core use seed 2741. Full adds 5189 and 9323.
-
-Only results with the same evaluation suite fingerprint can be combined. Start a new run if the suite has changed.
+Run the evaluation on your own GPU. The evaluator saves a local report.
+To enter the leaderboard, [export and submit your results](#5-review-and-export).
 
 ## 1. Prepare the environment
 
-Use Linux and an NVIDIA RTX GPU. Follow the
-[installation guide](installation.md#simulation-environment) to set
-up Isaac Sim and download the scene assets. Evaluation requires no training
-datasets or human recordings.
+Evaluation requires Linux and an NVIDIA RTX GPU. Follow the [installation guide](installation.md#simulation-environment)
+to set up Isaac Sim and download the scene assets.
 
-From the repository root, run the following commands in one terminal.
+Start in the repository root and use the same terminal throughout.
 
 ```bash
 cd dexjoco2
@@ -35,27 +20,18 @@ conda activate dexjoco2
 dexjoco2-leaderboard check --root .
 ```
 
-Look for `"resources_verified": true` and `"episodes_per_mode": 2700` for the
-default Full check. If the command is missing or reports the old size after
-an update, run `python -m pip install -e . --no-deps` in the activated environment.
+Look for `"resources_verified": true`. If the command is missing, run
+`python -m pip install -e . --no-deps` and try again.
 
 ### Choose how to run your policy
 
-- **Default.** The evaluator runs the policy in a Bubblewrap (`bwrap`) sandbox.
-  This requires user namespaces. If needed, an Ubuntu administrator can run
-  `sudo apt install bubblewrap`.
-- **Without sudo or user namespaces.** For your own trusted policy, add
-  `--trusted-local` to `check-policy` and `evaluate`, including scored runs.
-  The policy still runs in a separate process but has your account's file and
-  network access. Only use this option for code you trust.
-
-**API agents.** For public runs with a trusted agent, add `--api-model provider/model-revision` to both commands. This enables host network access inside Bubblewrap. Pin the remote model revision and include all API calls in the policy's measured response time. See [API credentials](../examples/leaderboard/README.md#api-agents). Private reruns require offline Bubblewrap isolation.
+- **Default.** Bubblewrap (`bwrap`) isolates your policy and requires Linux user namespaces. Ubuntu administrators can install it with `sudo apt install bubblewrap`.
+- **Without Bubblewrap.** Add `--trusted-local` to `check-policy` and `evaluate`. This gives the policy your account's file and network access. Use it only for trusted code.
 
 ## 2. Try a short evaluation
 
-This example runs on a single GPU using a built-in dummy policy that holds
-the robot's current pose. Use it to verify the evaluation pipeline before
-integrating your own policy.
+This optional check runs two short episodes with a built-in policy that
+holds the robot still. The results do not count toward your score.
 
 ```bash
 dexjoco2-leaderboard evaluate \
@@ -65,14 +41,19 @@ dexjoco2-leaderboard evaluate \
   --output outputs/leaderboard/trial
 ```
 
-Expect one Standard and one Randomized episode. Both normally end with
-`debug_truncation` at 12 steps. Trial runs have no ranking score.
+Both runs should end with `debug_truncation` after 12 steps.
 
 ## 3. Check your policy
 
-Set `POLICY` to your own [policy directory](../examples/leaderboard/README.md)
-and choose `sync` or `real_time_async`. This checks your policy's inputs and
-outputs for both single-arm and two-arm tasks without starting Isaac Sim.
+Set `POLICY` to the directory containing `policy.py`. For other formats or
+API agents, see [how to connect your policy](../examples/leaderboard/README.md).
+
+Set `MODE` to one of the two execution modes. Each has its own ranking.
+
+| Mode | How the simulator handles response time |
+| --- | --- |
+| Synchronous (`sync`) | Simulation pauses while your policy computes an action. |
+| Real-Time Async (`real_time_async`) | The robot's actions are delayed by your policy's response time. |
 
 ```bash
 POLICY=/path/to/my_policy
@@ -82,51 +63,96 @@ dexjoco2-leaderboard check-policy \
   --policy-dir "$POLICY" --mode "$MODE" --policy-device cuda:0
 ```
 
-Keep the same policy and sensor options for evaluation.
+The check verifies that your policy can control one or both arms without
+starting the simulator.
 
-- **Separate Python environment.** Add `--policy-python /path/to/env/bin/python` if your model dependencies are installed there.
-- **Tactile inputs.** Omit both flags for RGB and state alone. To enable touch, add either or both of `--finger-wrench 120` and `--deform-map 60`. Each accepts 30, 60 or 120 Hz. Maps default to uint8 TacMap.
-- **Separate GPUs.** Use `--policy-device cuda:1` to leave GPU 0 for simulation.
+### If your policy uses touch
+
+By default, your policy receives camera images, robot state and the task
+instruction. To enable touch, add the relevant options in steps 3 and 4.
+Replace `HZ` with the requested frequency and `USED` with the frequency your
+policy actually uses. Choose 30, 60 or 120 Hz for each input.
+
+| Input | Add to `check-policy` | Add to `evaluate` in step 4 |
+| --- | --- | --- |
+| Finger wrench | `--finger-wrench HZ` | `--finger-wrench HZ --used-finger-wrench USED` |
+| Deformation maps | `--deform-map HZ` | `--deform-map HZ --used-deform-map USED` |
+
+For the Vision ranking, leave both inputs off. If you enable touch,
+you must use at least one tactile input.
 
 ## 4. Run an evaluation
 
-Use `--quick` for a local score, `--core` for a ranking entry or `--full` for three seeds.
-You can start at any size. The following example runs Core with RGB and state.
+An episode is one attempt at a task. Each pair of episodes starts from the
+same physical setup. **Standard** uses the original scene and instruction.
+**Randomized** changes the appearance and instruction wording.
+
+| Your goal | Evaluation | Pairs per task | Total episodes |
+| --- | --- | ---: | ---: |
+| Get a local score only | Quick (`--quick`) | 10 | 360 |
+| Submit a ranked result | Core (`--core`) | 25 | 900 |
+| Submit a ranked result across three random seeds | Full (`--full`) | 25 per seed | 2,700 |
+
+For a ranked result, use [one fixed system across all tasks](#ranking-rules).
+Set `MODEL` to your system name and `SIZE` to `quick`, `core` or `full`.
+Keep the policy options from step 3.
 
 ```bash
-RUN="outputs/leaderboard/my-policy-$MODE-core"
+MODEL="Your model name"
+SIZE=core
+RUN="outputs/leaderboard/$MODEL-$MODE-$SIZE"
 
-dexjoco2-leaderboard evaluate --core --mode "$MODE" --agent MyAgent \
+dexjoco2-leaderboard evaluate "--$SIZE" --mode "$MODE" --agent "$MODEL" \
   --policy-dir "$POLICY" --sim-devices cuda:0 --policy-device cuda:0 \
   --output "$RUN"
 ```
 
-- Replace `MyAgent` with a stable system tag. Repeat any `--trusted-local` or API options used during the check.
-- Declare actual tactile use for each enabled input, e.g. `--finger-wrench 120 --used-finger-wrench 120 --deform-map 60 --used-deform-map 60`. Use `0` for an unused stream.
-- Declare each additional training data source with `--external-data "Dataset name"`.
-- **Resume** by repeating the same command. Use a new output directory for different settings.
-- **Upgrade** by choosing a larger size, adding `--extend-from "$RUN"` and setting a new `--output`. A completed run can be reused when the system, board, settings and environment match. Quick to Core adds 540 episodes. Core to Full adds 1,800.
+- Declare each additional training dataset with `--external-data "Dataset name"`.
+- Use a new output directory for each run. To resume an interrupted run, repeat the same command.
+- To extend a completed run, select a larger size and add `--extend-from` with the previous run directory. Keep the same policy, mode, settings and environment.
 
 ## 5. Review and export
 
-The evaluator writes `report.json` automatically. Check that all episodes finished and `score` is present. Quick scores stay local. For Core or Full, choose a new ZIP name and fill in your details.
+Your overall score and per-task results are in `$RUN/report.json`.
+Quick results stay local.
+
+For Core or Full, enter your team name, model version, method type and access
+level to create and validate your submission.
 
 ```bash
 dexjoco2-leaderboard export --run "$RUN" --output "$RUN.zip" \
-  --method "My model" --team "My team" --model-version "1.0" \
+  --method "$MODEL" --team "Your team name" --model-version "Your model version" \
   --method-type policy --access closed
 
 dexjoco2-leaderboard validate "$RUN.zip"
 ```
 
-- Use a consistent model name across versions and input combinations. Select `policy`, `agent` or `hybrid`.
-- Choose `open` when others can run your system independently. Provide `--code URL` with instructions and `--checkpoint URL` for any required weights. Otherwise choose `closed`. Both are eligible.
-- For optional ablations, share a `--comparison-id` across comparable runs, specify `--comparison-type modality`, `frequency` or `other`, and disclose training differences with `--comparison-notes`.
-- Share only the validated ZIP. Keep logs and run directories private. All local submissions are **Community** results. Only an independent organizer run can receive **Official** status. Both sources use the same ranking rules.
+- Keep your team and model names consistent across versions. Choose `policy`, `agent` or `hybrid`.
+- Both `open` and `closed` systems can rank. For `open`, share instructions via `--code URL` and any required weights via `--checkpoint URL`.
+- For tactile comparisons, use the same board, evaluation size and `--comparison-id`. Describe training differences with `--comparison-notes`.
+
+Share only the validated ZIP. Your own results are **Community** submissions.
+**Official** means the organizers ran the evaluation independently. Both rank together.
 
 ## Ranking rules
 
-- Use one frozen system across all tasks. Agents, planners, reusable skills and mixtures of experts are allowed. Do not switch task-specific policies manually or by task ID or instruction matching, use privileged information or update weights during evaluation. Task-specific systems must declare `--policy-scope task_specific` and remain unranked.
-- Each team and model has one Vision and one Visuotactile slot per board. Declared Wrench, Deform and Both inputs share the latter across frequencies. Overall includes both slots. Full takes precedence over Core in a slot, then higher mean wins. Preview with `dexjoco2-leaderboard rank first.zip second.zip --view overall`.
-- Success counts as one. Failure or timeout counts as zero. The time limit is the greater of the longest human demonstration and 1.5 times the mean, rounded up to whole seconds. Recording time after success is excluded.
-- Conditions and tasks have equal weight. Rank by mean success rate across seeds. Only Full reports the sample standard deviation across seeds.
+Each leaderboard shows one result per model in each view.
+
+| View | Which result counts? |
+| --- | --- |
+| Overall | Best result across all inputs |
+| Vision | Best result with no tactile data received |
+| Visuotactile | Best result using finger wrench, deformation maps or both |
+
+Core and Full share a ranking. For the same version and input settings, Full
+replaces Core. Across versions and settings, the highest score wins. Full
+also reports the standard deviation across seeds.
+
+Tasks, conditions and seeds carry equal weight. Failures and timeouts
+count as zero. Each task allows the longer of 1.5 times the average human completion
+time and the longest demonstration, rounded up to whole seconds. Timing stops at success.
+
+**Use one fixed system for all tasks.** Agents can plan and combine
+reusable skills. Do not update weights, use hidden simulator information or switch
+to a dedicated policy for each task. Task-specific runs must use
+`--policy-scope task_specific` and are unranked.

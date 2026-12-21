@@ -15,6 +15,7 @@ import threading
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, canonical, digest, load_catalog
 from dexjoco2_common.leaderboard.manifest import CONDITIONS, PAIRS, PUBLIC, TIERS, Suite, manifest
 from dexjoco2_common.leaderboard.protocol import ASYNC, ASYNC_SETTINGS, deform_options
+from dexjoco2_common.leaderboard.scoring import validate_usage
 from tools.training.common.sim.envhub import parse_sim_devices
 
 from .evaluator import Slot, evaluate
@@ -60,7 +61,8 @@ def parse_args(parser, argv, tasks):
     parser.add_argument("--sim-devices", type=parse_sim_devices, default=["cuda:0"])
     parser.add_argument("--sim-timeout", type=float, default=180)
     for sensor, rates in RULES["tactile_hz"].items():
-        parser.add_argument("--used-" + sensor.replace("_", "-"), type=int, choices=(0, *rates))
+        parser.add_argument("--used-" + sensor.replace("_", "-"), type=int, choices=(0, *rates),
+                            help="Actual use in Hz. For Vision, omit both tactile inputs.")
     args = parser.parse_args(argv)
     if args.tier and (args.task or args.condition != "paired" or args.debug_steps is not None
                       or args.episodes_per_task is not None or not args.agent):
@@ -91,11 +93,18 @@ def main(argv=None):
     output = args.output.resolve()
     script, checkpoint, rates, deform = policy_settings(parser, args)
     usage = {sensor: getattr(args, "used_" + sensor) for sensor in RULES["tactile_hz"]}
-    if args.tier and script and any(usage[k] is None for k in rates):
-        parser.error("Declare actual sensor use with --used-finger-wrench or --used-deform-map (0 if unused)")
+    if args.tier and script:
+        for sensor in rates:
+            if usage[sensor] is None:
+                parser.error(f"Declare use with --used-{sensor.replace('_', '-')} or disable this input")
     used = {sensor: hz for sensor, hz in usage.items() if hz}
-    if any(v > rates.get(k, 0) for k, v in used.items()) or (used and not script):
+    if used and not script:
         parser.error("Only a custom policy can declare use of delivered tactile samples")
+    if args.tier or used:
+        try:
+            validate_usage(rates, used)
+        except ValueError as exc:
+            parser.error(str(exc))
     shared = [Path("/usr"), args.policy_python.absolute().parent.parent, Path(__file__).resolve().parents[1]]
     if script or checkpoint:
         shared.append(script or checkpoint)

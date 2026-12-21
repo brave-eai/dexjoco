@@ -32,6 +32,14 @@ def validate_delivery(run):
         raise ValueError("Declare a deformation map format exactly when maps are delivered")
 
 
+def validate_usage(delivered, used):
+    validate_rates(used)
+    if delivered and not used:
+        raise ValueError("Tactile delivery requires declared use. Disable all tactile inputs for Vision.")
+    if any(hz > delivered.get(sensor, 0) for sensor, hz in used.items()):
+        raise ValueError("Declared sensor use exceeds delivered frequency")
+
+
 def validate_isolation(run, suite):
     if run.get("isolation") not in ("bubblewrap", "trusted-local"):
         raise ValueError("Missing or invalid policy isolation mode")
@@ -67,10 +75,7 @@ def validate_run(run, suite, *, allow_legacy=False):
             or not isinstance(run["external_data"], list) or not all(map(_text, run["external_data"]))):
         raise ValueError("Expected a leaderboard run declaration for this suite")
     validate_delivery(run)
-    validate_rates(run["used_hz"])
-    for sensor, hz in run["used_hz"].items():
-        if hz > run["delivered_hz"].get(sensor, 0):
-            raise ValueError("Declared sensor use exceeds delivered frequency")
+    validate_usage(run["delivered_hz"], run["used_hz"])
 
 
 def validate_result(row, case, run_hash):
@@ -148,7 +153,7 @@ def score(run, rows, *, suite=Suite()):
         "run": run, "run_sha256": run_hash, "episodes": sum(outcomes.values()),
         "outcomes": {k: outcomes[k] for k in OUTCOMES},
         "evaluation": tier, "input": inputs["finger_wrench" in sensors, "deform_map" in sensors],
-        "view": "visuotactile" if sensors else "vision",
+        "view": "visuotactile" if run["delivered_hz"] else "vision",
         "eligible": spec["ranked"] and suite.name == "public" and run["policy_scope"] == "single_frozen",
         "mean": float(mean), "std": stdev(by_seed.values()) if len(seeds) > 1 else None,
         "by_seed": {s: float(v) for s, v in by_seed.items()},
