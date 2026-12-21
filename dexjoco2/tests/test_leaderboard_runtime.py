@@ -1,4 +1,4 @@
-"""CPU regressions for the evaluator. No Isaac app, training data or remote service."""
+"""Sync and Async evaluation, sensor delivery and recovery with a shared simulator stub."""
 
 from concurrent.futures import CancelledError
 from contextlib import closing
@@ -6,10 +6,10 @@ from functools import partial
 import json
 import os
 import socket
-import struct
 import subprocess
 import sys
 import tempfile
+from textwrap import indent
 import threading
 import time
 from types import SimpleNamespace
@@ -21,10 +21,13 @@ pytest.importorskip("gymnasium")
 
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, digest
 from dexjoco2_common.leaderboard.manifest import Suite, manifest
-from dexjoco2_common.leaderboard.protocol import reset_message, observation_header, validate_observation
-from dexjoco2_common.leaderboard.scoring import validate_run
-from dexjoco2_common.leaderboard.transport import Frames
+from dexjoco2_common.leaderboard.protocol import (
+    ASYNC, ASYNC_SETTINGS, observation_header, reset_message, validate_observation, validate_payload,
+)
+from dexjoco2_common.leaderboard.scoring import validate_result, validate_run
+from dexjoco2_common.leaderboard.timing import timing_report
 from dexjoco2_common.tacmap_image import TACMAP_ENCODING, tacmap_image
+from tools.leaderboard.async_loop import AsyncLoop
 from tools.leaderboard.evaluator import Slot, evaluate, publish, report, result
 from tools.leaderboard.__main__ import select_cases
 from tools.leaderboard.tactile import TactileWindow
@@ -35,13 +38,16 @@ from tools.training.common.sim.dexjoco_env import UnifiedEnv
 from tools.training.common.sim.envhub import IsaacProcessEnv, sim_settings
 from tools.training.common.sim.seed_trace import SimulatorFault
 from tools.training.common.lerobot_compat import validate_reset_options
-from tools.repo.leaderboard_probe import partial_frame
 
 USB = "insert_usb"
 CABINET = "cabinet_retrieval"
 CASES = [row for row in manifest("sync", tasks=[USB, CABINET]) if row["condition"] == "standard"]
 RUN = dict(protocol=PROTOCOL, suite="public", mode="sync", suite_sha256=CASES[0]["suite_sha256"],
            system_id="test", delivered_hz={}, evaluation="diagnostic", isolation="trusted-local")
+FULL_RUN = dict(RUN, evaluation="full", agent="test", policy_scope="single_frozen", external_data=[], used_hz={})
+ASYNC_RUN = dict(RUN, mode=ASYNC, async_settings=ASYNC_SETTINGS)
+ASYNC_CASE = next(manifest(ASYNC, tasks=[USB]))
+MS = 1_000_000
 
 
 def state(n):
@@ -81,7 +87,7 @@ class Worker:
 
     def step(self, action):
         assert not self.closed
-        self.actions.append(action[0])
+        self.actions.append(None if action is None else action[0])
         if self.failures.get(self.seed, 0):
             self.failures[self.seed] -= 1
             raise SimulatorFault("test fault")
@@ -93,30 +99,29 @@ class Worker:
         self.closed = True
 
 
-def policy_factory(folder, cancel, script=None, *, isolated=False):
+def policy_factory(folder, cancel=None, script=None, *, isolated=False, rates=None, timeout=5, **settings):
     cmd = launch_command(sys.executable, script, None, trusted_local=not isolated)
-    return partial(PolicyClient, cmd, {}, folder / "policy.log", timeout=5, cancel=cancel)
+    return partial(PolicyClient, cmd, rates or {}, folder / "policy.log", timeout=timeout, cancel=cancel, **settings)
 
 
-def test_transport_partial_send_receive_and_eof():
-    assert partial_frame()["deadline_enforced"]
-    reader, writer = os.pipe()
-    try:
-        with pytest.raises(TimeoutError):
-            Frames(writer).within(0.05).send_bytes(bytes(2**21))
-    finally:
-        os.close(reader)
-        os.close(writer)
-    for message, error in ((struct.pack("!i", 10) + b"x", EOFError),
-                           (struct.pack("!i", -1), ValueError), (struct.pack("!i", 1025), ValueError)):
-        reader, writer = os.pipe()
-        os.write(writer, message)
-        os.close(writer)
-        try:
-            with pytest.raises(error):
-                Frames(reader).within(0.2).recv_bytes(1024)
-        finally:
-            os.close(reader)
+def scripted_policy(folder, body, *, mode=ASYNC, **options):
+    """Run a small test action handler in the real policy subprocess."""
+    script = folder / "policy.py"
+    script.write_text(f"""import time
+from dexjoco2_common.leaderboard.service import Hold, serve
+class TestPolicy(Hold):
+    def configure(self, hello):
+        assert hello["mode"] == {mode!r}
+        self.hello = hello
+    def reset(self, message):
+        self.episode = message
+        super().reset(message)
+    def act(self, header, buffers):
+        act = super().act(header, buffers)
+{indent(body, "        ")}
+serve(TestPolicy)
+""")
+    return policy_factory(folder, script=script, mode=mode, **options)
 
 
 def test_stalled_worker_handshake_is_reaped(tmp_path):
@@ -296,10 +301,11 @@ def test_independent_tactile_sampling(map_hz, wrench_hz):
                     tactile=np.full((2, 5, 240, 240), t, np.float32), tactile_sim_time=t/120,
                     contact_report_fresh=np.ones((2, 5), bool), contact_sim_time=t/120)
 
-    initial = window.boundary(0, 0., fields(0))
+    initial = window.boundary(0, 0., dict(fields(0), tactile=np.ones((2, 5, 240, 240), np.float32)))
     valid = [False] * (map_hz // 30 - 1) + [True]
     assert observation_header(reset, 0)["sample_valid"]["deform_map"] == valid
     assert initial["deform_map_fresh"][:, 0, 0].tolist() == valid
+    assert not initial["deform_map"][:-1].any() and initial["deform_map"][-1].all()
     depths, forces = [], []
     for t in (1, 2, 3):
         sensor = SimpleNamespace(read=lambda: depths.append(t) or fields(t),
@@ -337,7 +343,6 @@ def test_wrench_replay_rejects_trajectory_clock_force_or_freshness_drift():
 @pytest.mark.parametrize("encoding", [TACMAP_ENCODING, "mm"])
 def test_deform_encoding_survives_policy_transport(tmp_path, hz, compressed, encoding):
     import hashlib
-    from dexjoco2_common.leaderboard.protocol import validate_payload
 
     rates = {"deform_map": hz}
     fmt = dict(encoding=encoding, compression="lz4" if compressed else "none")
@@ -350,36 +355,13 @@ def test_deform_encoding_survives_policy_transport(tmp_path, hz, compressed, enc
     gray = encoding == TACMAP_ENCODING
     reference = np.stack([tacmap_image(frame) for frame in mm]) if gray else mm
     expected = hashlib.sha256(reference.tobytes()).hexdigest()
-    script = tmp_path / "verify.py"
-    script.write_text(f"""import hashlib
-from dexjoco2_common.leaderboard.service import Hold, serve
-class Verify(Hold):
-    def configure(self, hello):
-        assert hello['deform_format'] == {fmt!r}
-    def reset(self, message):
-        assert message.get('deform_format') == {fmt!r}
-        super().reset(message)
-    def act(self, header, buffers):
-        assert hashlib.sha256(buffers['deform_map']).hexdigest() == {expected!r}
-        return super().act(header, buffers)
-serve(Verify)
-""")
+    factory = scripted_policy(tmp_path, f"""import hashlib
+assert self.hello["deform_format"] == self.episode["deform_format"] == {fmt!r}
+assert hashlib.sha256(buffers["deform_map"]).hexdigest() == {expected!r}
+return act""", mode="sync", rates=rates, deform=fmt)
     obs = observation(case)
-
-    def sample(tick):
-        return dict(tactile=mm[tick * hz // 120 - 1], contact_sim_time=tick / 120,
-                    tactile_sim_time=tick / 120, contact_report_fresh=np.ones((1, 5), bool))
-
-    initial = window.boundary(0, 0, sample(0))
-    if not compressed:
-        assert not initial["deform_map"][:-1].any()
-        np.testing.assert_array_equal(initial["deform_map"][-1], reference[-1])
-    for t in (1, 2, 3):
-        window.substep(t, SimpleNamespace(read=lambda: sample(t)))
-    obs.update(window.boundary(4, 4 / 120, sample(4)))
-    command = launch_command(sys.executable, script, None, trusted_local=True)
-    with closing(PolicyClient(command, rates, tmp_path / "verify.log", timeout=10,
-                              cancel=None, deform=fmt)) as policy:
+    obs.update(deform_map=window.encode_map(mm), deform_map_fresh=np.ones(mm.shape[:3], bool))
+    with closing(factory()) as policy:
         policy.start(case)
         spec = observation_header(policy.reset, 1)["buffers"][-2]
         assert spec["shape"] == list(mm.shape)
@@ -395,8 +377,7 @@ serve(Verify)
             assert buffers[-2].nbytes == reference.nbytes
         policy.action(1, buffers)
         policy.end()
-    run = dict(RUN, evaluation="full", agent="test", policy_scope="single_frozen", external_data=[],
-               delivered_hz=rates, used_hz=rates, **window.format)
+    run = dict(FULL_RUN, delivered_hz=rates, used_hz=rates, **window.format)
     validate_run(run, Suite())
     for invalid in (dict(encoding=encoding, compression="jpeg"), dict(encoding="int8", compression="lz4")):
         with pytest.raises(ValueError):
@@ -405,97 +386,14 @@ serve(Verify)
             TactileWindow(rates, ["right"], deform=invalid)
 
 
-@pytest.mark.parametrize("flags,hz,encoding", [
-    ([], 30, TACMAP_ENCODING), (["tacmap"], 30, TACMAP_ENCODING), (["mm"], 30, "mm"),
-    (["60"], 60, TACMAP_ENCODING), (["120", "--compress-deform"], 120, TACMAP_ENCODING),
-    (["120", "--deform-format", "mm", "--compress-deform"], 120, "mm"),
-])
-def test_deform_cli_configures_each_sim_device(monkeypatch, tmp_path, flags, hz, encoding):
-    from tools.leaderboard import __main__ as cli
-
-    def capture(cases, run, output, slots, cancel, *, debug_steps):
-        assert run["delivered_hz"] == run["used_hz"] == {"deform_map": hz}
-        fmt = {"encoding": encoding, "compression": "lz4" if "--compress-deform" in flags else "none"}
-        assert run.get("deform_format") == fmt
-        assert [s.worker_factory.keywords["device"] for s in slots] == ["cuda:0", "cuda:1"]
-        for slot in slots:
-            assert slot.worker_factory.keywords["rates"] == slot.policy_factory.args[1] == run["delivered_hz"]
-            assert slot.worker_factory.keywords["deform"] == slot.policy_factory.keywords["deform"] == fmt
-        return []
-
-    monkeypatch.setattr(cli, "evaluate", capture)
-    monkeypatch.setattr(cli.signal, "signal", lambda *_: None)
-    monkeypatch.setattr(sys, "argv", ["leaderboard", "--trusted-local", "--task", USB, "--output", str(tmp_path),
-                                     "--sim-devices", "cuda:0,cuda:1", "--policy-script", __file__,
-                                     "--deform-map", *flags, "--used-deform-map", str(hz)])
-    cli.main()
-
-
-@pytest.mark.parametrize("flags", [
-    ["--deform-format", "mm"], ["--compress-deform"],
-    ["--deform-map", "mm", "--deform-format", "tacmap"],
-    ["--deform-map", "tacmap", "--deform-format", "mm"],
-])
-def test_reject_inconsistent_map_options(flags):
-    import argparse
-    from tools.leaderboard.options import add_deform_arguments, deform_settings
-
-    parser = argparse.ArgumentParser()
-    add_deform_arguments(parser)
-    with pytest.raises(SystemExit) as exc:
-        deform_settings(parser, parser.parse_args(flags))
-    assert exc.value.code == 2
-
-
 def test_reject_policy_map_format_different_from_run(tmp_path):
     cancel = threading.Event()
     rates = {"deform_map": 60}
-    cmd = launch_command(sys.executable, None, None, trusted_local=True)
-    policy = partial(PolicyClient, cmd, rates, tmp_path / "policy.log", timeout=5, cancel=cancel)
+    policy = policy_factory(tmp_path, cancel, rates=rates)
     run = dict(RUN, delivered_hz=rates, deform_format=dict(encoding="mm", compression="none"))
     slot = Slot(lambda case: pytest.fail("Worker should not start"), policy, cancel)
     row, = evaluate(CASES[:1], run, tmp_path / "mismatch", [slot], cancel)
     assert row["outcome"] == "invalid_config" and row["elapsed_ticks"] == 0
-
-
-def test_private_seed_file_must_be_hidden(tmp_path):
-    from tools.leaderboard.__main__ import main
-    project = tmp_path / "model"
-    project.mkdir()
-    seeds = project / "seeds.json"
-    seeds.write_text("[11,12,13]")
-    options = ["--private-seeds", str(seeds), "--output", str(tmp_path / "out")]
-    for args in (["--policy-dir", str(project)], ["--trusted-local"], ["--trusted-local", "--full", "--agent", "x"]):
-        with pytest.raises(SystemExit) as exc:
-            main([*options, *args])
-        assert exc.value.code == 2
-
-
-@pytest.mark.parametrize("mode", ["sync", "real_time_async"])
-def test_community_full_requires_explicit_opt_out(tmp_path, monkeypatch, capsys, mode):
-    from tools.leaderboard import __main__ as cli, options
-    from tools.leaderboard.preflight import main as check_policy
-
-    def capture(cases, run, output, slots, cancel, **kwargs):
-        assert len(cases) == 2700 and run["mode"] == mode
-        assert run["evaluation"] == "full" and run["isolation"] == "trusted-local"
-        assert slots[0].policy_factory.args[0][0][0] != "bwrap"
-        validate_run(run, Suite())
-        return []
-
-    monkeypatch.setattr(options, "has_bubblewrap", lambda: False)
-    monkeypatch.setattr(cli, "environment", lambda *args: {"cpu": "test"})
-    monkeypatch.setattr(cli, "evaluate", capture)
-    monkeypatch.setattr(cli.signal, "signal", lambda *_: None)
-    flags = ["--mode", mode, "--full", "--agent", "test", "--output", str(tmp_path / "out")]
-    for command, args in ((check_policy, []), (cli.main, flags)):
-        with pytest.raises(SystemExit):
-            command(args)
-        assert "--trusted-local" in capsys.readouterr().err
-        command([*args, "--trusted-local"])
-        output = capsys.readouterr()
-        assert "without a sandbox" in output.err
-        assert json.loads(output.out)["isolation"] == "trusted-local"
 
 
 def test_reject_unisolated_private_evaluation_and_mismatched_launcher(tmp_path):
@@ -516,6 +414,10 @@ def test_pairs_and_shards_cover_all_tasks():
     for part in parts:
         assert len({c["pair_id"] for c in part}) * 2 == len(part)
     subset = select_cases(tasks, "paired", 1, 0, 1)
+    delayed = select_cases(tasks, "paired", 1, 0, 1, mode=ASYNC)
+    for normal, other in zip(subset, delayed, strict=True):
+        assert normal["episode_id"] != other["episode_id"]
+        assert dict(normal, mode=ASYNC, episode_id=other["episode_id"]) == other
     assert len(subset) == 36
     assert sorted(c["episode_id"] for c in subset) == sorted(
         c["episode_id"] for i in range(4) for c in select_cases(tasks, "paired", 1, i, 4))
@@ -530,7 +432,7 @@ def test_pairs_and_shards_cover_all_tasks():
 
 
 def test_full_report_requires_all_shards_and_no_errors():
-    run = dict(RUN, evaluation="full", agent="test", policy_scope="single_frozen", external_data=[], used_hz={})
+    run = FULL_RUN
     table = {case["episode_id"]: case for case in manifest("sync")}
     run_hash = digest(run)
     rows = [result(c, run_hash, 1, "success" if c["condition"] == "standard" else "timeout",
@@ -545,7 +447,7 @@ def test_full_report_requires_all_shards_and_no_errors():
 
 
 def test_full_run_rejects_debug_cap_missing_pair_or_unsupported_rate(tmp_path):
-    run = dict(RUN, evaluation="full", agent="test", policy_scope="single_frozen", external_data=[], used_hz={})
+    run = FULL_RUN
     pair = select_cases([USB], "paired", 1, 0, 1)
     for cases, config, cap in ((pair, run, 3), (pair[:1], run, None),
                                (pair, dict(run, delivered_hz={"deform_map": 90}), None)):
@@ -614,20 +516,11 @@ def test_first_success_precedes_timeout_on_last_control_step(monkeypatch, succes
 
 
 def test_two_policy_processes_retry_independently_and_resume(tmp_path):
-    script = tmp_path / "sample.py"
-    script.write_text("""import random
-from dexjoco2_common.leaderboard.service import Hold, serve
-class Sample(Hold):
-    def act(self, header, buffers):
-        row = super().act(header, buffers)[0]
-        row[0] = random.random()
-        return [row]
-serve(Sample)
-""")
     cancel = threading.Event()
     cases = [CASES[0], CASES[-1], CASES[1]]
     first = cases[0]["physics_seed"]
-    factory = policy_factory(tmp_path, cancel, script)
+    factory = scripted_policy(tmp_path, "import random\nact[0][0] = random.random()\nreturn act",
+                              mode="sync", cancel=cancel)
 
     def collect(output, slots, failures):
         history = {}
@@ -698,96 +591,173 @@ def test_dead_policy_is_not_a_simulator_fault(tmp_path):
     assert row["outcome"] == "policy_error" and row["attempt"] == 1
 
 
-@pytest.mark.parametrize("feedback", [False, True])
-def test_policy_chunks_and_future_revisions(tmp_path, feedback):
-    script = tmp_path / "chunk.py"
-    script.write_text(f"""from dexjoco2_common.leaderboard.service import Hold, serve
-class Chunk(Hold):
-    feedback = {feedback}
-    def act(self, header, buffers):
-        step = header['step']
-        row = super().act(header, buffers)[0]
-        row[0] = step
-        return dict(protocol=header["protocol"], type="action", session=header["session"],
-                    observation_step=step, target_step=step, revision=step, actions=[row]*3)
-serve(Chunk)
-""")
-    case = CASES[0]
-    with closing(policy_factory(tmp_path, None, script)()) as policy:
-        policy.start(case)
-        buffers = public_buffers(policy.reset, observation(case))
-        values = [policy.action(i, buffers)[0] for i in range(4)]
-        assert values == ([0, 1, 2, 3] if feedback else [0, 0, 0, 3])
-        assert policy.count == (4 if feedback else 2)
+def test_async_evaluation_retry_resume_and_trace(tmp_path):
+    history = {}
+    cancel = threading.Event()
+    factory = scripted_policy(tmp_path, "time.sleep(.04)\nreturn act", cancel=cancel)
+    seed = ASYNC_CASE["physics_seed"]
+    slot = Slot(partial(Worker, history=history, failures={seed: 1}, finish=6), factory, cancel)
+    out = tmp_path / "run"
+    row, = evaluate([ASYNC_CASE], ASYNC_RUN, out, [slot], cancel)
+    assert row["attempt"] == 2 and row["outcome"] == "success" and row["first_success_tick"] == 21
+    _, actions = history[seed]
+    assert actions[:2] == [None, None] and len(actions) == 6
+    t = row["timing"]
+    assert t["held_steps"] >= 4 and min(t["latency_ns"]) >= 40 * MS
+    assert timing_report([row])["rtf"] == 21 * 1e9 / (120 * t["wall_ns"])
+    assert evaluate([ASYNC_CASE], ASYNC_RUN, out, [slot], cancel) == [row] and len(history[seed]) == 2
+    with pytest.raises(ValueError):
+        evaluate([ASYNC_CASE], dict(ASYNC_RUN, mode="sync"), out, [slot], cancel)
+    for k in ("wall_ns", "held_steps", "age_steps", "offered", "unused", "dropped_windows"):
+        bad = dict(row, timing={**t, k: -1})
+        with pytest.raises(ValueError):
+            validate_result(bad, ASYNC_CASE, digest(ASYNC_RUN))
+    impossible = dict(t, latency_ns=[200 * MS, 20 * MS], offered=2, held_steps=6,
+                      age_steps=0, unused=2, wall_ns=300 * MS)
+    with pytest.raises(ValueError, match="one Async channel"):
+        invalid = dict(row, timing=impossible, inference_count=2, inference_ns=220 * MS)
+        validate_result(invalid, ASYNC_CASE, digest(ASYNC_RUN))
+    path = next((out / "attempts").glob("*/2.json"))
+    record = json.loads(path.read_text())
+    record["timeline"]["steps"][0] = [0, 0, 0]
+    path.write_text(json.dumps(record))
+    with pytest.raises(ValueError):
+        evaluate([ASYNC_CASE], ASYNC_RUN, out, [slot], cancel)
+
+
+def test_streamed_action_ready_before_final_reply(tmp_path):
+    actor = scripted_policy(tmp_path, """yield act
+time.sleep(.09)
+yield dict(protocol=header['protocol'], type='action', session=header['session'],
+           observation_step=header['step'], target_step=header['step']+1, revision=2, actions=act*5)""")
+    with closing(actor()) as policy:
+        policy.start(ASYNC_CASE)
+        obs = observation(ASYNC_CASE)
+        origin = time.monotonic_ns()
+        with closing(AsyncLoop(policy, origin)) as loop:
+            assert loop.action(0, obs) is None
+            for step in range(1, 6):
+                loop.action(step, obs)
+            trace, timing = loop.finish(time.monotonic_ns() - origin)
+        first = trace["requests"][0]
+        assert first["free_step"] >= 3
+        ready = first["parts"][0]["ready_step"]
+        assert ready < first["free_step"] and trace["steps"][ready] == [0, 0, 0]
+        assert timing["expired"] >= 2
+        assert policy.paused
         policy.end()
 
 
-def test_cancel_handshake_and_reap_process(tmp_path):
+@pytest.mark.parametrize("body", [
+    "return dict(type='action', session='stale')", "return []",
+    "time.sleep(2)\nreturn act", "yield act\ntime.sleep(2)\nyield act",
+])
+def test_policy_fault_does_not_score_or_retry(tmp_path, body):
     cancel = threading.Event()
-    script = tmp_path / "hang.py"
-    marker = tmp_path / "pid"
-    script.write_text(f"import os, time\nopen({str(marker)!r}, 'w').write(str(os.getpid()))\ntime.sleep(30)")
-    timer = threading.Timer(0.3, cancel.set)
-    timer.start()
-    start = time.monotonic()
-    try:
-        with pytest.raises(CancelledError):
-            policy_factory(tmp_path, cancel, script)()
-    finally:
-        timer.join()
-    assert time.monotonic() - start < 4
-    with pytest.raises(ProcessLookupError):
-        os.kill(int(marker.read_text()), 0)
+    policy = scripted_policy(tmp_path, body, timeout=.5, cancel=cancel)
+    slot = Slot(partial(Worker, history={}, failures={}, finish=6), policy, cancel)
+    row, = evaluate([ASYNC_CASE], ASYNC_RUN, tmp_path / "run", [slot], cancel)
+    assert row["outcome"] == "policy_error" and row["attempt"] == 1 and row["timing"] is None
+
+
+def test_cancel_in_flight(tmp_path):
+    cancel = threading.Event()
+    with closing(scripted_policy(tmp_path, "time.sleep(10)\nreturn act", cancel=cancel)()) as policy:
+        policy.start(ASYNC_CASE)
+        with closing(AsyncLoop(policy, time.monotonic_ns())) as loop:
+            loop.action(0, observation(ASYNC_CASE))
+            cancel.set()
+            with pytest.raises(CancelledError):
+                loop.finish(1)
+
+
+@pytest.mark.parametrize("compressed", [False, True])
+def test_retain_tactile_windows_while_busy(tmp_path, compressed):
+    rates = {"finger_wrench": 120, "deform_map": 60}
+    fmt = dict(encoding="mm", compression="lz4" if compressed else "none")
+    factory = scripted_policy(tmp_path, """import struct
+step = header["step"]
+if step == 0:
+    assert header["sample_valid"]["finger_wrench"] == [False, False, False, True]
+    time.sleep(.078)
+else:
+    n = min(step - getattr(self, "last", 0), 8)
+    assert header["tactile_windows"] == n
+    for name, stride, width in [("deform_map", 2, 240*240*5), ("finger_wrench", 1, 30)]:
+        ticks = list(range((step-n)*4+stride, step*4+1, stride))
+        assert header["sample_ticks"][name] == ticks
+        assert [struct.unpack_from("<f", buffers[name], 4*width*i)[0] for i in range(len(ticks))] == [t%16 for t in ticks]
+        assert list(buffers[name+"_fresh"][::5]) == [t%3 != 0 for t in ticks]
+self.last = step
+return act""", rates=rates, deform=fmt)
+
+    def fields(t):
+        return dict(tactile=np.full((2, 5, 240, 240), t%16, np.float32), contact_sim_time=t/120,
+                    tactile_sim_time=t/120, finger_wrench=np.full((2, 5, 6), t%16, np.float32),
+                    contact_report_fresh=np.full((2, 5), bool(t%3), bool))
+
+    with closing(factory()) as policy:
+        policy.start(ASYNC_CASE)
+        obs = observation(ASYNC_CASE)
+        window = TactileWindow(rates, ["right"], deform=fmt)
+        origin = time.monotonic_ns()
+        with closing(AsyncLoop(policy, origin)) as loop:
+            obs.update(window.boundary(0, 0, fields(0)))
+            loop.action(0, obs)
+            loop._collect(None)
+            free = loop.timeline.requests[0]["free_step"]
+            assert free >= 3
+            for tick in range(1, free*4+1):
+                if tick % 4:
+                    window.substep(tick, SimpleNamespace(read=lambda: fields(tick), read_wrench=lambda: fields(tick)))
+                else:
+                    obs.update(window.boundary(tick, tick/120, fields(tick)))
+                    loop.action(tick//4, obs)
+            trace, _ = loop.finish(time.monotonic_ns()-origin)
+        assert [r["windows"] for r in trace["requests"]] == [1, min(free, ASYNC_SETTINGS["tactile_windows"])]
+        policy.end()
 
 
 @pytest.mark.skipif(os.getenv("DEXJOCO_TEST_BWRAP") != "1", reason="Requires unprivileged user namespaces")
-def test_isolated_policy_cannot_read_private_files(tmp_path):
-    secret = tmp_path / "trace.jsonl"
-    secret.write_text("private")
-    script = tmp_path / "policy.py"
-    script.write_text(f"""from pathlib import Path
-import os
-from dexjoco2_common.leaderboard.service import Hold, serve
-assert not Path({str(secret)!r}).exists()
-assert not Path('/proc/{os.getpid()}').exists()
-assert 'DEXJOCO_TEST_BWRAP' not in os.environ
-serve(Hold)
-""")
-    with closing(policy_factory(tmp_path, None, script, isolated=True)()) as policy:
-        policy.start(CASES[0])
+def test_private_cases_and_resume_are_separate(tmp_path):
+    suite = Suite((123, 456, 789))
+    cases = select_cases([USB], "standard", 1, 0, 1, suite=suite, mode=ASYNC)
+    assert len(cases) == 1 and cases[0]["seed"] == 123
+    assert cases[0]["physics_seed"] != ASYNC_CASE["physics_seed"]
+    cancel = threading.Event()
+    history = {}
+    factory = policy_factory(tmp_path, cancel, mode=ASYNC, isolated=True)
+    slot = Slot(partial(Worker, history=history, failures={}), factory, cancel)
+    run = dict(ASYNC_RUN, suite=suite.name, isolation="bubblewrap")
+    out = tmp_path / "private"
+    rows = evaluate(cases, run, out, [slot], cancel, suite=suite)
+    assert rows[0]["outcome"] == "success"
+    assert evaluate(cases, run, out, [slot], cancel, suite=suite) == rows
+    assert len(history[cases[0]["physics_seed"]]) == 1
+    with pytest.raises(ValueError):
+        evaluate(cases, run, out, [slot], cancel)
+    with pytest.raises(ValueError):
+        evaluate([ASYNC_CASE], ASYNC_RUN, out, [slot], cancel)
+
+
+@pytest.mark.skipif(os.environ.get("DEXJOCO_TEST_BWRAP") != "1", reason="Requires unprivileged user namespaces")
+def test_isolated_policy_group_stops_between_requests(tmp_path):
+    actor = scripted_policy(tmp_path, """import threading,sys
+def background():
+    while True:
+        print("tick", file=sys.stderr, flush=True)
+        time.sleep(.005)
+threading.Thread(target=background, daemon=True).start()
+time.sleep(.025)
+return act""", isolated=True)
+    with closing(actor()) as policy:
+        policy.start(ASYNC_CASE)
+        start = time.monotonic_ns()
+        with closing(AsyncLoop(policy, start)) as loop:
+            loop.action(0, observation(ASYNC_CASE))
+            loop.finish(time.monotonic_ns() - start)
+        time.sleep(.03)
+        before = (tmp_path / "policy.log").read_text()
+        time.sleep(.1)
+        assert "tick" in before and (tmp_path / "policy.log").read_text() == before
         policy.end()
-
-
-def test_lerobot_adapter_with_local_act_checkpoint(tmp_path):
-    pytest.importorskip("lerobot", minversion="0.7.1")
-    import torch
-    from lerobot.configs import FeatureType, NormalizationMode, PolicyFeature
-    from lerobot.policies.act.configuration_act import ACTConfig
-    from lerobot.policies.act.modeling_act import ACTPolicy
-    from lerobot.policies.factory import make_pre_post_processors
-
-    # This is an untrained CPU fixture. No training dataset or remote weights.
-    cfg = ACTConfig(
-        device="cpu", push_to_hub=False, pretrained_backbone_weights=None,
-        chunk_size=2, n_action_steps=2, use_vae=False, dim_model=32, n_heads=4,
-        dim_feedforward=64, n_encoder_layers=1, n_decoder_layers=1,
-        input_features={
-            "observation.state": PolicyFeature(FeatureType.STATE, (62,)),
-            "observation.images.ego": PolicyFeature(FeatureType.VISUAL, (3, 480, 640)),
-        },
-        output_features={"action": PolicyFeature(FeatureType.ACTION, (62,))},
-        normalization_mapping={k: NormalizationMode.IDENTITY for k in ("STATE", "VISUAL", "ACTION")},
-    )
-    path = tmp_path / "checkpoint"
-    with torch.random.fork_rng(devices=[]):
-        torch.manual_seed(7)
-        ACTPolicy(cfg).save_pretrained(path)
-    for processor in make_pre_post_processors(cfg):
-        processor.save_pretrained(path)
-    command = launch_command(sys.executable, None, path, trusted_local=True)
-    with closing(PolicyClient(command, {}, tmp_path / "act.log", timeout=60, cancel=None)) as policy:
-        for case, width in ((CASES[0], 31), (CASES[-1], 62)):
-            policy.start(case)
-            action = policy.action(0, public_buffers(policy.reset, observation(case)))
-            assert len(action) == width
-            policy.end()

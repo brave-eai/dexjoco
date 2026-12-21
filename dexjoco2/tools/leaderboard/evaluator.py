@@ -10,11 +10,11 @@ import tempfile
 import time
 import traceback
 
-from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, canonical, digest, parse
-from dexjoco2_common.leaderboard.manifest import CONDITIONS, Suite, manifest
+from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, canonical, digest, is_digest, parse
+from dexjoco2_common.leaderboard.manifest import CONDITIONS, Suite, expected_cases
 from dexjoco2_common.leaderboard.protocol import ASYNC
 from dexjoco2_common.leaderboard.scoring import (
-    ERRORS, OUTCOMES, score, validate_delivery, validate_isolation, validate_result, validate_run,
+    ERRORS, MAX_ATTEMPTS, OUTCOMES, score, validate_delivery, validate_isolation, validate_result, validate_run,
 )
 from dexjoco2_common.leaderboard.timeline import replay
 from dexjoco2_common.leaderboard.timing import timing_report
@@ -23,8 +23,6 @@ from tools.training.common.sim.seed_trace import SimulatorFault
 from .async_loop import AsyncLoop
 from .policy import PolicyError
 from .simulation import TICKS, public_buffers, validate_worker
-
-MAX_ATTEMPTS = 3
 
 
 def publish(path, data):
@@ -41,7 +39,8 @@ def publish(path, data):
 
 
 def pin(path, value):
-    text = canonical(value) + "\n"
+    """Write a JSON document or preformatted JSONL once and verify it on resume."""
+    text = value if isinstance(value, str) else canonical(value) + "\n"
     if not path.exists():
         try:
             publish(path, text)
@@ -67,36 +66,32 @@ def result(case, run_hash, attempt, status, ticks, count, latency, *, timing=Non
 
 def report(run, rows, table, *, suite=Suite()):
     """Never drop an outcome or produce a success rate for a partial board."""
-    by_task = defaultdict(Counter)
-    by_condition = defaultdict(Counter)
-    by_seed = defaultdict(Counter)
-    outcomes = Counter()
+    groups = {key: defaultdict(Counter) for key in ("task", "condition", "seed")}
+    outcomes = Counter(row["outcome"] for row in rows)
     for row in rows:
         case = table[row["episode_id"]]
-        status = row["outcome"]
-        outcomes[status] += 1
-        by_task[case["task"]][status] += 1
-        by_condition[case["condition"]][status] += 1
-        by_seed[str(case["seed"])][status] += 1
+        for key, counts in groups.items():
+            counts[str(case[key])][row["outcome"]] += 1
     complete = (run["evaluation"] == "full" and len(rows) == len(table)
                 and not any(outcomes[k] for k in ERRORS))
+    metrics = score(run, rows, suite=suite) if complete else None
+    extra = {f"by_{key}": counts for key, counts in groups.items()}
+    if run["mode"] == ASYNC:
+        extra.update(mode=ASYNC, timing=metrics["timing"] if complete else timing_report(rows))
+    if run["evaluation"] == "full":
+        extra["isolation"] = run["isolation"]
     return dict(evaluation=run["evaluation"], run_sha256=digest(run), episodes=len(rows),
                 resolved=sum(outcomes[k] for k in OUTCOMES), outcomes=outcomes,
-                by_task=by_task, by_condition=by_condition, by_seed=by_seed,
                 retries=sum(r["attempt"] - 1 for r in rows),
                 inference_count=sum(r["inference_count"] for r in rows),
                 inference_ns=sum(r["inference_ns"] for r in rows),
                 elapsed_ticks=sum(r["elapsed_ticks"] for r in rows),
-                **(dict(isolation=run["isolation"]) if run["evaluation"] == "full" else {}),
-                score=score(run, rows, suite=suite) if complete else None,
-                **(dict(mode=ASYNC, timing=timing_report(rows)) if run["mode"] == ASYNC else {}))
+                score=metrics, **extra)
 
 
 def validate_journal(output, case, row):
     """Cross-check persisted attempts and pair fingerprints on first export and resume."""
     folder = output / "attempts" / digest(case)
-    if row["attempt"] > MAX_ATTEMPTS:
-        raise ValueError("Retry budget exceeded")
     for i in range(1, row["attempt"] + 1):
         attempt = parse((folder / f"{i}.json").read_bytes())
         saved = attempt["result"]
@@ -157,7 +152,7 @@ class Slot:
         expected = dict(seed=case["physics_seed"], steps=case["limit_ticks"] // TICKS)
         for key in ("recipe_sha256", "judgement_sha256"):
             value = ack.get(key)
-            if not isinstance(value, str) or len(value) != 64 or set(value) - set("0123456789abcdef"):
+            if not is_digest(value):
                 raise ValueError(f"Missing reset fingerprint: {key}")
             expected[key] = value
         if canonical(ack) != canonical(expected):
@@ -273,8 +268,8 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
         raise ValueError("Expected unique cases and at least one execution slot")
     if run["protocol"] != PROTOCOL or run["mode"] not in RULES["modes"]:
         raise ValueError("Unknown evaluation mode")
-    validate_isolation(run, suite)
     if run["evaluation"] == "diagnostic":
+        validate_isolation(run, suite)
         validate_delivery(run)
     else:
         validate_run(run, suite)
@@ -282,7 +277,7 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
             raise ValueError("Full runs cannot use a debug cap")
         if any(n != len(CONDITIONS) for n in Counter(c["pair_id"] for c in cases).values()):
             raise ValueError("Full run shards must contain complete pairs")
-    table = {row["episode_id"]: row for row in manifest(run["mode"], suite=suite)}
+    table = expected_cases(run["mode"], suite)
     for case in cases:
         if (canonical(table.get(case["episode_id"])) != canonical(case)
                 or run["suite_sha256"] != case["suite_sha256"] or run["suite"] != case["suite"]):
@@ -316,12 +311,6 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
             validate_journal(output, table[row["episode_id"]], row)
         if {f.stem for f in (output / "episodes").glob("*.json")} != {r["case_sha256"] for r in ordered}:
             raise ValueError("Unexpected episode files in output")
-        summary = "".join(canonical(row) + "\n" for row in ordered)
-        destination = output / "results.jsonl"
-        if destination.exists():
-            if destination.read_text() != summary:
-                raise ValueError("Existing result export differs from verified episodes")
-        else:
-            publish(destination, summary)
+        pin(output / "results.jsonl", "".join(canonical(row) + "\n" for row in ordered))
         pin(output / "report.json", report(run, ordered, table, suite=suite))
         return ordered

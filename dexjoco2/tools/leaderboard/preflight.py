@@ -3,18 +3,16 @@
 import argparse
 from contextlib import closing
 import json
-import math
 from pathlib import Path
 import struct
 import tempfile
 import time
 
 from dexjoco2_common.leaderboard.manifest import manifest
-from dexjoco2_common.leaderboard.protocol import ASYNC, observation_header, validate_observation, wire_blocks
+from dexjoco2_common.leaderboard.protocol import ASYNC, block_size, observation_header, validate_observation, wire_blocks
 
-from .options import add_policy_arguments, policy_settings
-from .policy import PolicyClient, PolicyError, launch_command
-from .runtime import identity, policy_devices
+from .options import add_policy_arguments, policy_settings, prepare_policy
+from .policy import PolicyClient, PolicyError
 
 
 def synthetic(reset, step, windows):
@@ -25,7 +23,7 @@ def synthetic(reset, step, windows):
             if block["name"] == "proprioception":
                 data = struct.pack("<31f", *([0.] * 25 + [1., 0., 0., 0., 1., 0.])) * len(reset["sides"])
             else:
-                data = bytes(math.prod(block["shape"]) * (4 if block["dtype"] == "<f4" else 1))
+                data = bytes(block_size(block))
             if block.get("wire_compression") == "lz4":
                 from numcodecs import LZ4
                 data = LZ4().encode(data)
@@ -64,16 +62,11 @@ def main(argv=None):
     add_policy_arguments(parser)
     parser.add_argument("--task", action="append", help="Limit self-check to selected tasks")
     args = parser.parse_args(argv)
-    if not math.isfinite(args.policy_timeout) or args.policy_timeout <= 0:
-        parser.error("Expected a positive policy timeout")
     script, checkpoint, rates, deform = policy_settings(parser, args)
     with tempfile.TemporaryDirectory(prefix="dex-policy-") as folder:
         log = Path(folder) / "policy.log"
         try:
-            system = identity(script, checkpoint)
-            device, = policy_devices(args.policy_device, 1)
-            command = launch_command(args.policy_python, script, checkpoint, trusted_local=args.trusted_local,
-                                     device=device, memory_mib=args.policy_memory_mib)
+            system, (device,), (command,) = prepare_policy(args, script, checkpoint)
             checks = []
             for task in args.task or ("insert_usb", "cabinet_retrieval"):
                 case = next(manifest(args.mode, tasks=[task]))

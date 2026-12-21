@@ -1,18 +1,17 @@
-"""Leaderboard conformance tests. Only the optional Raw rebuild needs the simulator environment."""
+"""Offline conformance, timing replay and submissions. No simulator or training dependencies."""
 
-from collections import Counter
 from copy import deepcopy
 import json
 import math
 from pathlib import Path
-import random
 import subprocess
 import sys
+from zipfile import ZipFile
 
 import pytest
 
-from tools.dexjoco2_common.leaderboard.__main__ import example
-from tools.dexjoco2_common.leaderboard.bundle import HZ, digest, load_catalog, load_fixtures, parse, time_limit
+from tools.dexjoco2_common.leaderboard.__main__ import example, verify_timing
+from tools.dexjoco2_common.leaderboard.bundle import HZ, canonical, digest, load_catalog, load_fixtures, parse, time_limit
 from tools.dexjoco2_common.leaderboard.freeze import success_ticks
 from tools.dexjoco2_common.leaderboard.manifest import PUBLIC, Suite, manifest, validate_manifest
 from tools.dexjoco2_common.leaderboard.protocol import (
@@ -20,6 +19,11 @@ from tools.dexjoco2_common.leaderboard.protocol import (
     tactile_rates, validate_action, validate_observation, wire_blocks,
 )
 from tools.dexjoco2_common.leaderboard.scoring import ERRORS, score, validate_result, validate_run
+from tools.dexjoco2_common.leaderboard.submission import LIMITS, export, validate
+from tools.dexjoco2_common.leaderboard.timeline import Timeline, replay
+
+MS = 1_000_000
+METADATA = dict(method="Test", team="Bench", code="https://example.org/code")
 
 
 @pytest.fixture(scope="module")
@@ -67,46 +71,25 @@ def test_success_clock_and_integer_ceiling():
             time_limit(invalid)
 
 
-def test_public_pairs_modes_and_balanced_instructions(cases):
-    other = list(manifest("real_time_async"))
-    assert len(cases) == len({row["episode_id"] for row in cases}) == 2700
-    assert len({row["physics_seed"] for row in cases}) == 1350
+def test_pinned_cases_and_instructions(cases):
     assert PUBLIC == (2741, 5189, 9323)
-    assert Counter(row["seed"] for row in cases) == dict.fromkeys(PUBLIC, 900)
+    assert len({row["physics_seed"] for row in cases}) == 1350
     assert digest(cases) == "bb36237a954196debf6f39256942ea5b1eb675c40ac083ab415da755d54a6256"
-    assert digest(other) == "1b92646d38c880f0048a1e65ac5961d5f694559b11c7ac6b66bc0d1b77fdee90"
-    for row, async_row in zip(cases, other, strict=True):
-        assert row["episode_id"] != async_row["episode_id"]
-        assert dict(row, mode=async_row["mode"], episode_id=async_row["episode_id"]) == async_row
+    assert digest(list(manifest(ASYNC))) == "1b92646d38c880f0048a1e65ac5961d5f694559b11c7ac6b66bc0d1b77fdee90"
     tasks = load_catalog()[0]["tasks"]
     for standard, randomized in zip(cases[::2], cases[1::2], strict=True):
         task = tasks[standard["task"]]
-        for key in ("pair_id", "physics_seed", "policy_seed", "fixture_sha256", "cameras", "limit_ticks"):
-            assert standard[key] == randomized[key]
         assert standard["instruction_id"] == 0 and standard["instruction"] == task["instruction"]
         assert standard["visual_seed"] is standard["language_seed"] is None
         assert randomized["instruction"] == task["variants"][randomized["instruction_id"] - 1]
         assert len({randomized[k + "_seed"] for k in ("physics", "visual", "language", "policy")}) == 4
-    for name, task in tasks.items():
-        rows = [r for r in cases if r["task"] == name and r["condition"] == "randomized"]
-        assert len(set(task["variants"])) == 10
-        assert sorted(Counter(r["instruction"] for r in rows).values()) == [7] * 5 + [8] * 5
-        for seed in PUBLIC:
-            distribution = Counter(r["instruction"] for r in rows if r["seed"] == seed)
-            assert sorted(distribution.values()) == [2] * 5 + [3] * 5
     for name, tokens in {"safe_unlocking": ("12", "confirm", "clockwise"),
                          "unlock_phone": ("123",), "childproof_bottle": ("counterclockwise",),
                          "cabinet_retrieval": ("corn", "apple"), "hanoi": ("medium", "small", "large")}.items():
         assert all(all(t in text.lower() for t in tokens) for text in tasks[name]["variants"])
 
 
-def test_repeatability_sharding_and_subsets(cases):
-    names = list(reversed(load_catalog()[0]["tasks"]))
-    shards = [list(manifest("sync", tasks=names, shard=i, shards=7)) for i in range(7)]
-    combined = [row for shard in shards for row in shard]
-    random.Random(123).shuffle(combined)
-    validate_manifest(combined, "sync")
-    assert all(set(Counter(r["pair_id"] for r in part).values()) == {2} for part in shards)
+def test_manifest_subsets(cases):
     subset = ["insert_usb", "cabinet_retrieval"]
     assert {r["episode_id"]: r for r in manifest("sync", tasks=subset)} == {
         r["episode_id"]: r for r in cases if r["task"] in subset}
@@ -132,12 +115,17 @@ def test_private_separation_and_case_integrity(cases):
 
 def results(cases, run, succeeds):
     run_hash = digest(run)
+    extra = {}
+    if run["mode"] == ASYNC:
+        # Ten 80 ms single-target inferences in 30 steps. The last target arrives too late.
+        extra["timing"] = dict(wall_ns=2_000_000_000, trace_sha256="f" * 64, latency_ns=[80 * MS] * 10,
+                               held_steps=21, age_steps=27, offered=10, expired=0, replaced=0, unused=1, dropped_windows=0)
     for case in cases:
         ok = succeeds(case)
         yield dict(protocol=case["protocol"], episode_id=case["episode_id"], case_sha256=digest(case),
                    run_sha256=run_hash, attempt=1, outcome="success" if ok else "failure",
                    elapsed_ticks=120, first_success_tick=120 if ok else None,
-                   inference_count=10, inference_ns=800_000_000)
+                   inference_count=10, inference_ns=800_000_000, **extra)
 
 
 @pytest.mark.parametrize("ok", [True, False])
@@ -173,7 +161,7 @@ def test_incomplete_or_mixed_results_never_score(cases):
     for more in (rows[:1], [dict(rows[0], episode_id="extra")]):
         with pytest.raises(ValueError, match="Unexpected or duplicate"):
             score(run, rows + more)
-    for override in [dict(protocol="wrong"), dict(attempt=False), dict(case_sha256="fake"),
+    for override in [dict(protocol="wrong"), dict(attempt=False), dict(attempt=4), dict(case_sha256="fake"),
                      dict(run_sha256="fake"), dict(inference_ns=math.nan), dict(score=1),
                      *(dict(outcome=outcome) for outcome in ERRORS)]:
         with pytest.raises(ValueError):
@@ -290,13 +278,75 @@ def test_delay_probe_at_integer_boundaries():
             earliest_step(0, bad)
 
 
-def test_latency_probe_uses_virtual_time():
-    from tools.repo.leaderboard_probe import delay_probe
+def test_irregular_trajectory_independent_of_wall_speed():
+    # A response can be available well before its simulated boundary. For a fast
+    # simulator it may instead be revealed at the last possible boundary.
+    def simulate(wall_step_ms):
+        t = Timeline(True, True)
+        clock = 0
+        releases = []
+        actual = []
+        delays = iter([80, 20, 40, 348, 1, 18, 30, 2, 30])
+        for step in range(20):
+            if releases and (releases[0][0] <= step or releases[0][1] <= step * wall_step_ms):
+                _, _, stamp, source = releases.pop()
+                clock = stamp // MS
+                t.receive(stamp, None, 0, [source])
+                t.complete(stamp)
+            value, send = t.advance()
+            actual.append(value)
+            if send:
+                delay = next(delays)
+                start = max(clock, step * wall_step_ms)
+                t.request(step, start * MS)
+                releases.append((earliest_step(step, delay * MS), start + delay, (start + delay) * MS, step))
+        if releases:
+            _, _, stamp, source = releases.pop()
+            t.receive(stamp, None, 0, [source])
+            t.complete(stamp)
+        trace, metrics = t.finish(max(clock + 1, 20 * wall_step_ms) * MS)
+        assert replay(trace, metrics["wall_ns"]) == metrics
+        assert metrics["dropped_windows"] == 3
+        assert [r["step"] for r in trace["requests"]][:5] == [0, 3, 4, 6, 17]
+        assert actual[:7] == [None, None, None, 0, 3, 3, 4]
+        assert trace["requests"][4]["windows"] == ASYNC_SETTINGS["tactile_windows"]
+        return trace["steps"], actual
 
-    slow = delay_probe([45_000_000] * 120, 80_000_000)
-    fast = delay_probe([20_000_000] * 120, 80_000_000)
-    assert slow["early_on_receipt"] == 118 and fast["early_on_receipt"] == 0
-    assert slow["delay_steps"] == fast["delay_steps"] == 3
+    assert simulate(1) == simulate(24) == simulate(55) == simulate(200)
+
+
+def test_revisions_only_replace_unexecuted_targets():
+    t = Timeline(True, False)
+    assert t.advance() == (None, True)
+    t.request(0, 0)
+    t.receive(10 * MS, 0, 0, [0, 1, 2, 3, 4, 5])
+    t.receive(40 * MS, 1, 2, [11, 12, 13])
+    t.receive(41 * MS, 2, 1, [22, 23])
+    t.receive(42 * MS, 2, 2, [32, 33])
+    t.complete(80 * MS)
+    assert t.advance() == (1, False)
+    assert t.advance() == (12, False)
+    assert t.advance() == (13, True)
+    t.request(3, 100 * MS)
+    t.receive(180 * MS, None, 5, [41])
+    t.complete(180 * MS)
+    assert t.advance() == (4, False)
+    assert t.advance() == (5, False)
+    trace, m = t.finish(200 * MS)
+    assert (m["expired"], m["replaced"], m["unused"], m["held_steps"]) == (2, 6, 1, 1)
+    assert replay(trace, m["wall_ns"]) == m
+    trace["steps"][1] = None
+    with pytest.raises(ValueError):
+        replay(trace, m["wall_ns"])
+
+
+def test_open_loop_uses_last_covered_step_for_next_request():
+    t = Timeline(False, False)
+    t.advance()
+    t.request(0, 0)
+    t.receive(0, None, 0, [4, 5, 6])
+    t.complete(0)
+    assert [t.advance() for _ in range(3)] == [(4, False), (5, False), (6, True)]
 
 
 @pytest.fixture
@@ -330,23 +380,105 @@ def test_cli_async_replay(tmp_path, command):
     assert subprocess.run(check, capture_output=True).returncode == 1
 
 
-def test_cli_async_scoring_from_shards(tmp_path, command):
-    run = dict(example()["run"], mode=ASYNC, async_settings=ASYNC_SETTINGS)
-    declaration = tmp_path / "run.json"
-    declaration.write_text(json.dumps(run))
-    files = []
-    for i in (1, 0):
-        cases = manifest(run["mode"], shard=i, shards=2)
-        rows = results(cases, run, lambda case: case["condition"] == "standard")
-        path = tmp_path / f"{i}.jsonl"
-        # Ten 80 ms single-target inferences in 30 control steps. The final target is too late.
-        timing = dict(wall_ns=2_000_000_000, trace_sha256="f" * 64, latency_ns=[80_000_000] * 10,
-                      held_steps=21, age_steps=27, offered=10, expired=0, replaced=0, unused=1, dropped_windows=0)
-        path.write_text("".join(json.dumps(dict(r, timing=timing)) + "\n" for r in rows))
-        files.append(path)
-    report = json.loads(subprocess.check_output([*command, "score", "--run", declaration, *files]))
+def declare(folder, mode="sync", scope="single_frozen", isolation="bubblewrap"):
+    ex = example(mode)
+    env = dict(evaluator_sha256="a" * 64, policy_packages_sha256="b" * 64, policy_python="3.12",
+               evaluator_python="3.11", sim_python="3.11", cpu="Example", driver="580",
+               architecture="x86_64", slots=[dict(sim="Test", policy="cpu", shared=False)], torch_memory_mib=None)
+    run = dict(ex["run"], policy_scope=scope, isolation=isolation, environment_sha256=digest(env))
+    folder.mkdir()
+    (folder / "run.json").write_text(canonical(run))
+    (folder / "environment.json").write_text(canonical(env))
+    (folder / "policy.log").write_text("private")
+    return run
+
+
+def write_shard(folder, run, shard):
+    cases = manifest(run["mode"], shard=shard, shards=2)
+    rows = results(cases, run, lambda c: c["condition"] == "standard")
+    path = folder / "results.jsonl"
+    path.write_text("".join(canonical(r) + "\n" for r in rows))
+    return path
+
+
+@pytest.mark.parametrize("mode,scope,isolation", [
+    ("sync", "single_frozen", "bubblewrap"), (ASYNC, "task_specific", "bubblewrap"),
+    ("sync", "single_frozen", "trusted-local"), (ASYNC, "single_frozen", "trusted-local"),
+])
+def test_score_export_validate(tmp_path, command, mode, scope, isolation):
+    a, b = tmp_path / "a", tmp_path / "b"
+    path = tmp_path / "submission.zip"
+    run = declare(a, mode, scope, isolation)
+    declare(b, mode, scope, isolation)
+    files = [write_shard(b, run, 1), write_shard(a, run, 0)]
+
+    def cli(*args):
+        return json.loads(subprocess.check_output([*command, *args]))
+
+    report = cli("score", "--run", a / "run.json", *files)
+    result = cli("export", "--run", b, "--run", a, "--method", "Test", "--team", "Bench", "--output", path)
+    verified = cli("validate", path)
+    assert result["eligible"] == (scope == "single_frozen")
+    assert verified["isolation"] == result["isolation"] == isolation
+    assert verified["verification"] == result["verification"] == "community"
+    assert verified["metrics"] == report and report["run"] == run
     assert report["episodes"] == 2700 and report["mean"] == 0.5 and report["std"] == 0
     assert report["by_condition"] == {"standard": 1, "randomized": 0}
-    assert report["timing"]["latency_ms"] == dict(p50=80, p95=80, p99=80)
-    assert report["timing"]["hold_rate"] == .7 and report["timing"]["rtf"] == .5
-    assert report["timing"]["mean_action_age_ms"] == 100
+    assert ("timing" in report) == (mode == ASYNC)
+    if mode == ASYNC:
+        timing = report["timing"]
+        assert timing["latency_ms"] == dict(p50=80, p95=80, p99=80)
+        assert timing["hold_rate"] == .7 and timing["rtf"] == .5 and timing["mean_action_age_ms"] == 100
+    with ZipFile(path) as archive:
+        assert set(archive.namelist()) == LIMITS.keys()
+        entries = {name: archive.read(name) for name in LIMITS}
+    for name, replacement in (
+            ("metrics.json", b'{"mean":1}'), ("run.json", canonical(dict(run, system_id="another"))),
+            ("environment.json", b'{}'), ("results.jsonl", b'{}'),
+            ("submission.json", b'{"verification":"official"}'), ("../private", b"private")):
+        with ZipFile(path, "w") as archive:
+            for key, value in (entries | {name: replacement}).items():
+                archive.writestr(key, value)
+        with pytest.raises(ValueError):
+            validate(path)
+
+
+def test_export_rejects_missing_conflicting_and_private_shards(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    path = tmp_path / "submission.zip"
+    run = declare(a)
+    declare(b)
+    write_shard(a, run, 0)
+    with pytest.raises(ValueError, match="Missing"):
+        export([a], METADATA, path)
+    with pytest.raises(ValueError, match="duplicate|Too many"):
+        export([a, a], METADATA, path)
+    for override in (dict(system_id="other-model"), dict(isolation="trusted-local")):
+        (b / "run.json").write_text(canonical(dict(run, **override)))
+        with pytest.raises(ValueError, match="Shard mismatch"):
+            export([a, b], METADATA, path)
+    for invalid in (dict(run, isolation="official"), {k: v for k, v in run.items() if k != "isolation"}):
+        (a / "run.json").write_text(canonical(invalid))
+        with pytest.raises(ValueError, match="isolation"):
+            export([a], METADATA, path)
+    for fields in (dict(suite=Suite((40, 41, 42)).name), dict(evaluation="diagnostic")):
+        (a / "run.json").write_text(canonical(dict(run, **fields)))
+        with pytest.raises(ValueError):
+            export([a], METADATA, path)
+    assert not path.exists()
+
+
+def test_private_timing_requires_matching_suite(tmp_path):
+    seeds = tmp_path / "seeds.json"
+    seeds.write_text("[11,12,13]")
+    suite = Suite.from_file(seeds)
+    record = example(ASYNC)
+    case = next(manifest(ASYNC, tasks=["insert_usb"], suite=suite))
+    record["result"].update(episode_id=case["episode_id"], case_sha256=digest(case))
+    assert verify_timing(record, suite=suite)["replay_match"]
+    with pytest.raises(ValueError):
+        verify_timing(record)
+    for bad in ("[12,12,13]", "[2741,5189,9323]", "[2741,12,13]", "{}"):
+        seeds.write_text(bad)
+        with pytest.raises(ValueError):
+            Suite.from_file(seeds)

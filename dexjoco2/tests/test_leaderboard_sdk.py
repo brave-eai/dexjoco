@@ -1,24 +1,32 @@
 """Policy SDK, independent process launch and synthetic checks."""
 
-from pathlib import Path
+from concurrent.futures import CancelledError
+from contextlib import closing
 import json
 import os
+from pathlib import Path
+import struct
 import sys
+import threading
+import time
 
 import numpy as np
 import pytest
 
 from dexjoco2_common.leaderboard import ActionChunk, Observation, Policy
-from dexjoco2_common.leaderboard.manifest import manifest
+from dexjoco2_common.leaderboard.manifest import Suite, manifest
 from dexjoco2_common.leaderboard.protocol import ASYNC, reset_message, validate_action
-from tools.leaderboard import runtime
-from tools.leaderboard.policy import launch_command
+from dexjoco2_common.leaderboard.scoring import validate_run
+from dexjoco2_common.leaderboard.transport import Frames
+from dexjoco2_common.tacmap_image import TACMAP_ENCODING
+from tools.leaderboard import options, runtime
+from tools.leaderboard.policy import PolicyClient, launch_command
 from tools.leaderboard.preflight import main, synthetic
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples/leaderboard"
 
 
-@pytest.mark.parametrize(("name", "options", "parts"), [
+@pytest.mark.parametrize(("name", "flags", "parts"), [
     ("hold_policy", [], 2),
     ("rgb_policy", [], 2),
     ("action_chunk_policy", [], 1),
@@ -27,8 +35,8 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "examples/leaderboard"
                         "--compress-deform"], 2),
     ("tactile_policy", ["--deform-map", "mm", "--finger-wrench"], 2),
 ])
-def test_examples_without_simulator(name, options, parts, capsys):
-    main(["--trusted-local", "--policy-script", str(EXAMPLES / (name + ".py")), *options])
+def test_examples_without_simulator(name, flags, parts, capsys):
+    main(["--trusted-local", "--policy-script", str(EXAMPLES / (name + ".py")), *flags])
     checks = json.loads(capsys.readouterr().out)["checks"]
     assert [check["action_dim"] for check in checks] == [31, 62]
     assert all(check["parts"] == parts and min(check["latency_ms"]) > 0 for check in checks)
@@ -38,7 +46,8 @@ def test_observation_and_action_chunk():
     case = next(manifest(ASYNC, tasks=["cabinet_retrieval"]))
     episode = reset_message(case, "test", {"finger_wrench": 120, "deform_map": 30})
     header, buffers = synthetic(episode, 0, 1)
-    obs = Observation.decode(episode, header, {s["name"]: data for s, data in zip(header["buffers"], buffers)})
+    data = {s["name"]: buf for s, buf in zip(header["buffers"], buffers, strict=True)}
+    obs = Observation.decode(episode, header, data)
     assert obs.instruction == case["instruction"] and obs.sides == ("right", "left")
     assert list(obs.images) == ["ego"] and obs.state.shape == (62,)
     assert obs.finger_wrench.shape == (4, 2, 5, 6) and obs.deform_map.shape == (1, 2, 5, 240, 240)
@@ -52,7 +61,7 @@ def test_observation_and_action_chunk():
 
     model = Chunk()
     model.episode = episode
-    message = model.act(header, {s["name"]: data for s, data in zip(header["buffers"], buffers)})
+    message = model.act(header, data)
     validate_action(episode, message, 0)
     assert message["target_step"] == 3 and message["revision"] == 4
 
@@ -106,12 +115,18 @@ def test_device_mapping_and_visible_nodes(monkeypatch):
 
 @pytest.mark.skipif(os.getenv("DEXJOCO_TEST_BWRAP") != "1", reason="Requires unprivileged user namespaces")
 def test_read_only_project_and_sibling_module(tmp_path, capsys):
+    secret = tmp_path / "trace.jsonl"
+    secret.write_text("private")
     project = tmp_path / "model"
     project.mkdir()
     (project / "local_model.py").write_text("from dexjoco2_common.leaderboard.service import Hold as Model")
-    (project / "policy.py").write_text("""from pathlib import Path
+    (project / "policy.py").write_text(f"""import os
+from pathlib import Path
 from dexjoco2_common.leaderboard import serve
 from local_model import Model
+assert not Path({str(secret)!r}).exists()
+assert not Path('/proc/{os.getpid()}').exists()
+assert 'DEXJOCO_TEST_BWRAP' not in os.environ
 try:
     Path(__file__).with_name("secret").write_text("unexpected")
 except OSError:
@@ -146,3 +161,178 @@ serve(DevicePolicy)
     main(["--policy-script", str(script), "--mode", ASYNC, "--policy-device", "cuda:0",
           "--policy-memory-mib", "1024"])
     assert [r["action_dim"] for r in json.loads(capsys.readouterr().out)["checks"]] == [31, 62]
+
+
+def test_transport_partial_send_receive_and_eof():
+    reader, writer = os.pipe()
+    try:
+        os.write(writer, struct.pack("!i", 2) + b"x")
+        with pytest.raises(TimeoutError):
+            Frames(reader).within(0.05).recv_bytes(1024)
+        with pytest.raises(TimeoutError):
+            Frames(writer).within(0.05).send_bytes(bytes(2**21))
+    finally:
+        os.close(reader)
+        os.close(writer)
+    for length, error in ((10, EOFError), (-1, ValueError), (1025, ValueError)):
+        reader, writer = os.pipe()
+        os.write(writer, struct.pack("!i", length) + b"x")
+        os.close(writer)
+        try:
+            with pytest.raises(error):
+                Frames(reader).within(0.2).recv_bytes(1024)
+        finally:
+            os.close(reader)
+
+
+def local_policy(folder, script, cancel=None):
+    command = launch_command(sys.executable, script, None, trusted_local=True)
+    return PolicyClient(command, {}, folder / "policy.log", timeout=5, cancel=cancel)
+
+
+@pytest.mark.parametrize("feedback", [False, True])
+def test_policy_chunks_and_future_revisions(tmp_path, feedback):
+    script = tmp_path / "chunk.py"
+    script.write_text(f"""from dexjoco2_common.leaderboard.service import Hold, serve
+class Chunk(Hold):
+    feedback = {feedback}
+    def act(self, header, buffers):
+        step = header['step']
+        row = super().act(header, buffers)[0]
+        row[0] = step
+        return dict(protocol=header["protocol"], type="action", session=header["session"],
+                    observation_step=step, target_step=step, revision=step, actions=[row]*3)
+serve(Chunk)
+""")
+    with closing(local_policy(tmp_path, script)) as policy:
+        policy.start(next(manifest("sync", tasks=["insert_usb"])))
+        _, buffers = synthetic(policy.reset, 0, 1)
+        values = [policy.action(i, buffers)[0] for i in range(4)]
+        assert values == ([0, 1, 2, 3] if feedback else [0, 0, 0, 3])
+        assert policy.count == (4 if feedback else 2)
+        policy.end()
+
+
+def test_cancel_handshake_and_reap_process(tmp_path):
+    cancel = threading.Event()
+    script = tmp_path / "hang.py"
+    marker = tmp_path / "pid"
+    script.write_text(f"import os, time\nopen({str(marker)!r}, 'w').write(str(os.getpid()))\ntime.sleep(30)")
+    timer = threading.Timer(0.3, cancel.set)
+    timer.start()
+    start = time.monotonic()
+    try:
+        with pytest.raises(CancelledError):
+            local_policy(tmp_path, script, cancel)
+    finally:
+        timer.join()
+    assert time.monotonic() - start < 4
+    with pytest.raises(ProcessLookupError):
+        os.kill(int(marker.read_text()), 0)
+
+
+def test_lerobot_adapter_with_local_act_checkpoint(tmp_path, capsys):
+    pytest.importorskip("lerobot", minversion="0.7.1")
+    import torch
+    from lerobot.configs import FeatureType, NormalizationMode, PolicyFeature
+    from lerobot.policies.act.configuration_act import ACTConfig
+    from lerobot.policies.act.modeling_act import ACTPolicy
+    from lerobot.policies.factory import make_pre_post_processors
+
+    # This is an untrained CPU fixture. No training dataset or remote weights.
+    cfg = ACTConfig(
+        device="cpu", push_to_hub=False, pretrained_backbone_weights=None,
+        chunk_size=2, n_action_steps=2, use_vae=False, dim_model=32, n_heads=4,
+        dim_feedforward=64, n_encoder_layers=1, n_decoder_layers=1,
+        input_features={
+            "observation.state": PolicyFeature(FeatureType.STATE, (62,)),
+            "observation.images.ego": PolicyFeature(FeatureType.VISUAL, (3, 480, 640)),
+        },
+        output_features={"action": PolicyFeature(FeatureType.ACTION, (62,))},
+        normalization_mapping={k: NormalizationMode.IDENTITY for k in ("STATE", "VISUAL", "ACTION")},
+    )
+    path = tmp_path / "checkpoint"
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(7)
+        ACTPolicy(cfg).save_pretrained(path)
+    for processor in make_pre_post_processors(cfg):
+        processor.save_pretrained(path)
+    main(["--trusted-local", "--checkpoint", str(path)])
+    assert [r["action_dim"] for r in json.loads(capsys.readouterr().out)["checks"]] == [31, 62]
+
+
+@pytest.fixture
+def cli(monkeypatch):
+    pytest.importorskip("gymnasium")
+    from tools.leaderboard import __main__ as evaluate
+    monkeypatch.setattr(evaluate.signal, "signal", lambda *_: None)
+    return evaluate
+
+
+@pytest.mark.parametrize("flags,hz,encoding", [
+    ([], 30, TACMAP_ENCODING), (["tacmap"], 30, TACMAP_ENCODING), (["mm"], 30, "mm"),
+    (["60"], 60, TACMAP_ENCODING), (["120", "--compress-deform"], 120, TACMAP_ENCODING),
+    (["120", "--deform-format", "mm", "--compress-deform"], 120, "mm"),
+])
+def test_deform_cli_configures_each_sim_device(cli, monkeypatch, tmp_path, flags, hz, encoding):
+    def capture(cases, run, output, slots, cancel, **kwargs):
+        assert run["delivered_hz"] == run["used_hz"] == {"deform_map": hz}
+        fmt = {"encoding": encoding, "compression": "lz4" if "--compress-deform" in flags else "none"}
+        assert run.get("deform_format") == fmt
+        assert [s.worker_factory.keywords["device"] for s in slots] == ["cuda:0", "cuda:1"]
+        for slot in slots:
+            assert slot.worker_factory.keywords["rates"] == slot.policy_factory.args[1] == run["delivered_hz"]
+            assert slot.worker_factory.keywords["deform"] == slot.policy_factory.keywords["deform"] == fmt
+        return []
+
+    monkeypatch.setattr(cli, "evaluate", capture)
+    cli.main(["--trusted-local", "--task", "insert_usb", "--output", str(tmp_path),
+              "--sim-devices", "cuda:0,cuda:1", "--policy-script", __file__,
+              "--deform-map", *flags, "--used-deform-map", str(hz)])
+
+
+@pytest.mark.parametrize("flags", [
+    ["--deform-format", "mm"], ["--compress-deform"],
+    ["--deform-map", "mm", "--deform-format", "tacmap"],
+    ["--deform-map", "tacmap", "--deform-format", "mm"],
+])
+def test_reject_inconsistent_map_options(flags):
+    with pytest.raises(SystemExit) as exc:
+        main(["--trusted-local", *flags])
+    assert exc.value.code == 2
+
+
+def test_private_seed_file_must_be_hidden(cli, tmp_path, monkeypatch):
+    monkeypatch.setattr(options, "has_bubblewrap", lambda: True)
+    project = tmp_path / "model"
+    project.mkdir()
+    seeds = project / "seeds.json"
+    seeds.write_text("[11,12,13]")
+    flags = ["--private-seeds", str(seeds), "--output", str(tmp_path / "out")]
+    for args in (["--policy-dir", str(project)], ["--trusted-local"], ["--trusted-local", "--full", "--agent", "x"]):
+        with pytest.raises(SystemExit) as exc:
+            cli.main([*flags, *args])
+        assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("mode", ["sync", "real_time_async"])
+def test_community_full_requires_explicit_opt_out(cli, tmp_path, monkeypatch, capsys, mode):
+    def capture(cases, run, output, slots, cancel, **kwargs):
+        assert len(cases) == 2700 and run["mode"] == mode
+        assert run["evaluation"] == "full" and run["isolation"] == "trusted-local"
+        assert slots[0].policy_factory.args[0][0][0] != "bwrap"
+        validate_run(run, Suite())
+        return []
+
+    monkeypatch.setattr(options, "has_bubblewrap", lambda: False)
+    monkeypatch.setattr(cli, "environment", lambda *args: {"cpu": "test"})
+    monkeypatch.setattr(cli, "evaluate", capture)
+    flags = ["--mode", mode, "--full", "--agent", "test", "--output", str(tmp_path / "out")]
+    for command, args in ((main, []), (cli.main, flags)):
+        with pytest.raises(SystemExit):
+            command(args)
+        assert "--trusted-local" in capsys.readouterr().err
+        command([*args, "--trusted-local"])
+        output = capsys.readouterr()
+        assert "without a sandbox" in output.err
+        assert json.loads(output.out)["isolation"] == "trusted-local"

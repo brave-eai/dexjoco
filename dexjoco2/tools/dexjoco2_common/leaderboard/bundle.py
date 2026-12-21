@@ -29,6 +29,10 @@ def digest(value):
     return hashlib.sha256(canonical(value).encode()).hexdigest()
 
 
+def is_digest(value):
+    return isinstance(value, str) and len(value) == 64 and not set(value).difference("0123456789abcdef")
+
+
 RULES = parse((DATA / "rules.json").read_bytes())
 PROTOCOL = RULES["protocol"]
 HZ = RULES["physics_hz"]

@@ -1,12 +1,14 @@
 """Shared launcher options for evaluation, preflight and performance probes."""
 
+import math
 from pathlib import Path
 import sys
 
 from dexjoco2_common.leaderboard.bundle import RULES
 from dexjoco2_common.leaderboard.protocol import tactile_rates
 
-from .policy import has_bubblewrap
+from .policy import has_bubblewrap, launch_command
+from .runtime import identity, policy_devices
 
 
 def add_policy_arguments(parser):
@@ -27,6 +29,8 @@ def add_policy_arguments(parser):
 
 
 def policy_settings(parser, args):
+    if not math.isfinite(args.policy_timeout) or args.policy_timeout <= 0:
+        parser.error("Expected a positive policy timeout")
     if args.trusted_local:
         print("Warning: --trusted-local runs the policy without a sandbox, with your account's permissions.",
               file=sys.stderr)
@@ -44,6 +48,14 @@ def policy_settings(parser, args):
     script = args.policy_script or args.policy_dir
     return (script.resolve() if script else None, args.checkpoint.resolve() if args.checkpoint else None,
             rates, deform)
+
+
+def prepare_policy(args, script, checkpoint, slots=1):
+    """Resolve the same policy assets and launch options for preflight and evaluation."""
+    devices = policy_devices(args.policy_device, slots)
+    commands = [launch_command(args.policy_python, script, checkpoint, trusted_local=args.trusted_local,
+                               device=d, memory_mib=args.policy_memory_mib) for d in devices]
+    return identity(script, checkpoint), devices, commands
 
 
 def add_deform_arguments(parser):

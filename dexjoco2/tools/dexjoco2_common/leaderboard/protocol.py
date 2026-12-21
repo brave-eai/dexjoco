@@ -126,12 +126,21 @@ def wire_blocks(spec):
             yield dict(spec, shape=[frames // count, *tail])
 
 
+def block_size(spec):
+    return math.prod(spec["shape"]) * (4 if spec["dtype"] == "<f4" else 1)
+
+
+def wire_limit(spec):
+    size = block_size(spec)
+    return size + size // 255 + 20 if spec.get("wire_compression") == "lz4" else size
+
+
 def validate_payload(spec, data):
-    size = math.prod(spec["shape"]) * (4 if spec["dtype"] == "<f4" else 1)
+    size = block_size(spec)
     view = memoryview(data).cast("B")
     if spec.get("wire_compression") == "lz4":
         # numcodecs.LZ4 prefixes each independent block with the decoded little-endian size.
-        if not 4 < len(view) <= size + size // 255 + 20 or int.from_bytes(view[:4], "little") != size:
+        if not 4 < len(view) <= wire_limit(spec) or int.from_bytes(view[:4], "little") != size:
             raise ValueError("Invalid compressed observation size")
     elif len(view) != size:
         raise ValueError(f"Wrong byte count for {spec['name']}")

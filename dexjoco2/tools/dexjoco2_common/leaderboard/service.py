@@ -8,8 +8,8 @@ import struct
 
 from .bundle import PROTOCOL, RULES, canonical, parse
 from .sdk import Policy
-from .protocol import (ASYNC, ASYNC_SETTINGS, deform_options, end_message, observation_header,
-                       validate_payload, validate_rates, wire_blocks)
+from .protocol import (ASYNC, ASYNC_SETTINGS, block_size, deform_options, end_message, observation_header,
+                       validate_payload, validate_rates, wire_blocks, wire_limit)
 from .transport import Frames
 
 HEADER_LIMIT = 1 << 20
@@ -64,6 +64,16 @@ def _cuda_barrier():
     return synchronize
 
 
+def _read_block(channel, spec, codec):
+    data = channel.recv_bytes(min(wire_limit(spec), BUFFER_LIMIT))
+    validate_payload(spec, data)
+    if spec.get("wire_compression") == "lz4":
+        data = codec.decode(data)
+        if len(data) != block_size(spec):
+            raise ValueError("Incomplete observation")
+    return data
+
+
 def serve(backend):
     """Pass a factory so that even model import-time output goes to stderr."""
     fd = os.dup(1)
@@ -110,19 +120,8 @@ def serve(backend):
         elif reset is not None and request == observation_header(
                 reset, request["step"], windows=request.get("tactile_windows", 1)):
             channel.within(60)
-            def read(spec):
-                size = math.prod(spec["shape"]) * (4 if spec["dtype"] == "<f4" else 1)
-                compressed = spec.get("wire_compression") == "lz4"
-                limit = size + size // 255 + 20 if compressed else size
-                data = channel.recv_bytes(min(limit, BUFFER_LIMIT))
-                validate_payload(spec, data)
-                if compressed:
-                    data = codec.decode(data)
-                if len(data) != size:
-                    raise ValueError("Incomplete observation")
-                return data
-
-            buffers = {s["name"]: b"".join(read(b) for b in wire_blocks(s)) for s in request["buffers"]}
+            buffers = {s["name"]: b"".join(_read_block(channel, b, codec) for b in wire_blocks(s))
+                       for s in request["buffers"]}
             result = model.act(request, buffers)
             envelope = dict(protocol=PROTOCOL, session=reset["session"], observation_step=request["step"])
 

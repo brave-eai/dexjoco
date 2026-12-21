@@ -4,13 +4,14 @@ from collections import Counter
 from fractions import Fraction
 from statistics import stdev
 
-from .bundle import HZ, RULES, PROTOCOL, canonical, digest, load_catalog
+from .bundle import HZ, RULES, PROTOCOL, canonical, digest, is_digest, load_catalog
 from .manifest import CONDITIONS, PAIRS, Suite, match_cases
 from .protocol import ASYNC, ASYNC_SETTINGS, deform_options, integer, validate_rates
 from .timing import timing_report, validate_timing
 
 OUTCOMES = ("success", "failure", "timeout")
 ERRORS = ("simulator_fault", "policy_error", "invalid_config", "debug_truncation")
+MAX_ATTEMPTS = 3
 
 
 def _text(value):
@@ -38,23 +39,23 @@ def validate_isolation(run, suite):
         raise ValueError("Private evaluation requires Bubblewrap")
 
 
-def validate_run(run, suite):
+def validate_run(run, suite, *, allow_legacy=False):
+    if not isinstance(run, dict):
+        raise ValueError("Expected a run declaration")
     _, fingerprint = load_catalog()
     fields = {"protocol", "suite", "suite_sha256", "mode", "system_id", "policy_scope",
               "agent", "external_data", "delivered_hz", "used_hz", "evaluation"}
     # Older public score files predate both the environment profile and isolation field.
-    if isinstance(run, dict) and (suite.name != "public" or "environment_sha256" in run or "isolation" in run):
+    if not allow_legacy or suite.name != "public" or "environment_sha256" in run or "isolation" in run:
         validate_isolation(run, suite)
         fields.add("isolation")
-    if isinstance(run, dict) and run.get("mode") == ASYNC:
+    if run.get("mode") == ASYNC:
         fields.add("async_settings")
-    if isinstance(run, dict) and "environment_sha256" in run:
-        fingerprint_env = run["environment_sha256"]
-        if (not isinstance(fingerprint_env, str) or len(fingerprint_env) != 64
-                or set(fingerprint_env) - set("0123456789abcdef")):
+    if "environment_sha256" in run:
+        if not is_digest(run["environment_sha256"]):
             raise ValueError("Invalid execution environment digest")
         fields.add("environment_sha256")
-    if (not isinstance(run, dict) or run.keys() not in (fields, fields | {"deform_format"}) or run["protocol"] != PROTOCOL
+    if (run.keys() not in (fields, fields | {"deform_format"}) or run["protocol"] != PROTOCOL
             or run["suite_sha256"] != fingerprint or run["suite"] != suite.name
             or run["mode"] not in RULES["modes"] or run["evaluation"] != "full"
             or run["policy_scope"] not in ("single_frozen", "task_specific")
@@ -73,9 +74,9 @@ def validate_result(row, case, run_hash):
               "elapsed_ticks", "first_success_tick", "inference_count", "inference_ns"}
     if case["mode"] == ASYNC:
         fields.add("timing")
-    if (row.keys() != fields or row["episode_id"] != case["episode_id"] or row["protocol"] != PROTOCOL
-            or row["case_sha256"] != digest(case) or row["run_sha256"] != run_hash
-            or not integer(row["attempt"], 1)):
+    if (not isinstance(row, dict) or row.keys() != fields or row["protocol"] != PROTOCOL
+            or row["episode_id"] != case["episode_id"] or row["case_sha256"] != digest(case)
+            or row["run_sha256"] != run_hash or not integer(row["attempt"], 1) or row["attempt"] > MAX_ATTEMPTS):
         raise ValueError(f"Invalid or mismatched result for {case['episode_id']}")
     outcome = row["outcome"]
     if outcome not in OUTCOMES + ERRORS:
@@ -104,7 +105,7 @@ def validate_result(row, case, run_hash):
 
 def score(run, rows, *, suite=Suite()):
     """Consume final results in any order. Attempt logs are never a scoring input."""
-    validate_run(run, suite)
+    validate_run(run, suite, allow_legacy=True)
     run_hash = digest(run)
     successes = Counter()
     outcomes = Counter()

@@ -1,6 +1,6 @@
 """Check and aggregate measured Async timing without any policy or simulator dependencies."""
 
-from .bundle import CONTROL_HZ, HZ
+from .bundle import CONTROL_HZ, HZ, is_digest
 from .protocol import earliest_step, integer
 
 TICKS = HZ // CONTROL_HZ
@@ -13,8 +13,7 @@ def validate_timing(row):
     steps = (row["elapsed_ticks"] + TICKS - 1) // TICKS
     if (not isinstance(t, dict) or t.keys() != COUNTERS | {"trace_sha256", "latency_ns"}
             or not all(integer(t[k]) for k in COUNTERS) or not t["wall_ns"]
-            or not isinstance(t["trace_sha256"], str) or len(t["trace_sha256"]) != 64
-            or set(t["trace_sha256"]) - set("0123456789abcdef")
+            or not is_digest(t["trace_sha256"])
             or not isinstance(t["latency_ns"], list) or len(t["latency_ns"]) != count
             or not all(integer(n, 1) for n in t["latency_ns"]) or sum(t["latency_ns"]) != row["inference_ns"]
             or not 1 <= count <= steps or not 1 <= t["held_steps"] <= steps

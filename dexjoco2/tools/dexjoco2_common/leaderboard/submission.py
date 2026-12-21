@@ -1,12 +1,11 @@
 """Export and independently recompute one public submission without simulator dependencies."""
 
 import hashlib
-import re
 from urllib.parse import urlsplit
 import zipfile
 import zlib
 
-from .bundle import canonical, digest, parse
+from .bundle import canonical, digest, is_digest, parse
 from .manifest import Suite
 from .scoring import score, validate_run
 
@@ -38,7 +37,8 @@ def _metadata(data):
                 raise ValueError(f"Expected a public HTTP(S) link for {key}")
 
 
-def _environment(env, run):
+def _validate_run(run, env):
+    validate_run(run, Suite())
     if not isinstance(env, dict) or digest(env) != run.get("environment_sha256"):
         raise ValueError("Missing or mismatched execution environment")
     fields = {"evaluator_sha256", "policy_packages_sha256", "evaluator_python", "policy_python",
@@ -46,7 +46,7 @@ def _environment(env, run):
     if env.keys() != fields or not all(_text(env[k]) for k in fields - {"slots", "torch_memory_mib"}):
         raise ValueError("Invalid environment fields")
     for field in ("evaluator_sha256", "policy_packages_sha256"):
-        if not re.fullmatch("[a-f0-9]{64}", env[field]):
+        if not is_digest(env[field]):
             raise ValueError(f"Invalid {field}")
     if not isinstance(env["slots"], list) or not env["slots"]:
         raise ValueError("Missing device slots")
@@ -98,9 +98,8 @@ def export(folders, metadata, destination):
     """Merge complete pairs from one or more compatible runs and allowlist public files."""
     _metadata(metadata)
     run = parse(_read(folders[0] / "run.json"))
-    validate_run(run, Suite())
     env = parse(_read(folders[0] / "environment.json"))
-    _environment(env, run)
+    _validate_run(run, env)
     rows = []
     metrics = score(run, _shards(folders, run, env, rows))
     data = b"".join(_json(row) for row in sorted(rows, key=lambda r: r["episode_id"]))
@@ -143,8 +142,7 @@ def validate(path):
     run = parse(files["run.json"])
     env = parse(files["environment.json"])
     data = files["results.jsonl"]
-    validate_run(run, Suite())
-    _environment(env, run)
+    _validate_run(run, env)
     if (not isinstance(submission, dict) or submission.get("run_sha256") != digest(run)
             or submission.get("results_sha256") != hashlib.sha256(data).hexdigest()):
         raise ValueError("Submission fingerprints differ")
