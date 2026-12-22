@@ -1,5 +1,8 @@
 # Connect your policy to the DexJoCo2 Leaderboard
 
+Use the [Policy SDK guide](../../docs/policy-sdk.md) for the `policy.py`
+template, observation fields and action format.
+
 After [setting up the environment](../../docs/leaderboard.md#1-prepare-the-environment),
 run the check for your policy format from `dexjoco2/`. If your policy needs a
 different Python environment, add `--policy-python /path/to/env/bin/python`.

@@ -45,8 +45,9 @@ Both runs should end with `debug_truncation` after 12 steps.
 
 ## 3. Check your policy
 
-Set `POLICY` to the directory containing `policy.py`. For other formats or
-API agents, see [how to connect your policy](../examples/leaderboard/README.md).
+Follow the [Policy SDK guide](policy-sdk.md) to connect your model or agent.
+Set `POLICY` to the directory containing your `policy.py`. For a compatible
+RGB and state model, you can [load a LeRobot checkpoint directly](../examples/leaderboard/README.md#lerobot-checkpoint).
 
 Set `MODE` to one of the two execution modes. Each has its own ranking.
 
