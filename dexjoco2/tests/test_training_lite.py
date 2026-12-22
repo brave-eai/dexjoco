@@ -195,8 +195,9 @@ def test_lite_camera_views(tmp_path, monkeypatch, task, mode, black):
     assert contract.read_contract(random_root, "bimanual")["signature"] == rgb_only["signature"]
     with pytest.raises(ValueError, match="unavailable"):
         PolicyTrainingDataset(task, random_root, rgb_source="standard")
-    with pytest.raises(ValueError, match="unavailable"):
-        PolicyTrainingDataset(task, tmp_path / "rgb" / task, rgb_source="both")
+    for source_mode in ("both", "full"):
+        with pytest.raises(ValueError, match="unavailable"):
+            PolicyTrainingDataset(task, tmp_path / "rgb" / task, rgb_source=source_mode)
     cameras = [f"observation.images.{c}" for c in view["cameras"]]
     windows = {key: [-1 / 30, 0] for key in cameras}
     standard = PolicyTrainingDataset(task, root, delta_timestamps=windows)
@@ -207,6 +208,13 @@ def test_lite_camera_views(tmp_path, monkeypatch, task, mode, black):
     assert random.meta.stats[cameras[0]]["mean"].mean() > standard.meta.stats[cameras[0]]["mean"].mean()
     expected = [standard[1], random[1]]
     assert expected[0][cameras[0]].max() < 100 and expected[1][cameras[0]].min() > 150
+    full = PolicyTrainingDataset(task, root, rgb_source="full", delta_timestamps=windows)
+    assert len(full) == 2 * len(standard) == 2 * len(mixed)
+    assert full.num_episodes == 2 * standard.num_episodes
+    for choice, item in enumerate(full.__getitems__([1, len(standard) + 1])):
+        assert item["episode_index"] == choice and item["index"] == 1 + choice * len(standard)
+        for key in (*cameras, "action", "observation.state"):
+            torch.testing.assert_close(item[key], expected[choice][key])
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(42)
         batch = mixed.__getitems__([1] * 8)
@@ -230,9 +238,10 @@ def test_lite_camera_views(tmp_path, monkeypatch, task, mode, black):
         monkeypatch.setattr(dataset_reader, "decode_video_frames", visible_only)
         left = "observation.images.wrist_left"
         finger = "observation.tactile.left.thumb"
-        data = PolicyTrainingDataset(task, root, control_mode="bimanual", tactile_modalities=("deform_map",),
+        data = PolicyTrainingDataset(task, root, rgb_source="full", tactile_modalities=("deform_map",),
                                      delta_timestamps={left: [-1 / 30, 0], finger: [-1 / 30, 0]})
-        sample = data[0]
+        sample = data[len(standard)]
+        torch.testing.assert_close(sample["observation.tactile.right.thumb"], data[0]["observation.tactile.right.thumb"])
         assert sample["left_arm_is_pad"] and not sample[left].any() and not sample[finger].any()
         assert sample[left].shape == (2, 3, 64, 64) and sample[finger].shape == (2, 240, 240)
         assert not data.tactile_frames[1]._opened

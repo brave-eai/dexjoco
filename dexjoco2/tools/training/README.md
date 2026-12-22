@@ -115,11 +115,15 @@ If you have [Raw recordings](../data/public_dataset/README.md), see [conversion 
 | --- | --- | --- | --- |
 | Standard only | `standard` | `rgb` | `standard` |
 | Randomized only | `randomized` | `randomized` | `randomized` |
-| Both | `both` | `rgb randomized` | `both` |
+| Randomly choose one rendering per sample | `both` | `rgb randomized` | `both` |
+| Include both renderings of every demonstration | `both` | `rgb randomized` | `full` |
 
-Training uses standard RGB by default and switches to randomized RGB if that is the only set installed. To vary the appearance during training, download both sets and pass `--rgb-source both`. Each sample has a 50% chance of using either set, with the same choice across cameras and frames. This leaves the episode and frame counts unchanged.
+Training defaults to standard RGB when available. If you have both sets, choose how to use them with `--rgb-source` when starting single-task or multi-task training.
 
-With `both`, validation uses standard RGB. Resuming training restores the saved RGB choice. Isaac Sim evaluation uses live cameras.
+- `both` gives each training sample a 50% chance of using either rendering. All cameras and frames in the sample use the same rendering. The dataset size stays the same. Validation uses standard RGB.
+- `full` counts each rendering as a separate episode. Across all 18 tasks, the 1,800 demonstrations yield 3,600 episodes before any validation split. Both renderings stay together in the training or validation split. The number of training steps stays the same.
+
+Resuming training restores the saved RGB choice. Isaac Sim evaluation uses live cameras.
 
 ### Prepare data for training
 

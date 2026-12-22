@@ -59,13 +59,13 @@ def test_legacy_policy_checkpoint(tmp_path, legacy, current, modality):
 
 
 def write_dataset(root, instruction):
-    """Two episodes with different joint values, bilateral sensors and three real videos."""
+    """Two episodes with bilateral sensors and paired RGB videos."""
     task = root.name
     sides = ['right', 'left']
     sensors = contract.tactile_features(sides, contract.TACTILE_MODALITIES)
     shapes = {**sensors, 'action': (62,), 'observation.state': (62,)}
     features = {key: dict(dtype='float32', shape=shape, names=None) for key, shape in shapes.items()}
-    cameras = [f'observation.images.{key}' for key in converter.CAMERAS]
+    cameras = [f'observation.images.{prefix}{key}' for prefix in ('', 'randomized_') for key in converter.CAMERAS]
     for key in cameras:
         features[key] = dict(dtype='video', shape=(3, 64, 64), names=['channels', 'height', 'width'])
     dataset = LeRobotDataset.create(
@@ -78,7 +78,8 @@ def write_dataset(root, instruction):
             for row in range(3):
                 value = episode * 3 + row
                 frame = {key: np.full(shape, value, np.float32) for key, shape in sensors.items()}
-                frame.update({key: np.full((64, 64, 3), 30 * value, np.uint8) for key in cameras})
+                frame.update({key: np.full((64, 64, 3), 30 * value + 90 * ('randomized_' in key), np.uint8)
+                              for key in cameras})
                 frame['action'] = frame['observation.state'] = np.arange(62, dtype=np.float32) + value
                 dataset.add_frame(dict(frame, task=instruction))
             dataset.save_episode()
@@ -104,14 +105,20 @@ def test_cpu_act_training_and_resume(tmp_path):
     evaluation = contract.merged_sources(merged_dataset)
     assert evaluation[cabinet.name]['masked_cameras'] == ['wrist_right', 'wrist_left']
     assert 'masked_cameras' not in evaluation[assembly.name]
-    data = PolicyTrainingDataset('joint', merged_dataset, tactile_modalities=contract.TACTILE_MODALITIES)
-    restricted, normal = data.__getitems__([1, 7])
+    data = PolicyTrainingDataset('joint', merged_dataset, rgb_source='full', episodes=[0, 2],
+                                 tactile_modalities=contract.TACTILE_MODALITIES)
+    assert data.episodes == [0, 2, 4, 6] and len(data) == 12
+    restricted, normal, randomized = data.__getitems__([1, 4, 7])
     assert restricted['observation.images.ego'].any() and normal['task'] == 'assembly'
+    assert randomized['observation.images.ego'].float().mean() > restricted['observation.images.ego'].float().mean()
+    for key in ('action', 'observation.tactile.left.thumb', 'observation.finger_wrench.left'):
+        torch.testing.assert_close(randomized[key], restricted[key])
     np.testing.assert_array_equal(restricted['observation.finger_wrench.left'], np.ones((5, 6)))
     np.testing.assert_array_equal(restricted['observation.tactile.left.thumb'], np.ones(contract.TACTILE_SHAPE))
     for side in ('right', 'left'):
         key = f'observation.images.wrist_{side}'
         assert not data[1][key].any() and not restricted[key].any() and normal[key].any()
+        assert not randomized[key].any()
 
     root = Path(__file__).resolve().parents[1]
     output = tmp_path / 'train'
@@ -128,7 +135,7 @@ def test_cpu_act_training_and_resume(tmp_path):
         '--policy.n_heads=4', '--policy.dim_feedforward=64', '--policy.n_encoder_layers=1',
         '--policy.use_vae=false', '--policy.chunk_size=2', '--policy.n_action_steps=2',
         '--dataset.video_backend=pyav', '--num_workers=0', '--batch_size=2', '--steps=1',
-        '--save_freq=1', '--dataset.eval_split=0.5', '--eval_steps=1',
+        '--save_freq=1', '--dataset.eval_split=0.5', '--eval_steps=1', '--rgb-source=full',
     ], cwd=tmp_path, env=env, check=True, timeout=180)
     first = output / 'checkpoints/000001/pretrained_model'
     subprocess.run([sys.executable, '-m', 'tools.training.multi_task.train',
@@ -136,7 +143,7 @@ def test_cpu_act_training_and_resume(tmp_path):
                    cwd=root, env=env, check=True, timeout=180)
     resumed = output / 'checkpoints/000002'
     assert (resumed / 'training_state/task_sampling.txt').read_text().strip() == 'balanced'
-    assert (resumed / 'training_state/rgb_source.txt').read_text().strip() == 'standard'
+    assert (resumed / 'training_state/rgb_source.txt').read_text().strip() == 'full'
     assert (resumed / 'pretrained_model/model.safetensors').stat().st_size > 0
     assert (resumed / 'pretrained_model/integration.json').read_bytes() == (first / 'integration.json').read_bytes()
 

@@ -16,7 +16,7 @@ MODES = {
     "single_right": ("right",),
     "bimanual": ("right", "left"),
 }
-RGB_SOURCES = ("standard", "randomized", "both")
+RGB_SOURCES = ("standard", "randomized", "both", "full")
 # The cabinet object must be identified by touch, even when both wrists were recorded.
 TASK_CAMERA_EXCLUSIONS = {"cabinet_retrieval": ("wrist_right", "wrist_left")}
 ROTATION = "first two columns of the rotation matrix concatenated: [R00,R10,R20,R01,R11,R21]"
@@ -163,11 +163,14 @@ def validate_contract(contract):
         raise ValueError("Camera restrictions have changed. Regenerate the evaluation configuration.")
 
 
+def rgb_streams_for(source):
+    return ("standard", "randomized") if source in ("both", "full") else (source,)
+
+
 def select_rgb(streams, requested=None):
     """Resolve an offline source independently of the simulator camera names."""
     source = requested or ("standard" if "standard" in streams else "randomized")
-    required = ("standard", "randomized") if source == "both" else (source,)
-    if not all(name in streams for name in required):
+    if not all(name in streams for name in rgb_streams_for(source)):
         raise ValueError(f"RGB source {source!r} unavailable. Installed sources: {', '.join(streams) or 'none'}")
     return source
 
