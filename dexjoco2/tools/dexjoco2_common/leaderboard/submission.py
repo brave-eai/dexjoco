@@ -7,15 +7,15 @@ import zlib
 
 from .bundle import canonical, digest, is_digest, parse
 from .manifest import Suite, TIERS
-from .scoring import score, validate_run
+from .scoring import MODEL_FIELDS, score, validate_run
 
 
 LIMITS = {"submission.json": 16384, "run.json": 65536, "environment.json": 65536,
           "results.jsonl": 128 << 20, "metrics.json": 1 << 20}
 LINKS = ("paper", "code", "checkpoint", "project_url")
-REQUIRED = ("method", "team", "model_version", "method_type", "access")
+REQUIRED = ("team", "access")
 OPTIONAL = ("organization", "comparison_id", "comparison_type", "comparison_notes", *LINKS)
-CHOICES = {"method_type": ("agent", "policy", "hybrid"), "access": ("open", "closed"),
+CHOICES = {"access": ("open", "closed"),
            "comparison_type": ("modality", "frequency", "other")}
 
 
@@ -110,9 +110,10 @@ def _json(data):
 
 def _summary(metrics):
     run = metrics["run"]
-    return dict(evaluation_source="community",
-                **{k: run[k] for k in ("mode", "isolation", "delivered_hz", "used_hz", "deform_format") if k in run},
-                **{k: metrics[k] for k in ("eligible", "evaluation", "view", "input", "episodes", "mean", "std")})
+    fields = (*MODEL_FIELDS, "evaluation", "mode", "isolation", "delivered_hz", "used_hz", "deform_format")
+    return dict(evaluation_source="community", **{k: run[k] for k in fields if k in run},
+                **{k: metrics[k] for k in ("eligible", "view", "input")},
+                **{k: metrics["results"][k] for k in ("episodes", "mean", "std")})
 
 
 def export(folders, metadata, destination):
@@ -124,7 +125,8 @@ def export(folders, metadata, destination):
     rows = []
     metrics = score(run, _shards(folders, run, env, rows))
     data = b"".join(_json(row) for row in sorted(rows, key=lambda r: r["episode_id"]))
-    submission = dict(metadata, results_sha256=hashlib.sha256(data).hexdigest(), run_sha256=digest(run))
+    submission = dict(metadata, **{k: run[k] for k in MODEL_FIELDS},
+                      results_sha256=hashlib.sha256(data).hexdigest(), run_sha256=digest(run))
     files = {"run.json": _json(run), "results.jsonl": data, "metrics.json": _json(metrics),
              "environment.json": _json(env), "submission.json": _json(submission)}
     if any(len(content) > LIMITS[name] for name, content in files.items()):
@@ -165,7 +167,9 @@ def validate(path):
     if (not isinstance(submission, dict) or submission.get("run_sha256") != digest(run)
             or submission.get("results_sha256") != hashlib.sha256(data).hexdigest()):
         raise ValueError("Submission fingerprints differ")
-    _metadata({k: v for k, v in submission.items() if k not in ("results_sha256", "run_sha256")})
+    if any(submission.get(k) != run[k] for k in MODEL_FIELDS):
+        raise ValueError("Submission model differs from the evaluated model")
+    _metadata({k: v for k, v in submission.items() if k not in (*MODEL_FIELDS, "results_sha256", "run_sha256")})
     metrics = score(run, _rows(data))
     if canonical(metrics) != canonical(parse(files["metrics.json"])):
         raise ValueError("Submitted metrics differ from recomputed results")
@@ -186,7 +190,7 @@ def rank(archives, view="overall"):
         if not checked["eligible"] or view not in ("overall", checked["view"]):
             continue
         data = checked["submission"]
-        team, model = (" ".join(data[k].casefold().split()) for k in ("team", "method"))
+        team, model = (" ".join(data[k].casefold().split()) for k in ("team", "model_name"))
         configs = models.setdefault((checked["mode"], team, model), {})
         row = {k: data[k] for k in (*REQUIRED, "results_sha256")}
         row.update(_summary(checked["metrics"]))

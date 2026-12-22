@@ -23,6 +23,7 @@ from dexjoco2_common.tacmap_image import TACMAP_ENCODING
 from tools.leaderboard import options, runtime
 from tools.leaderboard.policy import PolicyClient, launch_command
 from tools.leaderboard.preflight import main, synthetic
+from tools.leaderboard.reporting import report
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples/leaderboard"
 
@@ -307,7 +308,7 @@ def test_deform_cli_configures_each_sim_device(cli, monkeypatch, tmp_path, flags
         for slot in slots:
             assert slot.worker_factory.keywords["rates"] == slot.policy_factory.args[1] == run["delivered_hz"]
             assert slot.worker_factory.keywords["deform"] == slot.policy_factory.keywords["deform"] == fmt
-        return []
+        return report(run, [], {c["episode_id"]: c for c in cases})
 
     monkeypatch.setattr(cli, "evaluate", capture)
     cli.main(["--trusted-local", "--task", "insert_usb", "--output", str(tmp_path),
@@ -333,7 +334,8 @@ def test_private_seed_file_must_be_hidden(cli, tmp_path, monkeypatch):
     seeds = project / "seeds.json"
     seeds.write_text("[11,12,13]")
     flags = ["--private-seeds", str(seeds), "--output", str(tmp_path / "out")]
-    for args in (["--policy-dir", str(project)], ["--trusted-local"], ["--trusted-local", "--full", "--agent", "x"],
+    for args in (["--policy-dir", str(project)], ["--trusted-local"],
+                 ["--trusted-local", "--full", "--model-name", "x", "--model-version", "1", "--method-type", "il"],
                  ["--policy-script", __file__, "--api-model", "example/planner"]):
         with pytest.raises(SystemExit) as exc:
             cli.main([*flags, *args])
@@ -348,12 +350,17 @@ def test_community_tiers_require_explicit_opt_out(cli, tmp_path, monkeypatch, ca
         assert slots[0].policy_factory.args[0][0][0] != "bwrap"
         assert slots[0].worker_factory.keywords["rates"] == slots[0].policy_factory.args[1] == {}
         validate_run(run, Suite())
-        return []
+        assert run["model_name"] == "test" and run["method_type"] == "il" and run["model_version"] == "1"
+        return report(run, [], {c["episode_id"]: c for c in cases})
 
     monkeypatch.setattr(options, "has_bubblewrap", lambda: False)
     monkeypatch.setattr(cli, "environment", lambda *args: {"cpu": "test"})
     monkeypatch.setattr(cli, "evaluate", capture)
-    flags = ["--mode", mode, "--" + tier, "--agent", "test", "--output", str(tmp_path / "out")]
+    flags = ["--mode", mode, "--" + tier, "--output", str(tmp_path / "out")]
+    with pytest.raises(SystemExit):
+        cli.main(flags)
+    assert "--model-name" in capsys.readouterr().err
+    flags += ["--model-name", "test", "--model-version", "1", "--method-type", "il"]
     for command, args in ((main, []), (cli.main, flags)):
         with pytest.raises(SystemExit):
             command(args)
@@ -361,7 +368,10 @@ def test_community_tiers_require_explicit_opt_out(cli, tmp_path, monkeypatch, ca
         command([*args, "--trusted-local"])
         output = capsys.readouterr()
         assert "without a sandbox" in output.err
-        assert json.loads(output.out)["isolation"] == "trusted-local"
+        if command is main:
+            assert json.loads(output.out)["isolation"] == "trusted-local"
+        else:
+            assert "trusted-local" in output.out and "report.md" in output.out
     for usage, message in (([], "--used-finger-wrench"), (["--used-finger-wrench", "0"], "Tactile delivery")):
         with pytest.raises(SystemExit) as exc:
             cli.main([*flags, "--trusted-local", "--policy-script", __file__, "--finger-wrench", "120", *usage])

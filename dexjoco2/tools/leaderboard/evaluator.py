@@ -1,9 +1,10 @@
 """Leaderboard orchestration. The evaluator owns the case list, clock and scoring."""
 
-from collections import Counter, defaultdict
+from collections import Counter
 from concurrent.futures import CancelledError, ThreadPoolExecutor
 from contextlib import closing
 import fcntl
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -14,14 +15,14 @@ from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, canonical, diges
 from dexjoco2_common.leaderboard.manifest import CONDITIONS, TIERS, Suite, expected_cases
 from dexjoco2_common.leaderboard.protocol import ASYNC
 from dexjoco2_common.leaderboard.scoring import (
-    ERRORS, MAX_ATTEMPTS, OUTCOMES, score, validate_delivery, validate_isolation, validate_result, validate_run,
+    MAX_ATTEMPTS, OUTCOMES, score, validate_delivery, validate_isolation, validate_result, validate_run,
 )
 from dexjoco2_common.leaderboard.timeline import replay
-from dexjoco2_common.leaderboard.timing import timing_report
 from tools.training.common.sim.seed_trace import SimulatorFault
 
 from .async_loop import AsyncLoop
 from .policy import PolicyError
+from .reporting import Runtime, markdown, report
 from .simulation import TICKS, public_buffers, validate_worker
 
 
@@ -53,40 +54,13 @@ def pin(path, value):
         raise ValueError(f"Resume configuration differs: {path}")
 
 
-def result(case, run_hash, attempt, status, ticks, count, latency, *, timing=None):
+def result(case, run_hash, attempt, reason, ticks, count, latency, *, timing=None):
     row = dict(protocol=PROTOCOL, episode_id=case["episode_id"], case_sha256=digest(case),
-               run_sha256=run_hash, attempt=attempt, outcome=status, elapsed_ticks=ticks,
-               first_success_tick=ticks if status == "success" else None,
-               inference_count=count, inference_ns=latency)
-    if case["mode"] == ASYNC:
-        row["timing"] = timing
+               run_sha256=run_hash, attempt=attempt, outcome=OUTCOMES.get(reason), termination_reason=reason,
+               elapsed_ticks=ticks, first_success_tick=ticks if reason == "task_success" else None,
+               inference_count=count, inference_ns=latency, timing=timing)
     validate_result(row, case, run_hash)
     return row
-
-
-def report(run, rows, table, *, suite=Suite()):
-    """Score only a complete tier, never a diagnostic run or an incomplete shard."""
-    groups = {key: defaultdict(Counter) for key in ("task", "condition", "seed")}
-    outcomes = Counter(row["outcome"] for row in rows)
-    for row in rows:
-        case = table[row["episode_id"]]
-        for key, counts in groups.items():
-            counts[str(case[key])][row["outcome"]] += 1
-    complete = (run["evaluation"] in TIERS and len(rows) == len(table)
-                and not any(outcomes[k] for k in ERRORS))
-    metrics = score(run, rows, suite=suite) if complete else None
-    extra = {f"by_{key}": counts for key, counts in groups.items()}
-    if run["mode"] == ASYNC:
-        extra.update(mode=ASYNC, timing=metrics["timing"] if complete else timing_report(rows))
-    if run["evaluation"] in TIERS:
-        extra["isolation"] = run["isolation"]
-    return dict(evaluation=run["evaluation"], run_sha256=digest(run), episodes=len(rows),
-                resolved=sum(outcomes[k] for k in OUTCOMES), outcomes=outcomes,
-                retries=sum(r["attempt"] - 1 for r in rows),
-                inference_count=sum(r["inference_count"] for r in rows),
-                inference_ns=sum(r["inference_ns"] for r in rows),
-                elapsed_ticks=sum(r["elapsed_ticks"] for r in rows),
-                score=metrics, **extra)
 
 
 def validate_journal(output, case, row):
@@ -98,11 +72,11 @@ def validate_journal(output, case, row):
         records.append(attempt)
         saved = attempt["result"]
         validate_result(saved, case, row["run_sha256"])
-        if saved["attempt"] != i or (i < row["attempt"] and saved["outcome"] != "simulator_fault"):
+        if saved["attempt"] != i or (i < row["attempt"] and saved["termination_reason"] != "simulator_fault"):
             raise ValueError("Inconsistent attempt history")
     if canonical(saved) != canonical(row):
         raise ValueError("Final result differs from last attempt")
-    if row["outcome"] in (*OUTCOMES, "debug_truncation"):
+    if row["outcome"] is not None or row["termination_reason"] == "debug_truncation":
         if case["mode"] == ASYNC:
             timing = row["timing"]
             if replay(attempt["timeline"], timing["wall_ns"]) != timing:
@@ -206,6 +180,8 @@ class Slot:
             if loop:
                 self.timeline, self.timing = loop.finish(time.monotonic_ns() - self.started_ns)
                 self.count, self.latency = self.policy.count, self.policy.total_ns
+            else:
+                self.timing = dict(latency_ns=self.policy.latency_ns)
             self.policy.end()
             return status
         finally:
@@ -228,11 +204,11 @@ class Slot:
                 raise ValueError("Invalid executed physics step count")
             self.ticks += count
             if info["is_success"]:
-                status = "success"
+                status = "task_success"
             elif terminated:
-                status = "failure"
+                status = "task_failure"
             elif self.ticks == case["limit_ticks"]:
-                status = "timeout"
+                status = "max_steps"
             elif truncated or count != TICKS:
                 raise ValueError("Unexpected early truncation or incomplete control interval")
             elif debug_steps and step + 1 >= debug_steps:
@@ -265,6 +241,7 @@ class Slot:
                 if row["attempt"] != attempt:
                     raise ValueError("Inconsistent attempt journal")
             else:
+                self.did_work = True
                 self.ticks = self.count = self.latency = 0
                 self.timeline = self.timing = None
                 error = self.reset_info = self.started_ns = None
@@ -285,6 +262,7 @@ class Slot:
                 descriptor = self.env.descriptor if self.env is not None else None
                 duration = time.monotonic_ns() - self.started_ns if self.started_ns else 0
                 record = dict(result=row, worker=descriptor, error=error, finished_ns=time.time_ns(),
+                              slot=self.index, session=self.session, session_ns=time.monotonic_ns() - self.session,
                               rollout_ns=duration, reset=self.reset_info,
                               instruction_id=case["instruction_id"], visual_seed=case["visual_seed"])
                 if self.timeline is not None:
@@ -292,7 +270,7 @@ class Slot:
                 publish(path, canonical(record) + "\n")
                 if error:
                     self.close()
-            if row["outcome"] != "simulator_fault" or attempt == MAX_ATTEMPTS:
+            if row["termination_reason"] != "simulator_fault" or attempt == MAX_ATTEMPTS:
                 publish(final, canonical(row) + "\n")
                 return row
             attempt += 1
@@ -330,7 +308,7 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
     run_hash = digest(run)
     with (output / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        for name in ("episodes", "attempts", "workers", "pairs"):
+        for name in ("episodes", "attempts", "workers", "pairs", "sessions"):
             (output / name).mkdir(exist_ok=True)
         pin(output / "run.json", run)
         if environment is not None:
@@ -339,27 +317,37 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
         if extend_from:
             plan["extend_from"] = str(Path(extend_from).resolve())
         pin(output / "plan.json", plan)
+        session = time.monotonic_ns()
         if extend_from and not (output / "reuse.json").exists():
             reuse(Path(extend_from), output, run, cases, suite, cancel)
             pin(output / "reuse.json", dict(run_sha256=run_hash))
 
         def execute(index, slot):
+            slot.index, slot.session, slot.did_work = index, session, False
             with closing(slot):
                 return [slot.evaluate(case, run_hash, run, debug_steps, output)
                         for case in cases[index::len(slots)]]
 
-        with ThreadPoolExecutor(max_workers=len(slots)) as pool:
-            jobs = [pool.submit(execute, i, slot) for i, slot in enumerate(slots)]
-            try:
-                rows = [row for job in jobs for row in job.result()]
-            except BaseException:
-                cancel.set()
-                raise
+        try:
+            with ThreadPoolExecutor(max_workers=len(slots)) as pool:
+                jobs = [pool.submit(execute, i, slot) for i, slot in enumerate(slots)]
+                try:
+                    rows = [row for job in jobs for row in job.result()]
+                except BaseException:
+                    cancel.set()
+                    raise
+        finally:
+            if any(slot.did_work for slot in slots):
+                pin(output / "sessions" / f"{session}.json", time.monotonic_ns() - session)
+
         ordered = sorted(rows, key=lambda row: row["episode_id"])
+        runtime = Runtime(output)
         for row in ordered:
-            validate_journal(output, table[row["episode_id"]], row)
+            runtime.add(validate_journal(output, table[row["episode_id"]], row))
         if {f.stem for f in (output / "episodes").glob("*.json")} != {r["case_sha256"] for r in ordered}:
             raise ValueError("Unexpected episode files in output")
         pin(output / "results.jsonl", "".join(canonical(row) + "\n" for row in ordered))
-        pin(output / "report.json", report(run, ordered, table, suite=suite))
-        return ordered
+        data = report(run, ordered, table, suite=suite, runtime=runtime)
+        pin(output / "report.json", json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n")
+        pin(output / "report.md", markdown(data))
+        return data

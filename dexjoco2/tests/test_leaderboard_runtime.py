@@ -28,7 +28,8 @@ from dexjoco2_common.leaderboard.scoring import validate_result, validate_run
 from dexjoco2_common.leaderboard.timing import timing_report
 from dexjoco2_common.tacmap_image import TACMAP_ENCODING, tacmap_image
 from tools.leaderboard.async_loop import AsyncLoop
-from tools.leaderboard.evaluator import Slot, evaluate, pin, publish, report, result
+from tools.leaderboard.evaluator import Slot, evaluate, pin, publish, result
+from tools.leaderboard.reporting import report
 from tools.leaderboard.__main__ import select_cases
 from tools.leaderboard.tactile import TactileWindow
 from tools.leaderboard.replay_wrench import compare
@@ -44,10 +45,17 @@ CABINET = "cabinet_retrieval"
 CASES = [row for row in manifest("sync", tasks=[USB, CABINET]) if row["condition"] == "standard"]
 RUN = dict(protocol=PROTOCOL, suite="public", mode="sync", suite_sha256=CASES[0]["suite_sha256"],
            system_id="test", delivered_hz={}, evaluation="diagnostic", isolation="trusted-local")
-FULL_RUN = dict(RUN, evaluation="full", agent="test", policy_scope="single_frozen", external_data=[], used_hz={})
+FULL_RUN = dict(RUN, evaluation="full", model_name="test", model_version="1", method_type="il",
+                policy_scope="single_frozen", external_data=[], used_hz={})
 ASYNC_RUN = dict(RUN, mode=ASYNC, async_settings=ASYNC_SETTINGS)
 ASYNC_CASE = next(manifest(ASYNC, tasks=[USB]))
 MS = 1_000_000
+
+
+def run_episodes(cases, run, output, *args, **kwargs):
+    data = evaluate(cases, run, output, *args, **kwargs)
+    assert json.loads((output / "report.json").read_text()) == data
+    return [json.loads(line) for line in (output / "results.jsonl").read_text().splitlines()]
 
 
 def state(n):
@@ -395,8 +403,8 @@ def test_reject_policy_map_format_different_from_run(tmp_path):
     policy = policy_factory(tmp_path, cancel, rates=rates)
     run = dict(RUN, delivered_hz=rates, deform_format=dict(encoding="mm", compression="none"))
     slot = Slot(lambda case: pytest.fail("Worker should not start"), policy, cancel)
-    row, = evaluate(CASES[:1], run, tmp_path / "mismatch", [slot], cancel)
-    assert row["outcome"] == "invalid_config" and row["elapsed_ticks"] == 0
+    row, = run_episodes(CASES[:1], run, tmp_path / "mismatch", [slot], cancel)
+    assert row["outcome"] is None and row["termination_reason"] == "invalid_config" and row["elapsed_ticks"] == 0
 
 
 def test_reject_unisolated_private_evaluation_and_mismatched_launcher(tmp_path):
@@ -406,8 +414,8 @@ def test_reject_unisolated_private_evaluation_and_mismatched_launcher(tmp_path):
         evaluate([next(manifest("sync", suite=private))], dict(RUN, suite=private.name),
                  tmp_path / "private", [None], cancel, suite=private)
     slot = Slot(lambda case: pytest.fail("Unexpected worker start"), policy_factory(tmp_path, cancel), cancel)
-    row, = evaluate(CASES[:1], dict(RUN, isolation="bubblewrap"), tmp_path / "wrong", [slot], cancel)
-    assert row["outcome"] == "invalid_config" and not row["elapsed_ticks"]
+    row, = run_episodes(CASES[:1], dict(RUN, isolation="bubblewrap"), tmp_path / "wrong", [slot], cancel)
+    assert row["outcome"] is None and row["termination_reason"] == "invalid_config" and not row["elapsed_ticks"]
 
 
 def test_pairs_and_shards_cover_all_tasks():
@@ -439,17 +447,24 @@ def test_scored_report_requires_all_shards_and_no_errors(tier, size):
     run = dict(FULL_RUN, evaluation=tier)
     table = {case["episode_id"]: case for case in manifest("sync", tier=tier)}
     run_hash = digest(run)
-    rows = [result(c, run_hash, 1, "success" if c["condition"] == "standard" else "timeout",
-                   c["limit_ticks"], 2, 200) for shard in (1, 0)
+    rows = [result(c, run_hash, 1, "task_success" if c["condition"] == "standard" else "max_steps",
+                   c["limit_ticks"], 2, 3 * MS, timing={"latency_ns": [MS, 2 * MS]}) for shard in (1, 0)
             for c in manifest("sync", tier=tier, shard=shard, shards=2)]
     summary = report(run, rows, table)
-    assert summary["score"]["mean"] == 0.5 and summary["score"]["std"] == (0 if tier == "full" else None)
-    assert summary["score"]["eligible"] == (tier != "quick")
-    assert summary["resolved"] == size and summary["inference_count"] == 2 * size
-    assert report(run, rows[:-2], table)["score"] is None
-    rows[-1].update(outcome="simulator_fault", first_success_tick=None)
+    assert set(summary) == {"model", "evaluation", "results", "breakdown", "performance", "diagnostics"}
+    assert summary["results"] == dict(episodes=size, success=size // 2, failure=size // 2, mean=.5,
+                                      std=0 if tier == "full" else None)
+    assert summary["evaluation"]["eligible"] == (tier != "quick")
+    assert summary["performance"]["inference_count"] == 2 * size
+    assert summary["performance"]["latency_ms"] == dict(mean=1.5, p50=1, p95=2, p99=2)
+    assert summary["breakdown"]["by_condition"]["randomized"]["failure"] == size // 2
+    assert "max_steps" not in json.dumps(summary)
+    shard = report(run, rows[:-2], table)
+    assert shard["results"]["mean"] is None and shard["diagnostics"]["missing_episodes"] == 2
+    rows[-1].update(outcome=None, termination_reason="simulator_fault", first_success_tick=None, timing=None)
     partial = report(run, rows, table)
-    assert partial["score"] is None and partial["resolved"] == size - 1
+    assert partial["results"]["mean"] is None and partial["diagnostics"]["unresolved_episodes"] == 1
+    assert partial["results"]["success"] + partial["results"]["failure"] == size - 1
 
 
 def test_extend_reuses_only_verified_matching_episodes(tmp_path, monkeypatch):
@@ -459,10 +474,14 @@ def test_extend_reuses_only_verified_matching_episodes(tmp_path, monkeypatch):
 
     def rollout(case, run, debug_steps, output):
         executed.append(case["episode_id"])
+        if run["evaluation"] == "core" and len(executed) == 1:
+            cancel.set()
         slot.reset_info = {"seed": case["physics_seed"]}
         pin(output / "pairs" / (digest(case["pair_id"]) + ".json"), slot.reset_info)
         slot.ticks = slot.count = 1
-        return "success"
+        slot.latency = MS
+        slot.timing = {"latency_ns": [MS]}
+        return "task_success"
 
     monkeypatch.setattr(slot, "rollout", rollout)
     env = {"cpu": "test"}
@@ -470,12 +489,22 @@ def test_extend_reuses_only_verified_matching_episodes(tmp_path, monkeypatch):
     quick = dict(FULL_RUN, evaluation="quick", environment_sha256=digest(env))
     core = dict(quick, evaluation="core")
     evaluate(list(manifest("sync", tier="quick")), quick, source, [slot], cancel, environment=env)
+    text = (source / "report.md").read_text()
+    assert "Overall 100.00%" in text and "| insert_usb | 20 | 20 | 0 |" in text and "±" not in text
     group = [c for c in manifest("sync", tier="core", tasks=[USB]) if c["pair_index"] in (0, 10)]
     executed.clear()
+    with pytest.raises(CancelledError):
+        evaluate(group, core, target, [slot], cancel, environment=env, extend_from=source)
+    cancel.clear()
     for _ in range(2):
-        rows = evaluate(group, core, target, [slot], cancel, environment=env, extend_from=source)
+        rows = run_episodes(group, core, target, [slot], cancel, environment=env, extend_from=source)
         assert len(rows) == 4 and all(r["run_sha256"] == digest(core) for r in rows)
         assert executed == [c["episode_id"] for c in group[2:]]
+        local = json.loads((target / "report.json").read_text())["performance"]["local"]
+        assert local["executed_episodes"] == local["reused_episodes"] == 2
+        sessions = list((target / "sessions").glob("*.json"))
+        assert len(sessions) == 2 and local["wall_time_s"] == sum(int(p.read_text()) for p in sessions) / 1e9
+        assert local["episodes_per_hour"] == 7200 / local["wall_time_s"]
     with pytest.raises(ValueError, match="differs"):
         evaluate(group, dict(core, system_id="new"), tmp_path / "bad", [slot], cancel,
                  environment=env, extend_from=source)
@@ -509,14 +538,15 @@ def test_compare_pair_before_policy_action_and_resume(tmp_path, drift):
 
     factory = partial(PairWorker, history=history, failures={})
     slot = Slot(factory, policy_factory(tmp_path, cancel), cancel)
-    rows = evaluate(cases, RUN, out, [slot], cancel)
+    rows = run_episodes(cases, RUN, out, [slot], cancel)
     attempts = history[cases[0]["physics_seed"]]
     assert list(map(len, attempts)) == [2, 0 if drift else 2]
     report = json.loads((out / "report.json").read_text())
-    assert report["resolved"] == (1 if drift else 2)
-    assert report["score"] is None
-    assert report["by_condition"]["randomized"] == {"invalid_config" if drift else "success": 1}
-    assert evaluate(cases, RUN, out, [slot], cancel) == rows
+    assert report["results"]["success"] == (1 if drift else 2)
+    assert report["results"]["mean"] is None and not report["breakdown"]
+    assert report["diagnostics"]["invalid_configs"] == int(bool(drift))
+    assert "No score" in (out / "report.md").read_text()
+    assert run_episodes(cases, RUN, out, [slot], cancel) == rows
     assert len(attempts) == 2
     next((out / "pairs").glob("*.json")).write_text("{}")
     with pytest.raises(ValueError, match="Pair settings"):
@@ -524,7 +554,7 @@ def test_compare_pair_before_policy_action_and_resume(tmp_path, drift):
 
 
 @pytest.mark.parametrize("success_tick", [1, 4, None])
-def test_first_success_precedes_timeout_on_last_control_step(monkeypatch, success_tick):
+def test_first_success_precedes_step_limit_on_last_control_step(monkeypatch, success_tick):
     from tools.training.common.sim import dexjoco_env
 
     monkeypatch.setattr(dexjoco_env, "_APP", SimpleNamespace(is_running=lambda: True))
@@ -569,7 +599,7 @@ def test_two_policy_processes_retry_independently_and_resume(tmp_path):
             return workers[-1]
 
         pool = [Slot(start, factory, cancel) for _ in range(slots)]
-        rows = evaluate(cases, RUN, output, pool, cancel)
+        rows = run_episodes(cases, RUN, output, pool, cancel)
         assert all(w.closed for w in workers)
         assert all(row["outcome"] == "success" and row["elapsed_ticks"] == 5 for row in rows)
         return history, rows
@@ -581,6 +611,9 @@ def test_two_policy_processes_retry_independently_and_resume(tmp_path):
     assert history[first][0] == history[first][1][:1]
     assert {k: v[-1] for k, v in baseline.items()} == {k: v[-1] for k, v in history.items()}
     assert len(list((out / "attempts").glob("*/*.json"))) == 4
+    data = json.loads((out / "report.json").read_text())
+    assert data["diagnostics"]["recovered_episodes"] == data["diagnostics"]["retries"] == 1
+    assert set(data["performance"]["local"]["rtf_by_slot"]) == {"0", "1"}
     # Simulate an interrupt after persisting the attempt but before publishing the final row.
     (out / "episodes" / (digest(cases[0]) + ".json")).unlink()
     assert collect(out, 4, {}) == ({}, rows)
@@ -603,9 +636,12 @@ def test_retry_limit_invalid_configuration_and_debug_cap(tmp_path):
     failures = {case["physics_seed"]: 20}
     start = partial(Worker, history=history, failures=failures)
     slot = Slot(start, factory, cancel)
-    row, = evaluate([case], RUN, tmp_path / "fault", [slot], cancel)
-    assert row["attempt"] == 3 and row["outcome"] == "simulator_fault"
+    row, = run_episodes([case], RUN, tmp_path / "fault", [slot], cancel)
+    assert row["attempt"] == 3 and row["outcome"] is None and row["termination_reason"] == "simulator_fault"
     assert row["elapsed_ticks"] == 0
+    data = json.loads((tmp_path / "fault" / "report.json").read_text())
+    assert data["diagnostics"]["simulator_faults"] == 3 and data["diagnostics"]["retries"] == 2
+    assert data["results"]["failure"] == data["diagnostics"]["recovered_episodes"] == 0
     assert failures[case["physics_seed"]] == 17
 
     def invalid(c):
@@ -613,11 +649,13 @@ def test_retry_limit_invalid_configuration_and_debug_cap(tmp_path):
         worker.descriptor["episode_steps"] = 1
         return worker
 
-    row, = evaluate([case], RUN, tmp_path / "bad", [Slot(invalid, factory, cancel)], cancel)
-    assert row["outcome"] == "invalid_config" and row["attempt"] == 1
+    row, = run_episodes([case], RUN, tmp_path / "bad", [Slot(invalid, factory, cancel)], cancel)
+    assert row["outcome"] is None and row["termination_reason"] == "invalid_config" and row["attempt"] == 1
     failures.clear()
-    row, = evaluate([case], RUN, tmp_path / "cap", [slot], cancel, debug_steps=1)
-    assert row["outcome"] == "debug_truncation" and row["elapsed_ticks"] == 4
+    row, = run_episodes([case], RUN, tmp_path / "cap", [slot], cancel, debug_steps=1)
+    assert row["outcome"] is None and row["termination_reason"] == "debug_truncation" and row["elapsed_ticks"] == 4
+    data = json.loads((tmp_path / "cap" / "report.json").read_text())
+    assert data["diagnostics"]["unresolved_episodes"] == data["results"]["failure"] == 0
 
 
 def test_dead_policy_is_not_a_simulator_fault(tmp_path):
@@ -625,8 +663,8 @@ def test_dead_policy_is_not_a_simulator_fault(tmp_path):
     script.write_text("raise SystemExit(7)")
     cancel = threading.Event()
     slot = Slot(None, policy_factory(tmp_path, cancel, script), cancel)
-    row, = evaluate(CASES[:1], RUN, tmp_path / "dead", [slot], cancel)
-    assert row["outcome"] == "policy_error" and row["attempt"] == 1
+    row, = run_episodes(CASES[:1], RUN, tmp_path / "dead", [slot], cancel)
+    assert row["outcome"] is None and row["termination_reason"] == "policy_error" and row["attempt"] == 1
 
 
 def test_async_evaluation_retry_resume_and_trace(tmp_path):
@@ -636,14 +674,14 @@ def test_async_evaluation_retry_resume_and_trace(tmp_path):
     seed = ASYNC_CASE["physics_seed"]
     slot = Slot(partial(Worker, history=history, failures={seed: 1}, finish=6), factory, cancel)
     out = tmp_path / "run"
-    row, = evaluate([ASYNC_CASE], ASYNC_RUN, out, [slot], cancel)
+    row, = run_episodes([ASYNC_CASE], ASYNC_RUN, out, [slot], cancel)
     assert row["attempt"] == 2 and row["outcome"] == "success" and row["first_success_tick"] == 21
     _, actions = history[seed]
     assert actions[:2] == [None, None] and len(actions) == 6
     t = row["timing"]
     assert t["held_steps"] >= 4 and min(t["latency_ns"]) >= 40 * MS
     assert timing_report([row])["rtf"] == 21 * 1e9 / (120 * t["wall_ns"])
-    assert evaluate([ASYNC_CASE], ASYNC_RUN, out, [slot], cancel) == [row] and len(history[seed]) == 2
+    assert run_episodes([ASYNC_CASE], ASYNC_RUN, out, [slot], cancel) == [row] and len(history[seed]) == 2
     with pytest.raises(ValueError):
         evaluate([ASYNC_CASE], dict(ASYNC_RUN, mode="sync"), out, [slot], cancel)
     for k in ("wall_ns", "held_steps", "age_steps", "offered", "unused", "dropped_windows"):
@@ -694,8 +732,8 @@ def test_policy_fault_does_not_score_or_retry(tmp_path, body):
     cancel = threading.Event()
     policy = scripted_policy(tmp_path, body, timeout=.5, cancel=cancel)
     slot = Slot(partial(Worker, history={}, failures={}, finish=6), policy, cancel)
-    row, = evaluate([ASYNC_CASE], ASYNC_RUN, tmp_path / "run", [slot], cancel)
-    assert row["outcome"] == "policy_error" and row["attempt"] == 1 and row["timing"] is None
+    row, = run_episodes([ASYNC_CASE], ASYNC_RUN, tmp_path / "run", [slot], cancel)
+    assert row["outcome"] is None and row["termination_reason"] == "policy_error" and row["attempt"] == 1 and row["timing"] is None
 
 
 def test_cancel_in_flight(tmp_path):
@@ -768,9 +806,9 @@ def test_private_cases_and_resume_are_separate(tmp_path):
     slot = Slot(partial(Worker, history=history, failures={}), factory, cancel)
     run = dict(ASYNC_RUN, suite=suite.name, isolation="bubblewrap")
     out = tmp_path / "private"
-    rows = evaluate(cases, run, out, [slot], cancel, suite=suite)
+    rows = run_episodes(cases, run, out, [slot], cancel, suite=suite)
     assert rows[0]["outcome"] == "success"
-    assert evaluate(cases, run, out, [slot], cancel, suite=suite) == rows
+    assert run_episodes(cases, run, out, [slot], cancel, suite=suite) == rows
     assert len(history[cases[0]["physics_seed"]]) == 1
     with pytest.raises(ValueError):
         evaluate(cases, run, out, [slot], cancel)

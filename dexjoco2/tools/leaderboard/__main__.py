@@ -1,7 +1,6 @@
 """Run Sync or measured-latency Real-Time Async on DexJoCo2 cases."""
 
 import argparse
-from collections import Counter
 from concurrent.futures import CancelledError
 from functools import partial
 import math
@@ -12,15 +11,16 @@ import sys
 import tempfile
 import threading
 
-from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, canonical, digest, load_catalog
+from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, digest, load_catalog
 from dexjoco2_common.leaderboard.manifest import CONDITIONS, PAIRS, PUBLIC, TIERS, Suite, manifest
 from dexjoco2_common.leaderboard.protocol import ASYNC, ASYNC_SETTINGS, deform_options
-from dexjoco2_common.leaderboard.scoring import validate_usage
+from dexjoco2_common.leaderboard.scoring import METHOD_TYPES, MODEL_FIELDS, validate_model, validate_usage
 from tools.training.common.sim.envhub import parse_sim_devices
 
 from .evaluator import Slot, evaluate
 from .options import add_policy_arguments, policy_settings, prepare_policy
 from .policy import PolicyClient
+from .reporting import summary
 from .runtime import environment
 from .simulation import open_worker
 
@@ -53,7 +53,9 @@ def parse_args(parser, argv, tasks):
         tiers.add_argument("--" + name, dest="tier", action="store_const", const=name,
                            help=f"{size} episodes, " + ("rankable" if spec["ranked"] else "local score only"))
     parser.add_argument("--extend-from", type=Path, help="Reuse a completed smaller tier in a new output directory")
-    parser.add_argument("--agent", help="System tag for a scored evaluation")
+    parser.add_argument("--model-name", help="Stable model or system name across versions")
+    parser.add_argument("--model-version", help="Version of the evaluated system")
+    parser.add_argument("--method-type", choices=METHOD_TYPES, help="How the system generates actions")
     parser.add_argument("--policy-scope", choices=("single_frozen", "task_specific"), default="single_frozen")
     parser.add_argument("--external-data", action="append", default=[], help="One training data source per flag")
     parser.add_argument("--debug-steps", type=int, help="Stop after this many actions, independently of task limits")
@@ -64,9 +66,13 @@ def parse_args(parser, argv, tasks):
         parser.add_argument("--used-" + sensor.replace("_", "-"), type=int, choices=(0, *rates),
                             help="Actual use in Hz. For Vision, omit both tactile inputs.")
     args = parser.parse_args(argv)
-    if args.tier and (args.task or args.condition != "paired" or args.debug_steps is not None
-                      or args.episodes_per_task is not None or not args.agent):
-        parser.error(f"--{args.tier} requires --agent and all paired cases without debug limits")
+    if args.tier:
+        if args.task or args.condition != "paired" or args.debug_steps is not None or args.episodes_per_task is not None:
+            parser.error(f"--{args.tier} requires all paired cases without debug limits")
+        try:
+            validate_model(vars(args))
+        except ValueError:
+            parser.error(f"--{args.tier} requires --model-name, --model-version and --method-type")
     if args.extend_from and args.tier not in ("core", "full"):
         parser.error("--extend-from requires --core or --full")
     if args.private_seeds and (args.trusted_local or args.api_model):
@@ -129,9 +135,8 @@ def main(argv=None):
         run.update(policy_devices=devices, torch_memory_mib=args.policy_memory_mib)
     if args.mode == ASYNC:
         run["async_settings"] = dict(ASYNC_SETTINGS)
-    if args.agent or args.external_data or args.policy_scope != "single_frozen" or any(
-            rate is not None for rate in usage.values()):
-        run.update(used_hz=used, agent=args.agent, external_data=args.external_data, policy_scope=args.policy_scope)
+    run.update(used_hz=used, external_data=args.external_data, policy_scope=args.policy_scope,
+               **{k: vars(args)[k] for k in MODEL_FIELDS if vars(args)[k] is not None})
     if not args.tier:
         run["debug_steps"] = args.debug_steps
     cases = select_cases(args.task, args.condition, args.episodes_per_task, args.shard, args.shards,
@@ -153,17 +158,16 @@ def main(argv=None):
                              cancel=cancel, timeout=args.policy_timeout, deform=deform, mode=args.mode)
             slots.append(Slot(worker, policy, cancel))
         try:
-            rows = evaluate(cases, run, output, slots, cancel, debug_steps=args.debug_steps,
+            data = evaluate(cases, run, output, slots, cancel, debug_steps=args.debug_steps,
                             suite=suite, environment=profile, extend_from=args.extend_from)
         except (ValueError, OSError) as exc:
             parser.exit(1, f"Evaluation failed: {exc}\n")
         except CancelledError:
             print("Evaluation interrupted. Completed episodes are available for resume.", file=sys.stderr)
             raise SystemExit(130) from None
-    counts = Counter(row["outcome"] for row in rows)
-    print(canonical(dict(mode=args.mode, evaluation=run["evaluation"], isolation=run["isolation"],
-                         outcomes=counts, directory=str(output))))
-    if any(key in counts for key in ("policy_error", "invalid_config", "simulator_fault")):
+    print(summary(data))
+    print(f"Reports\n  {output / 'report.md'}\n  {output / 'report.json'}")
+    if data["diagnostics"]["unresolved_episodes"]:
         raise SystemExit(1)
 
 

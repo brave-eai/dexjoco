@@ -41,7 +41,7 @@ dexjoco2-leaderboard evaluate \
   --output outputs/leaderboard/trial
 ```
 
-Both runs should end with `debug_truncation` after 12 steps.
+The report should show two debug stops and no score.
 
 ## 3. Check your policy
 
@@ -95,15 +95,37 @@ same physical setup. **Standard** uses the original scene and instruction.
 | Submit a ranked result across three random seeds | Full (`--full`) | 25 per seed | 2,700 |
 
 For a ranked result, use [one fixed system across all tasks](#ranking-rules).
-Set `MODEL` to your system name and `SIZE` to `quick`, `core` or `full`.
-Keep the policy options from step 3.
+Set your model name, version and method before you start. Keep the same name
+across versions. Choose `quick`, `core` or `full` for `SIZE`.
+
+### Choose a method
+
+Select `METHOD` by how the system generates robot actions. The labels follow
+[RoboDojo's distinction between planning and action generation](https://github.com/RoboDojo-Benchmark/RoboDojo/issues/75).
+All methods share the same ranking in each execution mode.
+
+| How your system controls the robot | `METHOD` |
+| --- | --- |
+| Imitation learning policy | `il` |
+| Vision-language-action model, world action model, or both | `vla`, `wam`, `vla_wam` |
+| A vision-language model plans and a policy generates all actions | `vlm_il`, `vlm_vla`, `vlm_wam` |
+| An agent generates actions directly | `agent` |
+| An agent and a policy each generate some actions | `agent_il`, `agent_vla`, `agent_wam` |
+| Other control methods | `other` |
+
+### Start the run
+
+Keep the policy and input options from step 3.
 
 ```bash
 MODEL="Your model name"
+VERSION="Your model version"
+METHOD=il
 SIZE=core
-RUN="outputs/leaderboard/$MODEL-$MODE-$SIZE"
+RUN="outputs/leaderboard/$MODEL-$VERSION-$MODE-$SIZE"
 
-dexjoco2-leaderboard evaluate "--$SIZE" --mode "$MODE" --agent "$MODEL" \
+dexjoco2-leaderboard evaluate "--$SIZE" --mode "$MODE" \
+  --model-name "$MODEL" --model-version "$VERSION" --method-type "$METHOD" \
   --policy-dir "$POLICY" --sim-devices cuda:0 --policy-device cuda:0 \
   --output "$RUN"
 ```
@@ -114,21 +136,22 @@ dexjoco2-leaderboard evaluate "--$SIZE" --mode "$MODE" --agent "$MODEL" \
 
 ## 5. Review and export
 
-Your overall score and per-task results are in `$RUN/report.json`.
-Quick results stay local.
+Open `$RUN/report.md` for your overall success rate, task results and inference
+latency. The evaluator also saves `$RUN/report.json` for analysis. When you
+extend a run, the score covers all episodes. Wall time and throughput cover
+only work in the new run directory.
 
-For Core or Full, enter your team name, model version, method type and access
-level to create and validate your submission.
+Quick results stay local. For Core or Full, export the results with your team
+name and access level. The submission uses the model details from the run.
 
 ```bash
 dexjoco2-leaderboard export --run "$RUN" --output "$RUN.zip" \
-  --method "$MODEL" --team "Your team name" --model-version "Your model version" \
-  --method-type policy --access closed
+  --team "Your team name" --access closed
 
 dexjoco2-leaderboard validate "$RUN.zip"
 ```
 
-- Keep your team and model names consistent across versions. Choose `policy`, `agent` or `hybrid`.
+- Keep your team name consistent across versions.
 - Both `open` and `closed` systems can rank. For `open`, share instructions via `--code URL` and any required weights via `--checkpoint URL`.
 - For tactile comparisons, use the same board, evaluation size and `--comparison-id`. Describe training differences with `--comparison-notes`.
 
@@ -149,9 +172,12 @@ Core and Full share a ranking. For the same version and input settings, Full
 replaces Core. Across versions and settings, the highest score wins. Full
 also reports the standard deviation across seeds.
 
-Tasks, conditions and seeds carry equal weight. Failures and timeouts
-count as zero. Each task allows the longer of 1.5 times the average human completion
-time and the longest demonstration, rounded up to whole seconds. Timing stops at success.
+Tasks, conditions and seeds carry equal weight. Each episode counts as a
+success or a failure. Reaching the task limit without success counts as a
+failure. A run with unresolved simulator or policy errors receives no score.
+
+Each task allows the longer of 1.5 times the average human completion time
+and the longest demonstration, rounded up to whole seconds. Timing stops at success.
 
 **Use one fixed system for all tasks.** Agents can plan and combine
 reusable skills. Do not update weights, use hidden simulator information or switch

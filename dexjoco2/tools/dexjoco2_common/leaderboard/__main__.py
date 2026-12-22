@@ -81,15 +81,17 @@ def example(mode="sync", tier="full"):
     reset = reset_message(case, "example-session", rates)
     run = dict(protocol=PROTOCOL, suite=case["suite"], suite_sha256=case["suite_sha256"],
                mode=case["mode"], system_id="example-system", policy_scope="single_frozen",
-               agent="example", external_data=[], delivered_hz=rates, used_hz=rates, evaluation=tier,
+               model_name="example", model_version="1", method_type="il",
+               external_data=[], delivered_hz=rates, used_hz=rates, evaluation=tier,
                isolation="bubblewrap",
                deform_format=reset["deform_format"])
     action = dict(protocol=PROTOCOL, type="action", session=reset["session"], observation_step=0,
                   target_step=0, revision=0, actions=[[0] * 25 + [1, 0, 0, 0, 1, 0]])
+    count = case["limit_ticks"] // (HZ // RULES["control_hz"])
     result = dict(protocol=PROTOCOL, episode_id=case["episode_id"], case_sha256=digest(case),
-                  run_sha256=digest(run), attempt=1, outcome="timeout", elapsed_ticks=case["limit_ticks"],
-                  first_success_tick=None, inference_count=case["limit_ticks"] // (HZ // RULES["control_hz"]),
-                  inference_ns=10_800_000_000)
+                  run_sha256=digest(run), attempt=1, outcome="failure", termination_reason="max_steps",
+                  elapsed_ticks=case["limit_ticks"], first_success_tick=None, inference_count=count,
+                  inference_ns=10_000_000 * count, timing=dict(latency_ns=[10_000_000] * count))
     extra = {}
     if mode == ASYNC:
         run["async_settings"] = dict(ASYNC_SETTINGS)
@@ -102,7 +104,8 @@ def example(mode="sync", tier="full"):
         for _ in range(3):
             clock.advance()
         extra["timeline"], timing = clock.finish(150_000_000)
-        result.update(run_sha256=digest(run), outcome="success", elapsed_ticks=14, first_success_tick=14,
+        result.update(run_sha256=digest(run), outcome="success", termination_reason="task_success",
+                      elapsed_ticks=14, first_success_tick=14,
                       inference_count=1, inference_ns=80_000_000, timing=timing)
     return dict(run=run, result=result, reset=reset, observation=observation_header(reset, 0), **extra,
                 action=action, async_delay_steps={f"{ms}ms": earliest_step(0, ms * 10**6) for ms in (20, 40, 80)})

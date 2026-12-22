@@ -146,6 +146,7 @@ class PolicyClient:
         self.reset = reset_message(case, uuid.uuid4().hex, self.rates, deform=self.deform)
         self.pending = {}
         self.count = self.total_ns = 0
+        self.latency_ns = []
         self.pause(False)
         if self.exchange(self.reset) != dict(protocol=PROTOCOL, type="ready", session=self.reset["session"]):
             raise PolicyError("Policy did not acknowledge reset")
@@ -201,7 +202,8 @@ class PolicyClient:
                 validate_action(self.reset, response, step)
             except ValueError as exc:
                 raise PolicyError(str(exc)) from exc
-            self.total_ns += time.monotonic_ns() - start
+            self.latency_ns.append(time.monotonic_ns() - start)
+            self.total_ns += self.latency_ns[-1]
             self.count += 1
             revision = response["revision"]
             for target, action in enumerate(response["actions"], response["target_step"]):

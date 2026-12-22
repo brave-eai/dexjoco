@@ -24,8 +24,7 @@ from tools.dexjoco2_common.leaderboard.submission import LIMITS, export, validat
 from tools.dexjoco2_common.leaderboard.timeline import Timeline, replay
 
 MS = 1_000_000
-METADATA = dict(method="Test", team="Bench", model_version="1.0", method_type="policy",
-                access="open", code="https://example.org/code")
+METADATA = dict(team="Bench", access="open", code="https://example.org/code")
 
 
 @pytest.fixture(scope="module")
@@ -105,11 +104,11 @@ def test_first_seed_tiers(cases, tier, pairs):
     run["delivered_hz"] = {}
     del run["deform_format"]
     report = score(run, results(selected, run, lambda c: c["condition"] == "standard"))
-    assert report["episodes"] == 36 * pairs and report["std"] is None
+    assert report["results"]["episodes"] == 36 * pairs and report["results"]["std"] is None
     assert report["view"] == report["input"] == "vision"
     with pytest.raises(ValueError, match="exceeds"):
         validate_run(dict(run, used_hz={"finger_wrench": 30}), Suite())
-    assert report["by_seed"] == {"2741": 0.5} and report["eligible"] == (tier == "core")
+    assert report["breakdown"]["by_seed"]["2741"]["mean"] == 0.5 and report["eligible"] == (tier == "core")
     with pytest.raises(ValueError, match="Missing"):
         score(run, results(selected[:-2], run, lambda _: True))
 
@@ -140,7 +139,7 @@ def test_private_separation_and_case_integrity(cases):
 
 def results(cases, run, succeeds):
     run_hash = digest(run)
-    extra = {}
+    extra = {"timing": dict(latency_ns=[80 * MS] * 10)}
     if run["mode"] == ASYNC:
         # Ten 80 ms single-target inferences in 30 steps. The last target arrives too late.
         extra["timing"] = dict(wall_ns=2_000_000_000, trace_sha256="f" * 64, latency_ns=[80 * MS] * 10,
@@ -149,6 +148,7 @@ def results(cases, run, succeeds):
         ok = succeeds(case)
         yield dict(protocol=case["protocol"], episode_id=case["episode_id"], case_sha256=digest(case),
                    run_sha256=run_hash, attempt=1, outcome="success" if ok else "failure",
+                   termination_reason="task_success" if ok else "task_failure",
                    elapsed_ticks=120, first_success_tick=120 if ok else None,
                    inference_count=10, inference_ns=800_000_000, **extra)
 
@@ -157,10 +157,10 @@ def results(cases, run, succeeds):
 def test_extremes(cases, ok):
     run = example()["run"]
     report = score(run, results(cases, run, lambda _: ok))
-    assert report["eligible"] and report["episodes"] == 2700
-    assert report["mean"] == float(ok) and report["std"] == 0
-    assert report["mean_success_s"] == (1 if ok else None)
-    assert report["mean_inference_ms"] == 80
+    assert report["eligible"] and report["results"]["episodes"] == 2700
+    assert report["results"]["mean"] == float(ok) and report["results"]["std"] == 0
+    assert report["performance"]["mean_success_s"] == (1 if ok else None)
+    assert report["performance"]["latency_ms"] == dict(mean=80, p50=80, p95=80, p99=80)
 
 
 def test_weighting_and_sample_std(cases):
@@ -168,14 +168,14 @@ def test_weighting_and_sample_std(cases):
     rows = results(cases, run, lambda case: case["seed"] == PUBLIC[2] or
                    (case["seed"] == PUBLIC[1] and case["condition"] == "standard"))
     report = score(run, reversed(list(rows)))
-    assert list(report["by_seed"].values()) == [0, 0.5, 1]
-    assert report["mean"] == report["std"] == 0.5
-    assert report["by_condition"] == {"standard": 2 / 3, "randomized": 1 / 3}
-    assert report["by_arm"] == {"bimanual": 0.5, "single_right": 0.5}
-    assert all(row["mean"] == 0.5 for row in report["by_task"].values())
+    assert [v["mean"] for v in report["breakdown"]["by_seed"].values()] == [0, 0.5, 1]
+    assert report["results"]["mean"] == report["results"]["std"] == 0.5
+    assert {k: v["mean"] for k, v in report["breakdown"]["by_condition"].items()} == {"standard": 2 / 3, "randomized": 1 / 3}
+    assert {k: v["mean"] for k, v in report["breakdown"]["by_arm"].items()} == {"bimanual": 0.5, "single_right": 0.5}
+    assert all(row["mean"] == 0.5 for row in report["breakdown"]["by_task"].values())
     run["policy_scope"] = "task_specific"
     report = score(run, results(cases, run, lambda case: case["task"] == "insert_usb"))
-    assert report["mean"] == 1 / 18 and not report["eligible"]
+    assert report["results"]["mean"] == 1 / 18 and not report["eligible"]
 
 
 def test_incomplete_or_mixed_results_never_score(cases):
@@ -188,7 +188,8 @@ def test_incomplete_or_mixed_results_never_score(cases):
             score(run, rows + more)
     for override in [dict(protocol="wrong"), dict(attempt=False), dict(attempt=4), dict(case_sha256="fake"),
                      dict(run_sha256="fake"), dict(inference_ns=math.nan), dict(score=1),
-                     *(dict(outcome=outcome) for outcome in ERRORS)]:
+                     dict(timing=dict(latency_ns=[1] * 10)), dict(outcome="success"),
+                     *(dict(outcome=None, termination_reason=reason, timing=None) for reason in ERRORS)]:
         with pytest.raises(ValueError):
             score(run, [dict(rows[0], **override), *rows[1:]])
     with pytest.raises(ValueError, match="Unexpected or duplicate"):
@@ -202,20 +203,21 @@ def test_incomplete_or_mixed_results_never_score(cases):
     with pytest.raises(ValueError, match="format"):
         validate_run(missing, Suite())
     for override in (dict(evaluation="smoke_test"), dict(suite="private"), dict(system_id=""),
+                     dict(model_name=" "), dict(method_type="unknown"), dict(model_version="1\n"),
                      dict(external_data=[" "]), dict(delivered_hz={}), dict(used_hz={"deform_map": 60})):
         with pytest.raises(ValueError):
             validate_run(dict(run, **override), Suite())
 
 
-def test_last_success_tick_and_early_timeout(cases):
+def test_last_success_tick_and_step_limit(cases):
     case = cases[0]
     run = example()["run"]
     row = next(results(cases, run, lambda _: False))
     end = case["limit_ticks"]
-    validate_result(dict(row, outcome="timeout", elapsed_ticks=end), case, digest(run))
-    win = dict(row, outcome="success", elapsed_ticks=end, first_success_tick=end)
+    validate_result(dict(row, termination_reason="max_steps", elapsed_ticks=end), case, digest(run))
+    win = dict(row, outcome="success", termination_reason="task_success", elapsed_ticks=end, first_success_tick=end)
     validate_result(win, case, digest(run))
-    for bad in (dict(row, outcome="timeout"), dict(row, first_success_tick=1),
+    for bad in (dict(row, termination_reason="max_steps"), dict(row, first_success_tick=1),
                 dict(win, first_success_tick=end - 1), dict(win, first_success_tick=end + 1, elapsed_ticks=end + 1)):
         with pytest.raises(ValueError):
             validate_result(bad, case, digest(run))
@@ -410,7 +412,8 @@ def declare(folder, mode="sync", scope="single_frozen", isolation="bubblewrap", 
     env = dict(evaluator_sha256="a" * 64, policy_packages_sha256="b" * 64, policy_python="3.12",
                evaluator_python="3.11", sim_python="3.11", cpu="Example", driver="580",
                architecture="x86_64", slots=[dict(sim="Test", policy="cpu", shared=False)], torch_memory_mib=None)
-    run = dict(ex["run"], policy_scope=scope, isolation=isolation, environment_sha256=digest(env))
+    run = dict(ex["run"], policy_scope=scope, isolation=isolation, environment_sha256=digest(env),
+               model_name="Test", model_version="2", method_type="agent_vla")
     folder.mkdir()
     (folder / "run.json").write_text(canonical(run))
     (folder / "environment.json").write_text(canonical(env))
@@ -442,8 +445,7 @@ def test_score_export_validate(tmp_path, command, mode, scope, isolation):
         return json.loads(subprocess.check_output([*command, *args]))
 
     report = cli("score", "--run", a / "run.json", *files)
-    result = cli("export", "--run", b, "--run", a, "--method", "Test", "--team", "Bench", "--output", path,
-                 "--model-version", "2", "--method-type", "hybrid", "--access", "closed",
+    result = cli("export", "--run", b, "--run", a, "--team", "Bench", "--output", path, "--access", "closed",
                  "--comparison-id", "hands", "--comparison-type", "modality", "--project-url", "https://example.org")
     verified = cli("validate", path)
     assert result["eligible"] == (scope == "single_frozen")
@@ -451,23 +453,27 @@ def test_score_export_validate(tmp_path, command, mode, scope, isolation):
     assert verified["evaluation_source"] == result["evaluation_source"] == "community"
     assert verified["metrics"] == report and report["run"] == run
     assert verified["submission"]["comparison_id"] == "hands" and result["view"] == "visuotactile"
+    for field in ("model_name", "model_version", "method_type"):
+        assert verified["submission"][field] == result[field] == run[field]
     ranked = cli("rank", path).get(mode)
     assert bool(ranked) == result["eligible"]
     if ranked:
         assert ranked[0]["delivered_hz"] == ranked[0]["used_hz"] == run["delivered_hz"]
         assert ranked[0]["model_version"] == "2" and ranked[0]["evaluation"] == tier
-    assert report["episodes"] == (900 if tier == "core" else 2700)
-    assert report["mean"] == 0.5 and report["std"] == (None if tier == "core" else 0)
-    assert report["by_condition"] == {"standard": 1, "randomized": 0}
-    assert ("timing" in report) == (mode == ASYNC)
+    assert report["results"]["episodes"] == (900 if tier == "core" else 2700)
+    assert report["results"]["mean"] == 0.5 and report["results"]["std"] == (None if tier == "core" else 0)
+    assert {k: v["mean"] for k, v in report["breakdown"]["by_condition"].items()} == {"standard": 1, "randomized": 0}
+    assert ("async" in report["performance"]) == (mode == ASYNC)
+    assert "local" not in report["performance"]
     if mode == ASYNC:
-        timing = report["timing"]
-        assert timing["latency_ms"] == dict(p50=80, p95=80, p99=80)
+        timing = report["performance"]["async"]
+        assert report["performance"]["latency_ms"] == dict(mean=80, p50=80, p95=80, p99=80)
         assert timing["hold_rate"] == .7 and timing["rtf"] == .5 and timing["mean_action_age_ms"] == 100
     with ZipFile(path) as archive:
         assert set(archive.namelist()) == LIMITS.keys()
         entries = {name: archive.read(name) for name in LIMITS}
     for name, replacement in (
+            ("submission.json", canonical(dict(verified["submission"], method_type="il"))),
             ("metrics.json", b'{"mean":1}'), ("run.json", canonical(dict(run, system_id="another"))),
             ("environment.json", b'{}'), ("results.jsonl", b'{}'),
             ("submission.json", b'{"verification":"official"}'), ("../private", b"private")):
@@ -484,7 +490,8 @@ def test_export_rejects_missing_conflicting_and_private_shards(tmp_path):
     run = declare(a)
     declare(b)
     for fields in (dict(evaluation_source="official"), dict(comparison_type="modality"),
-                   dict(method_type="unknown"), dict(access="partial"), dict(project_url="file:///local")):
+                   dict(method_type="il"), dict(model_name="New"), dict(model_version="3"),
+                   dict(access="partial"), dict(project_url="file:///local")):
         with pytest.raises(ValueError):
             export([a], dict(METADATA, **fields), path)
     write_shard(a, run, 0)
@@ -516,11 +523,11 @@ def test_model_slots_and_full_precedence(monkeypatch):
     def entry(tier, sensor, mean, *, mode="sync", hz=30, version="1", team="Bench"):
         rates = tactile_rates(hz if sensor in ("wrench", "both") else None,
                               hz if sensor in ("deform", "both") else None)
-        run = dict(mode=mode, isolation="bubblewrap", delivered_hz=rates, used_hz=rates)
-        metrics = dict(run=run, evaluation=tier, input=sensor, eligible=True,
-                       view="visuotactile" if rates else "vision", mean=mean,
-                       std=None if tier == "core" else .01, episodes=900 if tier == "core" else 2700)
-        data = dict(METADATA, model_version=version, team=team, results_sha256=digest(metrics))
+        run = dict(mode=mode, isolation="bubblewrap", delivered_hz=rates, used_hz=rates, evaluation=tier,
+                   model_name="Test", model_version=version, method_type="il")
+        metrics = dict(run=run, input=sensor, eligible=True, view="visuotactile" if rates else "vision",
+                       results=dict(mean=mean, std=None if tier == "core" else .01, episodes=900 if tier == "core" else 2700))
+        data = dict(METADATA, model_name="Test", model_version=version, team=team, results_sha256=digest(metrics))
         return dict(submission=data, metrics=metrics, **submission._summary(metrics))
 
     monkeypatch.setattr(submission, "validate", lambda item: item)
