@@ -48,6 +48,10 @@ def fault_reason(exc, phase, returncode, log):
 
 
 class LeaderboardEnv(IsaacProcessEnv):
+    @property
+    def trace_path(self):
+        return self._context["trace_path"]
+
     def _save_failure(self, exc):
         if not self._failure_saved:
             code = self._worker.poll() if self._worker is not None else None

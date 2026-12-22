@@ -550,7 +550,43 @@ def test_progress_tracks_parallel_workers_and_ignores_cold_start(tmp_path, monke
     assert data["by_condition"]["randomized"] is None and data["eta_s"] == 16
 
 
+def test_recording_captures_contact_between_samples_and_partial_success(tmp_path):
+    from dexjoco2_common.leaderboard.trajectories import check_metadata, decode, identity, local_block
+    from tools.leaderboard.recording import capture
+
+    case = next(manifest("sync", tasks=[USB]))
+    recipe = dict(type="scene_layout", layout=dict(task=USB, seed=case["physics_seed"]))
+    settings = dict(object_pose_paths=["/World/USB", "/World/Laptop"])
+    pose = [[0, 0, 0, 1, 0, 0, 0]] * 2
+    fields = dict(robot_joint_position=np.zeros((2, 29)).tolist(), wrist_pose=pose, object_pose=pose,
+                  bottom_contact=False, contact_duration=0., insertion_guide_state=[0.] * 6, finger_wrench="private")
+    events = [dict(event="reset_requested", step=0, task=USB, seed=case["physics_seed"], host="private"),
+              dict(event="observation", step=0, fields=fields),
+              dict(event="reset_complete", step=0, recipe=recipe, world_from_midpoint=np.eye(4).tolist()),
+              dict(event="judgement", step=0, settings=settings)]
+    for step in range(1, 18):
+        events.extend([dict(event="policy_action", step=step, action=state(1).tolist()),
+                       dict(event="physics_request", step=step, physics_tick=4 * (step-1)),
+                       dict(event="observation", step=step, fields=dict(fields, bottom_contact=step == 2)),
+                       dict(event="episode_end" if step == 17 else "transition", step=step,
+                            physics_steps=1 if step == 17 else 4, success=step == 17)])
+    path = tmp_path / "trace.jsonl"
+    path.write_text("".join(json.dumps(e) + "\n" for e in events))
+    row = result(case, digest(RUN), 2, "task_success", 65, 17, 17 * MS, timing=dict(latency_ns=[MS] * 17))
+    record = dict(result=row, reset=dict(recipe_sha256=digest(recipe), judgement_sha256=digest(settings)))
+    record.update(capture(SimpleNamespace(trace_path=path), case, record))
+    meta = dict(record["replay"], **identity(case, row, 0))
+    check_metadata(meta, case, row, 0, {})
+    assert "private" not in json.dumps(meta) and [f["tick"] for f in meta["frames"]] == [0, 8, 12, 60, 65]
+    actions, states, poses = decode(case, meta, local_block(record))
+    assert len(actions) == 17 and len(states) == len(poses) == 5
+    with pytest.raises(ValueError, match="mismatched attempt"):
+        local_block(dict(record, result=dict(row, attempt=1)))
+
+
 def test_extend_reuses_only_verified_matching_episodes(tmp_path, monkeypatch):
+    from dexjoco2_common.leaderboard.trajectories import pack
+
     cancel = threading.Event()
     slot = Slot(None, None, cancel)
     executed = []
@@ -559,7 +595,7 @@ def test_extend_reuses_only_verified_matching_episodes(tmp_path, monkeypatch):
         executed.append(case["episode_id"])
         if run["evaluation"] == "core" and len(executed) == 1:
             cancel.set()
-        slot.reset_info = {"seed": case["physics_seed"]}
+        slot.reset_info = dict(seed=case["physics_seed"], recipe_sha256=digest({}), judgement_sha256=digest(case["task"]))
         pin(output / "pairs" / (digest(case["pair_id"]) + ".json"), slot.reset_info)
         slot.ticks = slot.count = 1
         slot.latency = MS
@@ -567,6 +603,11 @@ def test_extend_reuses_only_verified_matching_episodes(tmp_path, monkeypatch):
         return "task_success"
 
     monkeypatch.setattr(slot, "rollout", rollout)
+
+    def capture(env, case, record):
+        return pack([[1.]], [[2.]], [[3.]], [], 0, None, dict(recipe={}, world_from_midpoint=[]), record, [])
+
+    monkeypatch.setattr("tools.leaderboard.evaluator.capture", capture)
     env = {"cpu": "test"}
     source, target = tmp_path / "quick", tmp_path / "core"
     quick = dict(FULL_RUN, evaluation="quick", environment_sha256=digest(env))
@@ -580,6 +621,8 @@ def test_extend_reuses_only_verified_matching_episodes(tmp_path, monkeypatch):
         evaluate(group, core, target, [slot], cancel, environment=env, extend_from=source)
     progress = json.loads((target / "progress.json").read_text())
     assert progress["status"] == "interrupted" and progress["completed"] == 3 and progress["reused"] == 2
+    journal = f"attempts/{digest(group[0])}/1.json"
+    assert json.loads((target / journal).read_text())["trajectory"] == json.loads((source / journal).read_text())["trajectory"]
     cancel.clear()
     for resumed in (1, 2):
         rows = run_episodes(group, core, target, [slot], cancel, environment=env, extend_from=source)

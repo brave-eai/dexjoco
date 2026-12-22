@@ -22,6 +22,7 @@ from tools.dexjoco2_common.leaderboard.protocol import (
 from tools.dexjoco2_common.leaderboard.scoring import ERRORS, score, validate_result, validate_run
 from tools.dexjoco2_common.leaderboard.submission import LIMITS, export, validate
 from tools.dexjoco2_common.leaderboard.timeline import Timeline, replay
+from tools.dexjoco2_common.leaderboard.trajectories import TASKS, block_size, decode, pack
 
 MS = 1_000_000
 METADATA = dict(team="Bench", access="open", code="https://example.org/code")
@@ -421,9 +422,35 @@ def declare(folder, mode="sync", scope="single_frozen", isolation="bubblewrap", 
     return run
 
 
+def write_attempt(folder, case, row):
+    count, signals, measurements = TASKS[case["task"]]
+    dim = 62 if case["operation_mode"] == "bimanual" else 31
+    state = ([0.] * 25 + [1., 0., 0., 0., 1., 0.]) * (dim // 31)
+    actions = [state.copy() for _ in range(30)]
+    held, target = 0, None
+    if case["mode"] == ASYNC:
+        held = sum(1 << i for i in range(30) if i < 3 or i % 3)
+        actions[:3] = [[0.] * dim] * 3
+        target = ([0., 0., 0., 1.] + [0.] * 25) * 2
+    if case["condition"] == "randomized":
+        actions[-3][0] = actions[-2][0] = actions[-1][0] = math.pi
+    recipe = dict(type="scene_layout", layout=dict(task=case["task"], seed=case["physics_seed"]))
+    reset = dict(recipe=recipe, world_from_midpoint=[[int(i == j) for i in range(4)] for j in range(4)])
+    ack = dict(seed=case["physics_seed"], recipe_sha256=digest(recipe), judgement_sha256=digest(case["task"]))
+    frames = [dict.fromkeys((signals + " " + measurements).split(), 0) | dict(tick=t) for t in (0, 60, 120)]
+    record = dict(result=row, reset=ack, worker_log="private")
+    evidence = pack(actions, [state] * 3, [[0., 0., 0., 1., 0., 0., 0.] * count] * 3, frames,
+                    held, target, reset, record, [f"/World/Objects/{i}" for i in range(count)])
+    path = folder / "attempts" / row["case_sha256"]
+    path.mkdir(parents=True)
+    (path / "1.json").write_text(canonical(record | evidence))
+
+
 def write_shard(folder, run, shard):
-    cases = manifest(run["mode"], tier=run["evaluation"], shard=shard, shards=2)
-    rows = results(cases, run, lambda c: c["condition"] == "standard")
+    cases = list(manifest(run["mode"], tier=run["evaluation"], shard=shard, shards=2))
+    rows = list(results(cases, run, lambda c: c["condition"] == "standard"))
+    for case, row in zip(cases, rows, strict=True):
+        write_attempt(folder, case, row)
     path = folder / "results.jsonl"
     path.write_text("".join(canonical(r) + "\n" for r in rows))
     return path
@@ -448,6 +475,7 @@ def test_score_export_validate(tmp_path, command, mode, scope, isolation):
     result = cli("export", "--run", b, "--run", a, "--team", "Bench", "--output", path, "--access", "closed",
                  "--comparison-id", "hands", "--comparison-type", "modality", "--project-url", "https://example.org")
     verified = cli("validate", path)
+    assert result["size_bytes"] == path.stat().st_size
     assert result["eligible"] == (scope == "single_frozen")
     assert verified["isolation"] == result["isolation"] == isolation
     assert verified["evaluation_source"] == result["evaluation_source"] == "community"
@@ -472,11 +500,30 @@ def test_score_export_validate(tmp_path, command, mode, scope, isolation):
     with ZipFile(path) as archive:
         assert set(archive.namelist()) == LIMITS.keys()
         entries = {name: archive.read(name) for name in LIMITS}
+    if mode == "sync" and tier == "core":
+        next((a / "attempts").glob("*/1.json")).unlink()
+        incomplete = tmp_path / "incomplete.zip"
+        with pytest.raises(ValueError, match="Missing or oversize final attempt"):
+            export([a, b], METADATA, incomplete)
+        assert not incomplete.exists()
+    assert b"private" not in entries["replay.jsonl"]
+    index = entries["replay.jsonl"].splitlines()
+    assert len(index) == report["results"]["episodes"]
+    randomized, standard = map(parse, index[:2])
+    assert "recipe" not in randomized and digest(standard["recipe"]) == randomized["recipe_sha256"]
+    assert standard["action_dtype"] == "float32" and randomized["action_dtype"] == "float64"
+    case = next(c for c in manifest(mode) if c["episode_id"] == randomized["episode_id"])
+    actions, robot, poses = decode(case, randomized, entries["trajectories.bin"][:block_size(case, randomized)])
+    assert len(robot) == len(poses) == 3 and len(actions) == 30 and actions[-1][0] == math.pi
+    assert (actions[0] is None) == (mode == ASYNC)
     for name, replacement in (
             ("submission.json", canonical(dict(verified["submission"], method_type="il"))),
             ("metrics.json", b'{"mean":1}'), ("run.json", canonical(dict(run, system_id="another"))),
             ("environment.json", b'{}'), ("results.jsonl", b'{}'),
-            ("submission.json", b'{"verification":"official"}'), ("../private", b"private")):
+            ("submission.json", b'{"verification":"official"}'), ("../private", b"private"),
+            ("replay.jsonl", entries["replay.jsonl"].replace(b'"tick":60', b'"tick":64', 1)),
+            ("trajectories.bin", b'X' + entries["trajectories.bin"][1:]),
+            ("trajectories.bin", entries["trajectories.bin"] + b"trailing")):
         with ZipFile(path, "w") as archive:
             for key, value in (entries | {name: replacement}).items():
                 archive.writestr(key, value)

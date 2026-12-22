@@ -18,11 +18,13 @@ from dexjoco2_common.leaderboard.scoring import (
     MAX_ATTEMPTS, OUTCOMES, score, validate_delivery, validate_isolation, validate_result, validate_run,
 )
 from dexjoco2_common.leaderboard.timeline import replay
+from dexjoco2_common.leaderboard.trajectories import local_block
 from tools.training.common.sim.seed_trace import SimulatorFault
 
 from .async_loop import AsyncLoop
 from .policy import PolicyError
 from .progress import Progress, WorkerProgress
+from .recording import capture
 from .reporting import Runtime, markdown, report
 from .simulation import TICKS, public_buffers, validate_worker
 
@@ -64,7 +66,7 @@ def result(case, run_hash, attempt, reason, ticks, count, latency, *, timing=Non
     return row
 
 
-def validate_journal(output, case, row):
+def validate_journal(output, case, row, *, require_trajectory=True):
     """Cross-check persisted attempts and pair fingerprints on first export and resume."""
     folder = output / "attempts" / digest(case)
     records = []
@@ -85,6 +87,8 @@ def validate_journal(output, case, row):
         path = output / "pairs" / (digest(case["pair_id"]) + ".json")
         if path.read_text() != canonical(attempt["reset"]) + "\n":
             raise ValueError("Pair settings differ from the completed attempt")
+        if require_trajectory or "replay" in attempt:
+            local_block(attempt)
     return records
 
 
@@ -275,6 +279,8 @@ class Slot:
                     record["fault_reason"] = reason
                 if self.timeline is not None:
                     record["timeline"] = self.timeline
+                if not error and (run["evaluation"] in TIERS or hasattr(self.env, "trace_path")):
+                    record.update(capture(self.env, case, record))
                 publish(path, canonical(record) + "\n")
                 if error:
                     monitor.fault(self, case, record)
@@ -387,7 +393,8 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
         ordered = sorted(rows, key=lambda row: row["episode_id"])
         runtime = Runtime(output)
         for row in ordered:
-            runtime.add(validate_journal(output, table[row["episode_id"]], row))
+            runtime.add(validate_journal(output, table[row["episode_id"]], row,
+                                         require_trajectory=run["evaluation"] in TIERS))
         if {f.stem for f in (output / "episodes").glob("*.json")} != {r["case_sha256"] for r in ordered}:
             raise ValueError("Unexpected episode files in output")
         pin(output / "results.jsonl", "".join(canonical(row) + "\n" for row in ordered))

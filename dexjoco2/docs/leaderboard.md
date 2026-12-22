@@ -158,7 +158,13 @@ extend a run, the score covers all episodes. Wall time and throughput cover
 only work in the new run directory.
 
 Quick results stay local. For Core or Full, export the results with your team
-name and access level. The submission uses the model details from the run.
+name and access level. Keep the run directory intact until you finish exporting.
+
+The ZIP includes the results and a losslessly compressed trajectory for every
+episode, including failures. It records the initial scene, actions at 30 Hz,
+and robot and object states at 2 Hz. It also captures the first and last states
+and changes in key task signals. These records let the organizers review a run.
+Camera images, raw tactile data, private logs and model weights stay out of the ZIP.
 
 ```bash
 dexjoco2-leaderboard export --run "$RUN" --output "$RUN.zip" \

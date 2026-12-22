@@ -1,17 +1,25 @@
 """Export and independently recompute one public submission without simulator dependencies."""
 
+from contextlib import contextmanager
 import hashlib
+from itertools import tee
+import os
+from pathlib import Path
+import tempfile
 from urllib.parse import urlsplit
 import zipfile
 import zlib
 
 from .bundle import canonical, digest, is_digest, parse
-from .manifest import Suite, TIERS
+from .manifest import Suite, TIERS, expected_cases
 from .scoring import MODEL_FIELDS, score, validate_run
+from .trajectories import block_size, check_metadata, decode, identity, local_block
 
 
 LIMITS = {"submission.json": 16384, "run.json": 65536, "environment.json": 65536,
-          "results.jsonl": 128 << 20, "metrics.json": 1 << 20}
+          "results.jsonl": 128 << 20, "metrics.json": 1 << 20,
+          "replay.jsonl": 512 << 20, "trajectories.bin": 2 << 30}
+MAX_REPLAY_LINE = 2 << 20
 LINKS = ("paper", "code", "checkpoint", "project_url")
 REQUIRED = ("team", "access")
 OPTIONAL = ("organization", "comparison_id", "comparison_type", "comparison_notes", *LINKS)
@@ -89,7 +97,7 @@ def _rows(data):
         yield parse(line)
 
 
-def _shards(folders, run, env, rows):
+def _shards(folders, run, env, rows, sources):
     size = 0
     for folder in folders:
         for name, expected in (("run.json", run), ("environment.json", env)):
@@ -101,6 +109,7 @@ def _shards(folders, run, env, rows):
             raise ValueError("Oversize results")
         for row in _rows(raw):
             rows.append(row)
+            sources[row["episode_id"]] = folder
             yield row
 
 
@@ -116,27 +125,79 @@ def _summary(metrics):
                 **{k: metrics["results"][k] for k in ("episodes", "mean", "std")})
 
 
+def _write_replay(archive, run, rows, sources):
+    cases = expected_cases(run["mode"], Suite(), run["evaluation"])
+    pairs = {}
+    offset = 0
+    fingerprint = hashlib.sha256()
+    with tempfile.TemporaryFile() as index:
+        with archive.open("trajectories.bin", "w", force_zip64=True) as stream:
+            for row in rows:
+                case = cases[row["episode_id"]]
+                path = sources[row["episode_id"]] / "attempts" / row["case_sha256"] / f"{row['attempt']}.json"
+                if not path.is_file() or path.stat().st_size > 32 << 20:
+                    raise ValueError(f"Missing or oversize final attempt for {row['episode_id']}")
+                record = parse(path.read_bytes())
+                if canonical(record["result"]) != canonical(row) or "replay" not in record:
+                    raise ValueError(f"Missing or mismatched replay for {row['episode_id']}")
+                meta = dict(record["replay"], **identity(case, row, offset))
+                ack = record["reset"]
+                if (ack["seed"] != case["physics_seed"] or digest(meta["recipe"]) != meta["recipe_sha256"]
+                        or any(meta[k] != ack[k] for k in ("recipe_sha256", "judgement_sha256"))):
+                    raise ValueError("Replay does not match the reset journal")
+                # Standard and Randomized share one physical recipe, keyed by pair_id.
+                if case["condition"] == "randomized":
+                    del meta["recipe"]
+                check_metadata(meta, case, row, offset, pairs)
+                block = local_block(record)
+                decode(case, meta, block)
+                line = _json(meta)
+                offset += len(block)
+                if (len(line) > MAX_REPLAY_LINE or index.tell() + len(line) > LIMITS["replay.jsonl"]
+                        or offset > LIMITS["trajectories.bin"]):
+                    raise ValueError("Replay exceeds the submission size limits")
+                fingerprint.update(line)
+                index.write(line)
+                stream.write(block)
+        index.seek(0)
+        with archive.open("replay.jsonl", "w") as output:
+            while chunk := index.read(1 << 20):
+                output.write(chunk)
+    return fingerprint.hexdigest()
+
+
 def export(folders, metadata, destination):
     """Merge complete pairs from one or more compatible runs and allowlist public files."""
     _metadata(metadata)
     run = parse(_read(folders[0] / "run.json"))
     env = parse(_read(folders[0] / "environment.json"))
     _validate_run(run, env)
-    rows = []
-    metrics = score(run, _shards(folders, run, env, rows))
-    data = b"".join(_json(row) for row in sorted(rows, key=lambda r: r["episode_id"]))
+    rows, sources = [], {}
+    metrics = score(run, _shards(folders, run, env, rows, sources))
+    rows.sort(key=lambda r: r["episode_id"])
+    data = b"".join(map(_json, rows))
     submission = dict(metadata, **{k: run[k] for k in MODEL_FIELDS},
                       results_sha256=hashlib.sha256(data).hexdigest(), run_sha256=digest(run))
     files = {"run.json": _json(run), "results.jsonl": data, "metrics.json": _json(metrics),
-             "environment.json": _json(env), "submission.json": _json(submission)}
-    if any(len(content) > LIMITS[name] for name, content in files.items()):
-        raise ValueError("Submission exceeds the size limits")
-    with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as archive:
-        for name, content in files.items():
-            archive.writestr(name, content)
-    return dict(output=str(destination), **_summary(metrics))
+             "environment.json": _json(env)}
+    destination = Path(destination)
+    if destination.exists():
+        raise FileExistsError(destination)
+    # A missing trace or interrupted export must not leave a seemingly finished ZIP.
+    with tempfile.TemporaryDirectory(dir=destination.parent) as folder:
+        tmp = Path(folder) / "submission.zip"
+        with zipfile.ZipFile(tmp, "x", compression=zipfile.ZIP_DEFLATED) as archive:
+            submission["replay_sha256"] = _write_replay(archive, run, rows, sources)
+            files["submission.json"] = _json(submission)
+            for name, content in files.items():
+                if len(content) > LIMITS[name]:
+                    raise ValueError("Submission exceeds the size limits")
+                archive.writestr(name, content)
+        os.link(tmp, destination)
+    return dict(output=str(destination), size_bytes=destination.stat().st_size, **_summary(metrics))
 
 
+@contextmanager
 def _contents(path):
     """Read bounded entries directly, never extract paths or execute submitted code."""
     if path.stat().st_size > sum(LIMITS.values()) + (1 << 20):
@@ -145,20 +206,43 @@ def _contents(path):
         with zipfile.ZipFile(path) as archive:
             entries = archive.infolist()
             if len(entries) != len(LIMITS) or {e.orig_filename for e in entries} != set(LIMITS):
-                raise ValueError("Expected exactly the five public submission files")
+                raise ValueError("Expected exactly the seven public submission files")
             files = {}
             for entry in entries:
                 if (entry.file_size > LIMITS[entry.filename] or entry.flag_bits & 1
                         or entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)):
                     raise ValueError(f"Invalid archive entry: {entry.filename}")
-                files[entry.filename] = archive.read(entry)
-            return files
+                if entry.filename not in ("replay.jsonl", "trajectories.bin"):
+                    files[entry.filename] = archive.read(entry)
+            yield files, archive
     except (zipfile.BadZipFile, NotImplementedError, EOFError, zlib.error) as exc:
         raise ValueError("Malformed submission archive") from exc
 
 
+def _verify_replay(archive, run, rows, expected):
+    cases = expected_cases(run["mode"], Suite(), run["evaluation"])
+    pairs = {}
+    fingerprint = hashlib.sha256()
+    with archive.open("replay.jsonl") as index, archive.open("trajectories.bin") as stream:
+        for row in sorted(rows, key=lambda r: r["episode_id"]):
+            case = cases[row["episode_id"]]
+            line = index.readline(MAX_REPLAY_LINE + 1)
+            if not line or len(line) > MAX_REPLAY_LINE:
+                raise ValueError("Missing or oversized replay row")
+            fingerprint.update(line)
+            meta = parse(line)
+            check_metadata(meta, case, row, stream.tell(), pairs)
+            decode(case, meta, stream.read(block_size(case, meta)))
+        if index.read(1) or stream.read(1) or fingerprint.hexdigest() != expected:
+            raise ValueError("Unexpected replay data or fingerprint mismatch")
+
+
 def validate(path):
-    files = _contents(path)
+    with _contents(path) as (files, archive):
+        return _validate(files, archive)
+
+
+def _validate(files, archive):
     submission = parse(files["submission.json"])
     run = parse(files["run.json"])
     env = parse(files["environment.json"])
@@ -169,10 +253,13 @@ def validate(path):
         raise ValueError("Submission fingerprints differ")
     if any(submission.get(k) != run[k] for k in MODEL_FIELDS):
         raise ValueError("Submission model differs from the evaluated model")
-    _metadata({k: v for k, v in submission.items() if k not in (*MODEL_FIELDS, "results_sha256", "run_sha256")})
-    metrics = score(run, _rows(data))
+    generated = (*MODEL_FIELDS, "results_sha256", "run_sha256", "replay_sha256")
+    _metadata({k: v for k, v in submission.items() if k not in generated})
+    scoring_rows, rows = tee(_rows(data))
+    metrics = score(run, scoring_rows)
     if canonical(metrics) != canonical(parse(files["metrics.json"])):
         raise ValueError("Submitted metrics differ from recomputed results")
+    _verify_replay(archive, run, rows, submission.get("replay_sha256"))
     return dict(submission=submission, environment=env, metrics=metrics, **_summary(metrics))
 
 
