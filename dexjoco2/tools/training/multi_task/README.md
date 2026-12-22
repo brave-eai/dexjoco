@@ -18,7 +18,9 @@ dexjoco2-merge \
   --output datasets/lerobot/joint
 ```
 
-Use a new output directory for the merge. If one task stores deformation in millimeters and another uses grayscale videos, [convert both from Raw](../README.md#optional-conversion-from-raw) using the same format.
+Use a new output directory. `dexjoco2-merge` creates a small index with episode boundaries, source paths and combined training statistics. Training reads the original task files directly. Keep them available for training, resuming and evaluation. If you move or replace a task dataset, rebuild the index. Existing self-contained merges still work.
+
+If one task stores deformation in millimeters and another uses grayscale videos, [convert both from Raw](../README.md#optional-conversion-from-raw) using the same format.
 
 ## Train a policy
 

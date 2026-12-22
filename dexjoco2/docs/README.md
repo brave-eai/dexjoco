@@ -45,7 +45,7 @@ Activate the [`lerobot` environment](../tools/training/README.md#1-set-up-the-en
 | --- | --- |
 | `dexjoco2-download` | [Download LeRobot data](../tools/training/README.md#download-lerobot-data) by task and modality. |
 | `dexjoco2-convert`, `dexjoco2-convert-batch` | [Convert Raw recordings](../tools/training/README.md#optional-conversion-from-raw) for one or more tasks. |
-| `dexjoco2-merge` | [Combine tasks](../tools/training/multi_task/README.md#download-and-merge-tasks) into one dataset. |
+| `dexjoco2-merge` | [Index multiple tasks](../tools/training/multi_task/README.md#download-and-merge-tasks) for training directly from the original files. |
 | `dexjoco2-train`, `dexjoco2-eval` | [Train or evaluate a single-task policy](../tools/training/README.md#3-train-on-a-single-task). |
 | `dexjoco2-prepare-env`, `dexjoco2-serve` | [Configure and start the simulation server](../tools/training/README.md#connect-to-isaac-sim-for-online-evaluation). |
 | `dexjoco2-train-multi`, `dexjoco2-eval-multi` | [Train or evaluate a multi-task policy](../tools/training/multi_task/README.md). |

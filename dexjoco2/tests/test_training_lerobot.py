@@ -102,13 +102,18 @@ def test_cpu_act_training_and_resume(tmp_path):
     assert single.meta.camera_keys == ['observation.images.ego']
     merged_dataset = tmp_path / 'joint'
     merge([cabinet, assembly], merged_dataset)
+    assert {p.name for p in merged_dataset.iterdir()} == {'meta', 'sources.json'}
     evaluation = contract.merged_sources(merged_dataset)
     assert evaluation[cabinet.name]['masked_cameras'] == ['wrist_right', 'wrist_left']
     assert 'masked_cameras' not in evaluation[assembly.name]
     data = PolicyTrainingDataset('joint', merged_dataset, rgb_source='full', episodes=[0, 2],
                                  tactile_modalities=contract.TACTILE_MODALITIES)
     assert data.episodes == [0, 2, 4, 6] and len(data) == 12
+    assert data.meta.get_data_file_path(2).is_relative_to(assembly)
+    assert data.meta.get_video_file_path(4, 'observation.images.ego').is_relative_to(cabinet)
     restricted, normal, randomized = data.__getitems__([1, 4, 7])
+    assert normal['task_index'] == 1 and normal['index'] == 7
+    np.testing.assert_array_equal(normal['observation.tactile.right.thumb'], np.ones(contract.TACTILE_SHAPE))
     assert restricted['observation.images.ego'].any() and normal['task'] == 'assembly'
     assert randomized['observation.images.ego'].float().mean() > restricted['observation.images.ego'].float().mean()
     for key in ('action', 'observation.tactile.left.thumb', 'observation.finger_wrench.left'):
@@ -146,6 +151,13 @@ def test_cpu_act_training_and_resume(tmp_path):
     assert (resumed / 'training_state/rgb_source.txt').read_text().strip() == 'full'
     assert (resumed / 'pretrained_model/model.safetensors').stat().st_size > 0
     assert (resumed / 'pretrained_model/integration.json').read_bytes() == (first / 'integration.json').read_bytes()
+    assembly.rename(tmp_path / 'moved')
+    with pytest.raises(FileNotFoundError, match='dexjoco2-merge'):
+        contract.merged_sources(merged_dataset)
+    (tmp_path / 'moved').rename(assembly)
+    (assembly / 'provenance.json').write_text((cabinet / 'provenance.json').read_text())
+    with pytest.raises(ValueError, match='Source metadata changed'):
+        contract.merged_sources(merged_dataset)
 
 
 def make_act_deform_policy(keys, **kwargs):

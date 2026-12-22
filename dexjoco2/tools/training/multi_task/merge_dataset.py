@@ -1,140 +1,87 @@
-"""Merge LeRobot datasets while preserving bilateral depth maps and fingertip wrenches."""
+"""Index multiple LeRobot tasks for training directly from the source datasets."""
 
 import argparse
 import json
-import shutil
+import os
 import tempfile
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pyarrow as pa
-import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from lerobot.datasets import aggregate, dataset_metadata
-from lerobot.datasets.utils import update_chunk_file_indices
 
-from tools.training.common.dataset import ProjectedMetadata
+from tools.training.common.dataset import ProjectedMetadata, shift_indices, validate_rows
 from tools.training.common.policy_contract import (
-    TACMAP_ENCODING, TACTILE_MODALITIES, read_contract, tactile_features, tactile_keys,
+    TACMAP_ENCODING, TACTILE_MODALITIES, read_contract, source_metadata_digest, tactile_features, tactile_keys,
     validate_gray_features, validate_tactile_features, validate_tactile_metadata,
 )
-from tools.training.common.tactile_frames import sensor_values
 
 
-def next_shard(root, path_template, indices, chunk_size):
-    chunk, file = indices["chunk"], indices["file"]
-    path = root / path_template.format(chunk_index=chunk, file_index=file)
-    if path.exists():
-        chunk, file = update_chunk_file_indices(chunk, file, chunk_size)
-        path = root / path_template.format(chunk_index=chunk, file_index=file)
-    indices.update(chunk=chunk, file=file)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    return path, (chunk, file)
-
-
-def merge_data(src, dst, indices):
-    """Keep each source shard separate while updating global row and task indices."""
-    chunk_size = dst.info.chunks_size
-    mapping = {}
-    modalities = TACTILE_MODALITIES if "observation.tactile.right.thumb" in src.features else ("finger_wrench",)
-    sensors = tactile_features(("right", "left"), modalities)
+def validate_files(src):
+    """Check source references and frame boundaries without decoding the videos."""
     episodes = src.episodes
+    for key in src.video_keys:
+        prefix = f"videos/{key}"
+        files = set(zip(episodes[f"{prefix}/chunk_index"], episodes[f"{prefix}/file_index"], strict=True))
+        for chunk, file in files:
+            path = src.root / src.video_path.format(video_key=key, chunk_index=chunk, file_index=file)
+            if not path.is_file():
+                raise FileNotFoundError(path)
     files = set(zip(episodes["data/chunk_index"], episodes["data/file_index"], strict=True))
-    observation_tasks = pa.array(dst.tasks.loc[src.tasks.index, "task_index"], type=pa.int64())
-    begins = np.asarray(episodes["dataset_from_index"])
-    ends = np.asarray(episodes["dataset_to_index"])
-    rows = 0
+    columns = ["index", "episode_index", "frame_index"]
+    rows = []
     for chunk, file in sorted(files):
-        path = src.root / aggregate.DEFAULT_DATA_PATH.format(chunk_index=chunk, file_index=file)
-        target, mapping[(chunk, file)] = next_shard(dst.root, aggregate.DEFAULT_DATA_PATH, indices, chunk_size)
+        path = src.root / src.data_path.format(chunk_index=chunk, file_index=file)
         parquet = pq.ParquetFile(path)
-        if set(sensors).difference(parquet.schema_arrow.names):
-            raise ValueError(f"{path}: missing tactile columns")
-        with pq.ParquetWriter(target, parquet.schema_arrow, compression="zstd", compression_level=3) as writer:
-            for batch in parquet.iter_batches(batch_size=16, use_threads=False):
-                indices_in_batch = batch.column("index").to_numpy()
-                episode_indices = batch.column("episode_index").to_numpy()
-                if (not np.array_equal(indices_in_batch, np.arange(rows, rows + len(batch)))
-                        or np.any((episode_indices < 0) | (episode_indices >= len(begins)))
-                        or np.any(indices_in_batch >= ends[episode_indices])
-                        or not np.array_equal(batch.column("frame_index").to_numpy(),
-                                              indices_in_batch - begins[episode_indices])):
-                    raise ValueError(f"{path}: frame and episode indices disagree with source metadata")
-                rows += len(batch)
-                for key, shape in sensors.items():
-                    values = sensor_values(batch.column(key), shape)
-                    if not np.isfinite(values).all():
-                        raise ValueError(f"{path}: non-finite values in {key}")
-                replacements = {
-                    "episode_index": pc.add(batch.column("episode_index"), dst.info.total_episodes),
-                    "index": pc.add(batch.column("index"), dst.info.total_frames),
-                    "task_index": pc.take(observation_tasks, batch.column("task_index")),
-                }
-                for key, column in replacements.items():
-                    field = batch.schema.field(key)
-                    batch = batch.set_column(batch.schema.get_field_index(key), field, column.cast(field.type))
-                writer.write_batch(batch)
-    if rows != src.total_frames:
+        missing = set(src.features).difference(src.video_keys, parquet.schema_arrow.names)
+        if missing:
+            raise ValueError(f"{path}: missing columns {sorted(missing)}")
+        rows.append(parquet.read(columns=columns).replace_schema_metadata(None))
+    table = pa.concat_tables(rows)
+    if len(table) != src.total_frames:
         raise ValueError(f"{src.root}: frame count differs from metadata")
-    indices["src_to_dst"] = mapping
-    return indices
+    validate_rows(table, episodes, range(src.total_episodes))
 
 
-def merge_episode_metadata(src, dst, indices, data_idx, videos_idx):
-    template = aggregate.DEFAULT_EPISODES_PATH
-    episodes = src.episodes
-    files = set(zip(episodes["meta/episodes/chunk_index"], episodes["meta/episodes/file_index"], strict=True))
-    for chunk, file in sorted(files):
-        parquet = pq.ParquetFile(src.root / template.format(chunk_index=chunk, file_index=file))
-        target, (new_chunk, new_file) = next_shard(dst.root, template, indices, dst.info.chunks_size)
-        columns = [
-            key for key in parquet.schema_arrow.names
-            if key.startswith(("meta/episodes/", "data/", "videos/", "stats/index/",
-                               "stats/episode_index/", "stats/task_index/"))
-            or key in ("tasks", "episode_index", "dataset_from_index", "dataset_to_index")
-        ]
-        # Older conversions included per-pixel statistics. Keep the same schema for every shard.
-        schema = pa.schema([f for f in parquet.schema_arrow if not f.name.startswith("stats/observation.tactile.")])
-        with pq.ParquetWriter(target, schema, compression="zstd", compression_level=3) as writer:
-            for batch in parquet.iter_batches(batch_size=16, columns=schema.names, use_threads=False):
-                small = batch.select(columns).to_pandas(ignore_metadata=True)
-                updated = aggregate.update_meta_data(small, dst, indices, data_idx, videos_idx)
-                updated["meta/episodes/chunk_index"] = new_chunk
-                updated["meta/episodes/file_index"] = new_file
-                for key in updated.columns:
-                    field = batch.schema.field(key)
-                    column = pa.array(updated[key], type=field.type)
-                    batch = batch.set_column(batch.schema.get_field_index(key), field, column)
-                writer.write_batch(batch)
-    for video in videos_idx.values():
-        video["latest_duration"] += video["episode_duration"]
-    return indices
-
-
-def merge_shards(sources, repo_id, output):
-    """Use native video handling and final statistics with streaming tactile copies."""
-    fps, robot, _ = aggregate.validate_all_metadata(sources)
-    features = aggregate.merge_video_feature_info_for_aggregate(sources)
-    cameras = [key for key, feature in features.items() if feature["dtype"] == "video"]
+def write_index(metadata, sources, output, destination):
+    fps, robot, _ = aggregate.validate_all_metadata(metadata)
+    features = aggregate.merge_video_feature_info_for_aggregate(metadata)
     dst = dataset_metadata.LeRobotDatasetMetadata.create(
-        repo_id=repo_id, root=output, fps=fps, robot_type=robot, features=features, use_videos=bool(cameras),
+        repo_id=destination.name, root=output, fps=fps, robot_type=robot, features=features, use_videos=True,
     )
-    tasks = pd.concat([source.tasks for source in sources]).index.unique()
+    tasks = pd.concat([source.tasks for source in metadata]).index.unique()
     dst.tasks = pd.DataFrame({"task_index": range(len(tasks))}, index=pd.Index(tasks, name="task"))
-    dst.episodes = {}
-    data, episodes = dict(chunk=0, file=0), dict(chunk=0, file=0)
-    videos = {key: dict(chunk=0, file=0, latest_duration=0, episode_duration=0) for key in cameras}
-    for source in sources:
-        videos = aggregate.aggregate_videos(
-            source, dst, videos, dst.info.video_files_size_in_mb, dst.info.chunks_size, concatenate_videos=False,
-        )
-        merge_data(source, dst, data)
-        merge_episode_metadata(source, dst, episodes, data, videos)
-        dst.info.total_episodes += source.total_episodes
-        dst.info.total_frames += source.total_frames
-    aggregate.finalize_aggregation(dst, sources)
+    tables = []
+    episode_offset = frame_offset = 0
+    for src, contract in zip(metadata, sources.values(), strict=True):
+        if (src.data_path, src.video_path) != (dst.data_path, dst.video_path):
+            raise ValueError(f"{src.root}: incompatible LeRobot file paths")
+        if len(contract["source_episodes"]) != src.total_episodes:
+            raise ValueError(f"{src.root}: episode count differs from provenance")
+        validate_files(src)
+        # Shard numbers and video timestamps stay local to the original task.
+        tables.append(shift_indices(src.episodes.data.table, episode_index=episode_offset,
+                                    dataset_from_index=frame_offset, dataset_to_index=frame_offset))
+        contract["root"] = os.path.relpath(src.root, destination)
+        contract["virtual"] = {
+            "frames": src.total_frames,
+            "metadata_sha256": source_metadata_digest(src.root),
+            "task_indices": dst.tasks.loc[src.tasks.index, "task_index"].tolist(),
+        }
+        fixture = Path(contract["source_episodes"][0])
+        if fixture.parent == src.root / "reset":
+            contract["source_episodes"][0] = str(fixture.relative_to(src.root))
+        episode_offset += src.total_episodes
+        frame_offset += src.total_frames
+
+    index = output / aggregate.DEFAULT_EPISODES_PATH.format(chunk_index=0, file_index=0)
+    index.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(pa.concat_tables(tables), index, compression="zstd")
+    aggregate.finalize_aggregation(dst, metadata)
+    (output / "sources.json").write_text(json.dumps(sources, indent=2) + "\n")
 
 
 def merge(datasets, output):
@@ -183,22 +130,15 @@ def merge(datasets, output):
 
     with tempfile.TemporaryDirectory(prefix=".merge-", dir=out.parent) as tmp:
         merged = Path(tmp) / "dataset"
-        merge_shards(metadata, out.name, merged)
-        for name, contract in sources.items():
-            fixture = Path(contract["source_episodes"][0])
-            if fixture.parent == Path(contract["root"]) / "reset":
-                target = Path("reset") / name / fixture.name
-                shutil.copytree(fixture, merged / target)
-                contract["source_episodes"][0] = str(target)
-                contract["root"] = "."
-        (merged / "sources.json").write_text(json.dumps(sources, indent=2) + "\n")
+        write_index(metadata, sources, merged, out)
         merged.rename(out)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("datasets", nargs="+", type=Path)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True,
+                        help="New index directory. Keep the source datasets available.")
     args = parser.parse_args()
     merge(args.datasets, args.output)
 
