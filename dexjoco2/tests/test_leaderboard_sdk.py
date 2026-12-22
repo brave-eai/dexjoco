@@ -305,6 +305,8 @@ def test_deform_cli_configures_each_sim_device(cli, monkeypatch, tmp_path, flags
         fmt = {"encoding": encoding, "compression": "lz4" if "--compress-deform" in flags else "none"}
         assert run.get("deform_format") == fmt
         assert [s.worker_factory.keywords["device"] for s in slots] == ["cuda:0", "cuda:1"]
+        assert [s.state.device for s in slots] == ["cuda:0", "cuda:1"]
+        assert kwargs["progress"] == "auto" and "progress" not in run
         for slot in slots:
             assert slot.worker_factory.keywords["rates"] == slot.policy_factory.args[1] == run["delivered_hz"]
             assert slot.worker_factory.keywords["deform"] == slot.policy_factory.keywords["deform"] == fmt
@@ -346,6 +348,7 @@ def test_private_seed_file_must_be_hidden(cli, tmp_path, monkeypatch):
 def test_community_tiers_require_explicit_opt_out(cli, tmp_path, monkeypatch, capsys, mode, tier, size):
     def capture(cases, run, output, slots, cancel, **kwargs):
         assert len(cases) == size and run["mode"] == mode
+        assert kwargs["progress"] == "off" and "progress" not in run
         assert run["evaluation"] == tier and run["isolation"] == "trusted-local"
         assert slots[0].policy_factory.args[0][0][0] != "bwrap"
         assert slots[0].worker_factory.keywords["rates"] == slots[0].policy_factory.args[1] == {}
@@ -356,7 +359,7 @@ def test_community_tiers_require_explicit_opt_out(cli, tmp_path, monkeypatch, ca
     monkeypatch.setattr(options, "has_bubblewrap", lambda: False)
     monkeypatch.setattr(cli, "environment", lambda *args: {"cpu": "test"})
     monkeypatch.setattr(cli, "evaluate", capture)
-    flags = ["--mode", mode, "--" + tier, "--output", str(tmp_path / "out")]
+    flags = ["--mode", mode, "--" + tier, "--output", str(tmp_path / "out"), "--progress", "off"]
     with pytest.raises(SystemExit):
         cli.main(flags)
     assert "--model-name" in capsys.readouterr().err

@@ -2,7 +2,7 @@
 
 from collections import Counter
 from concurrent.futures import CancelledError, ThreadPoolExecutor
-from contextlib import closing
+from contextlib import closing, ExitStack
 import fcntl
 import json
 import os
@@ -22,6 +22,7 @@ from tools.training.common.sim.seed_trace import SimulatorFault
 
 from .async_loop import AsyncLoop
 from .policy import PolicyError
+from .progress import Progress, WorkerProgress
 from .reporting import Runtime, markdown, report
 from .simulation import TICKS, public_buffers, validate_worker
 
@@ -127,12 +128,13 @@ def reuse(source, output, run, cases, suite, cancel):
 class Slot:
     """Each slot owns one worker and one policy stream. No shared batch RNG."""
 
-    def __init__(self, worker_factory, policy_factory, cancel):
+    def __init__(self, worker_factory, policy_factory, cancel, *, state=None):
         self.worker_factory = worker_factory
         self.policy_factory = policy_factory
         self.cancel = cancel
         self.env = self.policy = None
         self.scene = None
+        self.state = state or WorkerProgress("local")
 
     def close(self):
         try:
@@ -148,9 +150,11 @@ class Slot:
         # Appearance references must be composed before PhysX builds the scene.
         scene = (case["task"], case["visual_seed"])
         if self.scene != scene and self.env is not None:
+            self.state.phase = "closing_scene"
             self.env.close()
             self.env = None
         if self.policy is None:
+            self.state.phase = "loading_policy"
             self.policy = self.policy_factory()
         if self.policy.isolation != run["isolation"] or self.policy.api_model != run.get("api_model"):
             raise ValueError("Policy launcher differs from the declared isolation mode")
@@ -158,9 +162,11 @@ class Slot:
                 or self.policy.deform != run.get("deform_format")):
             raise ValueError("Policy sensor configuration differs from the declared run")
         if self.env is None:
+            self.state.phase = "starting_simulator"
             self.env = self.worker_factory(case)
             self.scene = scene
         validate_worker(self.env.descriptor, case, run["delivered_hz"], deform=run.get("deform_format"))
+        self.state.phase = "resetting"
         obs, ack = self.env.reset(seed=case["physics_seed"])
         self.reset_info = ack
         expected = dict(seed=case["physics_seed"], steps=case["limit_ticks"] // TICKS)
@@ -174,6 +180,7 @@ class Slot:
         pin(output / "pairs" / (digest(case["pair_id"]) + ".json"), ack)
         self.policy.start(case)
         self.started_ns = time.monotonic_ns()
+        self.state.phase = "running"
         loop = AsyncLoop(self.policy, self.started_ns) if run["mode"] == ASYNC else None
         try:
             status = self.control(case, debug_steps, obs, loop)
@@ -217,14 +224,9 @@ class Slot:
                 continue
             return status
 
-    def evaluate(self, case, run_hash, run, debug_steps, output):
+    def evaluate(self, case, run_hash, run, debug_steps, output, monitor):
         key = digest(case)
         final = output / "episodes" / f"{key}.json"
-        if final.exists():
-            row = parse(final.read_bytes())
-            validate_result(row, case, run_hash)
-            return row
-
         folder = output / "attempts" / key
         folder.mkdir(exist_ok=True)
         attempt = 1
@@ -232,7 +234,8 @@ class Slot:
             if self.cancel.is_set():
                 raise CancelledError()
             path = folder / f"{attempt}.json"
-            if path.exists():
+            restored = path.exists()
+            if restored:
                 # A crash between writing the attempt and publishing the final result
                 # must not rerun a completed episode or reset the retry budget.
                 record = parse(path.read_bytes())
@@ -245,6 +248,7 @@ class Slot:
                 self.ticks = self.count = self.latency = 0
                 self.timeline = self.timing = None
                 error = reason = self.reset_info = self.started_ns = None
+                monitor.begin(self, case, attempt)
                 try:
                     status = self.rollout(case, run, debug_steps, output)
                 except CancelledError:
@@ -273,14 +277,17 @@ class Slot:
                     record["timeline"] = self.timeline
                 publish(path, canonical(record) + "\n")
                 if error:
+                    monitor.fault(self, case, record)
                     self.close()
             if row["termination_reason"] != "simulator_fault" or attempt == MAX_ATTEMPTS:
                 publish(final, canonical(row) + "\n")
+                monitor.finish(self, case, record, restored)
                 return row
             attempt += 1
 
 
-def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite(), environment=None, extend_from=None):
+def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite(), environment=None, extend_from=None,
+             progress="off"):
     """Process only scheduled cases. Joining the pool always drains and closes siblings."""
     output = Path(output)
     output.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -310,7 +317,7 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
     if (environment is not None or "environment_sha256" in run) and digest(environment) != run.get("environment_sha256"):
         raise ValueError("Execution environment does not match the run")
     run_hash = digest(run)
-    with (output / ".lock").open("a") as lock:
+    with (output / ".lock").open("a") as lock, ExitStack() as stack:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         for name in ("episodes", "attempts", "workers", "pairs", "sessions"):
             (output / name).mkdir(exist_ok=True)
@@ -321,22 +328,54 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
         if extend_from:
             plan["extend_from"] = str(Path(extend_from).resolve())
         pin(output / "plan.json", plan)
+        monitor = stack.enter_context(Progress(output, run, cases, slots, progress, debug_steps))
         session = time.monotonic_ns()
         if extend_from and not (output / "reuse.json").exists():
+            monitor.status = "verifying_reuse"
             reuse(Path(extend_from), output, run, cases, suite, cancel)
             pin(output / "reuse.json", dict(run_sha256=run_hash))
 
+        # Count restored episodes before scheduling, even when interleaved with new pairs.
+        rows = []
+        pending = [[] for _ in slots]
+        monitor.status = "checking_episodes"
+        for i, case in enumerate(cases):
+            if cancel.is_set():
+                raise CancelledError()
+            key = digest(case)
+            final = output / "episodes" / f"{key}.json"
+            if not final.exists():
+                pending[i % len(slots)].append(case)
+                continue
+            row = parse(final.read_bytes())
+            validate_result(row, case, run_hash)
+            rows.append(row)
+            attempt = output / "attempts" / key / f"{row['attempt']}.json"
+            reused = bool(extend_from and "origin_run_sha256" in parse(attempt.read_bytes()))
+            monitor.restore(case, row, reused)
+        monitor.schedule(pending)
+
         def execute(index, slot):
             slot.index, slot.session, slot.did_work = index, session, False
-            with closing(slot):
-                return [slot.evaluate(case, run_hash, run, debug_steps, output)
-                        for case in cases[index::len(slots)]]
+            try:
+                with closing(slot):
+                    results = [slot.evaluate(case, run_hash, run, debug_steps, output, monitor)
+                               for case in pending[index]]
+            except CancelledError:
+                slot.state.phase = "interrupted"
+                raise
+            except BaseException:
+                slot.state.phase = "error"
+                raise
+            slot.state.phase = "completed"
+            return results
 
         try:
             with ThreadPoolExecutor(max_workers=len(slots)) as pool:
                 jobs = [pool.submit(execute, i, slot) for i, slot in enumerate(slots)]
                 try:
-                    rows = [row for job in jobs for row in job.result()]
+                    for job in jobs:
+                        rows.extend(job.result())
                 except BaseException:
                     cancel.set()
                     raise
@@ -344,6 +383,7 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
             if any(slot.did_work for slot in slots):
                 pin(output / "sessions" / f"{session}.json", time.monotonic_ns() - session)
 
+        monitor.status = "finalizing"
         ordered = sorted(rows, key=lambda row: row["episode_id"])
         runtime = Runtime(output)
         for row in ordered:
@@ -354,4 +394,5 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
         data = report(run, ordered, table, suite=suite, runtime=runtime)
         pin(output / "report.json", json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n")
         pin(output / "report.md", markdown(data))
+        monitor.status = "failed" if data["diagnostics"]["unresolved_episodes"] else "completed"
         return data

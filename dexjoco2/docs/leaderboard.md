@@ -139,6 +139,17 @@ concurrent simulator gets a separate cache that later runs can reuse.
 By default, caches live under `~/.cache/dexjoco2/leaderboard/`. Set
 `XDG_CACHE_HOME` to a writable local directory to use a different disk.
 
+### Follow the run
+
+The terminal shows each worker’s current task, episode and control step.
+The remaining time estimate updates as episodes finish. The running success
+rate covers completed successes and failures. Use the final report for your score.
+
+When you redirect output to a log, the evaluator prints a summary every
+30 seconds. Use `--progress plain` for the same format in a terminal or
+`--progress off` to hide progress. In all modes, `$RUN/progress.json` updates
+about once a second.
+
 ## 5. Review and export
 
 Open `$RUN/report.md` for your overall success rate, task results and inference

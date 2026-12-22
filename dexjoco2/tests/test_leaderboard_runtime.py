@@ -29,6 +29,7 @@ from dexjoco2_common.leaderboard.timing import timing_report
 from dexjoco2_common.tacmap_image import TACMAP_ENCODING, tacmap_image
 from tools.leaderboard.async_loop import AsyncLoop
 from tools.leaderboard.evaluator import Slot, evaluate, pin, publish, result
+from tools.leaderboard.progress import Progress, lines
 from tools.leaderboard.reporting import report
 from tools.leaderboard.__main__ import select_cases
 from tools.leaderboard.tactile import TactileWindow
@@ -514,6 +515,41 @@ def test_scored_report_requires_all_shards_and_no_errors(tier, size):
     assert partial["results"]["success"] + partial["results"]["failure"] == size - 1
 
 
+def test_progress_tracks_parallel_workers_and_ignores_cold_start(tmp_path, monkeypatch):
+    from tools.leaderboard import progress
+
+    now = 100
+    monkeypatch.setattr(progress, "time", SimpleNamespace(monotonic=lambda: now, time=time.time, strftime=time.strftime))
+    suite = Suite((10101, 20202, 30303))
+    cases = select_cases([USB], "standard", 6, 0, 1, suite=suite)
+    slots = [Slot(None, None, threading.Event()) for _ in range(2)]
+    monitor = Progress(tmp_path, dict(RUN, suite=suite.name), cases, slots, "off", debug_steps=60)
+    monitor.schedule([cases[::2], cases[1::2]])
+    for i, slot in enumerate(slots):
+        slot.index = i
+        monitor.begin(slot, cases[i], 1)
+    log = tmp_path / "sim.log"
+    log.write_text("ISAAC_STAGE 100.1 123 renderer_startup\n")
+    slots[0].state.attach(log)
+    slots[0].state.phase = "starting_simulator"
+    slots[1].state.phase = "running"
+    slots[1].started_ns = now * 10**9
+    slots[1].ticks, slots[1].count, slots[1].latency = 120, 30, 60 * MS
+    now += 2
+    data = monitor.snapshot()
+    a, b = data["workers"]
+    assert a["status"] == "preparing_renderer" and data["eta_s"] is None
+    assert b["step"] == 30 and b["max_steps"] == 60 and b["inference_ms"] == 2 and b["rtf"] == .5
+    assert "10101" not in json.dumps(data) and "Episode 2/6" in "\n".join(lines(data))
+    now += 70
+    for i, slot in enumerate(slots):
+        row = dict(attempt=1, outcome=("success", "failure")[i], elapsed_ticks=240)
+        monitor.finish(slot, cases[i], dict(result=row, rollout_ns=(i + 1) * 4 * 10**9), False)
+    data = monitor.snapshot()
+    assert data["running_success_rate"] == data["by_condition"]["standard"] == .5
+    assert data["by_condition"]["randomized"] is None and data["eta_s"] == 16
+
+
 def test_extend_reuses_only_verified_matching_episodes(tmp_path, monkeypatch):
     cancel = threading.Event()
     slot = Slot(None, None, cancel)
@@ -542,9 +578,14 @@ def test_extend_reuses_only_verified_matching_episodes(tmp_path, monkeypatch):
     executed.clear()
     with pytest.raises(CancelledError):
         evaluate(group, core, target, [slot], cancel, environment=env, extend_from=source)
+    progress = json.loads((target / "progress.json").read_text())
+    assert progress["status"] == "interrupted" and progress["completed"] == 3 and progress["reused"] == 2
     cancel.clear()
-    for _ in range(2):
+    for resumed in (1, 2):
         rows = run_episodes(group, core, target, [slot], cancel, environment=env, extend_from=source)
+        progress = json.loads((target / "progress.json").read_text())
+        assert progress["status"] == "completed" and progress["completed"] == 4 and progress["eta_s"] == 0
+        assert (progress["resumed"], progress["reused"], progress["executed"]) == (resumed, 2, 2 - resumed)
         assert len(rows) == 4 and all(r["run_sha256"] == digest(core) for r in rows)
         assert executed == [c["episode_id"] for c in group[2:]]
         local = json.loads((target / "report.json").read_text())["performance"]["local"]
@@ -630,14 +671,14 @@ def test_first_success_precedes_step_limit_on_last_control_step(monkeypatch, suc
     assert truncated == (success_tick is None)
 
 
-def test_two_policy_processes_retry_independently_and_resume(tmp_path):
+def test_two_policy_processes_retry_independently_and_resume(tmp_path, capsys):
     cancel = threading.Event()
     cases = [CASES[0], CASES[-1], CASES[1]]
     first = cases[0]["physics_seed"]
     factory = scripted_policy(tmp_path, "import random\nact[0][0] = random.random()\nreturn act",
                               mode="sync", cancel=cancel)
 
-    def collect(output, slots, failures):
+    def collect(output, slots, failures, progress="off"):
         history = {}
         workers = []
 
@@ -646,24 +687,32 @@ def test_two_policy_processes_retry_independently_and_resume(tmp_path):
             return workers[-1]
 
         pool = [Slot(start, factory, cancel) for _ in range(slots)]
-        rows = run_episodes(cases, RUN, output, pool, cancel)
+        rows = run_episodes(cases, RUN, output, pool, cancel, progress=progress)
         assert all(w.closed for w in workers)
         assert all(row["outcome"] == "success" and row["elapsed_ticks"] == 5 for row in rows)
         return history, rows
 
     baseline, _ = collect(tmp_path / "one", 1, {})
     out = tmp_path / "multi"
-    history, rows = collect(out, 2, {first: 1})
+    assert not capsys.readouterr().out
+    history, rows = collect(out, 2, {first: 1}, progress="plain")
+    text = capsys.readouterr().out
+    assert "retrying 2/3" in text and "recovered" in text and "Completed  3/3" in text and "\x1b" not in text
     assert sorted(r["attempt"] for r in rows) == [1, 1, 2]
     assert history[first][0] == history[first][1][:1]
     assert {k: v[-1] for k, v in baseline.items()} == {k: v[-1] for k, v in history.items()}
     assert len(list((out / "attempts").glob("*/*.json"))) == 4
     data = json.loads((out / "report.json").read_text())
     assert data["diagnostics"]["recovered_episodes"] == data["diagnostics"]["retries"] == 1
+    progress = json.loads((out / "progress.json").read_text())
+    assert progress["completed"] == progress["success"] == 3 and progress["retries"] == 1
+    assert any("recovered" in e for e in progress["recent_events"])
     assert set(data["performance"]["local"]["rtf_by_slot"]) == {"0", "1"}
     # Simulate an interrupt after persisting the attempt but before publishing the final row.
     (out / "episodes" / (digest(cases[0]) + ".json")).unlink()
     assert collect(out, 4, {}) == ({}, rows)
+    progress = json.loads((out / "progress.json").read_text())
+    assert progress["resumed"] == 3 and progress["executed"] == progress["episodes_per_hour"] == 0
     with pytest.raises(ValueError, match="Resume"):
         evaluate(cases, dict(RUN, system_id="changed"), out, [Slot(None, None, cancel)], cancel)
     with pytest.raises(ValueError, match="unique"):
@@ -689,6 +738,9 @@ def test_retry_limit_invalid_configuration_and_debug_cap(tmp_path):
     data = json.loads((tmp_path / "fault" / "report.json").read_text())
     assert data["diagnostics"]["simulator_faults"] == 3 and data["diagnostics"]["retries"] == 2
     assert data["diagnostics"]["simulator_faults_by_reason"] == {"unknown": 3}
+    progress = json.loads((tmp_path / "fault" / "progress.json").read_text())
+    assert progress["status"] == "failed" and progress["unresolved"] == 1 and progress["retries"] == 2
+    assert progress["running_success_rate"] is None
     assert data["results"]["failure"] == data["diagnostics"]["recovered_episodes"] == 0
     assert failures[case["physics_seed"]] == 17
 
@@ -704,6 +756,8 @@ def test_retry_limit_invalid_configuration_and_debug_cap(tmp_path):
     assert row["outcome"] is None and row["termination_reason"] == "debug_truncation" and row["elapsed_ticks"] == 4
     data = json.loads((tmp_path / "cap" / "report.json").read_text())
     assert data["diagnostics"]["unresolved_episodes"] == data["results"]["failure"] == 0
+    progress = json.loads((tmp_path / "cap" / "progress.json").read_text())
+    assert progress["debug_stops"] == 1 and progress["running_success_rate"] is None
 
 
 def test_dead_policy_is_not_a_simulator_fault(tmp_path):

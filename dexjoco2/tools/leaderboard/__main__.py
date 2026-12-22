@@ -20,6 +20,7 @@ from tools.training.common.sim.envhub import parse_sim_devices
 from .evaluator import Slot, evaluate
 from .options import add_policy_arguments, policy_settings, prepare_policy
 from .policy import PolicyClient
+from .progress import WorkerProgress
 from .reporting import summary
 from .runtime import environment
 from .simulation import open_worker
@@ -38,6 +39,8 @@ def select_cases(tasks, condition, count, shard, shards, *, mode="sync", suite=S
 
 def parse_args(parser, argv, tasks):
     parser.add_argument("--output", type=Path, required=True, help="New or matching private run directory")
+    parser.add_argument("--progress", choices=("auto", "plain", "off"), default="auto",
+                        help="Live terminal display, periodic text, or no progress output. Always save progress.json.")
     add_policy_arguments(parser)
     parser.add_argument("--private-seeds", type=Path, help="Official use only, outside all policy mounts")
     selection = parser.add_mutually_exclusive_group()
@@ -118,6 +121,8 @@ def main(argv=None):
         parser.error("Keep evaluator output outside all policy mounts")
     if args.private_seeds and any(args.private_seeds.resolve().is_relative_to(p.resolve()) for p in shared):
         parser.error("Keep the private seed file outside all policy mounts")
+    if args.progress != "off" and (script or checkpoint):
+        print("Checking policy files and devices…", flush=True)
     try:
         suite = Suite.from_file(args.private_seeds)
         system, devices, commands = prepare_policy(args, script, checkpoint, len(args.sim_devices))
@@ -151,15 +156,16 @@ def main(argv=None):
         slots = []
         for i, device in enumerate(args.sim_devices):
             directory = output / "workers" / str(i)
+            state = WorkerProgress(device)
             worker = partial(open_worker, rates=rates, interpreter=args.sim_python.absolute(),
                              device=device, directory=directory, socket_dir=sockets,
-                             cancel=cancel, timeout=args.sim_timeout, deform=deform)
+                             cancel=cancel, timeout=args.sim_timeout, deform=deform, on_log=state.attach)
             policy = partial(PolicyClient, commands[i], rates, output / f"policy-{i}.log",
                              cancel=cancel, timeout=args.policy_timeout, deform=deform, mode=args.mode)
-            slots.append(Slot(worker, policy, cancel))
+            slots.append(Slot(worker, policy, cancel, state=state))
         try:
             data = evaluate(cases, run, output, slots, cancel, debug_steps=args.debug_steps,
-                            suite=suite, environment=profile, extend_from=args.extend_from)
+                            suite=suite, environment=profile, extend_from=args.extend_from, progress=args.progress)
         except (ValueError, OSError) as exc:
             parser.exit(1, f"Evaluation failed: {exc}\n")
         except CancelledError:

@@ -69,6 +69,7 @@ class IsaacProcessEnv(gym.Env):
         cancel=None,
         trace_root=None,
         socket_dir=None,
+        on_worker_log=None,
     ):
         """Initialize the view or worker resources, releasing partial resources on failure."""
         self._worker = self._connection = self.descriptor = None
@@ -87,6 +88,7 @@ class IsaacProcessEnv(gym.Env):
         auth = os.urandom(32)
         log = directory / (token + ".log")
         self.log_path = log
+        self._on_worker_log = on_worker_log
         self._failure_saved = False
         self._context = dict(task=self.task_name, device=device, worker_command=worker_command,
                              reset_episode=str(reset_episode), initialization=initialization, cpus=list(cpu_ids or []),
@@ -110,10 +112,10 @@ class IsaacProcessEnv(gym.Env):
                         stderr=subprocess.STDOUT,
                         start_new_session=True,
                     )
-                print(
-                    f"ISAAC_WORKER pid={self._worker.pid} device={device} log={log}",
-                    flush=True,
-                )
+                if on_worker_log is None:
+                    print(f"ISAAC_WORKER pid={self._worker.pid} device={device} log={log}", flush=True)
+                else:
+                    on_worker_log(log)
                 deadline = time.monotonic() + timeout
                 while not select.select([listener._listener._socket], [], [], min(0.1, timeout))[0]:
                     if cancel is not None and cancel.is_set():
@@ -179,7 +181,10 @@ class IsaacProcessEnv(gym.Env):
         try:
             path = archive_failure(self.log_path, self._context, exc, self._worker)
             self._failure_saved = True
-            print(f"ISAAC_FAILURE {path}", flush=True)
+            if self._on_worker_log is None:
+                print(f"ISAAC_FAILURE {path}", flush=True)
+            else:
+                self._on_worker_log(path / "failure.json")
         except Exception as diagnostic_error:
             print(f"ISAAC_FAILURE archive error: {diagnostic_error}; log={self.log_path}", flush=True)
 
