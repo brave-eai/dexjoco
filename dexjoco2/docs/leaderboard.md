@@ -134,6 +134,11 @@ dexjoco2-leaderboard evaluate "--$SIZE" --mode "$MODE" \
 - Use a new output directory for each run. To resume an interrupted run, repeat the same command.
 - To extend a completed run, select a larger size and add `--extend-from` with the previous run directory. Keep the same policy, mode, settings and environment.
 
+The first launch can take longer while Isaac Sim compiles shaders. Each
+concurrent simulator gets a separate cache that later runs can reuse.
+By default, caches live under `~/.cache/dexjoco2/leaderboard/`. Set
+`XDG_CACHE_HOME` to a writable local directory to use a different disk.
+
 ## 5. Review and export
 
 Open `$RUN/report.md` for your overall success rate, task results and inference

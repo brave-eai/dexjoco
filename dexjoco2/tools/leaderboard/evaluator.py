@@ -244,7 +244,7 @@ class Slot:
                 self.did_work = True
                 self.ticks = self.count = self.latency = 0
                 self.timeline = self.timing = None
-                error = self.reset_info = self.started_ns = None
+                error = reason = self.reset_info = self.started_ns = None
                 try:
                     status = self.rollout(case, run, debug_steps, output)
                 except CancelledError:
@@ -253,6 +253,8 @@ class Slot:
                     error = traceback.format_exc()
                     if isinstance(exc, SimulatorFault):
                         status = "simulator_fault"
+                        # Transport errors are wrapped after the worker log was archived.
+                        reason = getattr(exc, "fault_reason", None) or getattr(exc.__cause__, "fault_reason", "unknown")
                     elif isinstance(exc, PolicyError):
                         status = "policy_error"
                     else:
@@ -265,6 +267,8 @@ class Slot:
                               slot=self.index, session=self.session, session_ns=time.monotonic_ns() - self.session,
                               rollout_ns=duration, reset=self.reset_info,
                               instruction_id=case["instruction_id"], visual_seed=case["visual_seed"])
+                if reason:
+                    record["fault_reason"] = reason
                 if self.timeline is not None:
                     record["timeline"] = self.timeline
                 publish(path, canonical(record) + "\n")

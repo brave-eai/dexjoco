@@ -2,6 +2,8 @@
 
 import os
 from pathlib import Path
+import re
+import signal
 
 import numpy as np
 
@@ -14,6 +16,44 @@ from tools.training.common.sim.envhub import IsaacProcessEnv
 
 ROOT = Path(__file__).resolve().parents[2]
 TICKS = HZ // CONTROL_HZ
+
+
+def fault_reason(exc, phase, returncode, log):
+    """Prefer specific simulator evidence over a subsequent IPC failure."""
+    lines = [str(exc)]
+    try:
+        with log.open(errors="replace") as stream:
+            for line in stream:
+                if "[previous crash]" not in line and "[Info]" not in line:
+                    lines.append(line)
+    except OSError:
+        pass
+    text = "\n".join(lines).lower()
+    if re.search(r"out of gpu memory|cuda out of memory|cuda_error_out_of_memory|error_out_of_device_memory", text):
+        return "gpu_oom"
+    if any("cache" in line and "forking" not in line and
+           re.search(r"(?:failed to|cannot|unable to|could not) (?:acquire .*lock|lock)|"
+                     r"database is locked|lock contention|lock already held|fileexistserror:.*\.lock", line)
+           for line in text.splitlines()):
+        return "cache_conflict"
+    if re.search(r"invalid task physics|invalidmeasuredpose|\[error\].*physx.*(?:invalid pose|non-finite|nan\b)", text):
+        return "physics_error"
+    if phase == "startup" and isinstance(exc, TimeoutError):
+        return "startup_timeout"
+    # Startup cleanup itself may have sent SIGTERM or SIGKILL.
+    if (returncode in (-signal.SIGSEGV, -signal.SIGABRT, -signal.SIGBUS, -signal.SIGILL, -signal.SIGFPE)
+            or re.search(r"fatal python error:|\[fatal\]|segmentation fault|core dumped", text)):
+        return "worker_crash"
+    return "unknown"
+
+
+class LeaderboardEnv(IsaacProcessEnv):
+    def _save_failure(self, exc):
+        if not self._failure_saved:
+            code = self._worker.poll() if self._worker is not None else None
+            reason = fault_reason(exc, self._context["phase"], code, self.log_path)
+            self._context["fault_reason"] = exc.fault_reason = reason
+        super()._save_failure(exc)
 
 
 def contract_for(name):
@@ -55,7 +95,7 @@ def open_worker(case, rates, *, interpreter, directory, socket_dir, device, canc
     if case["mode"] not in RULES["modes"]:
         raise ValueError("Unsupported execution mode")
     pythonpath = os.pathsep.join(str(p) for p in (ROOT / "tools", ROOT / "src", ROOT))
-    env = IsaacProcessEnv(
+    env = LeaderboardEnv(
         contract=contract_for(case["task"]),
         reset_episode=dict(fixture_sha256=case["fixture_sha256"], visual_seed=case["visual_seed"],
                            tactile_hz=rates, **deform_options(rates, deform)),

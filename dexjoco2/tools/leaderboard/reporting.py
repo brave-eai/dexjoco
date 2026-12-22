@@ -16,9 +16,11 @@ class Runtime:
         self.sessions = {int(p.stem): parse(p.read_bytes()) for p in (output / "sessions").glob("*.json")}
         self.ticks = Counter()
         self.rollout_ns = Counter()
+        self.faults = Counter()
         self.reused = self.executed = 0
 
     def add(self, records):
+        self.faults.update(r["fault_reason"] for r in records if "fault_reason" in r)
         if "origin_run_sha256" in records[-1]:
             self.reused += 1
             return
@@ -68,6 +70,8 @@ def report(run, rows, table, *, suite=Suite(), runtime=None):
                        missing_episodes=evaluation["expected_episodes"] - len(rows),
                        simulator_faults=retries + reasons["simulator_fault"], policy_errors=reasons["policy_error"],
                        invalid_configs=reasons["invalid_config"], debug_truncations=reasons["debug_truncation"])
+    if runtime is not None and runtime.faults:
+        diagnostics["simulator_faults_by_reason"] = dict(sorted(runtime.faults.items()))
     return dict(model=model, evaluation=evaluation, results=results, breakdown=metrics["breakdown"] if complete else {},
                 performance=perf, diagnostics=diagnostics)
 
@@ -148,4 +152,7 @@ def markdown(data):
               f"- Unresolved episodes · {diag['unresolved_episodes']} · Missing episodes · {diag['missing_episodes']}",
               f"- Simulator faults · {diag['simulator_faults']} · Policy errors · {diag['policy_errors']} · "
               f"Configuration errors · {diag['invalid_configs']} · Debug stops · {diag['debug_truncations']}"]
+    labels = {"gpu_oom": "GPU out of memory", "startup_timeout": "Startup deadline exceeded"}
+    for reason, count in diag.get("simulator_faults_by_reason", {}).items():
+        lines.append(f"  - {labels.get(reason, reason.replace('_', ' ').capitalize())} · {count}")
     return "\n".join(lines) + "\n"

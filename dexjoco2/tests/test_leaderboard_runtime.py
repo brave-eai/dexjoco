@@ -34,9 +34,10 @@ from tools.leaderboard.__main__ import select_cases
 from tools.leaderboard.tactile import TactileWindow
 from tools.leaderboard.replay_wrench import compare
 from tools.leaderboard.policy import PolicyClient, launch_command
-from tools.leaderboard.simulation import contract_for, public_buffers, validate_worker
+from tools.leaderboard.simulation import LeaderboardEnv, contract_for, fault_reason, public_buffers, validate_worker
+from tools.leaderboard.worker import worker_cache
 from tools.training.common.sim.dexjoco_env import UnifiedEnv
-from tools.training.common.sim.envhub import IsaacProcessEnv, sim_settings
+from tools.training.common.sim.envhub import sim_settings
 from tools.training.common.sim.seed_trace import SimulatorFault
 from tools.training.common.lerobot_compat import validate_reset_options
 
@@ -132,6 +133,50 @@ serve(TestPolicy)
     return policy_factory(folder, script=script, mode=mode, **options)
 
 
+def test_cache_lease_survives_contention_and_releases_on_crash(tmp_path, monkeypatch):
+    root = tmp_path / "cache root"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(root))
+    monkeypatch.setenv("DEXJOCO2_KIT_ARGS", "--portable-root /shared --extra")
+    script = """import json, os, sys, time
+from tools.leaderboard import worker
+def simulate(*, episode_reader, describe):
+    episode_reader(None, None)
+    print(json.dumps([sys.argv[1:], os.environ["DEXJOCO2_KIT_ARGS"], os.environ["WARP_CACHE_PATH"],
+                      os.environ["CUDA_CACHE_PATH"], os.environ["XDG_CACHE_HOME"]]), flush=True)
+    time.sleep(60)
+worker.sim_worker.main = simulate
+worker.Fixture = lambda *args: None
+worker.wait_for_renderer = lambda: None
+worker.main()
+"""
+    first = root / "dexjoco2" / "leaderboard" / "slot-0"
+    with subprocess.Popen([sys.executable, "-c", script], stdout=subprocess.PIPE, text=True) as process:
+        try:
+            assert process.stdout.readline().strip() == f"ISAAC_CACHE {first}"
+            args, extra, *paths = json.loads(process.stdout.readline())
+            assert args == ["--portable-root", str(first / "kit")] and extra.strip() == "--extra"
+            assert paths == [str(first / k) for k in ("warp", "cuda", "xdg")]
+            (first / "kit" / "warm").touch()
+            with worker_cache() as second:
+                assert second == first.with_name("slot-1")
+        finally:
+            process.kill()
+    with worker_cache() as reused:
+        assert reused == first and (reused / "kit" / "warm").exists()
+
+
+def test_simulator_failure_evidence(tmp_path):
+    log = tmp_path / "worker.log"
+    log.write_text("[Info] Cache base layer is locked, forking /cache/1\n[previous crash] [Fatal] core dumped")
+    assert fault_reason(EOFError(), "step", None, log) == "unknown"
+    assert fault_reason(EOFError(), "step", -11, log) == "worker_crash"
+    assert fault_reason(SimulatorFault("Invalid task physics"), "step", None, log) == "physics_error"
+    log.write_text("[Error] Failed to acquire shader cache lock")
+    assert fault_reason(EOFError(), "startup", 1, log) == "cache_conflict"
+    log.write_text("[Info] Cache base layer is locked, forking /cache/1\n[Error] ERROR_OUT_OF_DEVICE_MEMORY")
+    assert fault_reason(TimeoutError(), "startup", -15, log) == "gpu_oom"
+
+
 def test_stalled_worker_handshake_is_reaped(tmp_path):
     client = """import os, socket, sys, time
 conn = socket.socket(socket.AF_UNIX)
@@ -143,13 +188,15 @@ time.sleep(60)
     with tempfile.TemporaryDirectory() as sockets:
         try:
             with pytest.raises(SimulatorFault, match="Startup IPC"):
-                IsaacProcessEnv(worker_command=[sys.executable, "-c", client], ipc_dir=tmp_path,
+                LeaderboardEnv(worker_command=[sys.executable, "-c", client], ipc_dir=tmp_path,
                                 socket_dir=sockets, contract=contract_for(USB), reset_episode="fixture",
                                 initialization="task-default", device="cuda:0", cpu_ids=None,
                                 kit_args="", max_steps=None, timeout=0.5)
         except PermissionError:
             pytest.skip("Unix socket binding is unavailable")
     assert time.monotonic() - start < 4
+    archive = next(tmp_path.glob("worker_failures/*/failure.json"))
+    assert json.loads(archive.read_text())["fault_reason"] == "startup_timeout"
     with pytest.raises(ProcessLookupError):
         os.kill(int(next(tmp_path.glob("*.log")).read_text()), 0)
 
@@ -641,6 +688,7 @@ def test_retry_limit_invalid_configuration_and_debug_cap(tmp_path):
     assert row["elapsed_ticks"] == 0
     data = json.loads((tmp_path / "fault" / "report.json").read_text())
     assert data["diagnostics"]["simulator_faults"] == 3 and data["diagnostics"]["retries"] == 2
+    assert data["diagnostics"]["simulator_faults_by_reason"] == {"unknown": 3}
     assert data["results"]["failure"] == data["diagnostics"]["recovered_episodes"] == 0
     assert failures[case["physics_seed"]] == 17
 

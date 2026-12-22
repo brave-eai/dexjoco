@@ -1,6 +1,14 @@
 """Trusted simulator entry point. No demonstration dataset or policy imports."""
 
+from contextlib import contextmanager
+import fcntl
 from importlib.metadata import version
+from itertools import count
+import os
+from pathlib import Path
+import re
+import sys
+import time
 
 import numpy as np
 
@@ -8,8 +16,29 @@ from dexjoco2_common.leaderboard.bundle import HZ, RULES, digest, load_catalog, 
 from dexjoco2_common.leaderboard.freeze import resource_lock
 from tools.training.common.policy_contract import signature
 from tools.training.common.sim import sim_worker
-from tools.training.common.sim.seed_trace import plain
+from tools.training.common.sim.seed_trace import SimulatorFault, plain, stage
 from tools.leaderboard.tactile import TactileWindow
+
+
+@contextmanager
+def worker_cache():
+    """Lease the first idle persistent cache across all local evaluations."""
+    base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    if not base.is_absolute():
+        base = Path.home() / ".cache"
+    for index in count():
+        slot = base / "dexjoco2" / "leaderboard" / f"slot-{index}"
+        slot.mkdir(mode=0o700, parents=True, exist_ok=True)
+        # Keep the lock inode in place. Even an abruptly killed worker releases its lock.
+        with (slot / ".lock").open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                continue
+            for name in ("kit", "warp", "cuda", "xdg"):
+                (slot / name).mkdir(exist_ok=True)
+            yield slot
+            return
 
 
 class Fixture:
@@ -97,5 +126,43 @@ def describe(env):
                 tactile_hz=env.tactile_window.rates, visual_seed=visual["seed"], **env.tactile_window.format)
 
 
+def wait_for_renderer():
+    # Kit 5.1 can finish its 60-frame viewport wait before cold shader compilation
+    # completes. The parent enforces the startup deadline. No task world exists yet.
+    from tools.training.common.sim.dexjoco_env import _app
+
+    stage("renderer_startup")
+    app = _app()
+    from omni.kit.viewport.utility import get_active_viewport
+
+    while app.is_running():
+        viewport = get_active_viewport()
+        if viewport is not None and viewport.frame_info.get("viewport_handle") is not None:
+            return
+        app.update()
+        time.sleep(0.02)
+    raise SimulatorFault("Isaac Sim closed during renderer startup")
+
+
+def main():
+    with worker_cache() as slot:
+        print(f"ISAAC_CACHE {slot}", flush=True)
+        os.environ.update(WARP_CACHE_PATH=str(slot / "warp"), CUDA_CACHE_PATH=str(slot / "cuda"),
+                          XDG_CACHE_HOME=str(slot / "xdg"))
+        # A parent-supplied shared portable root must not override the worker's lease.
+        args = os.environ.get("DEXJOCO2_KIT_ARGS", "")
+        os.environ["DEXJOCO2_KIT_ARGS"] = re.sub(r"(?<!\S)--portable-root(?:=|\s+)\S+", "", args)
+
+        def read_fixture(name, options):
+            # IPC arguments have been consumed. Kit reads argv directly, whereas
+            # Isaac Lab splits kit_args on whitespace, including inside paths.
+            sys.argv[1:] = ["--portable-root", str(slot / "kit")]
+            fixture = Fixture(name, options)
+            wait_for_renderer()
+            return fixture
+
+        sim_worker.main(episode_reader=read_fixture, describe=describe)
+
+
 if __name__ == "__main__":
-    sim_worker.main(episode_reader=Fixture, describe=describe)
+    main()
