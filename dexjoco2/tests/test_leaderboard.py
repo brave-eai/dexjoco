@@ -180,6 +180,18 @@ def test_weighting_and_sample_std(cases):
     assert report["results"]["mean"] == 1 / 18 and not report["eligible"]
 
 
+def test_async_only_allows_supported_process_settings():
+    run = example(ASYNC)["run"]
+    assert run["async_settings"]["reset"] == "reuse_process"
+    for reset in ("reuse_process", "new_process"):
+        settings = dict(ASYNC_SETTINGS, reset=reset)
+        validate_run(dict(run, async_settings=settings), Suite())
+        with pytest.raises(ValueError, match="Async scheduling"):
+            validate_run(dict(run, async_settings=dict(settings, replan_ratio=.5)), Suite())
+    with pytest.raises(ValueError, match="Async scheduling"):
+        validate_run(dict(run, async_settings=dict(ASYNC_SETTINGS, reset="none")), Suite())
+
+
 def test_incomplete_or_mixed_results_never_score(cases):
     run = example()["run"]
     rows = list(results(cases, run, lambda _: False))
@@ -622,11 +634,13 @@ def test_export_rejects_missing_conflicting_and_private_shards(tmp_path):
 def test_model_slots_and_full_precedence(monkeypatch):
     from tools.dexjoco2_common.leaderboard import submission
 
-    def entry(tier, sensor, mean, *, mode="sync", hz=30, version="1", team="Bench"):
+    def entry(tier, sensor, mean, *, mode="sync", hz=30, version="1", team="Bench", reset="reuse_process"):
         rates = tactile_rates(hz if sensor in ("wrench", "both") else None,
                               hz if sensor in ("deform", "both") else None)
         run = dict(mode=mode, isolation="bubblewrap", delivered_hz=rates, used_hz=rates, evaluation=tier,
                    model_name="Test", model_version=version, method_type="il")
+        if mode == ASYNC:
+            run["async_settings"] = dict(ASYNC_SETTINGS, reset=reset)
         metrics = dict(run=run, input=sensor, eligible=True, view="visuotactile" if rates else "vision",
                        results=dict(mean=mean, std=None if tier == "core" else .01, episodes=900 if tier == "core" else 2700))
         data = dict(METADATA, model_name="Test", model_version=version, team=team, results_sha256=digest(metrics))
@@ -636,10 +650,12 @@ def test_model_slots_and_full_precedence(monkeypatch):
     entries = [entry("core", "vision", .99), entry("full", "vision", .6),
                entry("core", "wrench", .9), entry("full", "wrench", .7, hz=120),
                entry("full", "deform", .7), entry("full", "both", .8),
-               entry("core", "wrench", .6, mode=ASYNC)]
+               entry("core", "wrench", .6, mode=ASYNC),
+               entry("core", "wrench", .9, mode=ASYNC, reset="new_process")]
     boards = submission.rank(entries)
     assert [(r["rank"], r["input"]) for r in boards["sync"]] == [(1, "wrench")]
     assert boards[ASYNC][0]["mean"] == .6
+    assert boards[ASYNC + "_new_process"][0]["mean"] == .9
     assert submission.rank(entries, "visuotactile") == boards
     assert submission.rank(entries, "vision")["sync"][0]["mean"] == .6
 

@@ -162,6 +162,8 @@ class Slot:
             self.policy = self.policy_factory()
         if self.policy.isolation != run["isolation"] or self.policy.api_model != run.get("api_model"):
             raise ValueError("Policy launcher differs from the declared isolation mode")
+        if self.policy.async_settings != run.get("async_settings"):
+            raise ValueError("Async policy settings differ from the declared run")
         if (self.policy.mode != run["mode"] or self.policy.rates != run["delivered_hz"]
                 or self.policy.deform != run.get("deform_format")):
             raise ValueError("Policy sensor configuration differs from the declared run")
@@ -198,8 +200,9 @@ class Slot:
         finally:
             if loop:
                 loop.close()
-                self.policy.close()
-                self.policy = None
+                if run["async_settings"]["reset"] == "new_process":
+                    self.policy.close()
+                    self.policy = None
 
     def control(self, case, debug_steps, obs, loop):
         while True:

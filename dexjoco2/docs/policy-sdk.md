@@ -51,9 +51,20 @@ if __name__ == "__main__":
     serve(ModelPolicy)
 ```
 
-The evaluator calls `reset` before each episode. Stateless policies can omit
-it. For stochastic policies, use `episode["policy_seed"]` to seed your
-inference libraries.
+By default, both Sync and Real-Time Async reuse one policy instance per
+simulator slot, even when switching tasks. Load weights in `__init__`.
+The evaluator calls `reset` before every episode. Clear observation history,
+cached actions, recurrent state and agent memory there. Use
+`episode["policy_seed"]` to seed your inference libraries. Stateless
+policies can omit `reset`.
+
+In Async, the evaluator waits for the last reply before ending the episode
+and pauses the policy process group between episodes. Each episode gets a
+new session, action schedule, tactile history and latency counters. Model
+loading and reset time are excluded from inference latency. The first
+prediction of every episode counts, including any lazy initialization.
+For process isolation between Async episodes, pass
+`--restart-policy-per-episode` to both `check-policy` and `evaluate`.
 
 In `predict`, apply the same image processing, tokenization and normalization
 you used during training. Make any [external API calls](../examples/leaderboard/README.md#api-agents)

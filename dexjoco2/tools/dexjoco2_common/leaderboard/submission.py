@@ -119,7 +119,8 @@ def _json(data):
 
 def _summary(metrics):
     run = metrics["run"]
-    fields = (*MODEL_FIELDS, "evaluation", "mode", "isolation", "delivered_hz", "used_hz", "deform_format")
+    fields = (*MODEL_FIELDS, "evaluation", "mode", "isolation", "delivered_hz", "used_hz", "deform_format",
+              "async_settings")
     return dict(evaluation_source="community", **{k: run[k] for k in fields if k in run},
                 **{k: metrics[k] for k in ("eligible", "view", "input")},
                 **{k: metrics["results"][k] for k in ("episodes", "mean", "std")})
@@ -264,7 +265,7 @@ def _validate(files, archive):
 
 
 def rank(archives, view="overall"):
-    """Select one result per model and execution mode within the requested view."""
+    """Rank cold starts separately from runs that reuse a policy across episodes."""
     def by_score(row):
         return row["mean"], row["results_sha256"], row["model_version"]
 
@@ -278,7 +279,10 @@ def rank(archives, view="overall"):
             continue
         data = checked["submission"]
         team, model = (" ".join(data[k].casefold().split()) for k in ("team", "model_name"))
-        configs = models.setdefault((checked["mode"], team, model), {})
+        board = checked["mode"]
+        if checked.get("async_settings", {}).get("reset") == "new_process":
+            board += "_new_process"
+        configs = models.setdefault((board, team, model), {})
         row = {k: data[k] for k in (*REQUIRED, "results_sha256")}
         row.update(_summary(checked["metrics"]))
         # Lossless wire compression does not change the model's observations.

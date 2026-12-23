@@ -6,7 +6,7 @@ from statistics import stdev
 
 from .bundle import RULES, PROTOCOL, canonical, digest, is_digest, load_catalog
 from .manifest import CONDITIONS, TIERS, Suite, match_cases
-from .protocol import ASYNC, ASYNC_SETTINGS, deform_options, integer, validate_rates
+from .protocol import ASYNC, deform_options, integer, validate_async_settings, validate_rates
 from .timing import performance, validate_timing
 
 MODEL_FIELDS = ("model_name", "model_version", "method_type")
@@ -29,8 +29,7 @@ def validate_delivery(run):
     """Persist explicit units even for the default uncompressed map."""
     rates = run["delivered_hz"]
     if run["mode"] == ASYNC:
-        if canonical(run.get("async_settings")) != canonical(ASYNC_SETTINGS):
-            raise ValueError("Unexpected Async scheduling settings")
+        validate_async_settings(run.get("async_settings"))
     elif "async_settings" in run:
         raise ValueError("Unexpected Async settings on Sync board")
     validate_rates(rates)

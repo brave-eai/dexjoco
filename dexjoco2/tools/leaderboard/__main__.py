@@ -13,7 +13,7 @@ import threading
 
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, digest, load_catalog
 from dexjoco2_common.leaderboard.manifest import CONDITIONS, PAIRS, PUBLIC, TIERS, Suite, manifest
-from dexjoco2_common.leaderboard.protocol import ASYNC, ASYNC_SETTINGS, deform_options
+from dexjoco2_common.leaderboard.protocol import deform_options
 from dexjoco2_common.leaderboard.scoring import METHOD_TYPES, MODEL_FIELDS, validate_model, validate_usage
 from tools.training.common.sim.envhub import parse_sim_devices
 
@@ -100,7 +100,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     args = parse_args(parser, argv, catalog["tasks"])
     output = args.output.resolve()
-    script, checkpoint, rates, deform = policy_settings(parser, args)
+    script, checkpoint, rates, deform, async_settings = policy_settings(parser, args)
     usage = {sensor: getattr(args, "used_" + sensor) for sensor in RULES["tactile_hz"]}
     if args.tier and script:
         for sensor in rates:
@@ -138,8 +138,8 @@ def main(argv=None):
         run["environment_sha256"] = digest(profile)
     elif any(d != "cpu" for d in devices):
         run.update(policy_devices=devices, torch_memory_mib=args.policy_memory_mib)
-    if args.mode == ASYNC:
-        run["async_settings"] = dict(ASYNC_SETTINGS)
+    if async_settings is not None:
+        run["async_settings"] = async_settings
     run.update(used_hz=used, external_data=args.external_data, policy_scope=args.policy_scope,
                **{k: vars(args)[k] for k in MODEL_FIELDS if vars(args)[k] is not None})
     if not args.tier:
@@ -161,7 +161,8 @@ def main(argv=None):
                              device=device, directory=directory, socket_dir=sockets,
                              cancel=cancel, timeout=args.sim_timeout, deform=deform, on_log=state.attach)
             policy = partial(PolicyClient, commands[i], rates, output / f"policy-{i}.log",
-                             cancel=cancel, timeout=args.policy_timeout, deform=deform, mode=args.mode)
+                             cancel=cancel, timeout=args.policy_timeout, deform=deform, mode=args.mode,
+                             async_settings=async_settings)
             slots.append(Slot(worker, policy, cancel, state=state))
         try:
             data = evaluate(cases, run, output, slots, cancel, debug_steps=args.debug_steps,

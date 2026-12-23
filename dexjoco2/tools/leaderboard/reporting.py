@@ -57,8 +57,9 @@ def report(run, rows, table, *, suite=Suite(), runtime=None):
                       delivered_hz=run["delivered_hz"], used_hz=run.get("used_hz", {}),
                       tasks=len({c["task"] for c in cases}), seeds=sorted({c["seed"] for c in cases}),
                       expected_episodes=len(rows) if diagnostic else len(table), run_sha256=digest(run))
-    if "deform_format" in run:
-        evaluation["deform_format"] = run["deform_format"]
+    for key in ("deform_format", "async_settings"):
+        if key in run:
+            evaluation[key] = run[key]
     results = metrics["results"] if complete else dict(episodes=len(rows), success=counts["success"],
                                                       failure=counts["failure"], mean=None, std=None)
     perf = metrics["performance"] if complete else performance(rows)
@@ -87,6 +88,9 @@ def _num(value, unit=""):
 def summary(data):
     ev, results, diag = data["evaluation"], data["results"], data["diagnostics"]
     mode = "Synchronous" if ev["mode"] == "sync" else "Real-Time Async"
+    if "async_settings" in ev:
+        mode += (" · Fresh policy per episode" if ev["async_settings"]["reset"] == "new_process"
+                 else " · Policy reused per slot")
     title = f"{ev['tier'].title()} · {mode} · {ev['isolation']}"
     totals = f"{results['success']} successful · {results['failure']} failed"
     if results["mean"] is None:

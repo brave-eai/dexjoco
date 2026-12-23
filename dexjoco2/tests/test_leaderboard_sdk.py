@@ -45,6 +45,37 @@ def test_examples_without_simulator(name, flags, parts, capsys):
     assert all(check["parts"] == parts and min(check["latency_ms"]) > 0 for check in checks)
 
 
+@pytest.mark.parametrize("flags,reset,loads", [
+    ([], "reuse_process", 1), (["--restart-policy-per-episode"], "new_process", 2),
+])
+def test_preflight_async_process_lifetime(tmp_path, capsys, flags, reset, loads):
+    script = tmp_path / "policy.py"
+    script.write_text("""from pathlib import Path
+from dexjoco2_common.leaderboard import Policy, serve
+class Probe(Policy):
+    def __init__(self):
+        with Path(__file__).with_suffix(".log").open("a") as log:
+            print("init", file=log)
+    def reset(self, episode):
+        self.steps = []
+    def predict(self, obs):
+        self.steps.append(obs.step)
+        return obs.state
+    def end(self):
+        assert self.steps == [0, 3]
+serve(Probe)
+""")
+    main(["--trusted-local", "--policy-script", str(script), "--mode", ASYNC, *flags])
+    assert json.loads(capsys.readouterr().out)["async_settings"]["reset"] == reset
+    assert script.with_suffix(".log").read_text().splitlines() == ["init"] * loads
+
+
+def test_sync_rejects_async_restart_flag(capsys):
+    with pytest.raises(SystemExit):
+        main(["--trusted-local", "--restart-policy-per-episode"])
+    assert "requires --mode real_time_async" in capsys.readouterr().err
+
+
 def test_observation_and_action_chunk():
     case = next(manifest(ASYNC, tasks=["cabinet_retrieval"]))
     episode = reset_message(case, "test", {"finger_wrench": 120, "deform_map": 30})
@@ -304,12 +335,13 @@ def test_lerobot_adapter_with_local_act_checkpoint(tmp_path, capsys):
     assert [r["action_dim"] for r in json.loads(capsys.readouterr().out)["checks"]] == [31, 62]
     command = launch_command(sys.executable, None, path, trusted_local=True)
     with closing(PolicyClient(command, {}, tmp_path / "act.log", timeout=60, cancel=None, mode=ASYNC)) as client:
-        client.start(next(manifest(ASYNC, tasks=["insert_usb"])))
-        for step in (0, 2):
-            (message, final), = client.responses(*synthetic(client.reset, step, 1))
-            assert final and message["target_step"] is None
-            assert np.shape(message["actions"]) == (8, 31)
-        client.end()
+        for task, dim in (("insert_usb", 31), ("cabinet_retrieval", 62)):
+            client.start(next(manifest(ASYNC, tasks=[task])))
+            for step in (0, 2):
+                (message, final), = client.responses(*synthetic(client.reset, step, 1))
+                assert final and message["target_step"] is None
+                assert np.shape(message["actions"]) == (8, dim)
+            client.end()
 
 
 def test_lerobot_async_diffusion_observation_history(tmp_path):

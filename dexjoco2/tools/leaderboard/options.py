@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from dexjoco2_common.leaderboard.bundle import RULES
-from dexjoco2_common.leaderboard.protocol import tactile_rates
+from dexjoco2_common.leaderboard.protocol import ASYNC, ASYNC_FRESH_SETTINGS, ASYNC_SETTINGS, tactile_rates
 
 from .policy import has_bubblewrap, launch_command
 from .runtime import identity, policy_devices
@@ -14,6 +14,8 @@ from .runtime import identity, policy_devices
 
 def add_policy_arguments(parser):
     parser.add_argument("--mode", choices=RULES["modes"], default="sync")
+    parser.add_argument("--restart-policy-per-episode", action="store_true",
+                        help="Start a fresh policy process for each Real-Time Async episode (default: reuse per slot)")
     parser.add_argument("--policy-python", type=Path, default=Path(sys.executable))
     parser.add_argument("--policy-device", default="cpu", help="cpu or cuda:N, optionally one per simulator slot")
     parser.add_argument("--policy-memory-mib", type=int, help="Optional per-process PyTorch CUDA allocator limit")
@@ -32,6 +34,11 @@ def add_policy_arguments(parser):
 
 
 def policy_settings(parser, args):
+    if args.restart_policy_per_episode and args.mode != ASYNC:
+        parser.error("--restart-policy-per-episode requires --mode real_time_async")
+    async_settings = None
+    if args.mode == ASYNC:
+        async_settings = dict(ASYNC_FRESH_SETTINGS if args.restart_policy_per_episode else ASYNC_SETTINGS)
     if not math.isfinite(args.policy_timeout) or args.policy_timeout <= 0:
         parser.error("Expected a positive policy timeout")
     if args.trusted_local:
@@ -56,7 +63,7 @@ def policy_settings(parser, args):
     if args.api_key_env is not None and (not args.api_model or not os.environ.get(args.api_key_env)):
         parser.error("--api-key-env requires --api-model and a nonempty environment variable")
     return (script.resolve() if script else None, args.checkpoint.resolve() if args.checkpoint else None,
-            rates, deform)
+            rates, deform, async_settings)
 
 
 def prepare_policy(args, script, checkpoint, slots=1):
