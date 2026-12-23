@@ -98,7 +98,7 @@ def launch_command(python, script, checkpoint, *, trusted_local, device="cpu", m
 class PolicyClient:
     """One independent stream per slot. A timed out stream is never reused."""
 
-    def __init__(self, command, rates, log, *, timeout, cancel, deform=None, mode="sync", async_settings=None):
+    def __init__(self, command, rates, log, *, timeout, cancel, deform=None, mode="sync"):
         self.timeout = timeout
         self.mode = mode
         self.paused = False
@@ -111,7 +111,7 @@ class PolicyClient:
                                             stderr=output, env=env, start_new_session=True, bufsize=0)
         try:
             self.io = Frames(self.process.stdout.fileno(), self.process.stdin.fileno(), cancel=cancel)
-            request = hello(rates, deform=deform, mode=mode, async_settings=async_settings)
+            request = hello(rates, deform=deform, mode=mode)
             self.async_settings = request.get("async_settings")
             self.deform = request.get("deform_format")
             ready = self.exchange(request)

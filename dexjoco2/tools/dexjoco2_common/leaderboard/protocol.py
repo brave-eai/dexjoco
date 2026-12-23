@@ -15,12 +15,6 @@ ASYNC_SETTINGS = dict(clock="measured_monotonic_ns", concurrency=1, min_delay_st
                       replan_ratio=0.8, chunk_origin="observation_step", single_action_origin="ready_step",
                       overlap="linear_so3",
                       idle="stop_process_group", reset="reuse_process")
-ASYNC_FRESH_SETTINGS = dict(ASYNC_SETTINGS, reset="new_process")
-
-
-def validate_async_settings(settings):
-    if canonical(settings) not in (canonical(ASYNC_SETTINGS), canonical(ASYNC_FRESH_SETTINGS)):
-        raise ValueError("Unexpected Async scheduling settings")
 
 
 def integer(value, minimum=0):

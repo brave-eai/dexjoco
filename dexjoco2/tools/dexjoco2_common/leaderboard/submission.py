@@ -265,7 +265,7 @@ def _validate(files, archive):
 
 
 def rank(archives, view="overall"):
-    """Rank cold starts separately from runs that reuse a policy across episodes."""
+    """Select one result per model and execution mode within the requested view."""
     def by_score(row):
         return row["mean"], row["results_sha256"], row["model_version"]
 
@@ -279,10 +279,7 @@ def rank(archives, view="overall"):
             continue
         data = checked["submission"]
         team, model = (" ".join(data[k].casefold().split()) for k in ("team", "model_name"))
-        board = checked["mode"]
-        if checked.get("async_settings", {}).get("reset") == "new_process":
-            board += "_new_process"
-        configs = models.setdefault((board, team, model), {})
+        configs = models.setdefault((checked["mode"], team, model), {})
         row = {k: data[k] for k in (*REQUIRED, "results_sha256")}
         row.update(_summary(checked["metrics"]))
         # Lossless wire compression does not change the model's observations.

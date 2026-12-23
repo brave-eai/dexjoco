@@ -62,22 +62,20 @@ def main(argv=None):
     add_policy_arguments(parser)
     parser.add_argument("--task", action="append", help="Limit self-check to selected tasks")
     args = parser.parse_args(argv)
-    script, checkpoint, rates, deform, async_settings = policy_settings(parser, args)
+    script, checkpoint, rates, deform = policy_settings(parser, args)
     with tempfile.TemporaryDirectory(prefix="dex-policy-") as folder:
         log = Path(folder) / "policy.log"
         try:
             system, (device,), (command,) = prepare_policy(args, script, checkpoint)
-            checks = []
             tasks = args.task or ("insert_usb", "cabinet_retrieval")
-            groups = [[task] for task in tasks] if args.restart_policy_per_episode else [tasks]
-            for group in groups:
-                with closing(PolicyClient(command, rates, log, timeout=args.policy_timeout, cancel=None,
-                                          mode=args.mode, deform=deform, async_settings=async_settings)) as policy:
-                    for task in group:
-                        checks.append(probe(policy, next(manifest(args.mode, tasks=[task]))))
-            print(json.dumps(dict(system_id=system, mode=args.mode, device=device,
-                                  **({"async_settings": async_settings} if async_settings else {}),
-                                  isolation=policy.isolation, api_model=policy.api_model, checks=checks), indent=2))
+            with closing(PolicyClient(command, rates, log, timeout=args.policy_timeout, cancel=None,
+                                      mode=args.mode, deform=deform)) as policy:
+                checks = [probe(policy, next(manifest(args.mode, tasks=[task]))) for task in tasks]
+            result = dict(system_id=system, mode=args.mode, device=device,
+                          isolation=policy.isolation, api_model=policy.api_model, checks=checks)
+            if policy.async_settings is not None:
+                result["async_settings"] = policy.async_settings
+            print(json.dumps(result, indent=2))
         except (ValueError, OSError, PolicyError, ImportError) as exc:
             detail = ""
             if args.api_key_env:

@@ -45,10 +45,7 @@ def test_examples_without_simulator(name, flags, parts, capsys):
     assert all(check["parts"] == parts and min(check["latency_ms"]) > 0 for check in checks)
 
 
-@pytest.mark.parametrize("flags,reset,loads", [
-    ([], "reuse_process", 1), (["--restart-policy-per-episode"], "new_process", 2),
-])
-def test_preflight_async_process_lifetime(tmp_path, capsys, flags, reset, loads):
+def test_preflight_async_process_lifetime(tmp_path, capsys):
     script = tmp_path / "policy.py"
     script.write_text("""from pathlib import Path
 from dexjoco2_common.leaderboard import Policy, serve
@@ -65,15 +62,9 @@ class Probe(Policy):
         assert self.steps == [0, 3]
 serve(Probe)
 """)
-    main(["--trusted-local", "--policy-script", str(script), "--mode", ASYNC, *flags])
-    assert json.loads(capsys.readouterr().out)["async_settings"]["reset"] == reset
-    assert script.with_suffix(".log").read_text().splitlines() == ["init"] * loads
-
-
-def test_sync_rejects_async_restart_flag(capsys):
-    with pytest.raises(SystemExit):
-        main(["--trusted-local", "--restart-policy-per-episode"])
-    assert "requires --mode real_time_async" in capsys.readouterr().err
+    main(["--trusted-local", "--policy-script", str(script), "--mode", ASYNC])
+    assert json.loads(capsys.readouterr().out)["async_settings"]["reset"] == "reuse_process"
+    assert script.with_suffix(".log").read_text().splitlines() == ["init"]
 
 
 def test_observation_and_action_chunk():

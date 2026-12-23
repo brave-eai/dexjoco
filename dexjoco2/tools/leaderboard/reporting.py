@@ -88,9 +88,6 @@ def _num(value, unit=""):
 def summary(data):
     ev, results, diag = data["evaluation"], data["results"], data["diagnostics"]
     mode = "Synchronous" if ev["mode"] == "sync" else "Real-Time Async"
-    if "async_settings" in ev:
-        mode += (" · Fresh policy per episode" if ev["async_settings"]["reset"] == "new_process"
-                 else " · Policy reused per slot")
     title = f"{ev['tier'].title()} · {mode} · {ev['isolation']}"
     totals = f"{results['success']} successful · {results['failure']} failed"
     if results["mean"] is None:

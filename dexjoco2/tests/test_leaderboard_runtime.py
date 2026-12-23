@@ -22,7 +22,7 @@ pytest.importorskip("gymnasium")
 from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, digest
 from dexjoco2_common.leaderboard.manifest import Suite, manifest
 from dexjoco2_common.leaderboard.protocol import (
-    ASYNC, ASYNC_FRESH_SETTINGS, ASYNC_SETTINGS, observation_header, reset_message, validate_observation, validate_payload,
+    ASYNC, ASYNC_SETTINGS, observation_header, reset_message, validate_observation, validate_payload,
 )
 from dexjoco2_common.leaderboard.scoring import validate_result, validate_run
 from dexjoco2_common.leaderboard.timeline import Timeline, replay
@@ -813,8 +813,7 @@ def test_dead_policy_is_not_a_simulator_fault(tmp_path):
     assert row["outcome"] is None and row["termination_reason"] == "policy_error" and row["attempt"] == 1
 
 
-@pytest.mark.parametrize("settings,loads", [(ASYNC_SETTINGS, 1), (ASYNC_FRESH_SETTINGS, 2)])
-def test_async_process_lifetime_and_episode_reset(tmp_path, settings, loads):
+def test_async_process_lifetime_and_episode_reset(tmp_path):
     cases = select_cases([USB, CABINET], "standard", 1, 0, 1, mode=ASYNC)
     history = {}
     cancel = threading.Event()
@@ -822,7 +821,7 @@ def test_async_process_lifetime_and_episode_reset(tmp_path, settings, loads):
 assert header["session"] == self.episode["session"]
 print(self.hello["async_settings"]["reset"], header["session"], self.dim, flush=True)
 act[0][0] = self.dim
-return act * 50""", cancel=cancel, async_settings=settings)
+return act * 50""", cancel=cancel)
     clients = []
 
     def launch():
@@ -831,21 +830,17 @@ return act * 50""", cancel=cancel, async_settings=settings)
 
     slot = Slot(partial(Worker, history=history, failures={}, finish=4), launch, cancel)
     out = tmp_path / "run"
-    run = dict(ASYNC_RUN, async_settings=settings)
-    rows = run_episodes(cases, run, out, [slot], cancel)
-    assert len(clients) == loads and all(c.process.poll() is not None for c in clients)
+    rows = run_episodes(cases, ASYNC_RUN, out, [slot], cancel)
+    assert len(clients) == 1 and clients[0].process.poll() is not None
     assert all(row["outcome"] == "success" and row["inference_count"] == 1 for row in rows)
     events = [line.split() for line in (tmp_path / "policy.log").read_text().splitlines()]
-    assert [e[0] for e in events] == [settings["reset"]] * 2
+    assert [e[0] for e in events] == ["reuse_process"] * 2
     assert len({e[1] for e in events}) == 2
     assert [e[2] for e in events] == ["31", "62"]
     for case, dim in zip(cases, (31, 62), strict=True):
         actions, = history[case["physics_seed"]]
         assert actions[0] is None and all(a in (None, dim) for a in actions)
-    assert json.loads((out / "report.json").read_text())["evaluation"]["async_settings"] == settings
-    other = ASYNC_FRESH_SETTINGS if settings == ASYNC_SETTINGS else ASYNC_SETTINGS
-    with pytest.raises(ValueError, match="Resume configuration differs"):
-        evaluate(cases, dict(run, async_settings=other), out, [slot], cancel)
+    assert json.loads((out / "report.json").read_text())["evaluation"]["async_settings"] == ASYNC_SETTINGS
 
 
 def test_async_policy_error_discards_process_for_next_episode(tmp_path):

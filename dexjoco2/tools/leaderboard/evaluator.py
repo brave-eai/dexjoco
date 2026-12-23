@@ -200,9 +200,6 @@ class Slot:
         finally:
             if loop:
                 loop.close()
-                if run["async_settings"]["reset"] == "new_process":
-                    self.policy.close()
-                    self.policy = None
 
     def control(self, case, debug_steps, obs, loop):
         while True:

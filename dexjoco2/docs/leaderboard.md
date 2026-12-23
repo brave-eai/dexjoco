@@ -74,16 +74,11 @@ starting the simulator.
 
 ### Policy lifetime
 
-Sync and Real-Time Async both load the policy once per simulator slot by
-default. Each episode starts with a [policy reset](policy-sdk.md#2-connect-your-inference-code)
+Sync and Real-Time Async both load the policy once per simulator slot.
+Each episode starts with a [policy reset](policy-sdk.md#2-connect-your-inference-code)
 and an empty action queue. The evaluator discards the process after a policy
 or simulator error. Changing tasks or randomized scenes can still restart
 the simulator while the policy stays loaded.
-
-To run each Async episode in a fresh process, add
-`--restart-policy-per-episode` to both `check-policy` and `evaluate`.
-Use a separate output directory for each setting. The report shows which
-setting was used, and `run.json` records it under `async_settings.reset`.
 
 ### If your policy uses touch
 
@@ -201,9 +196,6 @@ Share only the validated ZIP. Your own results are **Community** submissions.
 ## Ranking rules
 
 Each leaderboard shows one result per model in each view.
-The `rank` command separates default Async runs (`real_time_async`) from
-fresh-process runs (`real_time_async_new_process`). First-inference latency
-can differ between the two settings.
 
 | View | Which result counts? |
 | --- | --- |

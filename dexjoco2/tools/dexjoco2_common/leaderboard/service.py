@@ -9,25 +9,19 @@ import struct
 from .bundle import PROTOCOL, RULES, canonical, parse
 from .sdk import Policy
 from .protocol import (ASYNC, ASYNC_SETTINGS, block_size, deform_options, end_message, observation_header,
-                       validate_async_settings, validate_payload, validate_rates, wire_blocks, wire_limit)
+                       validate_payload, validate_rates, wire_blocks, wire_limit)
 from .transport import Frames
 
 HEADER_LIMIT = 1 << 20
 BUFFER_LIMIT = 32 << 20
 
 
-def hello(rates, *, deform=None, mode="sync", async_settings=None):
+def hello(rates, *, deform=None, mode="sync"):
     validate_rates(rates)
     if mode not in RULES["modes"]:
         raise ValueError("Unknown execution mode")
-    if mode == ASYNC:
-        if async_settings is None:
-            async_settings = ASYNC_SETTINGS
-        validate_async_settings(async_settings)
-    elif async_settings is not None:
-        raise ValueError("Unexpected Async settings on Sync board")
     return dict(protocol=PROTOCOL, type="hello", mode=mode, tactile_hz=rates,
-                **({"async_settings": dict(async_settings)} if mode == ASYNC else {}),
+                **({"async_settings": dict(ASYNC_SETTINGS)} if mode == ASYNC else {}),
                 control_hz=RULES["control_hz"], action_frame=RULES["pose_frame"],
                 per_side=RULES["per_side"], rotation=RULES["rotation"], **deform_options(rates, deform))
 
@@ -93,8 +87,8 @@ def serve(backend):
         channel.within(60).send_bytes(canonical(value).encode())
 
     first = parse(channel.recv_bytes(HEADER_LIMIT))
-    if first != hello(first["tactile_hz"], deform=first.get("deform_format"), mode=first["mode"],
-                      async_settings=first.get("async_settings")):
+    expected = hello(first["tactile_hz"], deform=first.get("deform_format"), mode=first["mode"])
+    if canonical(first) != canonical(expected):
         raise ValueError("Incompatible policy handshake")
     codec = None
     if first.get("deform_format", {}).get("compression") == "lz4":

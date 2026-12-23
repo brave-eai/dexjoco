@@ -51,7 +51,7 @@ if __name__ == "__main__":
     serve(ModelPolicy)
 ```
 
-By default, both Sync and Real-Time Async reuse one policy instance per
+Both Sync and Real-Time Async reuse one policy instance per
 simulator slot, even when switching tasks. Load weights in `__init__`.
 The evaluator calls `reset` before every episode. Clear observation history,
 cached actions, recurrent state and agent memory there. Use
@@ -63,8 +63,6 @@ and pauses the policy process group between episodes. Each episode gets a
 new session, action schedule, tactile history and latency counters. Model
 loading and reset time are excluded from inference latency. The first
 prediction of every episode counts, including any lazy initialization.
-For process isolation between Async episodes, pass
-`--restart-policy-per-episode` to both `check-policy` and `evaluate`.
 
 In `predict`, apply the same image processing, tokenization and normalization
 you used during training. Make any [external API calls](../examples/leaderboard/README.md#api-agents)
@@ -191,8 +189,7 @@ match. The `feedback` flag only affects Sync request frequency.
 
 The Async report counts expired rows and pairwise blends separately.
 Action age uses the most recent observation contributing to each scheduled
-target. Use a new run directory for this schedule. Earlier Async results
-use different timing rules and cannot be resumed or ranked with these runs.
+target.
 
 ## 5. Check the adapter
 
