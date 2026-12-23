@@ -95,7 +95,7 @@ def example(mode="sync", tier="full"):
     extra = {}
     if mode == ASYNC:
         run["async_settings"] = dict(ASYNC_SETTINGS)
-        action.update(target_step=None, actions=action["actions"] * 2)
+        action.update(target_step=None, actions=action["actions"] * 30)
         clock = Timeline(False, True)
         clock.advance()
         clock.request(0, 0)

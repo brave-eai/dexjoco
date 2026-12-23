@@ -12,6 +12,8 @@ from .bundle import CONTROL_HZ, HZ, RULES, PROTOCOL, canonical
 ASYNC = "real_time_async"
 ASYNC_SETTINGS = dict(clock="measured_monotonic_ns", concurrency=1, min_delay_steps=1,
                       observations="latest", tactile_windows=8, max_parts=64,
+                      replan_ratio=0.8, chunk_origin="observation_step", single_action_origin="ready_step",
+                      overlap="linear_so3",
                       idle="stop_process_group", reset="new_process")
 
 

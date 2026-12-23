@@ -1,9 +1,11 @@
 """Model-side adapter for local hand-first, midpoint-frame LeRobot checkpoints."""
 
+from collections import deque
 import os
 from pathlib import Path
 import sys
 
+from dexjoco2_common.leaderboard.protocol import ASYNC
 from dexjoco2_common.leaderboard.service import serve
 
 
@@ -43,6 +45,10 @@ class LeRobotPolicy:
         if self.active > self.dim:
             raise ValueError("A right-only model cannot control two arms")
         self.instruction = reset["instruction"]
+        self.async_mode = reset["mode"] == ASYNC
+        cfg = self.model.config
+        self.history = (deque(maxlen=cfg.n_obs_steps)
+                        if self.async_mode and cfg.type in ("diffusion", "diffusion_deform") else None)
         self.np.random.seed(reset["policy_seed"])
         self.torch.manual_seed(reset["policy_seed"])
         for component in (self.model, self.pre, self.post):
@@ -52,6 +58,29 @@ class LeRobotPolicy:
                 if step.wrists_first:
                     raise ValueError("Legacy wrist-first checkpoint")
                 step.right_only = self.active < self.dim
+
+    def _predict(self, batch):
+        """Expose complete predictions to Async and keep Sync's native queue."""
+        if not self.async_mode:
+            return self.model.select_action(batch)
+        # Direct Diffusion calls need the time axis normally built inside
+        # select_action. Keep received observations, never cached actions.
+        if self.history is not None:
+            self.history.append(batch)
+            while len(self.history) < self.history.maxlen:
+                self.history.appendleft(batch)
+            batch = dict(batch)
+            for key in self.features:
+                batch[key] = self.torch.stack([obs[key] for obs in self.history], dim=1)
+        predict = getattr(self.model, "predict_action_chunk", None)
+        if callable(predict):
+            try:
+                return predict(batch)
+            except NotImplementedError:
+                # Single-step LeRobot actors may explicitly reject chunking.
+                if getattr(self.model.config, "n_action_steps", 1) > 1:
+                    raise
+        return self.model.select_action(batch)
 
     def act(self, header, buffers):
         torch = self.torch
@@ -73,10 +102,13 @@ class LeRobotPolicy:
             batch = self.pre(batch)
             if self.active < self.dim and "observation.state" in batch:
                 batch["observation.state"][..., self.active:] = 0
-            action = self.post(self.model.select_action(batch))
-        if tuple(action.shape) != (1, self.dim):
+            output = self._predict(batch)
+            actions = self.post(output["action"] if isinstance(output, dict) else output)
+            if actions.ndim == 2:
+                actions = actions.unsqueeze(1)
+        if actions.ndim != 3 or actions.shape[0] != 1 or not actions.shape[1] or actions.shape[2] != self.dim:
             raise ValueError("Unexpected policy output shape")
-        return [action[0, :self.active].tolist()]
+        return actions[0, :, :self.active].tolist()
 
 
 if __name__ == "__main__":

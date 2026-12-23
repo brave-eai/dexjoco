@@ -4,7 +4,8 @@ from .bundle import CONTROL_HZ, HZ, is_digest
 from .protocol import earliest_step, integer
 
 TICKS = HZ // CONTROL_HZ
-COUNTERS = {"wall_ns", "held_steps", "age_steps", "offered", "expired", "replaced", "unused", "dropped_windows"}
+COUNTERS = {"wall_ns", "held_steps", "age_steps", "offered", "expired", "blended", "replaced", "unused",
+            "dropped_windows"}
 
 
 def validate_timing(row, mode):
@@ -30,7 +31,8 @@ def validate_timing(row, mode):
     previous = t["latency_ns"][:-1]
     if sum(previous) > t["wall_ns"] or sum(earliest_step(0, ns) for ns in previous) >= steps:
         raise ValueError("Inferences cannot fit on one Async channel")
-    if (t["offered"] != used + t["expired"] + t["replaced"] + t["unused"]
+    # Each pairwise blend reduces two scheduled targets to one.
+    if (t["offered"] != used + t["expired"] + t["blended"] + t["replaced"] + t["unused"]
             or not used <= t["age_steps"] <= used * (steps - 1)):
         raise ValueError("Inconsistent Async action accounting")
 

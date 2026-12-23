@@ -25,9 +25,10 @@ from dexjoco2_common.leaderboard.protocol import (
     ASYNC, ASYNC_SETTINGS, observation_header, reset_message, validate_observation, validate_payload,
 )
 from dexjoco2_common.leaderboard.scoring import validate_result, validate_run
+from dexjoco2_common.leaderboard.timeline import Timeline, replay
 from dexjoco2_common.leaderboard.timing import timing_report
 from dexjoco2_common.tacmap_image import TACMAP_ENCODING, tacmap_image
-from tools.leaderboard.async_loop import AsyncLoop
+from tools.leaderboard.async_loop import AsyncLoop, blend_actions
 from tools.leaderboard.evaluator import Slot, evaluate, pin, publish, result
 from tools.leaderboard.progress import Progress, lines
 from tools.leaderboard.reporting import report
@@ -844,6 +845,74 @@ def test_async_evaluation_retry_resume_and_trace(tmp_path):
     path.write_text(json.dumps(record))
     with pytest.raises(ValueError):
         evaluate([ASYNC_CASE], ASYNC_RUN, out, [slot], cancel)
+
+
+@pytest.mark.parametrize("arms", [1, 2])
+def test_async_overlap_interpolates_each_wrist_on_so3(arms):
+    # Two opposite turns about Z. Linear interpolation of 6D would
+    # collapse the axes at the halfway point of the right wrist.
+    a = state(arms).reshape(arms, 31)
+    b = a.copy()
+    b[:, :25] = np.arange(1, arms + 1)[:, None]
+    b[0, 25:] = [-1, 0, 0, 0, -1, 0]
+    if arms == 2:
+        b[1, 25:] = [0, -2, 0, 3, 1, 0]  # Unnormalized prediction for -90 degrees.
+    result = np.array(blend_actions([a.ravel()] * 3, [b.ravel()] * 3)).reshape(3, arms, 31)
+    for i, angle in enumerate([np.pi, -np.pi/2][:arms]):
+        for j, w in enumerate([.25, .5, .75]):
+            row = result[j, i]
+            np.testing.assert_allclose(row[:25], w * (i + 1))
+            c, s = np.cos(w * angle), np.sin(w * angle)
+            np.testing.assert_allclose(row[25:], [c, s, 0, -s, c, 0], atol=1e-7)
+
+
+def test_async_timestamp_alignment_blend_and_replay():
+    t = Timeline(False, True, blend=blend_actions)
+    for step in range(14):
+        action, send = t.advance()
+        assert send == (step in (0, 7))
+        if send:
+            stamp = step * 40 * MS
+            t.request(step, stamp)
+            chunk = np.tile(state(1), (30, 1))
+            chunk[:, 0] = np.arange(30) + step
+            chunk[:, 22] = int(step > 0)
+            t.receive(stamp + 80 * MS, None, 0, chunk.tolist())
+            t.complete(stamp + 80 * MS)
+        if step < 3:
+            assert action is None
+        else:
+            assert action[0] == pytest.approx(step)
+            assert action[22] == pytest.approx(max(0, step - 9) / 21)
+    assert t.pending[29][2][22] == pytest.approx(20/21)
+    assert t.pending[30][2][22] == t.pending[36][2][22] == 1
+    trace, m = t.finish(600 * MS)
+    assert (m["expired"], m["blended"], m["replaced"], m["unused"]) == (6, 20, 0, 23)
+    assert trace["steps"][10] == [1, 0, 3]
+    assert trace["requests"][1]["windows"] == 7
+    assert replay(trace, m["wall_ns"]) == m
+    trace["requests"][1]["parts"][0]["blended"] = 0
+    with pytest.raises(ValueError, match="Inconsistent action schedule"):
+        replay(trace, m["wall_ns"])
+
+
+def test_live_async_chunk_policy_replans_before_buffer_drains(tmp_path):
+    actor = scripted_policy(tmp_path, """act[0][0] = header["step"]
+return act * 30""")
+    with closing(actor()) as policy:
+        policy.start(ASYNC_CASE)
+        obs = observation(ASYNC_CASE)
+        start = time.monotonic_ns()
+        with closing(AsyncLoop(policy, start)) as loop:
+            actions = [loop.action(step, obs) for step in range(14)]
+            trace, timing = loop.finish(time.monotonic_ns() - start)
+        policy.end()
+    first, second = trace["requests"]
+    assert first["step"] == 0 and second["step"] == 7
+    ready = second["parts"][0]["ready_step"]
+    assert 0 < actions[ready][0] < 7
+    assert timing["blended"] == 30 - ready
+    assert replay(trace, timing["wall_ns"]) == timing
 
 
 def test_streamed_action_ready_before_final_reply(tmp_path):

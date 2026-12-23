@@ -138,11 +138,50 @@ apply the same mask or padding for the inactive arm that you used in training.
 
 ### Action timing
 
-In Sync, the first action applies to the current step. In Real-Time Async,
-the evaluator schedules it at the first available step after inference.
-Both modes accept the same return shapes. With action sequences or slow
-inference, `predict` calls can skip steps. Use `obs.step` to track elapsed
-control time.
+In **Sync**, the simulator waits for the policy. The first action applies
+to the current step. By default the evaluator uses the entire sequence
+before requesting another one.
+
+In **Real-Time Async**, the evaluator uses the DexJoCo 1 OpenPI scheduling
+rule for every policy. Return all predicted rows together. Keeping an action
+queue inside `predict` hides those rows from the evaluator.
+
+1. The evaluator sends the latest observation at step zero. Only one request
+   can run at a time. New camera frames never cancel a running inference.
+2. A sequence of `H` actions starts at `obs.step`. The response becomes
+   available after the measured latency rounded up to 30 Hz steps, with
+   a minimum delay of one step. The evaluator skips rows whose steps have
+   passed. If the entire sequence expires, it contributes no targets.
+3. The evaluator blends each contiguous overlap with the previous plan.
+   For an overlap of `L` steps, the new weight increases from `1/(L+1)` to
+   `L/(L+1)`. Finger joints and wrist positions use linear interpolation.
+   Wrist rotations follow the shortest arc on SO(3), separately for each
+   arm. The remainder of the new plan is appended.
+4. Once the request finishes, the evaluator requests a new plan when fewer
+   than `0.8 × H` consecutive targets remain, including the current step.
+   It continues executing scheduled targets while the next request runs.
+   An empty slot holds the last target, or the reset target at startup.
+
+For example, a 30-step prediction at step 0 covers steps 0–29. With a
+three-step delay, execution starts at row 3 (zero-based). At step 6 there
+are 24 targets left. At step 7 there are 23, so the evaluator sends the
+latest observation. If the next response arrives at step 10, it blends
+steps 10–29 and adds steps 30–36. Use `obs.step` to track elapsed time.
+
+An untimed **single action** (including a one-row array) applies at the
+first available control step. The evaluator can request another as soon
+as the channel is free. This keeps single-step policies usable with delay.
+
+For streaming, `ActionChunk(target_step=...)` sets the absolute start
+step explicitly. Within one response, a higher `revision` replaces earlier
+targets for the same steps. The horizon spans all parts of that response.
+Across observations, overlapping targets blend even when the revisions
+match. The `feedback` flag only affects Sync request frequency.
+
+The Async report counts expired rows and pairwise blends separately.
+Action age uses the most recent observation contributing to each scheduled
+target. Use a new run directory for this schedule. Earlier Async results
+use different timing rules and cannot be resumed or ranked with these runs.
 
 ## 5. Check the adapter
 

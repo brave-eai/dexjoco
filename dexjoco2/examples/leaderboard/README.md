@@ -33,8 +33,8 @@ dexjoco2-leaderboard check-policy --policy-script /path/to/policy.py
 | [Hold the current pose](hold_policy.py) | No extra options |
 | [RGB and state](rgb_policy.py) | No extra options |
 | [Finger wrench and deformation maps](tactile_policy.py) | `--finger-wrench 120 --deform-map 60` |
-| [Return several actions at once](action_chunk_policy.py) | No extra options |
-| [Update planned actions during execution](async_policy.py) | `--mode real_time_async` |
+| [Return a full plan for automatic replanning and blending](action_chunk_policy.py) | `--mode real_time_async` |
+| [Revise targets within a streamed response](async_policy.py) | `--mode real_time_async` |
 
 ## API agents
 
@@ -54,6 +54,13 @@ prediction so Async includes the time spent waiting for responses.
 
 For an RGB and state model, use your LeRobot interpreter and the local
 checkpoint directory. Use a custom policy for tactile models.
+
+Sync uses LeRobot's `select_action`. Async uses the full output of
+`predict_action_chunk` with the [shared timing rules](../../docs/policy-sdk.md#action-timing).
+The evaluator uses the returned row count, even when the checkpoint's
+`n_action_steps` would shorten playback in Sync. Diffusion policies receive
+a history of the latest delivered observations, padded with the first frame
+at reset.
 
 ```bash
 dexjoco2-leaderboard check-policy \

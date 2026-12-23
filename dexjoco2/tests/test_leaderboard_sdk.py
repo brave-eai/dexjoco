@@ -10,6 +10,7 @@ import struct
 import sys
 import threading
 import time
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -256,6 +257,23 @@ def test_cancel_handshake_and_reap_process(tmp_path):
         os.kill(int(marker.read_text()), 0)
 
 
+def test_lerobot_async_single_step_actor():
+    from tools.leaderboard.lerobot import LeRobotPolicy
+
+    def single_only(batch):
+        raise NotImplementedError
+
+    adapter = LeRobotPolicy.__new__(LeRobotPolicy)
+    adapter.model = SimpleNamespace(config=SimpleNamespace(n_action_steps=1),
+                                    predict_action_chunk=single_only, select_action=lambda x: x["state"])
+    adapter.async_mode = True
+    adapter.history = None
+    assert adapter._predict({"state": 5}) == 5
+    adapter.model.config.n_action_steps = 30
+    with pytest.raises(NotImplementedError):
+        adapter._predict({"state": 5})
+
+
 def test_lerobot_adapter_with_local_act_checkpoint(tmp_path, capsys):
     pytest.importorskip("lerobot", minversion="0.7.1")
     import torch
@@ -267,7 +285,7 @@ def test_lerobot_adapter_with_local_act_checkpoint(tmp_path, capsys):
     # This is an untrained CPU fixture. No training dataset or remote weights.
     cfg = ACTConfig(
         device="cpu", push_to_hub=False, pretrained_backbone_weights=None,
-        chunk_size=2, n_action_steps=2, use_vae=False, dim_model=32, n_heads=4,
+        chunk_size=8, n_action_steps=2, use_vae=False, dim_model=32, n_heads=4,
         dim_feedforward=64, n_encoder_layers=1, n_decoder_layers=1,
         input_features={
             "observation.state": PolicyFeature(FeatureType.STATE, (62,)),
@@ -284,6 +302,52 @@ def test_lerobot_adapter_with_local_act_checkpoint(tmp_path, capsys):
         processor.save_pretrained(path)
     main(["--trusted-local", "--checkpoint", str(path)])
     assert [r["action_dim"] for r in json.loads(capsys.readouterr().out)["checks"]] == [31, 62]
+    command = launch_command(sys.executable, None, path, trusted_local=True)
+    with closing(PolicyClient(command, {}, tmp_path / "act.log", timeout=60, cancel=None, mode=ASYNC)) as client:
+        client.start(next(manifest(ASYNC, tasks=["insert_usb"])))
+        for step in (0, 2):
+            (message, final), = client.responses(*synthetic(client.reset, step, 1))
+            assert final and message["target_step"] is None
+            assert np.shape(message["actions"]) == (8, 31)
+        client.end()
+
+
+def test_lerobot_async_diffusion_observation_history(tmp_path):
+    pytest.importorskip("lerobot", minversion="0.7.1")
+    pytest.importorskip("diffusers")
+    import torch
+    from lerobot.configs import FeatureType, NormalizationMode, PolicyFeature
+    from lerobot.policies.diffusion.configuration_diffusion import DiffusionConfig
+    from lerobot.policies.diffusion.modeling_diffusion import DiffusionPolicy
+    from lerobot.policies.factory import make_pre_post_processors
+    from tools.leaderboard.lerobot import LeRobotPolicy
+
+    cfg = DiffusionConfig(
+        device="cpu", push_to_hub=False, pretrained_backbone_weights=None,
+        n_obs_steps=2, horizon=8, n_action_steps=4, down_dims=(16, 32), num_inference_steps=1,
+        resize_shape=(64, 64), input_features={
+            "observation.state": PolicyFeature(FeatureType.STATE, (31,)),
+            "observation.images.ego": PolicyFeature(FeatureType.VISUAL, (3, 480, 640)),
+        },
+        output_features={"action": PolicyFeature(FeatureType.ACTION, (31,))},
+        normalization_mapping={k: NormalizationMode.IDENTITY for k in ("STATE", "VISUAL", "ACTION")},
+    )
+    with torch.random.fork_rng(devices=[]):
+        DiffusionPolicy(cfg).save_pretrained(tmp_path)
+    for processor in make_pre_post_processors(cfg):
+        processor.save_pretrained(tmp_path)
+    model = LeRobotPolicy(tmp_path)
+    episode = reset_message(next(manifest(ASYNC, tasks=["insert_usb"])), "test", {})
+    model.reset(episode)
+    for step in (0, 3):
+        header, data = synthetic(episode, step, 1)
+        buffers = {s["name"]: b for s, b in zip(header["buffers"], data, strict=True)}
+        buffers["proprioception"] = struct.pack("<f", step) + buffers["proprioception"][4:]
+        actions = model.act(header, buffers)
+        assert np.shape(actions) == (4, 31)
+        assert [row["observation.state"][0, 0].item() for row in model.history] == [0, step]
+    model.reset(episode)
+    assert not model.history
 
 
 @pytest.fixture

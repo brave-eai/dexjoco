@@ -144,7 +144,8 @@ def results(cases, run, succeeds):
     if run["mode"] == ASYNC:
         # Ten 80 ms single-target inferences in 30 steps. The last target arrives too late.
         extra["timing"] = dict(wall_ns=2_000_000_000, trace_sha256="f" * 64, latency_ns=[80 * MS] * 10,
-                               held_steps=21, age_steps=27, offered=10, expired=0, replaced=0, unused=1, dropped_windows=0)
+                               held_steps=21, age_steps=27, offered=10, expired=0, blended=0,
+                               replaced=0, unused=1, dropped_windows=0)
     for case in cases:
         ok = succeeds(case)
         yield dict(protocol=case["protocol"], episode_id=case["episode_id"], case_sha256=digest(case),
@@ -368,13 +369,67 @@ def test_revisions_only_replace_unexecuted_targets():
         replay(trace, m["wall_ns"])
 
 
-def test_open_loop_uses_last_covered_step_for_next_request():
+@pytest.mark.parametrize("feedback", [False, True])
+@pytest.mark.parametrize("horizon,second", [(30, 7), (50, 11), (7, 2)])
+def test_async_replans_below_remaining_threshold(horizon, second, feedback):
+    t = Timeline(feedback, False)
+    for step in range(second + 1):
+        action, send = t.advance()
+        assert action == (step if step else None)
+        assert send == (step in (0, second))
+        if send:
+            stamp = step * 40 * MS
+            t.request(step, stamp)
+            t.receive(stamp + 10 * MS, None, 0, range(horizon))
+            t.complete(stamp + 10 * MS)
+    trace, metrics = t.finish(1000 * MS)
+    assert metrics["expired"] == 1
+    assert replay(trace, metrics["wall_ns"]) == metrics
+
+
+def test_async_slow_chunks_expire_and_single_targets_remain_usable():
     t = Timeline(False, False)
-    t.advance()
+    assert t.advance() == (None, True)
     t.request(0, 0)
-    t.receive(0, None, 0, [4, 5, 6])
-    t.complete(0)
-    assert [t.advance() for _ in range(3)] == [(4, False), (5, False), (6, True)]
+    t.receive(80 * MS, None, 0, [1, 2, 3])
+    t.complete(80 * MS)
+    assert [t.advance() for _ in range(3)] == [(None, False), (None, False), (None, True)]
+    t.request(3, 100 * MS)
+    t.receive(140 * MS, None, 0, [5])
+    t.complete(140 * MS)
+    assert t.advance() == (None, False)
+    assert t.advance() == (5, True)
+    t.request(5, 170 * MS)
+    t.receive(180 * MS, None, 0, [6])
+    t.complete(180 * MS)
+    trace, metrics = t.finish(180 * MS)
+    assert (metrics["expired"], metrics["held_steps"], metrics["unused"]) == (3, 5, 1)
+    assert replay(trace, metrics["wall_ns"]) == metrics
+
+
+def test_async_shorter_streamed_plan_controls_next_request():
+    t = Timeline(True, False, blend=lambda a, b: [(x + y) / 2 for x, y in zip(a, b, strict=True)])
+    assert t.advance() == (None, True)
+    t.request(0, 0)
+    t.receive(10 * MS, None, 9, [10] * 30)
+    t.complete(10 * MS)
+    for step in range(1, 8):
+        assert t.advance() == (10, step == 7)
+    t.request(7, 250 * MS)
+    t.receive(260 * MS, 8, 0, [20] * 5)
+    t.receive(265 * MS, 9, 1, [21])
+    t.complete(270 * MS)
+    # A previous observation's revision 9 cannot block this new plan.
+    # The single-row refinement must not reset the horizon to one.
+    assert t.advance() == (15, False)
+    assert t.advance() == (21, False)
+    assert t.advance() == (15, True)
+    t.request(10, 350 * MS)
+    t.receive(365 * MS, None, 0, [30])
+    t.complete(365 * MS)
+    trace, metrics = t.finish(380 * MS)
+    assert (metrics["blended"], metrics["replaced"]) == (5, 1)
+    assert replay(trace, metrics["wall_ns"]) == metrics
 
 
 @pytest.fixture

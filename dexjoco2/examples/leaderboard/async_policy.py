@@ -4,8 +4,6 @@ from dexjoco2_common.leaderboard import ActionChunk, Policy, serve
 
 
 class StreamingPolicy(Policy):
-    feedback = True
-
     def predict(self, obs):
         yield ActionChunk([obs.state] * 4, target_step=obs.step + 1)
         # A more expensive controller could refine the last two targets here.

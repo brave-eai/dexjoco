@@ -139,6 +139,7 @@ def markdown(data):
     if "async" in perf:
         timing = perf["async"]
         lines += [f"- Held actions · {_pct(timing['hold_rate'])} · Expired actions · {_pct(timing['expiry_rate'])}",
+                  f"- Overlapping targets blended · {timing['blended']:,}",
                   f"- Mean action age · {_num(timing['mean_action_age_ms'], ' ms')}"]
     if "local" in perf:
         local = perf["local"]

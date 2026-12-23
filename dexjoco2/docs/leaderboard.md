@@ -54,7 +54,12 @@ Set `MODE` to one of the two execution modes. Each has its own ranking.
 | Mode | How the simulator handles response time |
 | --- | --- |
 | Synchronous (`sync`) | Simulation pauses while your policy computes an action. |
-| Real-Time Async (`real_time_async`) | The robot's actions are delayed by your policy's response time. |
+| Real-Time Async (`real_time_async`) | The simulator keeps stepping during inference. The evaluator requests a new plan when less than 80% of the action horizon remains and blends overlapping targets. |
+
+All Async policies use the [same scheduling rules](policy-sdk.md#action-timing).
+Return the full predicted sequence so the evaluator can align it to the
+observation and discard steps that elapsed during inference. A single
+untimed action applies at the first available control step.
 
 ```bash
 POLICY=/path/to/my_policy
