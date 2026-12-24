@@ -237,8 +237,9 @@ class UnifiedEnv(gym.Env):
             SimpleNamespace(camera_config="recorded", camera_width=None, camera_height=None),
         )
         # The fixture defines the initial state, camera calibration and control rate.
+        visual_seed = getattr(self.episode, "visual_seed", None)
         randomization = ReplayRandomization(
-            SimpleNamespace(random=False),
+            SimpleNamespace(random=visual_seed is not None, random_seed=visual_seed),
             self.task_name,
             self.episode.metadata["episode_id"],
         )
@@ -253,6 +254,8 @@ class UnifiedEnv(gym.Env):
             camera_resolution=plan.source_resolution,
             layout_factory=scene_layout_factory(scene),
             stage_setup=randomization.apply,
+            tactile_device=os.getenv("DEXJOCO2_SIM_DEVICE", "cuda:0"),
+            tactile_depth_enabled="deform_map" in getattr(self.episode, "tactile_hz", {"deform_map": 30}),
             layout_recipe=(
                 self.episode.reset_recipe["layout"]
                 if self.initialization == "demo" and self.episode.reset_recipe.get("type") == "scene_layout"
@@ -282,11 +285,10 @@ class UnifiedEnv(gym.Env):
             self._restore()
         stage("camera_rig")
         self.cameras = create_replay_camera_rig(
-            # Evaluation uses calibrated optics without replay appearance augmentation.
             self.native_task,
             self.session,
             plan,
-            randomization=SimpleNamespace(camera_configuration=lambda stage, config, kind: config),
+            randomization=randomization,
         )
         self.cameras.set_enabled(True)
         metadata = self.episode.metadata
@@ -394,18 +396,26 @@ class UnifiedEnv(gym.Env):
                           sim_time=np.float64(self.runtime.world.current_time))
             self.recorded_sample = freeze_sample(fields, images)
         masked = self.contract.get("masked_cameras", ())
+        if getattr(self, "leaderboard", False):
+            extra = self.tactile_window.boundary(self.session.tick, self.runtime.world.current_time, fields)
+        else:
+            extra = tactile_observation(fields, self.contract["sides"], self.tactile_modalities, self.tactile_encoding)
         self._last_images = {
             c: np.zeros_like(images[c]) if c in masked else images[c].copy()
             for c in self.contract["cameras"]
         }
         return {
-            **tactile_observation(fields, self.contract["sides"], self.tactile_modalities, self.tactile_encoding),
+            **extra,
             "agent_pos": encode_state(fields["wrist_pose"], fields["robot_joint_position"], self.contract, self._policy_frame()),
             "pixels": self._last_images,
         }
 
     def _convert_action(self, action):
         from dexjoco2.control.actions import validate_action
+
+        if action is None and getattr(self, "leaderboard", False):
+            # The measured pose can differ from the controller's targets at reset.
+            return validate_action(self._held_action.reshape(58))
 
         from tools.training.common.policy_contract import decode_policy_action
 
@@ -439,12 +449,25 @@ class UnifiedEnv(gym.Env):
             self.seed_trace.write("physics_request", world_action=full_action,
                                   physics_tick=self.session.tick, sim_time=self.runtime.world.current_time)
         was_success = bool(self.native_task.state.succeed)
-        count = self.session.step(self.native_task, full_action)
+        if getattr(self, "leaderboard", False):
+            def finished():
+                state = self.native_task.state
+                if self.sensors:
+                    self.tactile_window.substep(self.session.tick, self.native_task.tactile)
+                return state.done or state.succeed
+
+            count = self.session.step(self.native_task, full_action, stop_condition=finished)
+        else:
+            count = self.session.step(self.native_task, full_action)
         self._row += 1
         self.last_executed_steps = count
         horizon = self._row >= self._max_episode_steps
         state = self.native_task.state
         terminated = bool(state.done and not state.truncated)
+        if getattr(self, "leaderboard", False):
+            if getattr(state, "physics_error", False):
+                raise SimulatorFault("Invalid task physics")
+            terminated |= bool(state.succeed)
         truncated = bool(state.truncated or (horizon and not terminated))
         self._finished = terminated or truncated
         reward = float(self.native_task.state.succeed and not was_success)

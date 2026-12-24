@@ -13,6 +13,9 @@ in physics, or render new camera views from recorded states.
 
 From the repository root, run `cd dexjoco2` once before following this guide.
 
+**[Evaluate your policy on the DexJoCo2 Leaderboard](docs/leaderboard.md).**
+Compare success rates across 18 simulated tasks, with or without tactile input.
+
 **Train and evaluate a policy.** [Set up LeRobot](tools/training/README.md#1-set-up-the-environments-and-policies)
 and [download the tasks and videos you need](tools/training/README.md#download-lerobot-data).
 Include fingertip videos for policies that use deformation maps. All downloads

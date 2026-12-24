@@ -9,10 +9,10 @@ import subprocess
 import time
 import traceback
 import uuid
-from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import CancelledError, ThreadPoolExecutor, wait
 from functools import partial
 from io import BytesIO
-from multiprocessing.connection import Listener
+from multiprocessing.connection import Listener, answer_challenge, deliver_challenge
 from pathlib import Path
 
 import gymnasium as gym
@@ -20,16 +20,21 @@ import numpy as np
 from gymnasium import spaces
 from gymnasium.vector.utils import batch_space, concatenate, create_empty_array
 
-from tools.training.common.policy_contract import tactile_features
+from dexjoco2_common.leaderboard.transport import Frames, reap
+from tools.training.common.policy_contract import HAND_FIRST, MIDPOINT_FRAME, tactile_features
 from tools.training.common.sim.seed_trace import SimulatorFault, archive_failure
 
 
-LEROBOT_SIM = {
-    "fps": 30,
-    "control_mode": "eef_pose",
-    "semantics": "dexjoco2-absolute-world-matrix-columns6d-hand-rad-v1",
-    "robot_type": "panda_sharpa",
-}
+def sim_settings(task, *, contract, **kwargs):
+    """Describe the action layout selected by the very same policy converter."""
+    if contract["state_layout"] == HAND_FIRST and contract["action_frame"] == MIDPOINT_FRAME:
+        layout = "dual-base-midpoint-flu-hand-rad-xyz-m-matrix-columns6d"
+    elif contract["state_layout"] in ("per_side", "wrists_then_hands") and contract["action_frame"] == "absolute_world":
+        layout = "absolute-world-xyz-m-matrix-columns6d-hand-rad"
+    else:
+        raise ValueError("Inconsistent action frame and feature layout")
+    return dict(fps=contract["fps"], control_mode="eef_pose", semantics="dexjoco2-" + layout,
+                robot_type="panda_sharpa")
 
 
 def parse_sim_devices(value):
@@ -43,7 +48,7 @@ class IsaacProcessEnv(gym.Env):
     """Expose one independent simulation interpreter as a Gymnasium environment."""
 
     render_mode = "rgb_array"
-    metadata = {"render_modes": ["rgb_array"], "render_fps": LEROBOT_SIM["fps"]}
+    metadata = {"render_modes": ["rgb_array"], "render_fps": 30}
 
     def __init__(
         self,
@@ -61,30 +66,40 @@ class IsaacProcessEnv(gym.Env):
         tactile_modalities=(),
         planned_seed=None, slot=None, startup_attempt=1,
         worker_module="tools.training.common.sim.sim_worker",
+        cancel=None,
+        trace_root=None,
+        socket_dir=None,
+        on_worker_log=None,
+        pending_exits=None,
     ):
         """Initialize the view or worker resources, releasing partial resources on failure."""
-        self._worker = self._connection = None
+        self._worker = self._connection = self.descriptor = None
         self._closed = False
+        self._pending_exits = pending_exits
+        if pending_exits is not None:
+            pending_exits.wait(cancel)
         self._ego = None
         self.timeout = timeout
+        self._trace_root = trace_root
         directory = Path(ipc_dir)
         directory.mkdir(parents=True, exist_ok=True)
         self.recording_plan = directory / "recording.json"
         self.task_name = contract["task"]
         token = uuid.uuid4().hex
-        socket_path = str(directory / (token + ".sock"))
+        socket_path = str(Path(socket_dir or directory) / (token + ".sock"))
         if len(os.fsencode(socket_path)) >= 104:
             raise ValueError("Unix socket path too long; select a shorter shared --ipc-dir")
         auth = os.urandom(32)
         log = directory / (token + ".log")
         self.log_path = log
+        self._on_worker_log = on_worker_log
         self._failure_saved = False
         self._context = dict(task=self.task_name, device=device, worker_command=worker_command,
                              reset_episode=str(reset_episode), initialization=initialization, cpus=list(cpu_ids or []),
                              kit_args=kit_args, slot=slot, planned_seed=planned_seed, startup_attempt=startup_attempt,
                              timeout=timeout, phase="startup", seed=None, step=0, started_at=time.time())
         try:
-            with Listener(socket_path, family="AF_UNIX", authkey=auth) as listener:
+            with Listener(socket_path, family="AF_UNIX") as listener:
                 with log.open("wb") as output:
                     self._worker = subprocess.Popen(
                         [
@@ -99,13 +114,16 @@ class IsaacProcessEnv(gym.Env):
                         ],
                         stdout=output,
                         stderr=subprocess.STDOUT,
+                        start_new_session=True,
                     )
-                print(
-                    f"ISAAC_WORKER pid={self._worker.pid} device={device} log={log}",
-                    flush=True,
-                )
+                if on_worker_log is None:
+                    print(f"ISAAC_WORKER pid={self._worker.pid} device={device} log={log}", flush=True)
+                else:
+                    on_worker_log(log)
                 deadline = time.monotonic() + timeout
-                while not select.select([listener._listener._socket], [], [], 0.2)[0]:
+                while not select.select([listener._listener._socket], [], [], min(0.1, timeout))[0]:
+                    if cancel is not None and cancel.is_set():
+                        raise CancelledError()
                     if self._worker.poll() is not None:
                         # A bad command, missing module or failed docker exec is not a physics fault.
                         code = self._worker.returncode
@@ -115,6 +133,11 @@ class IsaacProcessEnv(gym.Env):
                     if time.monotonic() >= deadline:
                         raise TimeoutError(f"Worker did not connect; see {log}")
                 self._connection = listener.accept()
+                self._frames = Frames(self._connection.fileno(), cancel=cancel)
+                # Bound both halves of mutual authentication with one deadline.
+                self._frames.within(min(timeout, 10))
+                deliver_challenge(self._frames, auth)
+                answer_challenge(self._frames, auth)
             self._send(
                 {
                     "contract": contract,
@@ -146,6 +169,7 @@ class IsaacProcessEnv(gym.Env):
                        if k.startswith(("tactile.", "finger_wrench."))},
                 }
             )
+            self.descriptor = desc
         except BaseException as exc:
             try:
                 self.close()
@@ -161,26 +185,21 @@ class IsaacProcessEnv(gym.Env):
         try:
             path = archive_failure(self.log_path, self._context, exc, self._worker)
             self._failure_saved = True
-            print(f"ISAAC_FAILURE {path}", flush=True)
+            if self._on_worker_log is None:
+                print(f"ISAAC_FAILURE {path}", flush=True)
+            else:
+                self._on_worker_log(path / "failure.json")
         except Exception as diagnostic_error:
             print(f"ISAAC_FAILURE archive error: {diagnostic_error}; log={self.log_path}", flush=True)
 
     def _send(self, data):
-        self._connection.send_bytes(json.dumps(data, allow_nan=False).encode())
+        self._frames.within(self.timeout).send_bytes(json.dumps(data, allow_nan=False).encode())
 
     def _recv_bytes(self, limit, timeout):
-        try:
-            if not self._connection.poll(timeout):
-                raise TimeoutError(f"Isaac worker timeout, see {self.log_path}")
-            return self._connection.recv_bytes(limit)
-        except OSError as exc:
-            # multiprocessing raises plain OSError for EOF halfway through a frame.
-            if str(exc) != "got end of file during message":
-                raise
-            raise SimulatorFault(f"Worker disconnected mid-message, see {self.log_path}") from exc
+        return self._frames.within(timeout).recv_bytes(limit)
 
     def _observe(self):
-        with np.load(BytesIO(self._recv_bytes(64 * 1024**2, 30)), allow_pickle=False) as arrays:
+        with np.load(BytesIO(self._recv_bytes(64 * 1024**2, min(30, self.timeout))), allow_pickle=False) as arrays:
             pixels = {key.split("/", 1)[1]: arrays[key] for key in arrays.files if key.startswith("pixels/")}
             observation = {key: arrays[key] for key in arrays.files if not key.startswith("pixels/")}
         self._ego = pixels["ego"]
@@ -198,7 +217,7 @@ class IsaacProcessEnv(gym.Env):
                     and plan["first_seed"] <= seed < plan["first_seed"] + plan["count"]):
                 destination = str(Path(plan["directory"]) / self.task_name)
         trace_path = None
-        trace_root = os.getenv("DEXJOCO_EVAL_TRACE_DIR")
+        trace_root = self._trace_root or os.getenv("DEXJOCO_EVAL_TRACE_DIR")
         if plan and plan["trace_root"] and self.task_name in plan["tasks"]:
             trace_root = plan["trace_root"]
         if trace_root:
@@ -216,8 +235,8 @@ class IsaacProcessEnv(gym.Env):
     def _reset_worker(self, seed, destination, max_steps, trace_path):
         self._send({"command": "reset", "seed": seed, "destination": destination, "max_steps": max_steps,
                     "trace_path": trace_path, "worker_log": str(self.log_path)})
-        self._receive()
-        return self._observe(), {}
+        result = self._receive()
+        return self._observe(), result
 
     def render(self):
         if self._ego is None:
@@ -237,21 +256,18 @@ class IsaacProcessEnv(gym.Env):
         if self._closed:
             return
         self._closed = True
+        grace = 0
         if self._connection is not None:
-            if self._worker is not None and self._worker.poll() is None:
+            # Never send a close command into an incomplete handshake or a failed frame.
+            if self.descriptor is not None and not self._failure_saved and self._worker.poll() is None:
                 try:
-                    self._send({"command": "close"})
-                except OSError:
+                    self._frames.within(0.2).send_bytes(b'{"command":"close"}')
+                    grace = 6
+                except (OSError, CancelledError):
                     pass
             self._connection.close()
-        elif self._worker is not None and self._worker.poll() is None:
-            self._worker.terminate()
         if self._worker is not None:
-            try:
-                self._worker.wait(timeout=8)
-            except subprocess.TimeoutExpired:
-                self._worker.kill()
-                self._worker.wait()
+            reap(self._worker, grace, label=f"simulator {self._context['device']}", pending=self._pending_exits)
 
     def step(self, action):
         """Advance unfinished environments once and retain their terminal metrics."""

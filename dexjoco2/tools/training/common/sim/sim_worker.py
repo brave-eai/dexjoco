@@ -4,6 +4,8 @@ import argparse
 import faulthandler
 import json
 import os
+import select
+import threading
 import traceback
 from contextlib import contextmanager
 from io import BytesIO
@@ -44,7 +46,7 @@ def is_simulator_fault(exc, env):
     return isinstance(exc, (SimulatorFault, InvalidMeasuredPose))
 
 
-def run(connection, *, episode_reader=None):
+def run(connection, *, episode_reader=None, describe=None):
     """Handle parsed configuration or worker requests within this module."""
     env = writer = trace = None
     try:
@@ -62,6 +64,7 @@ def run(connection, *, episode_reader=None):
 
         with diagnose_wait("build_environment"):
             env = UnifiedEnv(episode_reader=episode_reader or read_episode, **options)
+        env.leaderboard = describe is not None
         stage("ready")
         features = {"agent_pos": [env.observation_space["agent_pos"].shape, "float32"]}
         features.update(
@@ -82,6 +85,7 @@ def run(connection, *, episode_reader=None):
                     "action_dim": env.action_space.shape[0],
                     "episode_steps": env._max_episode_steps,
                     "task_description": env.task_description,
+                    **({"effective": describe(env), "visual": env.randomization.metadata} if describe else {}),
                 }
             ).encode()
         )
@@ -115,7 +119,8 @@ def run(connection, *, episode_reader=None):
                     from tools.training.common.eval_recording import start_writer, terminal_metrics
                     writer = start_writer(env, request["destination"], request["seed"])
                 stage("rollout")
-                send_observation(connection, observation)
+                reset = env.episode.reset_metadata(env) if describe else {}
+                send_observation(connection, observation, **reset)
             elif command == "step":
                 if trace is not None:
                     trace.step += 1
@@ -206,14 +211,28 @@ def run(connection, *, episode_reader=None):
             _close_app()
 
 
-def main(*, episode_reader=None):
+def _watch_parent(fd, finished, *, grace=8):
+    """A disconnected docker exec launcher cannot signal a stalled Kit process."""
+    poll = select.poll()
+    poll.register(fd, 0)  # HUP, ERR or NVAL only, never consume requests.
+    poll.poll()
+    if not finished.wait(grace):
+        os._exit(1)
+
+
+def main(*, episode_reader=None, describe=None):
     """Parse this entry point and delegate execution to the shared native integration."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--socket", required=True)
     parser.add_argument("--auth", required=True)
     args = parser.parse_args()
     with Client(args.socket, family="AF_UNIX", authkey=bytes.fromhex(args.auth)) as connection:
-        run(connection, episode_reader=episode_reader)
+        finished = threading.Event()
+        threading.Thread(target=_watch_parent, args=(connection.fileno(), finished), daemon=True).start()
+        try:
+            run(connection, episode_reader=episode_reader, describe=describe)
+        finally:
+            finished.set()
 
 
 if __name__ == "__main__":

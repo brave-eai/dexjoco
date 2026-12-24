@@ -3,6 +3,7 @@
 import copy
 import math
 from pathlib import Path
+from typing import NamedTuple
 
 import datasets
 import numpy as np
@@ -18,7 +19,8 @@ from lerobot.datasets.io_utils import hf_transform_to_torch
 from lerobot.datasets.utils import delta_window
 
 from .policy_contract import (
-    TACMAP_ENCODING, TACTILE_PREFIXES, TACTILE_SHAPE, read_contract, select_rgb, tactile_features, tactile_video_key,
+    TACMAP_ENCODING, TACTILE_PREFIXES, TACTILE_SHAPE, merged_sources, read_contract, rgb_streams_for, select_rgb,
+    tactile_features, tactile_video_key,
     validate_gray_features, validate_tactile_features, validate_tactile_metadata,
 )
 from .tactile_frames import FLAT, HandFrames, sensor_values
@@ -38,19 +40,85 @@ def load_episode_index(root):
     return datasets.Dataset(pa.concat_tables(tables))
 
 
+def shift_indices(table, **offsets):
+    """Keep all payload columns in their original Arrow buffers."""
+    for key, offset in offsets.items():
+        field = table.schema.field(key)
+        values = pc.add(table[key], pa.scalar(offset, type=field.type))
+        table = table.set_column(table.schema.get_field_index(key), field, values)
+    return table
+
+
+def _append_shifted(table, **offsets):
+    return pa.concat_tables([table, shift_indices(table, **offsets)])
+
+
+class Source(NamedTuple):
+    root: Path
+    episode_offset: int = 0
+    frame_offset: int = 0
+    task_indices: tuple = ()
+
+    def read(self, path, columns):
+        table = pq.ParquetFile(path).read(columns=columns)
+        if self.task_indices:
+            table = shift_indices(table, episode_index=self.episode_offset, index=self.frame_offset)
+            field = table.schema.field("task_index")
+            tasks = pc.take(pa.array(self.task_indices, type=field.type), table["task_index"])
+            table = table.set_column(table.schema.get_field_index("task_index"), field, tasks)
+        return table
+
+
 class ProjectedMetadata(dataset_metadata.LeRobotDatasetMetadata):
     """Load native metadata without decompressing per-episode tactile statistics."""
 
     def _load_metadata(self):
-        self.video_aliases = {}
+        self.rgb_views = [{}]
         self.info = dataset_metadata.load_info(self.root)
+        self.source_episodes = self.total_episodes
+        self.source_frames = self.total_frames
         dataset_metadata.check_version_compatibility(self.repo_id, self._version, dataset_metadata.CODEBASE_VERSION)
         self.tasks = dataset_metadata.load_tasks(self.root) if self.total_tasks else None
         self.episodes = load_episode_index(self.root) if self.total_episodes else None
         self.stats = dataset_metadata.load_stats(self.root)
+        self.parts = self._episode_sources()
+
+    def _episode_sources(self):
+        """Map each episode to its source, including older self-contained datasets."""
+        parts = []
+        frames = 0
+        if (self.root / "sources.json").is_file():
+            for source in merged_sources(self.root).values():
+                if "virtual" not in source:
+                    continue
+                index = source["virtual"]
+                part = Source(Path(source["root"]), len(parts), frames, tuple(index["task_indices"]))
+                parts.extend([part] * len(source["source_episodes"]))
+                frames += index["frames"]
+        if not parts:
+            return [Source(Path())] * self.source_episodes
+        if len(parts) != self.source_episodes or frames != self.source_frames:
+            raise ValueError("Source counts differ from the merged index. Rerun dexjoco2-merge.")
+        return parts
+
+    def get_data_file_path(self, ep_index):
+        return self.parts[ep_index % self.source_episodes].root / super().get_data_file_path(ep_index)
 
     def get_video_file_path(self, ep_index, vid_key):
-        return super().get_video_file_path(ep_index, self.video_aliases.get(vid_key, vid_key))
+        view, episode = divmod(ep_index, self.source_episodes)
+        key = self.rgb_views[view].get(vid_key, vid_key)
+        return self.parts[episode].root / super().get_video_file_path(ep_index, key)
+
+    def expand_rgb(self, table):
+        """Append randomized episodes using global offsets, even for a filtered split."""
+        self.episodes = datasets.Dataset(_append_shifted(
+            self.episodes.data.table, episode_index=self.source_episodes,
+            dataset_from_index=self.source_frames, dataset_to_index=self.source_frames,
+        ))
+        self.info.total_episodes *= 2
+        self.info.total_frames *= 2
+        self.info.splits = {"train": f"0:{self.total_episodes}"}
+        return _append_shifted(table, episode_index=self.source_episodes, index=self.source_frames)
 
 
 def rgb_keys(contract, source):
@@ -61,15 +129,16 @@ def rgb_keys(contract, source):
 class PolicyReader(DatasetReader):
     """Keep the shared RGB layout without decoding restricted wrist videos."""
 
-    def __init__(self, *, masked_images, rgb_views, **kwargs):
+    def __init__(self, *, masked_images, random_rgb, **kwargs):
         super().__init__(**kwargs)
         self.masked_images = masked_images
-        self.rgb_views = rgb_views
+        self.random_rgb = random_rgb
 
     def _query_videos(self, query_timestamps, ep_idx):
         # Choose once per sample, before dispatching all cameras and their temporal windows.
-        view = self.rgb_views[torch.randint(2, ()).item()] if len(self.rgb_views) == 2 else self.rgb_views[0]
-        masked = self.masked_images.get(ep_idx, ())
+        view_index, source_episode = divmod(ep_idx, self._meta.source_episodes)
+        view = self._meta.rgb_views[torch.randint(2, ()).item() if self.random_rgb else view_index]
+        masked = self.masked_images.get(source_episode, ())
         visible = {view[k]: times for k, times in query_timestamps.items() if k not in masked}
         decoded = super()._query_videos(visible, ep_idx)
         frames = {key: decoded[video] for key, video in view.items() if key not in masked}
@@ -113,8 +182,7 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
             raise ValueError("This adapter reads a local parquet/mp4 dataset only")
         contract = read_contract(self.root, control_mode)
         self.rgb_source = select_rgb(contract["rgb_streams"], rgb_source)
-        sources = ("standard", "randomized") if self.rgb_source == "both" else (self.rgb_source,)
-        views = [rgb_keys(contract, source) for source in sources]
+        views = [rgb_keys(contract, source) for source in rgb_streams_for(self.rgb_source)]
         self.meta = ProjectedMetadata(repo_id, root=self.root, revision=revision)
         self.masked_images = {}
         self.inactive_left = set()
@@ -159,7 +227,7 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         keep = set(columns + cameras)
         features = {k: copy.deepcopy(v) for k, v in self.meta.features.items() if k in columns}
         stats = {k: v for k, v in self.meta.stats.items() if k in columns or k in sensors}
-        self.meta.video_aliases = views[0]
+        self.meta.rgb_views = views
         for key in cameras:
             features[key] = copy.deepcopy(self.meta.features[views[0][key]])
             available = [self.meta.stats[v[key]] for v in views if v[key] in self.meta.stats]
@@ -202,7 +270,7 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
             delta_timestamps = {k: v for k, v in delta_timestamps.items() if k in keep}
         self.reader = PolicyReader(
             masked_images=self.masked_images,
-            rgb_views=views,
+            random_rgb=self.rgb_source == "both",
             meta=self.meta,
             root=self.root,
             episodes=episodes,
@@ -213,18 +281,17 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
             return_uint8=return_uint8,
             depth_output_unit=depth_output_unit,
         )
-        self.episodes = self.reader.episodes
-        selected_episodes = (
-            self.episodes if self.episodes is not None else list(range(self.meta.total_episodes))
-        )
+        episodes = self.reader.episodes
+        selected_episodes = episodes if episodes is not None else range(self.meta.total_episodes)
         if not selected_episodes:
             raise ValueError("No episodes selected")
-        paths = sorted({self.root / self.meta.get_data_file_path(i) for i in selected_episodes})
+        # Preserve global episode order even when source paths sort differently.
+        paths = {self.root / self.meta.get_data_file_path(i): self.meta.parts[i] for i in sorted(selected_episodes)}
         tables = []
-        for path in paths:
+        for path, part in paths.items():
             # Only the small fields belong in RAM. Read tactile frames on demand.
-            table = pq.ParquetFile(path).read(columns=columns)
-            if self.episodes is not None:
+            table = part.read(path, columns)
+            if episodes is not None:
                 table = table.filter(pc.is_in(table["episode_index"], value_set=pa.array(selected_episodes)))
             for key, shape in wrench.items():
                 if any(not np.isfinite(sensor_values(chunk, shape)).all() for chunk in table[key].chunks):
@@ -232,6 +299,11 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
             tables.append(project_table(table, indices))
         table = pa.concat_tables(tables)
         validate_rows(table, self.meta.episodes, selected_episodes)
+        if self.rgb_source == "full":
+            table = self.meta.expand_rgb(table)
+            if episodes is not None:
+                self.reader.episodes = episodes + [i + self.meta.source_episodes for i in episodes]
+        self.episodes = self.reader.episodes
         self.reader.hf_dataset = datasets.Dataset(
             table,
             info=datasets.DatasetInfo(features=get_hf_features_from_features(features)),
@@ -240,14 +312,21 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         self.reader._build_index_mapping()
         if not self.reader._check_cached_episodes_sufficient():
             raise ValueError("Missing selected episode rows or video files")
-        if len(views) == 2:
+        if self.rgb_source == "both":
             for i in selected_episodes:
                 for key in views[1].values():
                     path = self.root / self.meta.get_video_file_path(i, key)
                     if not path.is_file():
                         raise FileNotFoundError(path)
+        self.depth_by_source = {}
         if not gray:
-            self.tactile_frames = [HandFrames(self.root, side) for side in contract["sides"]] if depth_keys else []
+            self.tactile_frames = []
+            if depth_keys:
+                # Legacy float maps keep their per-task cache and local frame numbering.
+                for part in set(paths.values()):
+                    self.depth_by_source[part.frame_offset] = [
+                        HandFrames(self.root / part.root, side) for side in contract["sides"]
+                    ]
         check_delta_timestamps(depth_times, self.meta.fps, tolerance_s)
         self.depth_indices = get_delta_indices(depth_times, self.meta.fps)
         self.meta.info.features.update(depth_features)
@@ -294,7 +373,8 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         return self.num_frames
 
     def _policy_sample(self, item):
-        episode_index = int(item["episode_index"])
+        # Both RGB renderings share physical arm masks and tactile storage.
+        episode_index = int(item["episode_index"]) % self.meta.source_episodes
         inactive = episode_index in self.inactive_left
         if self.inactive_left:
             item["left_arm_is_pad"] = torch.tensor(inactive)
@@ -302,12 +382,13 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
         if self.image_transforms is not None:
             for key in self.masked_images.get(episode_index, ()):
                 item[key] = torch.zeros_like(item[key])
-        if not self.tactile_frames:
+        if not self.tactile_frames and not self.depth_by_source:
             return item
-        absolute = int(item["index"])
+        absolute = int(item["index"]) % self.meta.source_frames
         episode = self.meta.episodes[episode_index]
         start, end = episode["dataset_from_index"], episode["dataset_to_index"]
-        for frames in self.tactile_frames:
+        offset = self.meta.parts[episode_index].frame_offset if self.depth_by_source else 0
+        for frames in self.depth_by_source.get(offset, self.tactile_frames):
             loaded = {}
             skip = inactive and frames.keys[0].startswith("observation.tactile.left.")
             for finger, key in enumerate(frames.keys):
@@ -322,7 +403,7 @@ class PolicyTrainingDataset(torch.utils.data.Dataset):
                     continue
                 for position in positions:
                     if position not in loaded:
-                        loaded[position] = frames.read(position)
+                        loaded[position] = frames.read(position - offset)
                 values = [torch.from_numpy(loaded[position][finger]) for position in positions]
                 item[key] = values[0] if deltas is None else torch.stack(values)
         return item

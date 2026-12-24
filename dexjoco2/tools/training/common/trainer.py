@@ -10,7 +10,8 @@ from .policy_contract import RGB_SOURCES, policy_tactile, select_rgb
 
 def rgb_argument(parser):
     parser.add_argument("--rgb-source", choices=RGB_SOURCES,
-                        help="Use standard RGB, randomized RGB or sample either per training example. "
+                        help="Use standard or randomized RGB. 'both' picks one at random per sample. "
+                             "'full' includes both versions of every episode as separate entries. "
                              "Defaults to standard when available, otherwise randomized.")
 
 
@@ -87,7 +88,9 @@ def train(cfg, contract, modalities, *, weights=None, evaluation=None, sampling=
             "rgb_source": rgb_source,
             "contract": contract,
             "tactile_modalities": modalities,
+            "train_episodes": training.num_episodes,
             "train_frames": len(training),
+            "validation_episodes": validation.num_episodes if validation is not None else 0,
             "validation_frames": len(validation) if validation is not None else 0,
             "remote_evaluation": cfg.env is not None and cfg.env_eval_freq > 0,
             "eval_batch_size": cfg.eval.batch_size,

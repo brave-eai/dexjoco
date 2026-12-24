@@ -16,7 +16,7 @@ MODES = {
     "single_right": ("right",),
     "bimanual": ("right", "left"),
 }
-RGB_SOURCES = ("standard", "randomized", "both")
+RGB_SOURCES = ("standard", "randomized", "both", "full")
 # The cabinet object must be identified by touch, even when both wrists were recorded.
 TASK_CAMERA_EXCLUSIONS = {"cabinet_retrieval": ("wrist_right", "wrist_left")}
 ROTATION = "first two columns of the rotation matrix concatenated: [R00,R10,R20,R01,R11,R21]"
@@ -163,11 +163,14 @@ def validate_contract(contract):
         raise ValueError("Camera restrictions have changed. Regenerate the evaluation configuration.")
 
 
+def rgb_streams_for(source):
+    return ("standard", "randomized") if source in ("both", "full") else (source,)
+
+
 def select_rgb(streams, requested=None):
     """Resolve an offline source independently of the simulator camera names."""
     source = requested or ("standard" if "standard" in streams else "randomized")
-    required = ("standard", "randomized") if source == "both" else (source,)
-    if not all(name in streams for name in required):
+    if not all(name in streams for name in rgb_streams_for(source)):
         raise ValueError(f"RGB source {source!r} unavailable. Installed sources: {', '.join(streams) or 'none'}")
     return source
 
@@ -215,6 +218,16 @@ def _legacy_right_only(contract):
     return report.get("operation_mode") == "single_right"
 
 
+def source_metadata_digest(root):
+    """Detect replaced tasks before applying saved offsets, masks and training statistics."""
+    digest = hashlib.sha256()
+    report = root / "provenance/conversion_report.json"
+    for path in (root / "meta/info.json", root / "meta/tasks.parquet", root / "meta/stats.json",
+                 report if report.is_file() else root / "provenance.json"):
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
 def merged_sources(root):
     path = Path(root) / "sources.json"
     sources = json.loads(path.read_text())
@@ -226,7 +239,17 @@ def merged_sources(root):
         # Verify the original manifest before deriving the multi-task policy view.
         # Older datasets contain real wrist streams without any masking declaration.
         _verify_contract(contract)
-        if contract.get("root") == ".":
+        if "virtual" in contract:
+            source = (path.parent / contract["root"]).resolve()
+            if not (source / "meta/info.json").is_file():
+                raise FileNotFoundError(f"Missing source dataset {source}. Restore it or rerun dexjoco2-merge.")
+            if source_metadata_digest(source) != contract["virtual"]["metadata_sha256"]:
+                raise ValueError(f"Source metadata changed at {source}. Rerun dexjoco2-merge.")
+            contract["root"] = str(source)
+            fixture = Path(contract["source_episodes"][0])
+            if fixture.parent == Path("reset"):
+                contract["source_episodes"][0] = str(source / fixture)
+        elif contract.get("root") == ".":
             contract["root"] = str(Path(root).resolve())
             contract["source_episodes"][0] = str(Path(contract["root"]) / contract["source_episodes"][0])
         # Portable Lite merges made before inactive_left was recorded still have a reset fixture.
@@ -263,7 +286,8 @@ def read_contract(root, mode, task=None):
                       task_signatures={name: contract["signature"] for name, contract in sources.items()})
         result.pop("masked_cameras", None)
         result.pop("inactive_left", None)
-        # merge_shards appends whole sources in manifest order. Episode indices
+        result.pop("virtual", None)
+        # The index lists whole sources in manifest order. Episode indices
         # remain absolute in subsets, even when tasks share a language instruction.
         offset = 0
         for source in sources.values():

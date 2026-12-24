@@ -18,7 +18,9 @@ dexjoco2-merge \
   --output datasets/lerobot/joint
 ```
 
-Use a new output directory for the merge. If one task stores deformation in millimeters and another uses grayscale videos, [convert both from Raw](../README.md#optional-conversion-from-raw) using the same format.
+Use a new output directory. `dexjoco2-merge` creates a small index with episode boundaries, source paths and combined training statistics. Training reads the original task files directly. Keep them available for training, resuming and evaluation. If you move or replace a task dataset, rebuild the index. Existing self-contained merges still work.
+
+If one task stores deformation in millimeters and another uses grayscale videos, [convert both from Raw](../README.md#optional-conversion-from-raw) using the same format.
 
 ## Train a policy
 
@@ -30,7 +32,8 @@ dexjoco2-train-multi \
 
 The policy uses 62 values each for state and action across all tasks. For right-hand tasks such as `power_screwdriving`, training ignores the left arm. See [camera and arm settings](../README.md#prepare-data-for-training) for each task type.
 
-- **Task sampling.** The default `--task-sampling=balanced` draws the same number of samples per task each epoch. Use `--task-sampling=frame` to sample by frame.
+- **RGB selection.** To train on both renderings of every demonstration, download `rgb randomized` for every task before merging and pass [`--rgb-source full`](../README.md#select-rgb-videos) to the training command.
+- **Task sampling.** The default `--task-sampling=balanced` draws the same number of samples per task each epoch, repeating frames for shorter tasks. Use `--task-sampling=frame` to sample by frame.
 - **Multiple GPUs.** Replace `dexjoco2-train-multi` with `torchrun --standalone --nproc_per_node=4 -m tools.training.multi_task.train` for four GPUs. Set `--batch_size` per GPU.
 - **Resuming.** Pass the [saved training configuration](../README.md#4-resume-training-and-run-standalone-evaluation). Keep the same sampling mode and, for balanced sampling, the same total batch size across GPUs.
 
