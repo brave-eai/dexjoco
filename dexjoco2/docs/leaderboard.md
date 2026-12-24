@@ -1,18 +1,14 @@
 # DexJoCo2 Leaderboard
 
-The DexJoCo2 Leaderboard ranks robot policies and agents by their average
-success rate across [18 manipulation tasks](../src/dexjoco2/tasks/README.md)
-in simulation. You can participate with or without tactile input.
+Evaluate a robot policy or agent on [18 simulated tasks](../src/dexjoco2/tasks/README.md).
+**Quick** gives you a local score. **Core** and **Full** let you submit a result.
 
-Run the evaluation on your own GPU. The evaluator saves a local report.
-To enter the leaderboard, [export and submit your results](#5-review-and-export).
+[Check your policy](#3-check-your-policy) · [Run an evaluation](#4-run-an-evaluation) · [Export](#5-review-and-export) · [Ranking](#ranking-rules) · [Troubleshooting](#troubleshooting)
 
 ## 1. Prepare the environment
 
-Evaluation requires Linux and an NVIDIA RTX GPU. Follow the [installation guide](installation.md#simulation-environment)
-to set up Isaac Sim and download the scene assets.
-
-Start in the repository root and use the same terminal throughout.
+Evaluation requires Linux, an NVIDIA RTX GPU and [Isaac Sim with the scene assets](installation.md#simulation-environment).
+Run these commands from the repository root in the same terminal.
 
 ```bash
 cd dexjoco2
@@ -20,18 +16,21 @@ conda activate dexjoco2
 dexjoco2-leaderboard check --root .
 ```
 
-Look for `"resources_verified": true`. If the command is missing, run
-`python -m pip install -e . --no-deps` and try again.
+Look for `"resources_verified": true`. If the command is missing,
+run `python -m pip install -e . --no-deps` and try again.
 
 ### Choose how to run your policy
 
-- **Default.** Bubblewrap (`bwrap`) isolates your policy and requires Linux user namespaces. Ubuntu administrators can install it with `sudo apt install bubblewrap`.
-- **Without Bubblewrap.** Add `--trusted-local` to `check-policy` and `evaluate`. This gives the policy your account's file and network access. Use it only for trusted code.
+By default, Bubblewrap isolates your policy. On Ubuntu, install it with
+`sudo apt install bubblewrap`. It requires Linux user namespaces.
+
+For trusted code, adding `--trusted-local` to both `check-policy` and `evaluate`
+lets the policy run with your account’s file and network access.
 
 ## 2. Try a short evaluation
 
-This optional check runs two short episodes with a built-in policy that
-holds the robot still. The results do not count toward your score.
+This optional [example](../examples/leaderboard/torch_policy/) holds the robot
+still. Expect two debug stops and no score.
 
 ```bash
 dexjoco2-leaderboard evaluate \
@@ -41,25 +40,16 @@ dexjoco2-leaderboard evaluate \
   --output outputs/leaderboard/trial
 ```
 
-The report should show two debug stops and no score.
-
 ## 3. Check your policy
 
-Follow the [Policy SDK guide](policy-sdk.md) to connect your model or agent.
-Set `POLICY` to the directory containing your `policy.py`. For a compatible
-RGB and state model, you can [load a LeRobot checkpoint directly](../examples/leaderboard/README.md#lerobot-checkpoint).
+Set `POLICY` to the directory containing your [`policy.py`](policy-sdk.md).
+For a [LeRobot checkpoint](../examples/leaderboard/README.md#lerobot-checkpoint),
+replace `--policy-dir` with `--checkpoint` and `--policy-python`.
 
-Set `MODE` to one of the two execution modes. Each has its own ranking.
-
-| Mode | How the simulator handles response time |
+| `MODE` | When to use it |
 | --- | --- |
-| Synchronous (`sync`) | Simulation pauses while your policy computes an action. |
-| Real-Time Async (`real_time_async`) | The simulator keeps stepping during inference. The evaluator requests a new plan when less than 80% of the action horizon remains and blends overlapping targets. |
-
-All Async policies use the [same scheduling rules](policy-sdk.md#action-timing).
-Return the full predicted sequence so the evaluator can align it to the
-observation and discard steps that elapsed during inference. A single
-untimed action applies at the first available control step.
+| `sync` | For [agents that need time to plan](#long-running-agents-and-timeouts). The simulator waits for each response. |
+| `real_time_async` | For [testing with inference delay](policy-sdk.md#action-timing). The task clock keeps running. |
 
 ```bash
 POLICY=/path/to/my_policy
@@ -69,102 +59,25 @@ dexjoco2-leaderboard check-policy \
   --policy-dir "$POLICY" --mode "$MODE" --policy-device cuda:0
 ```
 
-The check verifies that your policy can control one or both arms without
-starting the simulator.
-
-### Long-running agents and timeouts
-
-Use `--mode sync` when an agent needs minutes to plan. A 30-minute prediction
-adds 30 minutes to measured inference time while the simulation clock stays
-still. With Real-Time Async, the task clock advances during planning. If the
-task reaches its time limit without success, the episode counts as a failure.
-
-Both `check-policy` and `evaluate` accept these options in seconds.
-
-| Option | Default | What it limits |
-| --- | ---: | --- |
-| `--policy-startup-timeout` | 600 | Model loading and the initial handshake |
-| `--policy-timeout` | 0 | Total time per prediction, including observation transfer and all streamed replies. Zero allows unlimited time. |
-| `--policy-heartbeat-timeout` | 300 | Silence during a prediction. Zero disables this check. |
-
-The [SDK sends heartbeats automatically](policy-sdk.md#long-predictions).
-An agent can keep sending heartbeats while stuck on an API call. To bound
-each prediction to one hour, add `--policy-timeout 3600`. A heartbeat never
-extends this limit. A policy timeout during an episode produces a
-`policy_error` and leaves the episode unresolved.
-
-Reset and end acknowledgements each have a separate 60-second deadline.
-The simulator timeout (`evaluate --sim-timeout`, default 180 seconds)
-applies to simulator communication and does not limit Sync planning.
-
-### Policy lifetime
-
-Sync and Real-Time Async both load the policy once per simulator slot.
-Each episode starts with a [policy reset](policy-sdk.md#2-connect-your-inference-code)
-and an empty action queue. The evaluator discards the process after a policy
-or simulator error. Changing tasks or randomized scenes can still restart
-the simulator while the policy stays loaded. If an Async prediction is still
-running 100 ms after the episode ends, the evaluator stops that policy process
-and loads a fresh one for the next episode. The task outcome stands.
-
-If a simulator or policy process is still exiting two seconds after
-`SIGKILL`, the evaluator logs its PID and collects it in the background.
-Before starting another process in that slot, the evaluator waits up to
-30 more seconds. If the process is still alive, the slot becomes `blocked`
-and the other slots finish their work. The run exits with an error and
-keeps completed episodes. Once the reported PID has exited, repeat the
-same command with the same evaluator version and environment to resume.
-Waiting for cleanup consumes no episode attempts.
-
-### If your policy uses touch
-
-By default, your policy receives camera images, robot state and the task
-instruction. To enable touch, add the relevant options in steps 3 and 4.
-Replace `HZ` with the requested frequency and `USED` with the frequency your
-policy actually uses. Choose 30, 60 or 120 Hz for each input.
-
-| Input | Add to `check-policy` | Add to `evaluate` in step 4 |
-| --- | --- | --- |
-| Finger wrench | `--finger-wrench HZ` | `--finger-wrench HZ --used-finger-wrench USED` |
-| Deformation maps | `--deform-map HZ` | `--deform-map HZ --used-deform-map USED` |
-
-For the Vision ranking, leave both inputs off. If you enable touch,
-you must use at least one tactile input.
+The check uses synthetic observations. Expect action dimensions **31 and 62**
+for one and two arms. Use the same policy, [API](../examples/leaderboard/README.md#api-agents)
+and [touch options](#if-your-policy-uses-touch) in the evaluation.
 
 ## 4. Run an evaluation
 
-An episode is one attempt at a task. Each pair of episodes starts from the
-same physical setup. **Standard** uses the original scene and instruction.
-**Randomized** changes the appearance and instruction wording.
+Each pair includes a **Standard** episode and a **Randomized** episode.
+They share the physical setup but differ in appearance and instruction wording.
 
-| Your goal | Evaluation | Pairs per task | Total episodes |
-| --- | --- | ---: | ---: |
-| Get a local score only | Quick (`--quick`) | 10 | 360 |
-| Submit a ranked result | Core (`--core`) | 25 | 900 |
-| Submit a ranked result across three random seeds | Full (`--full`) | 25 per seed | 2,700 |
-
-For a ranked result, use [one fixed system across all tasks](#ranking-rules).
-Set your model name, version and method before you start. Keep the same name
-across versions. Choose `quick`, `core` or `full` for `SIZE`.
-
-### Choose a method
-
-Select `METHOD` by how the system generates robot actions. The labels follow
-[RoboDojo's distinction between planning and action generation](https://github.com/RoboDojo-Benchmark/RoboDojo/issues/75).
-All methods share the same ranking in each execution mode.
-
-| How your system controls the robot | `METHOD` |
-| --- | --- |
-| Imitation learning policy | `il` |
-| Vision-language-action model, world action model, or both | `vla`, `wam`, `vla_wam` |
-| A vision-language model plans and a policy generates all actions | `vlm_il`, `vlm_vla`, `vlm_wam` |
-| An agent generates actions directly | `agent` |
-| An agent and a policy each generate some actions | `agent_il`, `agent_vla`, `agent_wam` |
-| Other control methods | `other` |
+| `SIZE` | Pairs per task | Episodes | Result |
+| --- | ---: | ---: | --- |
+| `quick` | 10 | 360 | Local score |
+| `core` | 25 | 900 | Ranked |
+| `full` | 25 × 3 seeds | 2,700 | Ranked with standard deviation across seeds |
 
 ### Start the run
 
-Keep the policy and input options from step 3.
+The example below runs Core with the policy from step 3. Set `SIZE=quick`
+for a shorter run. Choose the [method](#choose-a-method) that matches your model.
 
 ```bash
 MODEL="Your model name"
@@ -179,43 +92,26 @@ dexjoco2-leaderboard evaluate "--$SIZE" --mode "$MODE" \
   --output "$RUN"
 ```
 
-- Declare each additional training dataset with `--external-data "Dataset name"`.
-- Use a new output directory for each run. To resume an interrupted run, repeat the same command.
-- To extend a completed run, select a larger size and add `--extend-from` with the previous run directory. Keep the same policy, mode, settings and environment.
-
-The first launch can take longer while Isaac Sim compiles shaders. Each
-concurrent simulator gets a separate cache that later runs can reuse.
-By default, caches live under `~/.cache/dexjoco2/leaderboard/`. Set
-`XDG_CACHE_HOME` to a writable local directory to use a different disk.
+- **Additional training data** — Add `--external-data "Dataset name"` for each source.
+- **Parallel evaluation** — Use `--sim-devices cuda:0,cuda:1` for two GPUs or `cuda:0,cuda:0` for [two simulators on one GPU](#policy-lifetime).
+- **Resume** — Repeat the same command with the original evaluator version and environment. Completed episodes carry over.
+- **Extend** — Choose a larger size and a new output directory. Add `--extend-from /path/to/completed_run` and keep the other settings unchanged.
 
 ### Follow the run
 
-The terminal shows each worker’s current task, episode and control step.
-For predictions lasting at least five seconds, it shows the time spent
-predicting and the age of the latest heartbeat when available.
-The remaining time estimate updates as episodes finish. The running success
-rate covers completed successes and failures. Use the final report for your score.
-
-When you redirect output to a log, the evaluator prints a summary every
-30 seconds. Use `--progress plain` for the same format in a terminal or
-`--progress off` to hide progress. In all modes, `$RUN/progress.json` updates
-about once a second.
+The terminal shows progress, estimated time remaining and the running success
+rate. For long predictions it also shows elapsed time and the latest heartbeat.
+Use `--progress plain` for periodic summaries or `--progress off` to hide them.
+`$RUN/progress.json` stays available in either mode.
 
 ## 5. Review and export
 
-Open `$RUN/report.md` for your overall success rate, task results and inference
-latency. The evaluator also saves `$RUN/report.json` for analysis. When you
-extend a run, the score covers all episodes. Wall time and throughput cover
-only work in the new run directory.
+Open `$RUN/report.md` for the final score, task results and latency, or
+`$RUN/report.json` for analysis. Extended runs score all episodes and
+report runtime only for new work.
 
-Quick results stay local. For Core or Full, export the results with your team
-name and access level. Keep the run directory intact until you finish exporting.
-
-The ZIP includes the results and a losslessly compressed trajectory for every
-episode, including failures. It records the initial scene, actions at 30 Hz,
-and robot and object states at 2 Hz. It also captures the first and last states
-and changes in key task signals. These records let the organizers review a run.
-Camera images, raw tactile data, private logs and model weights stay out of the ZIP.
+**Quick results stay local.** For Core or Full, export from the original
+run directory and share the validated ZIP.
 
 ```bash
 dexjoco2-leaderboard export --run "$RUN" --output "$RUN.zip" \
@@ -224,37 +120,95 @@ dexjoco2-leaderboard export --run "$RUN" --output "$RUN.zip" \
 dexjoco2-leaderboard validate "$RUN.zip"
 ```
 
-- Keep your team name consistent across versions.
-- Both `open` and `closed` systems can rank. For `open`, share instructions via `--code URL` and any required weights via `--checkpoint URL`.
-- For tactile comparisons, use the same board, evaluation size and `--comparison-id`. Describe training differences with `--comparison-notes`.
+The ZIP includes results and trajectories for every episode, including failures.
+Images, raw tactile data, private logs and weights stay local.
 
-Share only the validated ZIP. Your own results are **Community** submissions.
-**Official** means the organizers ran the evaluation independently. Both rank together.
+- **Open systems** — Use `--access open --code URL` and link any required weights with `--checkpoint URL`. Both open and closed systems can rank.
+- **Tactile comparisons** — Use the same board, size and `--comparison-id`. Describe training differences with `--comparison-notes`.
 
 ## Ranking rules
 
-Each leaderboard shows one result per model in each view.
-The `rank` command includes inference time and latency percentiles under
-`performance`. Ranking uses the success rate alone.
+**Success rate determines rank.** Sync and Real-Time Async have separate
+rankings. Community submissions and Official runs by the organizers rank together.
 
-| View | Which result counts? |
+| View | Eligible inputs |
 | --- | --- |
-| Overall | Best result across all inputs |
-| Vision | Best result with no tactile data received |
-| Visuotactile | Best result using finger wrench, deformation maps or both |
+| Overall | Any |
+| Vision | No tactile input received |
+| Visuotactile | Finger wrench, deformation maps or both in use |
 
-Core and Full share a ranking. For the same version and input settings, Full
-replaces Core. Across versions and settings, the highest score wins. Full
-also reports the standard deviation across seeds.
+- **Score** — Tasks, conditions and seeds carry equal weight. Reaching the
+  task limit without success counts as failure. [Unresolved episodes](#troubleshooting)
+  prevent scoring.
+- **Model versions** — Each view shows one result per model. Full replaces
+  Core for the same version and inputs. Otherwise the best score wins.
+  Consistent team and model names group versions together.
+- **Eligibility** — Ranked runs use one fixed system and only the observations
+  provided to the policy. Agents can plan and combine skills. Task-specific
+  policies use `--policy-scope task_specific` and are unranked.
 
-Tasks, conditions and seeds carry equal weight. Each episode counts as a
-success or a failure. Reaching the task limit without success counts as a
-failure. A run with unresolved simulator or policy errors receives no score.
+## Evaluation options
 
-Each task allows the longer of 1.5 times the average human completion time
-and the longest demonstration, rounded up to whole seconds. Timing stops at success.
+### Choose a method
 
-**Use one fixed system for all tasks.** Agents can plan and combine
-reusable skills. Do not update weights, use hidden simulator information or switch
-to a dedicated policy for each task. Task-specific runs must use
-`--policy-scope task_specific` and are unranked.
+`METHOD` describes how your system generates actions. All methods compete together within each mode.
+
+| System | `METHOD` |
+| --- | --- |
+| Imitation learning | `il` |
+| Vision-language-action model, world action model or both | `vla`, `wam`, `vla_wam` |
+| A vision-language model plans and a policy generates all actions | `vlm_il`, `vlm_vla`, `vlm_wam` |
+| An agent generates actions directly | `agent` |
+| An agent and a policy each generate some actions | `agent_il`, `agent_vla`, `agent_wam` |
+| Other | `other` |
+
+### If your policy uses touch
+
+Vision uses the default inputs of RGB, robot state and the instruction.
+For Visuotactile, enable at least one sensor and declare how often you use it.
+
+| Input | `check-policy` and `evaluate` | Also add for a score |
+| --- | --- | --- |
+| Finger wrench | `--finger-wrench HZ` | `--used-finger-wrench USED` |
+| Deformation maps | `--deform-map HZ` | `--used-deform-map USED` |
+
+`HZ` is the rate you receive and `USED` is the rate you use. Choose 30, 60
+or 120 Hz, with `USED` at most `HZ`. Use 0 for a sensor you receive but ignore.
+
+### Long-running agents and timeouts
+
+In Sync, predictions have **no total time limit by default**. The
+[SDK sends heartbeats](policy-sdk.md#long-predictions) while your agent plans.
+For a one-hour limit, add `--policy-timeout 3600`.
+
+| Option for `check-policy` and `evaluate` | Default | What it limits |
+| --- | ---: | --- |
+| `--policy-startup-timeout` | 600 s | Model startup |
+| `--policy-timeout` | 0 | Total time per prediction, even with heartbeats. Zero means unlimited. |
+| `--policy-heartbeat-timeout` | 300 s | Silence during a prediction. Zero disables the check. |
+
+`evaluate --sim-timeout` applies to simulator communication and defaults to 180 seconds.
+
+### Policy lifetime
+
+Each simulator loads its own copy of the model, so running two on one GPU
+uses more memory. `--policy-device` accepts one shared device or one per
+simulator. The model normally stays loaded across tasks and
+[resets before each episode](policy-sdk.md#2-connect-your-inference-code).
+
+## Troubleshooting
+
+**Slow first launch.** Isaac Sim compiles shaders on first use. Later runs
+reuse the cache. Set `XDG_CACHE_HOME` to move it to another local disk.
+
+**Unresolved episode.** Check `termination_reason` in `$RUN/results.jsonl`.
+
+| Reason | Where to look | Attempts |
+| --- | --- | ---: |
+| `simulator_fault` | Worker logs in `$RUN/workers/` | Up to 3 |
+| `policy_error` | `$RUN/policy-*.log` and [timeouts](#long-running-agents-and-timeouts) | 1 |
+| `invalid_config` | Error details in `$RUN/attempts/` | 1 |
+
+**Blocked slot.** A previous process is still exiting. Other simulators
+can finish their work. Once the reported PID exits, repeat the same
+command to resume. Completed episodes carry over.

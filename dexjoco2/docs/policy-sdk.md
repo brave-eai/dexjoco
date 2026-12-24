@@ -1,30 +1,23 @@
 # Connect your model to the DexJoCo2 Leaderboard
 
-Use the Policy SDK to run your existing model or agent in the DexJoCo2
-simulator. Your policy receives observations and returns robot actions.
-The evaluator runs the tasks, schedules the actions and scores each attempt.
-
-You can [load a LeRobot checkpoint directly](../examples/leaderboard/README.md#lerobot-checkpoint)
-if it uses RGB and robot state with the [layout below](#state-and-action-layout).
-For tactile inputs, custom preprocessing or a different model interface,
-write a `policy.py` adapter. Scored runs require the same system to handle
-both single-arm and two-arm tasks.
+Write a `policy.py` adapter to turn [observations](#3-read-the-observations)
+into [robot actions](#4-return-actions). Compatible RGB and state models
+can [load a LeRobot checkpoint directly](../examples/leaderboard/README.md#lerobot-checkpoint).
+Scored runs require both single-arm and two-arm control.
 
 ## 1. Prepare your policy directory
 
-Put `policy.py`, local modules, weights, configuration and preprocessing
-files in one directory. The sandbox mounts it read-only. Resolve paths
-relative to `policy.py`, avoid symlinks and save logs and results elsewhere.
+Keep `policy.py`, modules, weights and preprocessing files together.
+The sandbox mounts this directory read-only. Resolve paths relative to
+`policy.py`, avoid symlinks and write logs elsewhere.
 
-Use a Python environment with NumPy and your model's dependencies. The
-evaluator makes the SDK available when it starts your policy. You can keep
-your model and simulator in separate environments.
+Install NumPy and your model dependencies in your policy environment.
+The evaluator supplies the SDK and can [use a separate Python interpreter](#5-check-the-adapter).
 
 ## 2. Connect your inference code
 
-Copy this template into `policy.py`. It holds the current pose so you can
-check the connection. **Replace `return obs.state` with your model's prediction
-before evaluating it.**
+This example holds the current pose so you can test the connection.
+For your own policy, replace `return obs.state` with your model’s prediction.
 
 ```python
 from pathlib import Path
@@ -35,15 +28,12 @@ from dexjoco2_common.leaderboard import Policy, serve
 class ModelPolicy(Policy):
     def __init__(self):
         self.root = Path(__file__).resolve().parent
-        # Load your model and preprocessing files from self.root.
-        # Use self.device for inference.
+        # Load your model from self.root onto self.device.
 
     def reset(self, episode):
-        # Clear observation history, pending actions and agent memory.
         pass
 
     def predict(self, obs):
-        # Preprocess obs, run inference and return absolute targets.
         return obs.state
 
 
@@ -51,44 +41,15 @@ if __name__ == "__main__":
     serve(ModelPolicy)
 ```
 
-Both Sync and Real-Time Async reuse one policy instance per
-simulator slot, even when switching tasks. Load weights in `__init__`.
-The evaluator calls `reset` before every episode. Clear observation history,
-cached actions, recurrent state and agent memory there. Use
-`episode["policy_seed"]` to seed your inference libraries. Stateless
-policies can omit `reset`.
+| Method | When it runs | Typical use |
+| --- | --- | --- |
+| `__init__` | Once per [model instance](leaderboard.md#policy-lifetime) | Load weights on `self.device`. |
+| `reset(episode)` | Before each episode | Clear history, queued actions and agent memory. The episode seed is `episode["policy_seed"]`. |
+| `predict(obs)` | At each request | Apply training preprocessing and return actions. Include planning and [API calls](../examples/leaderboard/README.md#api-agents) here. |
 
-In Async, the evaluator pauses the policy process group between episodes.
-If the last prediction is still running after a 100 ms grace period, the
-evaluator terminates the process without calling `end` and starts a new
-instance for the next episode. Each episode gets a
-new session, action schedule, tactile history and latency counters. Model
-loading and reset time are excluded from inference latency. The first
-prediction of every episode counts, including any lazy initialization.
-
-In `predict`, apply the same image processing, tokenization and normalization
-you used during training. Make any [external API calls](../examples/leaderboard/README.md#api-agents)
-during prediction so their latency counts.
-
-### Long predictions
-
-`serve` sends heartbeats automatically while `predict` runs, including
-between streamed actions. By default it sends one every 30 seconds and the
-evaluator allows 300 seconds of silence. You can spend minutes planning in
-Sync without changing your adapter. Heartbeats leave the simulation clock,
-action queue and measured inference latency unchanged.
-
-The heartbeat thread needs Python execution time. If a native operation
-holds the GIL for several minutes, increase the silence limit. If a remote
-call stalls while the thread keeps running, only a separate deadline on
-the call or [the prediction](leaderboard.md#long-running-agents-and-timeouts)
-will stop it. Put planning in `predict` and reserve `reset` for episode setup.
-
-Custom protocol implementations can send a JSON frame with `type` set to
-`heartbeat`, the current `protocol` and `session`, and `observation_step`
-equal to the request's `step`. Use the interval in
-`DEXJOCO_HEARTBEAT_INTERVAL_S` (zero disables heartbeats). These frames
-do not consume the streamed action allowance.
+Latency covers time in `predict`, including any first-call setup. Model
+loading in `__init__` and episode reset are excluded. See [long predictions](#long-predictions)
+for agents.
 
 ## 3. Read the observations
 
@@ -102,9 +63,8 @@ The SDK passes an `Observation` to `predict`. Treat its NumPy arrays as read-onl
 | `obs.state` | Measured hand and wrist state, a flat `float32` array of 31 or 62 values |
 | `obs.step` | Control step since the episode started, beginning at zero |
 
-Every task provides `ego`. Read `wrist_right` and `wrist_left` only when
-present. If your model expects a fixed set of cameras, apply the same
-missing-view padding or masks you used in training.
+Every task provides `ego`. The wrist views `wrist_right` and `wrist_left`
+depend on the task. For missing views, use the same padding or masks as in training.
 
 ### Optional tactile inputs
 
@@ -127,15 +87,14 @@ reports per fingertip. The sensor names are `finger_wrench` and `deform_map`.
 
 ## 4. Return actions
 
-Return one action with shape `(D,)` or a sequence with shape `(N, D)`, one
-row per 30 Hz control step. `D` is 31 for one arm and 62 for two.
-Remove the batch dimension and return a NumPy array or list of finite numbers.
+Return a list or NumPy array of finite values, without a batch dimension.
+Use `(D,)` for one action or `(N, D)` for a sequence at 30 Hz.
+`D` is 31 for the right arm and 62 for both arms.
 
 ### State and action layout
 
-Return actions in the **DexJoCo2 LeRobot dataset format**. Actions follow
-the same order as `obs.state` and specify absolute targets in physical units.
-If your inference pipeline already returns this format, use its output directly.
+Use absolute targets in the **DexJoCo2 LeRobot format**, in the same order
+and units as `obs.state`.
 
 | Values per side | Right arm slice | Left arm slice | Representation |
 | --- | --- | --- | --- |
@@ -143,14 +102,12 @@ If your inference pipeline already returns this format, use its output directly.
 | 3 wrist coordinates | `22:25` | `53:56` | x, y, z in meters |
 | 6 wrist rotation values | `25:31` | `56:62` | First two rotation matrix columns, in order `R00, R10, R20, R01, R11, R21` |
 
-Return the wrist position and orientation in the same frame as `obs.state`.
-Its origin is midway between the two arm bases, with x forward, y left and
-z up, even on single-arm tasks. **The simulator automatically converts wrist
-targets from this frame to world coordinates.**
+Wrist coordinates use the midpoint between the arm bases as the origin,
+with x forward, y left and z up. The simulator handles conversion to world
+coordinates. Rotation columns must be nonzero and nonparallel.
 
-The two rotation columns must be nonzero and nonparallel. On right-arm tasks,
-return only the first 31 values. If your model always expects 62 inputs,
-apply the same mask or padding for the inactive arm that you used in training.
+For right-arm tasks, return only the first 31 values. If your model expects
+62 inputs, mask or pad the inactive arm as in training.
 
 <details>
 <summary>Hand joint order within each 31-value block</summary>
@@ -169,60 +126,30 @@ apply the same mask or padding for the inactive arm that you used in training.
 
 ### Action timing
 
-In **Sync**, the simulator waits for the policy. The first action applies
-to the current step. By default the evaluator uses the entire sequence
-before requesting another one.
+**Sync** waits for your prediction and applies the first action at `obs.step`.
+By default, the robot executes the whole sequence before the next request.
+Set `feedback = True` to receive a new observation at every step.
 
-In **Real-Time Async**, the evaluator uses the DexJoCo 1 OpenPI scheduling
-rule for every policy. Return all predicted rows together. Keeping an action
-queue inside `predict` hides those rows from the evaluator.
+**Real-Time Async** keeps the task clock running while you predict.
 
-1. The evaluator sends the latest observation at step zero. Only one request
-   can run at a time. New camera frames never cancel a running inference.
-2. A sequence of `H` actions starts at `obs.step`. The response becomes
-   available after the measured latency rounded up to 30 Hz steps, with
-   a minimum delay of one step. The evaluator skips rows whose steps have
-   passed. If the entire sequence expires, it contributes no targets.
-3. The evaluator blends each contiguous overlap with the previous plan.
-   For an overlap of `L` steps, the new weight increases from `1/(L+1)` to
-   `L/(L+1)`. Finger joints and wrist positions use linear interpolation.
-   Wrist rotations follow the shortest arc on SO(3), separately for each
-   arm. The remainder of the new plan is appended.
-4. Once the request finishes, the evaluator requests a new plan when fewer
-   than `0.8 × H` consecutive targets remain, including the current step.
-   It continues executing scheduled targets while the next request runs.
-   An empty slot holds the last target, or the reset target at startup.
+| Your output | When it takes effect |
+| --- | --- |
+| One untimed action, including a one-row array | At the first available control step. |
+| [A full sequence](../examples/leaderboard/action_chunk_policy.py) | Starts at `obs.step`. The evaluator skips elapsed rows and blends overlapping plans. |
+| [Streamed actions](../examples/leaderboard/async_policy.py) | `target_step` sets the first step. A higher `revision` replaces targets within the same response. |
 
-For example, a 30-step prediction at step 0 covers steps 0–29. With a
-three-step delay, execution starts at row 3 (zero-based). At step 6 there
-are 24 targets left. At step 7 there are 23, so the evaluator sends the
-latest observation. If the next response arrives at step 10, it blends
-steps 10–29 and adds steps 30–36. Use `obs.step` to track elapsed time.
+If inference takes three steps, the robot starts at the fourth action of
+a 30-step plan. A full plan lets the robot keep moving during the next
+prediction. When the plan runs out, the robot holds its last target.
 
-An untimed **single action** (including a one-row array) applies at the
-first available control step. The evaluator can request another as soon
-as the channel is free. This keeps single-step policies usable with delay.
-
-For streaming, `ActionChunk(target_step=...)` sets the absolute start
-step explicitly. Within one response, a higher `revision` replaces earlier
-targets for the same steps. The horizon spans all parts of that response.
-Across observations, overlapping targets blend even when the revisions
-match. The `feedback` flag only affects Sync request frequency.
-
-The Async report counts expired rows and pairwise blends separately.
-Action age uses the most recent observation contributing to each scheduled
-target. Latency statistics cover completed predictions. When the evaluator
-cancels a final request, the report lists `cancelled_requests` and
-`cancelled_s` separately. The latter measures time spent on those requests
-up to episode end. Streamed actions already applied still count.
+The episode outcome stands even if the final prediction is cancelled.
+The report lists cancelled requests separately from completed predictions.
 
 ## 5. Check the adapter
 
-After [setting up the evaluator](leaderboard.md#1-prepare-the-environment),
-run these commands from `dexjoco2/`. Set `POLICY` to your policy directory
-and `MODE` to `sync` or `real_time_async`. If your model uses another Python
+From `dexjoco2/`, run the [interface check](leaderboard.md#3-check-your-policy),
+then try a short simulation with the same options. For a separate policy
 environment, add `--policy-python /path/to/env/bin/python` to both commands.
-Keep the same sensor and API options throughout.
 
 ```bash
 POLICY=/path/to/my_policy
@@ -230,20 +157,20 @@ MODE=sync
 
 dexjoco2-leaderboard check-policy \
   --policy-dir "$POLICY" --mode "$MODE" --policy-device cuda:0
-```
 
-Look for two successful checks with action dimensions **31 and 62**.
-This checks the interface with synthetic observations. It cannot detect an
-incorrect coordinate frame, joint order or normalization.
-
-Run a short simulation with your own policy before starting a scored run.
-Choose a new output directory each time you change the adapter.
-
-```bash
 dexjoco2-leaderboard evaluate --debug-steps 12 \
   --policy-dir "$POLICY" --mode "$MODE" --policy-device cuda:0 \
   --output "outputs/leaderboard/adapter-check-$MODE"
 ```
 
-`debug_truncation` is expected at the step limit. Check for policy errors
-in the output directory, then [run a scored evaluation](leaderboard.md#4-run-an-evaluation).
+Expect action dimensions **31 and 62** in the check and `debug_truncation`
+at the simulation step limit. If the robot moves unexpectedly, check
+the coordinate frame, joint order and normalization. Use a fresh output
+directory when you change the adapter or [start a scored run](leaderboard.md#4-run-an-evaluation).
+
+## Long predictions
+
+In `--mode sync`, your agent can spend minutes planning in `predict`.
+The SDK sends heartbeats automatically, even while an API call stalls.
+To limit the wait, set a [prediction timeout](leaderboard.md#long-running-agents-and-timeouts)
+or a deadline on the API request.
