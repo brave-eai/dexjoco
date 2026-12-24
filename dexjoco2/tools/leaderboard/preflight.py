@@ -11,7 +11,7 @@ import time
 from dexjoco2_common.leaderboard.manifest import manifest
 from dexjoco2_common.leaderboard.protocol import ASYNC, block_size, observation_header, validate_observation, wire_blocks
 
-from .options import add_policy_arguments, policy_settings, prepare_policy
+from .options import add_policy_arguments, policy_settings, policy_timeouts, prepare_policy
 from .policy import PolicyClient, PolicyError
 
 
@@ -68,7 +68,7 @@ def main(argv=None):
         try:
             system, (device,), (command,) = prepare_policy(args, script, checkpoint)
             tasks = args.task or ("insert_usb", "cabinet_retrieval")
-            with closing(PolicyClient(command, rates, log, timeout=args.policy_timeout, cancel=None,
+            with closing(PolicyClient(command, rates, log, **policy_timeouts(args), cancel=None,
                                       mode=args.mode, deform=deform)) as policy:
                 checks = [probe(policy, next(manifest(args.mode, tasks=[task]))) for task in tasks]
             result = dict(system_id=system, mode=args.mode, device=device,

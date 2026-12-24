@@ -17,7 +17,12 @@ def add_policy_arguments(parser):
     parser.add_argument("--policy-python", type=Path, default=Path(sys.executable))
     parser.add_argument("--policy-device", default="cpu", help="cpu or cuda:N, optionally one per simulator slot")
     parser.add_argument("--policy-memory-mib", type=int, help="Optional per-process PyTorch CUDA allocator limit")
-    parser.add_argument("--policy-timeout", type=float, default=60)
+    parser.add_argument("--policy-startup-timeout", type=float, default=600,
+                        help="Seconds to load the policy and acknowledge startup (default 600)")
+    parser.add_argument("--policy-timeout", type=float, default=0,
+                        help="Total seconds per prediction, including all streamed parts (default 0, unlimited)")
+    parser.add_argument("--policy-heartbeat-timeout", type=float, default=300,
+                        help="Maximum silence in seconds during a prediction (default 300, 0 disables)")
     parser.add_argument("--api-model", help="Declare a versioned API model and enable host networking for this policy")
     parser.add_argument("--api-key-env", metavar="NAME", help="Pass one environment variable as DEXJOCO_API_KEY")
     parser.add_argument("--finger-wrench", type=int, nargs="?", const=RULES["tactile_default_hz"],
@@ -32,8 +37,12 @@ def add_policy_arguments(parser):
 
 
 def policy_settings(parser, args):
-    if not math.isfinite(args.policy_timeout) or args.policy_timeout <= 0:
-        parser.error("Expected a positive policy timeout")
+    if not math.isfinite(args.policy_startup_timeout) or args.policy_startup_timeout <= 0:
+        parser.error("--policy-startup-timeout must be finite and positive")
+    for name in ("policy_timeout", "policy_heartbeat_timeout"):
+        value = getattr(args, name)
+        if not math.isfinite(value) or value < 0:
+            parser.error(f"--{name.replace('_', '-')} must be finite and nonnegative")
     if args.trusted_local:
         print("Warning: --trusted-local runs the policy without a sandbox, with your account's permissions.",
               file=sys.stderr)
@@ -57,6 +66,11 @@ def policy_settings(parser, args):
         parser.error("--api-key-env requires --api-model and a nonempty environment variable")
     return (script.resolve() if script else None, args.checkpoint.resolve() if args.checkpoint else None,
             rates, deform)
+
+
+def policy_timeouts(args):
+    return dict(timeout=args.policy_timeout, startup_timeout=args.policy_startup_timeout,
+                heartbeat_timeout=args.policy_heartbeat_timeout)
 
 
 def prepare_policy(args, script, checkpoint, slots=1):

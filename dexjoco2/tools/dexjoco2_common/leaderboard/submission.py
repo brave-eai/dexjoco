@@ -282,6 +282,7 @@ def rank(archives, view="overall"):
         configs = models.setdefault((checked["mode"], team, model), {})
         row = {k: data[k] for k in (*REQUIRED, "results_sha256")}
         row.update(_summary(checked["metrics"]))
+        row["performance"] = checked["metrics"]["performance"]
         # Lossless wire compression does not change the model's observations.
         key = (row["model_version"], canonical(row["delivered_hz"]), canonical(row["used_hz"]),
                row.get("deform_format", {}).get("encoding"))

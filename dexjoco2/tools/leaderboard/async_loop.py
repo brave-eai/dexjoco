@@ -2,8 +2,6 @@
 
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-import os
-import signal
 import threading
 import time
 
@@ -15,7 +13,11 @@ from dexjoco2_common.leaderboard.protocol import ASYNC_SETTINGS, observation_hea
 from dexjoco2_common.leaderboard.timeline import Timeline
 from tools.training.common.transforms import quaternion_to_rotation6d, rotation6d_to_quaternion
 
+from .policy import PolicyError
 from .simulation import public_buffers
+
+# Allow fast final replies to finish so their model can be reused next episode.
+FINAL_REPLY_GRACE_NS = 100_000_000
 
 
 def blend_actions(old, new):
@@ -62,11 +64,14 @@ class Flight:
         except BaseException as exc:
             with self.condition:
                 self.error = exc
+                self.error_ns = time.monotonic_ns()
                 self.condition.notify_all()
 
-    def collect(self, step):
+    def collect(self, step, *, terminal_ns=None):
         # After this instant, an unseen part can only affect a later boundary.
         cutoff = None if step is None else self.sent_ns + (step - self.step) * 1_000_000_000 // CONTROL_HZ
+        if terminal_ns is not None:
+            cutoff = terminal_ns + FINAL_REPLY_GRACE_NS
         with self.condition:
             while self.end is None and self.error is None:
                 if cutoff is None:
@@ -76,9 +81,13 @@ class Flight:
                     if remaining < 0:
                         break
                     self.condition.wait((remaining + 1) / 1e9)
-            if self.error is not None:
+            # An error after termination cannot overturn the task outcome.
+            if self.error is not None and not (terminal_ns is not None and self.error_ns > terminal_ns
+                                               and isinstance(self.error, PolicyError)):
                 raise self.error
             parts, self.parts = self.parts, []
+            if terminal_ns is not None and (self.end is None or self.end > cutoff):
+                return [(t, part) for t, part in parts if t <= terminal_ns], None
             return parts, self.end
 
 
@@ -91,10 +100,10 @@ class AsyncLoop:
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="policy")
         self.flight = None
 
-    def _collect(self, step):
+    def _collect(self, step, *, terminal_ns=None):
         if self.flight is None:
             return
-        parts, end = self.flight.collect(step)
+        parts, end = self.flight.collect(step, terminal_ns=terminal_ns)
         for stamp, message in parts:
             self.timeline.receive(stamp - self.origin, message["target_step"], message["revision"], message["actions"])
         if end is not None:
@@ -127,15 +136,12 @@ class AsyncLoop:
         return action
 
     def finish(self, wall_ns):
-        # Drain the last response for accounting only. The episode has already stopped.
-        self._collect(None)
+        self._collect(None, terminal_ns=self.origin + wall_ns)
+        if self.flight is not None:
+            self.timeline.cancel()
         return self.timeline.finish(wall_ns)
 
     def close(self):
         if self.flight is not None:
-            # A simulator fault must not leave a blocked response reader or a reusable session.
-            try:
-                os.killpg(self.policy.process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
+            self.policy.abort()
         self.pool.shutdown(wait=True)

@@ -64,6 +64,10 @@ class Timeline:
         request["stop_step"] = max(p["start_step"] + p["count"] for p in parts)
         request["horizon"] = request["stop_step"] - min(p["start_step"] for p in parts)
 
+    def cancel(self):
+        """Retain any streamed targets without inventing a completion timestamp."""
+        self.requests[-1]["cancelled"] = True
+
     def _part(self, key):
         return self.requests[key[0]]["parts"][key[1]]
 
@@ -158,10 +162,12 @@ class Timeline:
                 blended += part["blended"]
         trace = dict(feedback=self.feedback, tactile=self.tactile, requests=self.requests, steps=self.steps)
         timing = dict(wall_ns=wall_ns, trace_sha256=digest(trace),
-                      latency_ns=[r["end_ns"] - r["sent_ns"] for r in self.requests],
+                      latency_ns=[r["end_ns"] - r["sent_ns"] for r in self.requests if not r.get("cancelled")],
                       held_steps=self.steps.count(None), age_steps=self.age, offered=offered, blended=blended,
                       expired=drops["expired"], replaced=drops["replaced"] + drops["lower_or_equal_revision"],
                       unused=drops["episode_end"], dropped_windows=self.dropped_windows)
+        if self.requests and self.requests[-1].get("cancelled"):
+            timing["cancelled_ns"] = wall_ns - self.requests[-1]["sent_ns"]
         return trace, timing
 
 
@@ -179,8 +185,10 @@ def replay(trace, wall_ns):
             if len(timeline.requests) >= len(trace["requests"]):
                 raise ValueError("Missing inference request")
             req = trace["requests"][len(timeline.requests)]
+            cancelled = req.get("cancelled") is True
             if (req["step"] != step or not integer(req["sent_ns"], previous)
-                    or req["sent_ns"] > wall_ns or not 1 <= len(req["parts"]) <= ASYNC_SETTINGS["max_parts"]):
+                    or req["sent_ns"] > wall_ns or len(req["parts"]) > ASYNC_SETTINGS["max_parts"]
+                    or (not cancelled and not req["parts"])):
                 raise ValueError("Unexpected inference boundary")
             previous = req["sent_ns"]
             timeline.request(step, req["sent_ns"])
@@ -191,6 +199,11 @@ def replay(trace, wall_ns):
                     raise ValueError("Invalid response segment")
                 previous = p["received_ns"]
                 timeline.receive(p["received_ns"], p["target_step"], p["revision"], range(p["count"]))
+            if cancelled:
+                if len(timeline.requests) != len(trace["requests"]) or previous > wall_ns or req["sent_ns"] >= wall_ns:
+                    raise ValueError("Invalid cancelled prediction")
+                timeline.cancel()
+                continue
             if not integer(req["end_ns"], previous):
                 raise ValueError("Invalid response completion")
             previous = req["end_ns"]

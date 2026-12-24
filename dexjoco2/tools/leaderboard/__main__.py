@@ -18,7 +18,7 @@ from dexjoco2_common.leaderboard.scoring import METHOD_TYPES, MODEL_FIELDS, vali
 from tools.training.common.sim.envhub import parse_sim_devices
 
 from .evaluator import Slot, evaluate
-from .options import add_policy_arguments, policy_settings, prepare_policy
+from .options import add_policy_arguments, policy_settings, policy_timeouts, prepare_policy
 from .policy import PolicyClient
 from .progress import WorkerProgress
 from .reporting import summary
@@ -161,7 +161,7 @@ def main(argv=None):
                              device=device, directory=directory, socket_dir=sockets,
                              cancel=cancel, timeout=args.sim_timeout, deform=deform, on_log=state.attach)
             policy = partial(PolicyClient, commands[i], rates, output / f"policy-{i}.log",
-                             cancel=cancel, timeout=args.policy_timeout, deform=deform, mode=args.mode)
+                             cancel=cancel, **policy_timeouts(args), deform=deform, mode=args.mode)
             slots.append(Slot(worker, policy, cancel, state=state))
         try:
             data = evaluate(cases, run, output, slots, cancel, debug_steps=args.debug_steps,

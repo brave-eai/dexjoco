@@ -5,6 +5,7 @@ import math
 import os
 import random
 import struct
+import threading
 
 from .bundle import PROTOCOL, RULES, canonical, parse
 from .sdk import Policy
@@ -74,17 +75,46 @@ def _read_block(channel, spec, codec):
     return data
 
 
+class _Replies:
+    """Serialize predictions and heartbeats on the same framed output pipe."""
+
+    def __init__(self, channel):
+        self.channel = channel
+        self.synchronize = _cuda_barrier()
+        self.lock = threading.Lock()
+        self.stop = threading.Event()
+        self.heartbeat = None
+        self.interval = float(os.environ.get("DEXJOCO_HEARTBEAT_INTERVAL_S", "0"))
+
+    def _pulse(self):
+        while not self.stop.wait(self.interval):
+            with self.lock:
+                if self.heartbeat is not None:
+                    # Do not synchronize CUDA on a liveness check.
+                    self.channel.within(60).send_bytes(self.heartbeat)
+
+    def begin(self, envelope):
+        if self.interval:
+            with self.lock:
+                self.heartbeat = canonical(dict(envelope, type="heartbeat")).encode()
+
+    def send(self, value):
+        if self.synchronize:
+            self.synchronize()
+        data = canonical(value).encode()
+        with self.lock:
+            if value.get("type") != "action_part":
+                self.heartbeat = None
+            self.channel.within(60).send_bytes(data)
+
+
 def serve(backend):
     """Pass a factory so that even model import-time output goes to stderr."""
     fd = os.dup(1)
     os.dup2(2, 1)
     channel = Frames(0, fd)
-    synchronize = _cuda_barrier()
-
-    def send(value):
-        if synchronize:
-            synchronize()
-        channel.within(60).send_bytes(canonical(value).encode())
+    replies = _Replies(channel)
+    send = replies.send
 
     first = parse(channel.recv_bytes(HEADER_LIMIT))
     expected = hello(first["tactile_hz"], deform=first.get("deform_format"), mode=first["mode"])
@@ -97,12 +127,15 @@ def serve(backend):
     model = backend()
     if hasattr(model, "configure"):
         model.configure(first)
+    if replies.interval:
+        threading.Thread(target=replies._pulse, name="policy-heartbeat", daemon=True).start()
     send(dict(first, type="ready", feedback=bool(getattr(model, "feedback", False))))
     reset = None
     while True:
         try:
             request = parse(channel.within(math.inf).recv_bytes(HEADER_LIMIT))
         except EOFError:
+            replies.stop.set()
             break
         if request["type"] == "reset" and reset is None:
             if any(request.get(k) != first.get(k) for k in ("mode", "tactile_hz", "deform_format")):
@@ -123,8 +156,9 @@ def serve(backend):
             channel.within(60)
             buffers = {s["name"]: b"".join(_read_block(channel, b, codec) for b in wire_blocks(s))
                        for s in request["buffers"]}
-            result = model.act(request, buffers)
             envelope = dict(protocol=PROTOCOL, session=reset["session"], observation_step=request["step"])
+            replies.begin(envelope)
+            result = model.act(request, buffers)
 
             def action(value):
                 if isinstance(value, list):

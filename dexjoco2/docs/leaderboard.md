@@ -72,13 +72,40 @@ dexjoco2-leaderboard check-policy \
 The check verifies that your policy can control one or both arms without
 starting the simulator.
 
+### Long-running agents and timeouts
+
+Use `--mode sync` when an agent needs minutes to plan. A 30-minute prediction
+adds 30 minutes to measured inference time while the simulation clock stays
+still. With Real-Time Async, the task clock advances during planning. If the
+task reaches its time limit without success, the episode counts as a failure.
+
+Both `check-policy` and `evaluate` accept these options in seconds.
+
+| Option | Default | What it limits |
+| --- | ---: | --- |
+| `--policy-startup-timeout` | 600 | Model loading and the initial handshake |
+| `--policy-timeout` | 0 | Total time per prediction, including observation transfer and all streamed replies. Zero allows unlimited time. |
+| `--policy-heartbeat-timeout` | 300 | Silence during a prediction. Zero disables this check. |
+
+The [SDK sends heartbeats automatically](policy-sdk.md#long-predictions).
+An agent can keep sending heartbeats while stuck on an API call. To bound
+each prediction to one hour, add `--policy-timeout 3600`. A heartbeat never
+extends this limit. A policy timeout during an episode produces a
+`policy_error` and leaves the episode unresolved.
+
+Reset and end acknowledgements each have a separate 60-second deadline.
+The simulator timeout (`evaluate --sim-timeout`, default 180 seconds)
+applies to simulator communication and does not limit Sync planning.
+
 ### Policy lifetime
 
 Sync and Real-Time Async both load the policy once per simulator slot.
 Each episode starts with a [policy reset](policy-sdk.md#2-connect-your-inference-code)
 and an empty action queue. The evaluator discards the process after a policy
 or simulator error. Changing tasks or randomized scenes can still restart
-the simulator while the policy stays loaded.
+the simulator while the policy stays loaded. If an Async prediction is still
+running 100 ms after the episode ends, the evaluator stops that policy process
+and loads a fresh one for the next episode. The task outcome stands.
 
 ### If your policy uses touch
 
@@ -155,6 +182,8 @@ By default, caches live under `~/.cache/dexjoco2/leaderboard/`. Set
 ### Follow the run
 
 The terminal shows each worker’s current task, episode and control step.
+For predictions lasting at least five seconds, it shows the time spent
+predicting and the age of the latest heartbeat when available.
 The remaining time estimate updates as episodes finish. The running success
 rate covers completed successes and failures. Use the final report for your score.
 
@@ -196,6 +225,8 @@ Share only the validated ZIP. Your own results are **Community** submissions.
 ## Ranking rules
 
 Each leaderboard shows one result per model in each view.
+The `rank` command includes inference time and latency percentiles under
+`performance`. Ranking uses the success rate alone.
 
 | View | Which result counts? |
 | --- | --- |

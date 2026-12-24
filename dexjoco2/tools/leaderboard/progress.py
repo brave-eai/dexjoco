@@ -67,6 +67,12 @@ class WorkerProgress:
                 limit = progress.limit(case)
                 ticks = slot.ticks
                 elapsed = max(0, now - slot.started_ns / 1e9)
+                prediction = getattr(slot.policy, "prediction", None)
+                if prediction:
+                    start, pulse = prediction
+                    row["prediction_s"] = round(max(0, now - start), 1)
+                    if pulse is not None:
+                        row["heartbeat_age_s"] = round(max(0, now - pulse), 1)
                 row.update(step=(ticks + TICKS - 1) // TICKS, max_steps=limit // TICKS,
                            simulation_s=ticks / HZ, limit_s=limit / HZ,
                            inference_ms=slot.latency / (1e6 * slot.count) if slot.count else None,
@@ -379,7 +385,12 @@ def lines(data, width=100):
             if w["attempt"] > 1:
                 label += f"  Attempt {w['attempt']}/{MAX_ATTEMPTS}"
         status = w["status"].replace("_", " ").capitalize()
-        if w["unchanged_s"] >= 5 and "task" in w:
+        if w.get("prediction_s", 0) >= 5:
+            status += f" (predicting for {int(w['prediction_s'])}s"
+            if "heartbeat_age_s" in w:
+                status += f", heartbeat {int(w['heartbeat_age_s'])}s ago"
+            status += ")"
+        elif w["unchanged_s"] >= 5 and "task" in w:
             status += f" ({int(w['unchanged_s'])}s unchanged)"
         yield f"{label}  {status}" if len(label + status) + 2 <= width else f"{label}\n    {status}"
         if "step" in w:

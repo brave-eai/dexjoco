@@ -513,6 +513,21 @@ def write_attempt(folder, case, row):
 def write_shard(folder, run, shard):
     cases = list(manifest(run["mode"], tier=run["evaluation"], shard=shard, shards=2))
     rows = list(results(cases, run, lambda c: c["condition"] == "standard"))
+    if run["mode"] == ASYNC and run["evaluation"] == "core":
+        # The tenth prediction never arrives. The same nine targets were applied.
+        clock = Timeline(False, True)
+        for step in range(30):
+            _, send = clock.advance()
+            if send:
+                stamp = step * 60 * MS
+                clock.request(step, stamp)
+                if step < 27:
+                    clock.receive(stamp + 80 * MS, None, 0, [step])
+                    clock.complete(stamp + 80 * MS)
+        clock.cancel()
+        trace, timing = clock.finish(2000 * MS)
+        assert replay(trace, timing["wall_ns"]) == timing
+        rows[0].update(timing=timing, inference_count=9, inference_ns=720 * MS)
     for case, row in zip(cases, rows, strict=True):
         write_attempt(folder, case, row)
     path = folder / "results.jsonl"
@@ -550,6 +565,7 @@ def test_score_export_validate(tmp_path, command, mode, scope, isolation):
     ranked = cli("rank", path).get(mode)
     assert bool(ranked) == result["eligible"]
     if ranked:
+        assert ranked[0]["performance"] == report["performance"]
         assert ranked[0]["delivered_hz"] == ranked[0]["used_hz"] == run["delivered_hz"]
         assert ranked[0]["model_version"] == "2" and ranked[0]["evaluation"] == tier
     assert report["results"]["episodes"] == (900 if tier == "core" else 2700)
@@ -561,6 +577,10 @@ def test_score_export_validate(tmp_path, command, mode, scope, isolation):
         timing = report["performance"]["async"]
         assert report["performance"]["latency_ms"] == dict(mean=80, p50=80, p95=80, p99=80)
         assert timing["hold_rate"] == .7 and timing["rtf"] == .5 and timing["mean_action_age_ms"] == 100
+        if tier == "core":
+            assert timing["cancelled_requests"] == 2 and timing["cancelled_s"] == .76
+        else:
+            assert "cancelled_requests" not in timing
     with ZipFile(path) as archive:
         assert set(archive.namelist()) == LIMITS.keys()
         entries = {name: archive.read(name) for name in LIMITS}
@@ -638,7 +658,7 @@ def test_model_slots_and_full_precedence(monkeypatch):
                    model_name="Test", model_version=version, method_type="il")
         if mode == ASYNC:
             run["async_settings"] = dict(ASYNC_SETTINGS)
-        metrics = dict(run=run, input=sensor, eligible=True, view="visuotactile" if rates else "vision",
+        metrics = dict(run=run, input=sensor, eligible=True, performance={}, view="visuotactile" if rates else "vision",
                        results=dict(mean=mean, std=None if tier == "core" else .01, episodes=900 if tier == "core" else 2700))
         data = dict(METADATA, model_name="Test", model_version=version, team=team, results_sha256=digest(metrics))
         return dict(submission=data, metrics=metrics, **submission._summary(metrics))

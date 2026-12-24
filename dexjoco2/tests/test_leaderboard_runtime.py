@@ -35,7 +35,7 @@ from tools.leaderboard.reporting import report
 from tools.leaderboard.__main__ import select_cases
 from tools.leaderboard.tactile import TactileWindow
 from tools.leaderboard.replay_wrench import compare
-from tools.leaderboard.policy import PolicyClient, launch_command
+from tools.leaderboard.policy import PolicyClient, PolicyError, launch_command
 from tools.leaderboard.simulation import LeaderboardEnv, contract_for, fault_reason, public_buffers, validate_worker
 from tools.leaderboard.worker import worker_cache
 from tools.training.common.sim.dexjoco_env import UnifiedEnv
@@ -543,6 +543,8 @@ def test_progress_tracks_parallel_workers_and_ignores_cold_start(tmp_path, monke
     assert b["step"] == 30 and b["max_steps"] == 60 and b["inference_ms"] == 2 and b["rtf"] == .5
     assert "10101" not in json.dumps(data) and "Episode 2/6" in "\n".join(lines(data))
     now += 70
+    slots[1].policy = SimpleNamespace(prediction=(now - 65, now - 5))
+    assert "predicting for 65s, heartbeat 5s ago" in "\n".join(lines(monitor.snapshot()))
     for i, slot in enumerate(slots):
         row = dict(attempt=1, outcome=("success", "failure")[i], elapsed_ticks=240)
         monitor.finish(slot, cases[i], dict(result=row, rollout_ns=(i + 1) * 4 * 10**9), False)
@@ -989,10 +991,101 @@ yield dict(protocol=header['protocol'], type='action', session=header['session']
 ])
 def test_policy_fault_does_not_score_or_retry(tmp_path, body):
     cancel = threading.Event()
-    policy = scripted_policy(tmp_path, body, timeout=.5, cancel=cancel)
-    slot = Slot(partial(Worker, history={}, failures={}, finish=6), policy, cancel)
+    # The prediction deadline expires while the episode is still running.
+    policy = scripted_policy(tmp_path, body, timeout=.15, heartbeat_timeout=.09, cancel=cancel)
+    slot = Slot(partial(Worker, history={}, failures={}, finish=12), policy, cancel)
     row, = run_episodes([ASYNC_CASE], ASYNC_RUN, tmp_path / "run", [slot], cancel)
     assert row["outcome"] is None and row["termination_reason"] == "policy_error" and row["attempt"] == 1 and row["timing"] is None
+
+
+@pytest.mark.parametrize("mode", ["sync", ASYNC])
+def test_agent_heartbeat_keeps_long_predictions_alive(tmp_path, mode):
+    body = "time.sleep(.35)\nreturn act" if mode == "sync" else "yield act\ntime.sleep(.35)\nyield act"
+    actor = scripted_policy(tmp_path, body, mode=mode, timeout=0, heartbeat_timeout=.15)
+    case = CASES[0] if mode == "sync" else ASYNC_CASE
+    with closing(actor()) as policy:
+        policy.start(case)
+        obs = observation(case)
+        if mode == "sync":
+            assert policy.action(0, public_buffers(policy.reset, obs))
+            assert policy.count == 1 and policy.total_ns >= 350 * MS
+        else:
+            origin = time.monotonic_ns()
+            with closing(AsyncLoop(policy, origin)) as loop:
+                loop.action(0, obs)
+                loop._collect(None)
+                trace, timing = loop.finish(time.monotonic_ns() - origin)
+            assert len(trace["requests"][0]["parts"]) == 2
+            assert timing["latency_ns"][0] >= 350 * MS
+            assert replay(trace, timing["wall_ns"]) == timing
+        policy.end()
+
+
+@pytest.mark.parametrize("silent", [False, True])
+def test_sync_deadline_and_silence_are_independent(tmp_path, silent):
+    actor = scripted_policy(tmp_path, "time.sleep(.5)\nreturn act", mode="sync",
+                            timeout=0 if silent else .25, heartbeat_timeout=.12)
+    if silent:
+        # Emulate a third-party policy that does not send heartbeats.
+        path = tmp_path / "policy.py"
+        path.write_text('import os\nos.environ.pop("DEXJOCO_HEARTBEAT_INTERVAL_S")\n' + path.read_text())
+    with closing(actor()) as policy:
+        policy.start(CASES[0])
+        with pytest.raises(PolicyError, match="heartbeat" if silent else "--policy-timeout"):
+            policy.action(0, public_buffers(policy.reset, observation(CASES[0])))
+
+
+def test_heartbeat_must_match_current_prediction(tmp_path):
+    actor = scripted_policy(tmp_path, """return dict(protocol=header['protocol'], type='heartbeat',
+            session=header['session'], observation_step=header['step']+1)""", mode="sync")
+    with closing(actor()) as policy:
+        policy.start(CASES[0])
+        with pytest.raises(PolicyError, match="Unexpected heartbeat"):
+            policy.action(0, public_buffers(policy.reset, observation(CASES[0])))
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_async_cancelled_prediction_preserves_result_and_replay(tmp_path, stream):
+    cancel = threading.Event()
+    cases = select_cases([USB, CABINET], "standard", 1, 0, 1, mode=ASYNC)
+    body = ("yield act\ntime.sleep(30)" if stream else "time.sleep(30)\nreturn act")
+    factory = scripted_policy(tmp_path, body, timeout=0, cancel=cancel)
+    clients = []
+
+    def launch():
+        clients.append(factory())
+        return clients[-1]
+
+    class TerminalWorker(Worker):
+        def step(self, action):
+            obs, reward, done, cut, info = super().step(action)
+            if self.case["task"] == USB:
+                info["is_success"] = False
+            return obs, reward, done, cut, info
+
+    slot = Slot(partial(TerminalWorker, history={}, failures={}, finish=5), launch, cancel)
+    output = tmp_path / "run"
+    start = time.monotonic()
+    rows = run_episodes(cases, ASYNC_RUN, output, [slot], cancel)
+    assert time.monotonic() - start < 5
+    assert len(clients) == 2 and all(c.process.poll() is not None for c in clients)
+    assert {r["termination_reason"] for r in rows} == {"task_success", "task_failure"}
+    for r in rows:
+        t = r["timing"]
+        assert r["inference_count"] == r["inference_ns"] == 0
+        assert t["latency_ns"] == [] and 0 < t["cancelled_ns"] <= t["wall_ns"]
+        assert t["offered"] == int(stream) and t["held_steps"] == 5 - int(stream)
+        record = json.loads((output / "attempts" / r["case_sha256"] / "1.json").read_text())
+        assert replay(record["timeline"], t["wall_ns"]) == t
+        bad = dict(r, timing=dict(t, cancelled_ns=t["wall_ns"] + 1))
+        with pytest.raises(ValueError):
+            validate_result(bad, next(c for c in cases if c["episode_id"] == r["episode_id"]), digest(ASYNC_RUN))
+    report = json.loads((output / "report.json").read_text())
+    assert report["diagnostics"]["unresolved_episodes"] == 0
+    assert report["performance"]["latency_ms"]["mean"] is None
+    assert report["performance"]["async"]["cancelled_requests"] == 2
+    assert report["performance"]["async"]["skipped_observations"] == 8
+    assert run_episodes(cases, ASYNC_RUN, output, [slot], cancel) == rows and len(clients) == 2
 
 
 def test_cancel_in_flight(tmp_path):

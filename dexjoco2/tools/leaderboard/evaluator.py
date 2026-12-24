@@ -195,11 +195,16 @@ class Slot:
                 self.count, self.latency = self.policy.count, self.policy.total_ns
             else:
                 self.timing = dict(latency_ns=self.policy.latency_ns)
-            self.policy.end()
-            return status
         finally:
             if loop:
                 loop.close()
+        if loop and "cancelled_ns" in self.timing:
+            # A late reply must never be read by a subsequent episode.
+            self.policy.close()
+            self.policy = None
+        else:
+            self.policy.end()
+        return status
 
     def control(self, case, debug_steps, obs, loop):
         while True:

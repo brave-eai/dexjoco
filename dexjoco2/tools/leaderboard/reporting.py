@@ -78,7 +78,7 @@ def report(run, rows, table, *, suite=Suite(), runtime=None):
 
 
 def _pct(value):
-    return f"{value:.2%}"
+    return "—" if value is None else f"{value:.2%}"
 
 
 def _num(value, unit=""):
@@ -135,10 +135,13 @@ def markdown(data):
     lines += ["", "## Performance", "",
               f"- Mean time to success · {_num(perf['mean_success_s'], ' s')}",
               f"- Simulation time · {_num(perf['simulation_s'], ' s')}",
-              f"- Inference · {perf['inference_count']:,} calls · {_num(perf['inference_s'], ' s')} total",
+              f"- Completed predictions · {perf['inference_count']:,} · {_num(perf['inference_s'], ' s')} total",
               "- Latency (ms) · " + " · ".join(f"{k.title()} {_num(v)}" for k, v in latency.items())]
     if "async" in perf:
         timing = perf["async"]
+        if "cancelled_requests" in timing:
+            lines.append(f"- Predictions cancelled at episode end · {timing['cancelled_requests']:,} · "
+                         f"{_num(timing['cancelled_s'], ' s')} in flight")
         lines += [f"- Held actions · {_pct(timing['hold_rate'])} · Expired actions · {_pct(timing['expiry_rate'])}",
                   f"- Overlapping targets blended · {timing['blended']:,}",
                   f"- Mean action age · {_num(timing['mean_action_age_ms'], ' ms')}"]

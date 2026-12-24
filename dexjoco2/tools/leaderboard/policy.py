@@ -1,5 +1,6 @@
 """Evaluator side of the policy protocol. No submitted code is imported here."""
 
+import math
 import os
 from pathlib import Path
 import shutil
@@ -98,12 +99,16 @@ def launch_command(python, script, checkpoint, *, trusted_local, device="cpu", m
 class PolicyClient:
     """One independent stream per slot. A timed out stream is never reused."""
 
-    def __init__(self, command, rates, log, *, timeout, cancel, deform=None, mode="sync"):
+    def __init__(self, command, rates, log, *, timeout=0, startup_timeout=600, heartbeat_timeout=300,
+                 cancel, deform=None, mode="sync"):
         self.timeout = timeout
+        self.heartbeat_timeout = heartbeat_timeout
+        self.prediction = None
         self.mode = mode
         self.paused = False
         self.rates = rates
         argv, env = command
+        env = dict(env, DEXJOCO_HEARTBEAT_INTERVAL_S=str(min(30, heartbeat_timeout / 3)))
         self.isolation = "bubblewrap" if argv[0] == "bwrap" else "trusted-local"
         self.api_model = env.get("DEXJOCO_API_MODEL")
         with log.open("ab") as output:
@@ -114,7 +119,7 @@ class PolicyClient:
             request = hello(rates, deform=deform, mode=mode)
             self.async_settings = request.get("async_settings")
             self.deform = request.get("deform_format")
-            ready = self.exchange(request)
+            ready = self.exchange(request, timeout=startup_timeout)
             if (type(ready.get("feedback")) is not bool
                     or canonical(ready) != canonical(dict(request, type="ready", feedback=ready["feedback"]))):
                 raise PolicyError("Invalid policy capabilities")
@@ -125,16 +130,16 @@ class PolicyClient:
             self.close()
             raise
 
-    def send(self, header, buffers):
-        self.io.within(self.timeout)
+    def send(self, header, buffers, timeout):
+        self.io.within(timeout)
         self.io.send_bytes(canonical(header).encode())
         for buf in buffers:
             self.io.send_bytes(buf)
 
-    def exchange(self, header, buffers=()):
+    def exchange(self, header, *, timeout=60):
         try:
-            self.send(header, buffers)
-            response = parse(self.io.within(self.timeout).recv_bytes(HEADER_LIMIT))
+            self.send(header, (), timeout)
+            response = parse(self.io.recv_bytes(HEADER_LIMIT))
             if not isinstance(response, dict):
                 raise PolicyError("Expected a JSON object")
             return response
@@ -162,20 +167,46 @@ class PolicyClient:
                 raise PolicyError("Cannot control the policy process group") from exc
             self.paused = paused
 
+    def _prediction(self, header, buffers):
+        """Live traffic resets the silence timer but never the absolute deadline."""
+        start = time.monotonic()
+        deadline = start + (self.timeout or math.inf)
+        silence = self.heartbeat_timeout or math.inf
+        heartbeat = dict(protocol=PROTOCOL, type="heartbeat", session=self.reset["session"],
+                         observation_step=header["step"])
+        try:
+            self.prediction = (start, None)
+            self.send(header, buffers, min(silence, deadline - time.monotonic()))
+            remaining = 4 * HEADER_LIMIT if self.mode == ASYNC else HEADER_LIMIT
+            while True:
+                self.io.within(min(silence, deadline - time.monotonic()))
+                data = self.io.recv_bytes(min(HEADER_LIMIT, remaining))
+                message = parse(data)
+                if not isinstance(message, dict):
+                    raise ValueError("Expected a policy response object")
+                if message.get("type") == "heartbeat":
+                    if canonical(message) != canonical(heartbeat):
+                        raise ValueError("Unexpected heartbeat session or observation step")
+                    self.prediction = (start, time.monotonic())
+                    continue
+                remaining -= len(data)
+                yield message
+        except TimeoutError as exc:
+            if time.monotonic() >= deadline:
+                raise PolicyError(f"Prediction exceeded --policy-timeout ({self.timeout:g}s)") from exc
+            raise PolicyError(f"No policy response or heartbeat for {self.heartbeat_timeout:g}s") from exc
+        except (OSError, EOFError, ValueError, RecursionError) as exc:
+            raise PolicyError(f"Policy prediction failed: {exc}") from exc
+        finally:
+            self.prediction = None
+
     def responses(self, header, buffers):
-        """One deadline for sending the observation and receiving every validated segment."""
+        """Receive a complete Async response, possibly streamed in action parts."""
         step = header["step"]
         complete = dict(protocol=PROTOCOL, type="complete", session=self.reset["session"], observation_step=step)
         try:
             self.pause(False)
-            self.send(header, buffers)
-            remaining = 4 * HEADER_LIMIT
-            for index in range(ASYNC_SETTINGS["max_parts"] + 1):
-                data = self.io.recv_bytes(min(HEADER_LIMIT, remaining))
-                remaining -= len(data)
-                message = parse(data)
-                if not isinstance(message, dict):
-                    raise ValueError("Expected an Async response object")
+            for index, message in enumerate(self._prediction(header, buffers)):
                 if index and canonical(message) == canonical(complete):
                     yield None, True
                     return
@@ -198,7 +229,7 @@ class PolicyClient:
             header = observation_header(self.reset, step)
             validate_observation(self.reset, header, buffers)
             start = time.monotonic_ns()
-            response = self.exchange(header, buffers)
+            response = next(self._prediction(header, buffers))
             try:
                 validate_action(self.reset, response, step)
             except ValueError as exc:
@@ -221,6 +252,14 @@ class PolicyClient:
             raise PolicyError("Policy did not acknowledge end")
         if self.mode == ASYNC:
             self.pause(True)
+
+    def abort(self):
+        # Stop blocked frame transfers even if a descendant inherited the pipe.
+        self.io.aborted = True
+        try:
+            os.killpg(self.process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 
     def close(self):
         if self.paused:

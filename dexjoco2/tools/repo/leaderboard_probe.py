@@ -52,13 +52,16 @@ serve(Delayed)
                             time.sleep(wait)
                     wall = time.monotonic_ns() - origin
                     trace, timing = loop.finish(wall)
-                policy.end()
+                if "cancelled_ns" not in timing:
+                    policy.end()
             if replay(trace, wall) != timing:
                 raise ValueError("Offline timing replay failed")
             # Independent oracle: first future control boundary covering the complete latency.
             steps = []
             actual = []
             for req in trace["requests"]:
+                if req.get("cancelled"):
+                    continue
                 k = req["step"]
                 elapsed = req["end_ns"] - req["sent_ns"]
                 target = next((j for j in range(k+1, args.steps)

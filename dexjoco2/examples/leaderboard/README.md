@@ -49,6 +49,9 @@ Use the same model version throughout. Your policy can read `DEXJOCO_API_MODEL`
 and `DEXJOCO_API_KEY`. The model name is public. Keep keys out of names, files and logs.
 These options allow network access, including local services. Make API calls during
 prediction so Async includes the time spent waiting for responses.
+For [long planning calls](../../docs/leaderboard.md#long-running-agents-and-timeouts),
+choose `--mode sync`. The SDK sends heartbeats while your agent waits.
+Set a timeout on the API request itself to handle an unresponsive provider.
 
 ## LeRobot checkpoint
 

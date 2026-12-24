@@ -17,6 +17,7 @@ class Frames:
         self.reader = reader
         self.writer = reader if writer is None else writer
         self.cancel = cancel
+        self.aborted = False
         for fd in {self.reader, self.writer}:
             os.set_blocking(fd, False)
         self.deadline = math.inf
@@ -30,7 +31,7 @@ class Frames:
         poll.register(fd, select.POLLOUT if writing else select.POLLIN)
         view = memoryview(data).cast("B")
         while view:
-            if self.cancel is not None and self.cancel.is_set():
+            if self.aborted or (self.cancel is not None and self.cancel.is_set()):
                 raise CancelledError()
             remaining = self.deadline - time.monotonic()
             if remaining <= 0:

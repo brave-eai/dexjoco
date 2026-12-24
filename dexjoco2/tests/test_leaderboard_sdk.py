@@ -45,6 +45,34 @@ def test_examples_without_simulator(name, flags, parts, capsys):
     assert all(check["parts"] == parts and min(check["latency_ms"]) > 0 for check in checks)
 
 
+@pytest.mark.parametrize("flag,value", [
+    ("--policy-startup-timeout", "0"), ("--policy-startup-timeout", "inf"),
+    ("--policy-timeout", "-1"), ("--policy-timeout", "nan"),
+    ("--policy-heartbeat-timeout", "-1"), ("--policy-heartbeat-timeout", "inf"),
+])
+def test_preflight_rejects_invalid_timeouts(flag, value):
+    with pytest.raises(SystemExit) as exc:
+        main(["--trusted-local", flag, value])
+    assert exc.value.code == 2
+
+
+def test_preflight_separate_startup_deadline(tmp_path, capsys):
+    script = tmp_path / "agent.py"
+    script.write_text("""import time
+from dexjoco2_common.leaderboard.service import Hold, serve
+class Agent(Hold):
+    def __init__(self):
+        time.sleep(.4)
+serve(Agent)
+""")
+    args = ["--trusted-local", "--task", "insert_usb", "--policy-script", str(script)]
+    main([*args, "--policy-timeout", ".2", "--policy-heartbeat-timeout", "0"])
+    assert len(json.loads(capsys.readouterr().out)["checks"]) == 1
+    with pytest.raises(SystemExit) as exc:
+        main([*args, "--policy-startup-timeout", ".1", "--policy-timeout", "0"])
+    assert exc.value.code == 1 and "hello failed" in capsys.readouterr().err
+
+
 def test_preflight_async_process_lifetime(tmp_path, capsys):
     script = tmp_path / "policy.py"
     script.write_text("""from pathlib import Path

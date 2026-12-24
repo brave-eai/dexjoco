@@ -58,8 +58,10 @@ cached actions, recurrent state and agent memory there. Use
 `episode["policy_seed"]` to seed your inference libraries. Stateless
 policies can omit `reset`.
 
-In Async, the evaluator waits for the last reply before ending the episode
-and pauses the policy process group between episodes. Each episode gets a
+In Async, the evaluator pauses the policy process group between episodes.
+If the last prediction is still running after a 100 ms grace period, the
+evaluator terminates the process without calling `end` and starts a new
+instance for the next episode. Each episode gets a
 new session, action schedule, tactile history and latency counters. Model
 loading and reset time are excluded from inference latency. The first
 prediction of every episode counts, including any lazy initialization.
@@ -67,6 +69,26 @@ prediction of every episode counts, including any lazy initialization.
 In `predict`, apply the same image processing, tokenization and normalization
 you used during training. Make any [external API calls](../examples/leaderboard/README.md#api-agents)
 during prediction so their latency counts.
+
+### Long predictions
+
+`serve` sends heartbeats automatically while `predict` runs, including
+between streamed actions. By default it sends one every 30 seconds and the
+evaluator allows 300 seconds of silence. You can spend minutes planning in
+Sync without changing your adapter. Heartbeats leave the simulation clock,
+action queue and measured inference latency unchanged.
+
+The heartbeat thread needs Python execution time. If a native operation
+holds the GIL for several minutes, increase the silence limit. If a remote
+call stalls while the thread keeps running, only a separate deadline on
+the call or [the prediction](leaderboard.md#long-running-agents-and-timeouts)
+will stop it. Put planning in `predict` and reserve `reset` for episode setup.
+
+Custom protocol implementations can send a JSON frame with `type` set to
+`heartbeat`, the current `protocol` and `session`, and `observation_step`
+equal to the request's `step`. Use the interval in
+`DEXJOCO_HEARTBEAT_INTERVAL_S` (zero disables heartbeats). These frames
+do not consume the streamed action allowance.
 
 ## 3. Read the observations
 
@@ -189,7 +211,10 @@ match. The `feedback` flag only affects Sync request frequency.
 
 The Async report counts expired rows and pairwise blends separately.
 Action age uses the most recent observation contributing to each scheduled
-target.
+target. Latency statistics cover completed predictions. When the evaluator
+cancels a final request, the report lists `cancelled_requests` and
+`cancelled_s` separately. The latter measures time spent on those requests
+up to episode end. Streamed actions already applied still count.
 
 ## 5. Check the adapter
 
