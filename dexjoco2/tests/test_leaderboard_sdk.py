@@ -421,8 +421,10 @@ def test_deform_cli_configures_each_sim_device(cli, monkeypatch, tmp_path, flags
         assert run.get("deform_format") == fmt
         assert [s.worker_factory.keywords["device"] for s in slots] == ["cuda:0", "cuda:1"]
         assert [s.state.device for s in slots] == ["cuda:0", "cuda:1"]
+        assert len({s.worker_factory.keywords["pending_exits"] for s in slots}) == len(slots)
         assert kwargs["progress"] == "auto" and "progress" not in run
         for slot in slots:
+            assert slot.worker_factory.keywords["pending_exits"] is slot.policy_factory.keywords["pending_exits"]
             assert slot.worker_factory.keywords["rates"] == slot.policy_factory.args[1] == run["delivered_hz"]
             assert slot.worker_factory.keywords["deform"] == slot.policy_factory.keywords["deform"] == fmt
         return report(run, [], {c["episode_id"]: c for c in cases})

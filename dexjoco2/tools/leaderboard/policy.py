@@ -100,7 +100,7 @@ class PolicyClient:
     """One independent stream per slot. A timed out stream is never reused."""
 
     def __init__(self, command, rates, log, *, timeout=0, startup_timeout=600, heartbeat_timeout=300,
-                 cancel, deform=None, mode="sync"):
+                 cancel, deform=None, mode="sync", pending_exits=None):
         self.timeout = timeout
         self.heartbeat_timeout = heartbeat_timeout
         self.prediction = None
@@ -111,6 +111,10 @@ class PolicyClient:
         env = dict(env, DEXJOCO_HEARTBEAT_INTERVAL_S=str(min(30, heartbeat_timeout / 3)))
         self.isolation = "bubblewrap" if argv[0] == "bwrap" else "trusted-local"
         self.api_model = env.get("DEXJOCO_API_MODEL")
+        self.pending_exits = pending_exits
+        self.closed = False
+        if pending_exits is not None:
+            pending_exits.wait(cancel)
         with log.open("ab") as output:
             self.process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                             stderr=output, env=env, start_new_session=True, bufsize=0)
@@ -262,6 +266,9 @@ class PolicyClient:
             pass
 
     def close(self):
+        if self.closed:
+            return
+        self.closed = True
         if self.paused:
             try:
                 self.pause(False)
@@ -269,4 +276,4 @@ class PolicyClient:
                 pass
         self.process.stdin.close()
         self.process.stdout.close()
-        reap(self.process, 1)
+        reap(self.process, 1, label="policy", pending=self.pending_exits)

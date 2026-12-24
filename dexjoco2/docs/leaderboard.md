@@ -107,6 +107,15 @@ the simulator while the policy stays loaded. If an Async prediction is still
 running 100 ms after the episode ends, the evaluator stops that policy process
 and loads a fresh one for the next episode. The task outcome stands.
 
+If a simulator or policy process is still exiting two seconds after
+`SIGKILL`, the evaluator logs its PID and collects it in the background.
+Before starting another process in that slot, the evaluator waits up to
+30 more seconds. If the process is still alive, the slot becomes `blocked`
+and the other slots finish their work. The run exits with an error and
+keeps completed episodes. Once the reported PID has exited, repeat the
+same command with the same evaluator version and environment to resume.
+Waiting for cleanup consumes no episode attempts.
+
 ### If your policy uses touch
 
 By default, your policy receives camera images, robot state and the task

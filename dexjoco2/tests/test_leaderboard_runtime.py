@@ -5,6 +5,7 @@ from contextlib import closing
 from functools import partial
 import json
 import os
+import signal
 import socket
 import subprocess
 import sys
@@ -27,6 +28,7 @@ from dexjoco2_common.leaderboard.protocol import (
 from dexjoco2_common.leaderboard.scoring import validate_result, validate_run
 from dexjoco2_common.leaderboard.timeline import Timeline, replay
 from dexjoco2_common.leaderboard.timing import timing_report
+from dexjoco2_common.leaderboard.transport import PendingExits, ShutdownTimeout, reap
 from dexjoco2_common.tacmap_image import TACMAP_ENCODING, tacmap_image
 from tools.leaderboard.async_loop import AsyncLoop, blend_actions
 from tools.leaderboard.evaluator import Slot, evaluate, pin, publish, result
@@ -201,6 +203,36 @@ time.sleep(60)
     assert json.loads(archive.read_text())["fault_reason"] == "startup_timeout"
     with pytest.raises(ProcessLookupError):
         os.kill(int(next(tmp_path.glob("*.log")).read_text()), 0)
+
+
+def test_slow_sigkill_reaped_without_masking_error(monkeypatch, caplog):
+    pending = PendingExits()
+    cancel = threading.Event()
+    signals = []
+    # Hold a real child until EOF to emulate delayed kernel teardown. Shorten
+    # only the synchronous waits, leaving the background waiter unchanged.
+    cmd = [sys.executable, "-c", "import sys; sys.stdin.read()", "--auth", "secret"]
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE, start_new_session=True) as process:
+        wait = process.wait
+        monkeypatch.setattr(process, "wait", lambda timeout=None: wait(0 if timeout is not None else None))
+        monkeypatch.setattr(os, "killpg", lambda pid, sig: signals.append((pid, sig)))
+        with pytest.raises(ValueError, match="original"):
+            try:
+                raise ValueError("original")
+            finally:
+                reap(process, 6, label="simulator", pending=pending)
+        assert signals == [(process.pid, signal.SIGTERM), (process.pid, signal.SIGKILL)]
+        assert f"simulator pid={process.pid}" in caplog.text and "state=" in caplog.text
+        assert "secret" not in caplog.text
+        with pytest.raises(ShutdownTimeout, match=f"pid={process.pid}"):
+            pending.wait(cancel, timeout=0)
+        cancel.set()
+        with pytest.raises(CancelledError):
+            pending.wait(cancel)
+        cancel.clear()
+        process.stdin.close()
+        pending.wait(cancel, timeout=2)
+        assert process.returncode == 0 and not pending.children
 
 
 def test_stalled_worker_detects_parent_disconnect():
@@ -768,6 +800,50 @@ def test_two_policy_processes_retry_independently_and_resume(tmp_path, capsys):
     assert [json.loads(line) for line in (out / "results.jsonl").read_text().splitlines()] == rows
     with pytest.raises(ValueError):
         validate_run(RUN, Suite())
+
+
+def test_blocked_scene_keeps_sibling_results_and_resumes(tmp_path, monkeypatch, caplog):
+    cases = select_cases([USB, CABINET], "standard", 2, 0, 1)
+    output = tmp_path / "run"
+    cancel = threading.Event()
+    history = {}
+    worker = partial(Worker, history=history, failures={})
+    factory = policy_factory(tmp_path, cancel)
+
+    def blocked(case):
+        if case["task"] == CABINET:
+            raise ShutdownTimeout("simulator pid=123 still alive")
+        return worker(case)
+
+    # Reproduce a second TimeoutExpired in policy cleanup after the scene failed.
+    def slow_policy():
+        policy = factory()
+        wait = policy.process.wait
+
+        def delayed_wait(timeout=None):
+            if timeout == 2:
+                raise subprocess.TimeoutExpired(policy.process.args, timeout)
+            return wait(timeout)
+
+        monkeypatch.setattr(policy.process, "wait", delayed_wait)
+        return policy
+
+    slots = [Slot(blocked, slow_policy, cancel), Slot(worker, factory, cancel)]
+    with pytest.raises(ShutdownTimeout, match="Slot 0: simulator pid=123"):
+        evaluate(cases, RUN, output, slots, cancel)
+    assert "policy pid=" in caplog.text
+    assert not (output / "results.jsonl").exists()
+    assert len(list((output / "episodes").glob("*.json"))) == 3
+    assert not list((output / "attempts" / digest(cases[2])).glob("*.json"))
+    progress = json.loads((output / "progress.json").read_text())
+    assert [w["status"] for w in progress["workers"]] == ["blocked", "completed"]
+    assert progress["unresolved"] == progress["retries"] == 0
+
+    cancel.clear()
+    history.clear()
+    rows = run_episodes(cases, RUN, output, [Slot(worker, factory, cancel)], cancel)
+    assert list(history) == [cases[2]["physics_seed"]]
+    assert len(rows) == 4 and all(r["outcome"] == "success" and r["attempt"] == 1 for r in rows)
 
 
 def test_retry_limit_invalid_configuration_and_debug_cap(tmp_path):

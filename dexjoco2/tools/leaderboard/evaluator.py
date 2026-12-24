@@ -19,6 +19,7 @@ from dexjoco2_common.leaderboard.scoring import (
 )
 from dexjoco2_common.leaderboard.timeline import replay
 from dexjoco2_common.leaderboard.trajectories import local_block
+from dexjoco2_common.leaderboard.transport import ShutdownTimeout
 from tools.training.common.sim.seed_trace import SimulatorFault
 
 from .async_loop import AsyncLoop
@@ -375,6 +376,11 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
             except CancelledError:
                 slot.state.phase = "interrupted"
                 raise
+            except ShutdownTimeout as exc:
+                slot.state.phase = "blocked"
+                with monitor.lock:
+                    monitor.event(slot, slot.state.case, str(exc), alert=True)
+                raise
             except BaseException:
                 slot.state.phase = "error"
                 raise
@@ -385,8 +391,16 @@ def evaluate(cases, run, output, slots, cancel, *, debug_steps=None, suite=Suite
             with ThreadPoolExecutor(max_workers=len(slots)) as pool:
                 jobs = [pool.submit(execute, i, slot) for i, slot in enumerate(slots)]
                 try:
-                    for job in jobs:
-                        rows.extend(job.result())
+                    blocked = []
+                    for index, job in enumerate(jobs):
+                        try:
+                            rows.extend(job.result())
+                        except ShutdownTimeout as exc:
+                            # Let healthy slots finish. The blocked slot's unwritten
+                            # cases remain pending for resume, outside the retry budget.
+                            blocked.append(f"Slot {index}: {exc}")
+                    if blocked:
+                        raise ShutdownTimeout("\n".join(blocked))
                 except BaseException:
                     cancel.set()
                     raise

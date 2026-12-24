@@ -15,6 +15,7 @@ from dexjoco2_common.leaderboard.bundle import PROTOCOL, RULES, digest, load_cat
 from dexjoco2_common.leaderboard.manifest import CONDITIONS, PAIRS, PUBLIC, TIERS, Suite, manifest
 from dexjoco2_common.leaderboard.protocol import ASYNC, ASYNC_SETTINGS, deform_options
 from dexjoco2_common.leaderboard.scoring import METHOD_TYPES, MODEL_FIELDS, validate_model, validate_usage
+from dexjoco2_common.leaderboard.transport import PendingExits
 from tools.training.common.sim.envhub import parse_sim_devices
 
 from .evaluator import Slot, evaluate
@@ -157,11 +158,14 @@ def main(argv=None):
         for i, device in enumerate(args.sim_devices):
             directory = output / "workers" / str(i)
             state = WorkerProgress(device)
+            pending_exits = PendingExits()
             worker = partial(open_worker, rates=rates, interpreter=args.sim_python.absolute(),
                              device=device, directory=directory, socket_dir=sockets,
-                             cancel=cancel, timeout=args.sim_timeout, deform=deform, on_log=state.attach)
+                             cancel=cancel, timeout=args.sim_timeout, deform=deform, on_log=state.attach,
+                             pending_exits=pending_exits)
             policy = partial(PolicyClient, commands[i], rates, output / f"policy-{i}.log",
-                             cancel=cancel, **policy_timeouts(args), deform=deform, mode=args.mode)
+                             cancel=cancel, **policy_timeouts(args), deform=deform, mode=args.mode,
+                             pending_exits=pending_exits)
             slots.append(Slot(worker, policy, cancel, state=state))
         try:
             data = evaluate(cases, run, output, slots, cancel, debug_steps=args.debug_steps,

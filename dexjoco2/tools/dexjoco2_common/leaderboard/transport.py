@@ -1,11 +1,14 @@
 """Deadline-bound POSIX frames shared by policy pipes and Isaac connections."""
 
+import logging
 import math
 import os
+from pathlib import Path
 import select
 import signal
 import struct
 import subprocess
+import threading
 import time
 from concurrent.futures import CancelledError
 
@@ -63,7 +66,44 @@ class Frames:
         return bytes(data)
 
 
-def reap(process, grace):
+class ShutdownTimeout(OSError):
+    """A slot still has a live child and cannot safely start a replacement."""
+
+
+def _process_state(pid):
+    # Never print the command line. Worker arguments include the IPC secret.
+    root = Path("/proc") / str(pid)
+    try:
+        status = (root / "status").read_text(errors="replace")
+        state = next((line.split()[1] for line in status.splitlines() if line.startswith("State:")), "?")
+        return f"state={state} wchan={(root / 'wchan').read_text().strip()}"
+    except OSError:
+        return "state=unknown"
+
+
+class PendingExits:
+    """Shared by the simulator and policy launchers of one evaluation slot."""
+
+    def __init__(self):
+        self.children = []
+
+    def wait(self, cancel, timeout=30):
+        if not self.children:
+            return
+        deadline = time.monotonic() + timeout
+        for process, label in self.children:
+            while process.poll() is None:
+                if cancel is not None and cancel.is_set():
+                    raise CancelledError()
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise ShutdownTimeout(f"{label} pid={process.pid} still alive after SIGKILL "
+                                          f"({_process_state(process.pid)}). Check the process before resuming.")
+                time.sleep(min(remaining, 0.1))
+        self.children.clear()
+
+
+def reap(process, grace, *, label="child", pending=None):
     """Reap a new-session launcher and any helpers that outlive its leader."""
     try:
         process.wait(timeout=grace)
@@ -80,4 +120,14 @@ def reap(process, grace):
         os.killpg(process.pid, signal.SIGKILL)
     except ProcessLookupError:
         pass
-    process.wait(timeout=2)
+    try:
+        process.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        # GPU teardown can outlast SIGKILL. Keep close bounded even on the
+        # last episode or during error unwinding, and collect the child later.
+        logging.getLogger(__name__).warning(
+            "%s pid=%s still exiting 2s after SIGKILL (%s)", label, process.pid, _process_state(process.pid)
+        )
+        if pending is not None:
+            pending.children.append((process, label))
+        threading.Thread(target=process.wait, name=f"reap-{process.pid}", daemon=True).start()

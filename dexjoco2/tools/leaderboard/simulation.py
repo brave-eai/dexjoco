@@ -95,7 +95,8 @@ def validate_worker(desc, case, rates, *, deform=None):
             raise ValueError(f"Worker configuration differs from the selected case: {key}")
 
 
-def open_worker(case, rates, *, interpreter, directory, socket_dir, device, cancel, timeout, deform=None, on_log=None):
+def open_worker(case, rates, *, interpreter, directory, socket_dir, device, cancel, timeout, deform=None, on_log=None,
+                pending_exits=None):
     if case["mode"] not in RULES["modes"]:
         raise ValueError("Unsupported execution mode")
     pythonpath = os.pathsep.join(str(p) for p in (ROOT / "tools", ROOT / "src", ROOT))
@@ -108,7 +109,7 @@ def open_worker(case, rates, *, interpreter, directory, socket_dir, device, canc
         worker_command=["env", f"PYTHONPATH={pythonpath}", str(interpreter)],
         worker_module="tools.leaderboard.worker", timeout=timeout, cancel=cancel,
         kit_args="--/renderer/multiGpu/enabled=false --/renderer/multiGpu/autoEnable=false",
-        trace_root=directory / "traces", on_worker_log=on_log,
+        trace_root=directory / "traces", on_worker_log=on_log, pending_exits=pending_exits,
     )
     try:
         validate_worker(env.descriptor, case, rates, deform=deform)

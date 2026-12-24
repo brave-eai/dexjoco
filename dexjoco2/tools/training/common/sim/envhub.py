@@ -70,10 +70,14 @@ class IsaacProcessEnv(gym.Env):
         trace_root=None,
         socket_dir=None,
         on_worker_log=None,
+        pending_exits=None,
     ):
         """Initialize the view or worker resources, releasing partial resources on failure."""
         self._worker = self._connection = self.descriptor = None
         self._closed = False
+        self._pending_exits = pending_exits
+        if pending_exits is not None:
+            pending_exits.wait(cancel)
         self._ego = None
         self.timeout = timeout
         self._trace_root = trace_root
@@ -263,7 +267,7 @@ class IsaacProcessEnv(gym.Env):
                     pass
             self._connection.close()
         if self._worker is not None:
-            reap(self._worker, grace)
+            reap(self._worker, grace, label=f"simulator {self._context['device']}", pending=self._pending_exits)
 
     def step(self, action):
         """Advance unfinished environments once and retain their terminal metrics."""
